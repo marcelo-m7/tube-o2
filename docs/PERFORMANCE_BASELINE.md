@@ -31,3 +31,11 @@ The initial entry closure does not include dynamically loaded homepage resources
 2. Measure LCP and CLS in the lab; collect INP only during actual interactions, and distinguish field percentiles from lab measurements.
 3. Inspect Workbox install traffic before changing caching strategy; preserve offline and update behavior.
 4. Compare bundle-report artifacts for regressions; optimize entry and Radix/Supabase only when measurements justify it.
+
+## Bootstrap environment validation
+
+The global Supabase client validates its public URL and publishable key once during initialization using a small explicit parser rather than Zod. HTTP(S) URLs (including local development) are supported; URL credentials and blank keys are rejected. Errors identify the field without printing its contents. Form and domain schema validation continue to use Zod. The provider no longer repeats this validation on every render. Compare the CI static dependency closure to establish whether Zod actually leaves the initial graph; do not infer first-visit savings from the size of the Zod chunk alone.
+
+## Confirmed PWA reference — PR #122
+
+CI run https://github.com/marcelo-m7/tube-o2/actions/runs/46325133343 reports 151 entries / 2281.87 KiB, versus PR #120's 167 entries / 3535.74 KiB: approximately 35.5% less precache volume. Offline browser behavior still requires testing.
