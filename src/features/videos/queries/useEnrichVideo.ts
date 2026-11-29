@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useAuth } from './useAuth';
+import { useAuth } from '@/features/auth/useAuth';
 import { notify } from '@/shared/lib/notify';
 import { getEdgeFunctionErrorDetails, invokeEdgeFunction } from '@/shared/api/supabase/edgeFunctions';
 
@@ -61,7 +61,7 @@ export function useEnrichVideo() {
       }
 
       const { data, error } = await invokeEdgeFunction<EnrichVideoResponse>('enrich-video', {
-        body: request,
+        body: { ...request },
         headers: { 'Content-Type': 'application/json' },
       });
 

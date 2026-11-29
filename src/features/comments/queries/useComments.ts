@@ -3,7 +3,7 @@ import { notify } from '@/shared/lib/notify';
 import { useAuth } from '@/features/auth/useAuth';
 import { commentKeys } from '@/entities/comment/comment.keys';
 import { createComment, listComments, deleteComment } from '@/entities/comment/comment.api';
-import type { Comment, CommentInsert } from '@/entities/comment/comment.types';
+import type { Comment, CommentInsert } from '@/entities/comment/comment.api';
 
 export function useComments(videoId: string | undefined) {
   return useQuery<Comment[], Error>({

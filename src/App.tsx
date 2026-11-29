@@ -63,12 +63,7 @@ const SmartSlugRoute = lazy(() => import("./pages/SmartSlugRoute"));
 const App = () => (
   <>
     <SplashScreen />
-    <BrowserRouter
-      future={{
-        v7_startTransition: true,
-        v7_relativeSplatPath: true,
-      }}
-    >
+    <BrowserRouter>
       <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
         <PageTransition>

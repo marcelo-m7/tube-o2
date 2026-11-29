@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteVideo,
   getVideoById,
@@ -44,7 +44,7 @@ export function useInfiniteVideos(options: UseInfiniteVideosOptions = {}) {
   return useInfiniteQuery<
     VideoWithCategory[],
     Error,
-    VideoWithCategory[],
+    InfiniteData<VideoWithCategory[], number>,
     ReturnType<typeof videoKeys.infiniteList>,
     number
   >({
