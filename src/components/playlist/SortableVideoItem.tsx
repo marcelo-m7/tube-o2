@@ -20,6 +20,7 @@ interface SortableVideoItemProps {
   canTrackProgress: boolean;
   isWatched: boolean;
   isRemoving: boolean;
+  progressPending?: boolean;
   onRemove: () => void;
   onToggleWatched: () => void;
 }
@@ -32,6 +33,7 @@ export function SortableVideoItem({
   canTrackProgress,
   isWatched,
   isRemoving,
+  progressPending = false,
   onRemove,
   onToggleWatched,
 }: SortableVideoItemProps) {
@@ -81,12 +83,16 @@ export function SortableVideoItem({
       {/* Progress checkbox */}
       {canTrackProgress && (
         <button
+          type="button"
+          aria-pressed={isWatched}
+          aria-label={t(isWatched ? 'playlistDetails.markUnwatched' : 'playlistDetails.markWatched', { title: item.video?.title ?? item.video_id })}
+          disabled={progressPending}
           onClick={(e) => {
             e.preventDefault();
             onToggleWatched();
           }}
           className={cn(
-            "w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+            "w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             isWatched
               ? "bg-primary border-primary text-primary-foreground"
               : "border-muted-foreground/30 hover:border-primary/50"
@@ -140,7 +146,7 @@ export function SortableVideoItem({
             e.preventDefault();
             onRemove();
           }}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10 disabled:opacity-100"
+          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10 disabled:opacity-100"
           aria-label={isRemoving ? t('common.loading') : t('common.delete')}
         >
           {isRemoving ? <span className="w-4 h-4 animate-spin rounded-full border-2 border-destructive/30 border-t-destructive" /> : <X className="w-4 h-4" />}

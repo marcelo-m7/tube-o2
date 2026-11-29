@@ -19,13 +19,14 @@ interface UsePlaylistsOptions extends ListPlaylistsParams {
 }
 
 export function usePlaylists(options: UsePlaylistsOptions = {}) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { enabled = true, ...params } = options;
+  const requiresUser = !!params.filter && params.filter !== 'all';
 
   return useQuery<Playlist[], Error>({
     queryKey: playlistKeys.list({ ...params, userId: user?.id }),
     queryFn: () => listPlaylists({ ...params, userId: user?.id }),
-    enabled,
+    enabled: enabled && !loading && (!requiresUser || !!user),
   });
 }
 

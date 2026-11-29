@@ -1176,6 +1176,12 @@
     }
   },
   "playlistDetails": {
+    "nextVideo": "Next video",
+    "startLearning": "Start learning",
+    "continueLearning": "Continue learning",
+    "progressUnavailable": "Progress is temporarily unavailable.",
+    "markWatched": "Mark {{title}} as watched",
+    "markUnwatched": "Mark {{title}} as unwatched",
     "notFoundTitle": "Playlist not found",
     "notFoundDescription": "The playlist you are looking for may not exist or have been removed.",
     "backToPlaylists": "Back to Playlists",
