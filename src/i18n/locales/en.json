@@ -651,6 +651,17 @@
     }
   },
   "videos": {
+    "chaos": {
+      "title": "Chaos mode",
+      "description": "No algorithm homework. Jump into a random corner of the catalog.",
+      "enter": "Enter chaos",
+      "next": "Another rabbit hole",
+      "exit": "Exit chaos",
+      "loading": "Finding a gem…",
+      "empty": "No more discoveries right now. Try again or explore the catalog.",
+      "error": "Could not find a video. Try again.",
+      "hint": "Switch categories, not just videos."
+    },
     "channelFilter": "Channel: {{channel}}",
     "clearChannel": "Clear channel",
     "surpriseResults": "Surprise me from these videos",
