@@ -154,7 +154,7 @@
     }
   },
   "footer": {
-    "description": "O Tube O2 enriquece vídeos do YouTube e organiza-os em playlists educacionais para acelerar a aprendizagem.",
+    "description": "Descobre humor, nostalgia, música, cinema e curiosidades. Aprende quando quiseres e diverte-te ao teu ritmo.",
     "navigation": "Navegação",
     "categories": "Categorias",
     "recent": "Recentes",
@@ -167,7 +167,7 @@
     "faq": "FAQ",
     "madeWithLove": "Feito com",
     "byOpen2Technology": "pela Open 2 Technology",
-    "monynhaStatement": "Curadoria humana. Análise profunda. Aprendizagem com direção.",
+    "monynhaStatement": "Boas pérolas. Bom caos. O teu canto da internet.",
     "columns": {
       "platform": {
         "title": "Plataforma"
@@ -1143,7 +1143,10 @@
   },
   "notFound": {
     "title": "404",
-    "description": "Oops! Página não encontrada",
+    "description": "Este link perdeu-se num canto da internet.",
+    "recovery": "A página desapareceu, mas as pérolas continuam por aqui. Explora os vídeos, escolhe uma coleção ou deixa-te surpreender.",
+    "exploreVideos": "Explorar vídeos",
+    "exploreCollections": "Explorar coleções",
     "returnHome": "Voltar para Home"
   },
   "favorites": {

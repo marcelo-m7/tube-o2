@@ -1,20 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { Footer } from './Footer';
-
-vi.mock('@/features/home/useHomeExhibition', () => ({
-  useHomeExhibition: () => ({
-    data: {
-      curation_signals: {
-        recent_submissions: 12,
-        with_summaries: 10,
-        with_tags: 9,
-        transcripts_completed: 7,
-      },
-    },
-  }),
-}));
 
 describe('Footer', () => {
   it('renders the global navigation map with the imports route', () => {
@@ -25,5 +12,8 @@ describe('Footer', () => {
     expect(screen.getByRole('heading', { name: /community/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /institutional/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /imports/i })).toHaveAttribute('href', '/submissions');
+    expect(screen.getByRole('link', {name:'GitHub'})).toHaveAttribute('href','https://github.com/marcelo-m7/tube-o2');
+    expect(screen.queryByRole('heading', {name:/live on tube o2/i})).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', {name:/linkedin|instagram/i})).not.toBeInTheDocument();
   });
 });

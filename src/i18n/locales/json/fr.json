@@ -42,7 +42,8 @@
     "community": "Communauté"
   },
   "footer": {
-    "description": "Une plateforme de curation collective de vidéos YouTube. Préserver et découvrir du contenu précieux ensemble.",
+    "monynhaStatement": "Des pépites. Du bon chaos. Ton coin d'Internet.",
+    "description": "Découvre humour, nostalgie, musique, cinéma et curiosités. Apprends quand tu veux et amuse-toi à ton rythme.",
     "navigation": "Navigation",
     "categories": "Catégories",
     "recent": "Récents",
@@ -380,7 +381,10 @@
   },
   "notFound": {
     "title": "404",
-    "description": "Oups ! Page introuvable",
+    "description": "Ce lien s'est perdu dans un coin d'Internet.",
+    "recovery": "La page a disparu, mais les pépites sont toujours là. Explore les vidéos, choisis une collection ou laisse-toi surprendre.",
+    "exploreVideos": "Explorer les vidéos",
+    "exploreCollections": "Explorer les collections",
     "returnHome": "Retour à l'accueil"
   },
   "community": {

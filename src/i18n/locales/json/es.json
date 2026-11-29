@@ -42,7 +42,8 @@
     "community": "Comunidad"
   },
   "footer": {
-    "description": "Una plataforma de curación colectiva de videos de YouTube. Preservando y descubriendo contenido valioso juntos.",
+    "monynhaStatement": "Buenas joyas. Buen caos. Tu rincón de internet.",
+    "description": "Descubre humor, nostalgia, música, cine y curiosidades. Aprende cuando quieras y diviértete a tu ritmo.",
     "navigation": "Navegación",
     "categories": "Categorías",
     "recent": "Recientes",
@@ -380,7 +381,10 @@
   },
   "notFound": {
     "title": "404",
-    "description": "¡Ups! Página no encontrada",
+    "description": "Este enlace se perdió en un rincón de internet.",
+    "recovery": "La página no está, pero las joyas siguen aquí. Explora videos, elige una colección o déjate sorprender.",
+    "exploreVideos": "Explorar videos",
+    "exploreCollections": "Explorar colecciones",
     "returnHome": "Volver a Inicio"
   },
   "community": {

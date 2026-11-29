@@ -203,3 +203,8 @@ Tube O2 is flat by default and lifts only in response to interaction or focus. D
 ### Category identity and accessible discovery
 
 Category icon tiles and metadata chips use curated, paired light/dark semantic color classes from `src/entities/category/categoryVisuals.ts`. Stored category colors remain metadata, not foreground text colors. Unknown categories use a neutral fallback. Preserve the category name and icon so color is never the only signal. Lime remains reserved for actions; use neutral, underlined links and a dark focus ring on light surfaces. Cards preserve natural creator-title casing. Motion is brief and respects reduced motion; selected reactions include an explicit checkmark.
+
+
+### Recovery and footer
+
+Unexpected routes should offer direct catalog, casual collection and voluntary Chaos discovery actions. Keep the footer culture-first, compact and truthful: no decorative fabricated progress bars, placeholder social destinations or additional catalog request for operational counters. Preserve the learning and institutional navigation.

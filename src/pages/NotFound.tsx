@@ -1,32 +1,30 @@
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
-import { useTranslation } from 'react-i18next'; // Import useTranslation
-import { Header } from '@/components/layout/Header'; // Added missing import
-import { Footer } from '@/components/layout/Footer'; // Added missing import
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Film, Layers3 } from 'lucide-react';
+import { Header } from '@/components/layout/Header';
+import { Footer } from '@/components/layout/Footer';
+import { Button } from '@/components/ui/button';
+import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 
-const NotFound = () => {
-  const { t } = useTranslation(); // Initialize useTranslation
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center bg-muted">
-        <div className="text-center">
-          <h1 className="mb-4 text-4xl font-bold">{t('notFound.title')}</h1>
-          <p className="mb-4 text-xl text-muted-foreground">{t('notFound.description')}</p>
-           <Link to="/" className="text-foreground underline hover:opacity-75 transition-opacity">
-            {t('notFound.returnHome')}
-          </Link>
+export default function NotFound() {
+  const {t} = useTranslation();
+  return <div className="min-h-screen flex flex-col">
+    <Header />
+    <main className="flex-1 container py-10 md:py-16">
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="border-2 border-border bg-card p-5 sm:p-8 space-y-4">
+          <p className="inline-flex bg-primary px-3 py-1 text-2xl font-black text-primary-foreground tabular-nums">{t('notFound.title')}</p>
+          <h1 className="text-3xl md:text-5xl normal-case leading-tight tracking-tight">{t('notFound.description')}</h1>
+          <p className="text-muted-foreground">{t('notFound.recovery')}</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild><Link to="/videos"><Film aria-hidden="true" />{t('notFound.exploreVideos')}</Link></Button>
+            <Button asChild variant="outline"><Link to="/playlists?type=collection"><Layers3 aria-hidden="true" />{t('notFound.exploreCollections')}</Link></Button>
+            <Button asChild variant="ghost"><Link to="/"><ArrowLeft aria-hidden="true" />{t('notFound.returnHome')}</Link></Button>
+          </div>
         </div>
-      </main>
-      <Footer />
-    </div>
-  );
-};
-
-export default NotFound;
+        <ChaosDiscovery />
+      </div>
+    </main>
+    <Footer />
+  </div>;
+}

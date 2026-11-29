@@ -154,7 +154,7 @@
     }
   },
   "footer": {
-    "description": "Tube O2 enriquece videos de YouTube y los organiza en playlists educativas para aprender más rápido.",
+    "description": "Descubre humor, nostalgia, música, cine y curiosidades. Aprende cuando quieras y diviértete a tu ritmo.",
     "navigation": "Navegación",
     "categories": "Categorías",
     "recent": "Recientes",
@@ -167,7 +167,7 @@
     "faq": "Preguntas Frecuentes",
     "madeWithLove": "Hecho con",
     "byOpen2Technology": "por Open 2 Technology",
-    "monynhaStatement": "Curaduría humana. Análisis profundo. Aprendizaje con dirección.",
+    "monynhaStatement": "Buenas joyas. Buen caos. Tu rincón de internet.",
     "columns": {
       "platform": {
         "title": "Plataforma"
@@ -1152,7 +1152,10 @@
   },
   "notFound": {
     "title": "404",
-    "description": "¡Ups! Página no encontrada",
+    "description": "Este enlace se perdió en un rincón de internet.",
+    "recovery": "La página no está, pero las joyas siguen aquí. Explora videos, elige una colección o déjate sorprender.",
+    "exploreVideos": "Explorar videos",
+    "exploreCollections": "Explorar colecciones",
     "returnHome": "Volver a Inicio"
   },
   "community": {
