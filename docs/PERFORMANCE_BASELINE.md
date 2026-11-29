@@ -1,0 +1,33 @@
+# Frontend performance baseline
+
+## Observed reference — PR #118 (2026-11-29)
+
+Source: https://github.com/marcelo-m7/tube-o2/actions/runs/46324075039
+
+- Vite build: 4.64 s; dist disk size reported by du: 4.0M.
+- Workbox precache: 165 entries, 3532.79 KiB.
+- Largest JavaScript files (Vite decimal kB):
+
+| Chunk | Raw kB | Gzip kB |
+| --- | ---: | ---: |
+| Supabase | 201.86 | 51.51 |
+| React core | 178.35 | 56.35 |
+| Main entry | 166.66 | 52.65 |
+| Radix UI | 158.95 | 48.10 |
+| Zod | 90.60 | 26.84 |
+| FR locale | 82.79 | 25.78 |
+
+Individual chunks are not equivalent to first-visit bytes. The older du number includes filesystem allocation and is not directly comparable to summed file bytes.
+
+## Repeatable measurement
+
+Run `bun run build && bun run build:report`. CI publishes `bundle-report.json` as the bundle-report artifact. The report measures actual built file bytes, gzip and Brotli estimates for JavaScript/CSS, the static entry dependency closure, and additional route dependencies relative to the entry (not runtime fetches). Shared dependencies are counted once per closure; dynamic imports are excluded until their own entry is inspected. Manifest output is build metadata only; do not add it to Workbox precache.
+
+The initial entry closure does not include dynamically loaded homepage resources, locales, API responses, fonts, third-party embeds, or service-worker requests unless they are static JS/CSS dependencies. Compression values are estimates, not CDN measurements. No arbitrary blocking budget is introduced until real browser measurements are available.
+
+## Next actions
+
+1. Compare cold/warm production navigation with the PWA disabled and enabled, using mobile and desktop.
+2. Measure LCP and CLS in the lab; collect INP only during actual interactions, and distinguish field percentiles from lab measurements.
+3. Inspect Workbox install traffic before changing caching strategy; preserve offline and update behavior.
+4. Compare bundle-report artifacts for regressions; optimize entry and Radix/Supabase only when measurements justify it.

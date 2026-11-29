@@ -55,14 +55,15 @@ jobs:
           fi
 
       - name: Check Bundle Size
-        run: |
-          # Get approximate bundle size from dist
-          if [ -d dist ]; then
-            total_size=$(du -sh dist | cut -f1)
-            echo "Total build size: $total_size"
-            # Optional: Fail if bundle exceeds threshold (e.g., 500KB)
-            # This is a soft check for awareness
-          fi
+        run: bun run build:report
+
+      - name: Upload bundle report
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: bundle-report
+          path: test-results/bundle-report.json
+          retention-days: 30
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
