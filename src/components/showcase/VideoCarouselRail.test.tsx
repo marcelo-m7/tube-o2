@@ -93,6 +93,24 @@ describe('VideoCarouselRail autoplay', () => {
     single.unmount();
   });
 
+  it('pauses during keyboard focus and when the document is hidden', () => {
+    const { unmount } = renderRail();
+    const rail = screen.getByRole('region', { name: 'Discoveries' });
+    fireEvent.focus(rail);
+    tick();
+    expect(api.scrollNext).not.toHaveBeenCalled();
+    fireEvent.blur(rail);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    fireEvent(document, new Event('visibilitychange'));
+    tick();
+    expect(api.scrollNext).not.toHaveBeenCalled();
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    fireEvent(document, new Event('visibilitychange'));
+    tick();
+    expect(api.scrollNext).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
   it('respects reduced motion', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
     const { unmount } = renderRail();

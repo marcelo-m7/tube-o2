@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Laugh, Sparkles, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AutoCarousel } from '@/components/showcase/AutoCarousel';
+import { CarouselItem } from '@/components/ui/carousel';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { reactionTypes, type ReactionType, type ReactionPeriod } from '@/entities/reaction/reaction.types';
@@ -12,7 +14,7 @@ import { useReactionHighlights } from '../queries/useVideoReactions';
 const icons = { funny: Laugh, iconic: Sparkles, surprising: Zap };
 
 export function CommunityHighlights() {
-  const {t} = useTranslation();
+  const {t,i18n} = useTranslation();
   const [reaction,setReaction] = useState<ReactionType>('funny');
   const [period,setPeriod] = useState<ReactionPeriod>('week');
   const highlights = useReactionHighlights(reaction, period);
@@ -29,12 +31,12 @@ export function CommunityHighlights() {
       </div>
       {highlights.isLoading ? <Skeleton className="h-32 w-full" /> : highlights.isError ? <div role="alert" className="flex flex-wrap gap-2 items-center text-sm"><span>{t('videos.communityPicks.error')}</span><Button size="sm" variant="outline" onClick={()=>void highlights.refetch()}>{t('videos.retry')}</Button></div> :
         !highlights.data?.length ? <div className="border border-border bg-card p-4 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm">{t(period === 'week' ? 'videos.communityPicks.weekEmpty' : 'videos.communityPicks.empty')}</p><Button asChild variant="outline"><Link to="/videos">{t('videos.communityPicks.explore')}</Link></Button></div> :
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {highlights.data.map(({video,total})=><Link key={video.id} to={getVideoRoute(video)} className="group border border-border bg-card hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-            <div className="aspect-video"><LazyImage src={video.thumbnail_url} fallbackSrc="/placeholder.png" alt="" /></div>
-            <div className="p-3 space-y-2"><h3 className="font-semibold line-clamp-2 group-hover:underline">{video.title}</h3><p className="text-sm text-muted-foreground truncate">{video.channel_name}</p><span className="inline-flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4" aria-hidden="true"/>{t('videoDetails.reactions.'+reaction)} · {total.toLocaleString()}</span></div>
-          </Link>)}
-        </div>}
+        <AutoCarousel key={reaction+':'+period} title={t('videos.communityPicks.title')} itemCount={highlights.data.length} intervalMs={7800}>
+          {highlights.data.map(({video,total})=><CarouselItem key={video.id} className="basis-[84%] sm:basis-1/2 lg:basis-1/3"><Link to={getVideoRoute(video)} className="group block h-full border border-border bg-card transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+            <div className="aspect-video overflow-hidden"><LazyImage src={video.thumbnail_url} fallbackSrc="/placeholder.png" alt="" className="motion-safe:transition-transform motion-safe:group-hover:scale-[1.03]" /></div>
+            <div className="p-3 space-y-2"><h3 className="font-semibold line-clamp-2 group-hover:underline">{video.title}</h3><p className="text-sm text-muted-foreground truncate">{video.channel_name}</p><span className="inline-flex items-center gap-2 text-sm font-semibold"><Icon className="h-4 w-4" aria-hidden="true"/>{t('videoDetails.reactions.'+reaction)} · {total.toLocaleString(i18n.resolvedLanguage)}</span></div>
+          </Link></CarouselItem>)}
+        </AutoCarousel>}
     </div>
   </section>;
 }
