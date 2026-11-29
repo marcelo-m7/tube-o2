@@ -49,7 +49,7 @@ export function TopicExplorer({ topics, selected, loading, error, onRetry, onTog
         : visible.length ? <div className="flex max-h-52 flex-wrap gap-2 overflow-y-auto">
           {visible.map(({ tag, video_count }) => {
             const active = selected.includes(tag);
-            return <button key={tag} type="button" aria-pressed={active} onClick={() => onToggle(tag)} className={cn('inline-flex max-w-full items-center gap-2 border px-3 py-1.5 text-left text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:border-foreground')}>
+            return <button key={tag} type="button" aria-pressed={active} aria-label={`${tag} ${video_count.toLocaleString()}`} onClick={() => onToggle(tag)} className={cn('inline-flex max-w-full items-center gap-2 border px-3 py-1.5 text-left text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:border-foreground')}>
               <span className="truncate">{tag}</span><span className="tabular-nums opacity-80">{video_count.toLocaleString()}</span>
             </button>;
           })}
