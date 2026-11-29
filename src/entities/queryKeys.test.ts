@@ -37,6 +37,11 @@ describe('query key factories', () => {
     expect(videoKeys.infiniteList()).not.toEqual(videoKeys.infiniteList({ includeEnrichment: false }));
   });
 
+  it('isolates the recent learning cache by user', () => {
+    expect(playlistKeys.recentLearning('alice')).not.toEqual(playlistKeys.recentLearning('bob'));
+    expect(playlistKeys.recentLearning('alice')).not.toEqual(playlistKeys.recentLearning());
+  });
+
   it('creates stable playlist keys', () => {
     const params = { authorId: 'author-1', filter: 'my' as const };
     expect(playlistKeys.list(params)).toEqual(playlistKeys.list({ ...params }));

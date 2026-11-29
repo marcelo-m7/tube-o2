@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import { buildRecentLearningPaths, type LearningMembership, type LearningWatch } from './recentLearning';
 import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
 import type {
   Playlist,
@@ -307,4 +308,53 @@ export async function markVideoWatched(payload: {
 
   if (error) throw error;
   return data as PlaylistProgress;
+}
+
+/** Fetch a bounded set of recently studied playlists with batched, complete counts. */
+export async function listRecentLearningPaths(userId: string, signal?: AbortSignal) {
+  let recentQuery = supabase.from('playlist_progress').select('playlist_id')
+    .eq('user_id', userId).eq('watched', true)
+    .order('watched_at', { ascending: false, nullsFirst: false }).order('id').limit(200);
+  if (signal) recentQuery = recentQuery.abortSignal(signal);
+  const recent = await recentQuery;
+  if (recent.error) throw recent.error;
+  const ids = [...new Set((recent.data ?? []).map((item) => item.playlist_id))].slice(0, 6);
+  if (!ids.length) return [];
+
+  let playlistQuery = supabase.from('v_playlist_exhibition').select('*').in('id', ids);
+  if (signal) playlistQuery = playlistQuery.abortSignal(signal);
+  const result = await playlistQuery;
+  if (result.error) throw result.error;
+  const playlists = ((result.data ?? []) as PlaylistExhibitionRow[]).map(toPlaylistEntity);
+  const visibleIds = playlists.map((playlist) => playlist.id);
+  if (!visibleIds.length) return [];
+
+  const pageSize = 500;
+  async function fetchMembership() {
+    const rows: LearningMembership[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      let query = supabase.from('playlist_videos').select('playlist_id,video_id,video:videos!playlist_videos_video_id_fkey(id)')
+        .in('playlist_id', visibleIds).order('playlist_id').order('video_id').range(offset, offset + pageSize - 1);
+      if (signal) query = query.abortSignal(signal);
+      const { data, error } = await query;
+      if (error) throw error;
+      rows.push(...(data ?? []));
+      if ((data?.length ?? 0) < pageSize) return rows;
+    }
+  }
+  async function fetchWatches() {
+    const rows: LearningWatch[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      let query = supabase.from('playlist_progress').select('playlist_id,video_id')
+        .eq('user_id', userId).eq('watched', true).in('playlist_id', visibleIds)
+        .order('playlist_id').order('video_id').range(offset, offset + pageSize - 1);
+      if (signal) query = query.abortSignal(signal);
+      const { data, error } = await query;
+      if (error) throw error;
+      rows.push(...(data ?? []));
+      if ((data?.length ?? 0) < pageSize) return rows;
+    }
+  }
+  const [members, watches] = await Promise.all([fetchMembership(), fetchWatches()]);
+  return buildRecentLearningPaths(ids, playlists, members, watches);
 }

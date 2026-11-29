@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
 import type { PlaylistProgress } from '@/entities/playlist/playlist.types';
-import { listPlaylistProgress, markVideoWatched } from '@/entities/playlist/playlist.api';
+import { listPlaylistProgress, listRecentLearningPaths, markVideoWatched } from '@/entities/playlist/playlist.api';
 
 export function usePlaylistProgress(playlistId: string | undefined) {
   const { user } = useAuth();
@@ -16,6 +16,16 @@ export function usePlaylistProgress(playlistId: string | undefined) {
       return listPlaylistProgress(playlistId, user.id);
     },
     enabled: !!playlistId && !!user?.id,
+  });
+}
+
+export function useRecentLearningPaths() {
+  const { user, loading } = useAuth();
+  return useQuery({
+    queryKey: playlistKeys.recentLearning(user?.id),
+    queryFn: ({ signal }) => user?.id ? listRecentLearningPaths(user.id, signal) : Promise.resolve([]),
+    enabled: !loading && !!user?.id,
+    staleTime: 60_000,
   });
 }
 
@@ -35,8 +45,9 @@ export function useMarkVideoWatched() {
         lastPositionSeconds,
       });
     },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: playlistKeys.progress(variables.playlistId, user?.id) });
+    onSuccess: (record, variables) => {
+      queryClient.invalidateQueries({ queryKey: playlistKeys.progress(variables.playlistId, record.user_id) });
+      queryClient.invalidateQueries({ queryKey: playlistKeys.recentLearning(record.user_id) });
       toast.success(
         variables.watched
           ? t('playlists.feedback.markWatchedSuccess')

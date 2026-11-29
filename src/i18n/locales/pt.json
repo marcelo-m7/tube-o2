@@ -1029,6 +1029,11 @@
     "createFirstPlaylist": "Criar sua primeira playlist"
   },
   "playlists": {
+    "resumeTitle": "Continuar a aprender",
+    "resumeDescription": "Playlists estudadas recentemente",
+    "resumeEmpty": "Ainda não há atividade recente. Marque um vídeo como visto numa playlist para a encontrar aqui.",
+    "resumeOpen": "Abrir playlist",
+    "resumeReview": "Rever playlist",
     "title": "Playlists",
     "description": "Caminhos de aprendizado curados e coleções de vídeos.",
     "searchPlaceholder": "Buscar playlists...",
