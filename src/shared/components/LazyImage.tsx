@@ -1,161 +1,101 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
-const DEFAULT_OBSERVER_OPTIONS: IntersectionObserverInit = { rootMargin: '120px', threshold: 0.01 };
-
-interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+interface LazyImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   fallbackClassName?: string;
   src: string;
-  /**
-   * Optional blur placeholder image (e.g., very small, low-quality version)
-   * Displayed while the high-quality image loads
-   */
   blurDataURL?: string;
-  /**
-   * Intersection Observer options (rootMargin, threshold)
-   */
+  /** Optional explicit visibility gate; native lazy loading is the default. */
   observerOptions?: IntersectionObserverInit;
-  /**
-   * Fallback image if original fails to load
-   */
   fallbackSrc?: string;
-  /**
-   * Callback when image finishes loading
-   */
   onLoadComplete?: () => void;
-  /**
-   * Callback when image fails to load
-   */
   onErrorOccurred?: (error: Error) => void;
 }
 
-export const LazyImage: React.FC<LazyImageProps> = ({
-  src,
-  alt,
-  className,
-  fallbackClassName,
-  blurDataURL,
-  observerOptions = DEFAULT_OBSERVER_OPTIONS,
-  fallbackSrc,
-  onLoadComplete,
-  onErrorOccurred,
-  decoding = 'async',
-  ...props
-}) => {
-  const safeSrc = getReliableYouTubeThumbnailUrl(src, src);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [imageSrc, setImageSrc] = useState<string | null>(null);
+export function LazyImage(props: LazyImageProps) {
+  const safeSrc = getReliableYouTubeThumbnailUrl(props.src, props.src);
+  // Reset image state when the source or its fallback changes, not on unrelated renders.
+  return <ImageContent key={JSON.stringify([safeSrc, props.fallbackSrc, props.srcSet])} {...props} src={safeSrc} />;
+}
+
+function ImageContent({
+  src, alt, className, fallbackClassName, blurDataURL, observerOptions,
+  fallbackSrc, onLoadComplete, onErrorOccurred, onLoad, onError,
+  decoding = 'async', loading = 'lazy', fetchPriority, srcSet, sizes, ...props
+}: LazyImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const [visible, setVisible] = useState(!observerOptions || loading === 'eager');
+  const [imageSrc, setImageSrc] = useState(src);
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const [usingFallback, setUsingFallback] = useState(false);
 
   useEffect(() => {
-    setIsLoaded(false);
-    setError(null);
-    setImageSrc(null);
-
-    if (typeof IntersectionObserver === 'undefined') {
-      setImageSrc(safeSrc);
+    if (visible) return;
+    if (loading === 'eager' || !observerOptions || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
       return;
     }
-
+    const target = containerRef.current;
+    if (!target) return;
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setImageSrc(safeSrc);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, observerOptions);
-
-    const currentContainer = containerRef.current;
-
-    if (currentContainer) {
-      observer.observe(currentContainer);
-    }
-
-    return () => {
-      if (currentContainer) {
-        observer.unobserve(currentContainer);
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVisible(true);
+        observer.disconnect();
       }
-      observer.disconnect();
-    };
-  }, [safeSrc, observerOptions]);
-
-  const handleLoad = () => {
-    setIsLoaded(true);
-    onLoadComplete?.();
-  };
-
-  const handleError = () => {
-    const errorMsg = `Failed to load image: ${imageSrc ?? safeSrc}`;
-    setError(errorMsg);
-    onErrorOccurred?.(new Error(errorMsg));
-
-    if (fallbackSrc && imageSrc !== fallbackSrc) {
-      setError(null);
-      setIsLoaded(false);
-      setImageSrc(fallbackSrc);
-    }
-  };
+    }, observerOptions);
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [visible, loading, observerOptions]);
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("relative overflow-hidden w-full h-full bg-muted", fallbackClassName)}
-    >
-      {/* Blur placeholder while loading */}
-      {blurDataURL && !isLoaded && (
-        <img
-          src={blurDataURL}
-          alt=""
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 w-full h-full object-cover pointer-events-none",
-            "filter blur-xl opacity-70"
-          )}
-          style={{ filter: 'blur(10px)', opacity: 0.7 }}
-        />
+    <div ref={containerRef} className={cn('relative overflow-hidden w-full h-full bg-muted', fallbackClassName)}>
+      {blurDataURL && status === 'loading' && (
+        <img src={blurDataURL} alt="" aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none filter blur-xl"
+          style={{ filter: 'blur(10px)' }} />
       )}
-
-      {/* Loading skeleton */}
-      {!isLoaded && !error && imageSrc && (
-        <Skeleton className="absolute inset-0 w-full h-full z-10" />
+      {!blurDataURL && status === 'loading' && (
+        <Skeleton aria-hidden="true" className="absolute inset-0 w-full h-full" />
       )}
-
-      {/* Main image */}
-      {imageSrc && (
+      {visible && status !== 'error' && (
         <img
-          ref={imgRef}
-          src={imageSrc}
-          alt={alt}
-          className={cn(
-            "transition-opacity duration-200 ease-out w-full h-full object-cover",
-            isLoaded ? "opacity-100" : "opacity-0",
-            className
-          )}
-          onLoad={handleLoad}
-          onError={handleError}
-          decoding={decoding}
-          loading="lazy"
           {...props}
+          key={imageSrc}
+          src={imageSrc}
+          srcSet={usingFallback ? undefined : srcSet}
+          sizes={usingFallback ? undefined : sizes}
+          alt={alt}
+          className={cn('w-full h-full object-cover', className)}
+          decoding={decoding}
+          loading={observerOptions && visible ? 'eager' : loading}
+          fetchPriority={fetchPriority}
+          onLoad={(event) => {
+            setStatus('loaded');
+            onLoad?.(event);
+            onLoadComplete?.();
+          }}
+          onError={(event) => {
+            onError?.(event);
+            onErrorOccurred?.(new Error(`Failed to load image: ${imageSrc}`));
+            if (fallbackSrc && !usingFallback && imageSrc !== fallbackSrc) {
+              setUsingFallback(true);
+              setStatus('loading');
+              setImageSrc(fallbackSrc);
+            } else {
+              setStatus('error');
+            }
+          }}
         />
       )}
-
-      {/* Error state */}
-      {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground text-sm p-4 text-center">
-          <div className="space-y-2">
-            <div>⚠️</div>
-            <div>Falha ao carregar imagem</div>
-            <div className="text-xs opacity-50">{alt}</div>
-          </div>
+      {status === 'error' && alt && (
+        <div role="img" aria-label={alt} className="absolute inset-0 flex items-center justify-center bg-muted text-muted-foreground text-sm p-4 text-center">
+          <span aria-hidden="true" className="line-clamp-2">{alt}</span>
         </div>
       )}
     </div>
   );
-};
+}
