@@ -25,7 +25,7 @@ const createSessionId = () => {
 export function useVideoViewIncrement(initialViewCount: number, animationDuration: number = 700) {
   const [viewCount, setViewCount] = useState<number>(initialViewCount);
   const [showPlus, setShowPlus] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sessionIdRef = useRef<string | null>(null);
 
   const resolveSessionId = useCallback(() => {

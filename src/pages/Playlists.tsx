@@ -198,7 +198,6 @@ const Playlists = () => {
 
     if (selectedVideoRange !== 'all') {
       const videoRangeLabelMap: Record<typeof selectedVideoRange, string> = {
-        all: t('playlists.filter.allVideoRanges'),
         empty: t('playlists.filter.emptyVideos'),
         withVideos: t('playlists.filter.withVideos'),
         '1to9': t('playlists.filter.videos1to9'),
@@ -214,7 +213,6 @@ const Playlists = () => {
 
     if (filter !== 'all') {
       const scopeLabelMap: Record<typeof filter, string> = {
-        all: t('playlists.filter.all'),
         my: t('playlists.filter.myPlaylists'),
         collaborating: t('playlists.filter.collaborating'),
       };

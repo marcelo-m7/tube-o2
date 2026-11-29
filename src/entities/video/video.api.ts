@@ -26,10 +26,6 @@ type VideoWithRelations = Video & {
   }> | null;
 };
 
-type FeaturedVideoRpcRow = Video & {
-  category?: Json | null;
-};
-
 type VideoExhibitionRow = Video & {
   category_name?: string | null;
   category_slug?: string | null;
@@ -318,7 +314,7 @@ export async function listFeaturedVideos(limit = 4, offset = 0) {
   });
 
   if (!error && data) {
-    const rpcRows = data as FeaturedVideoRpcRow[];
+    const rpcRows = data;
     const featuredIds = rpcRows.map((row) => row.id);
     const { data: enrichedRows, error: enrichedError } = await supabase
       .from('v_video_exhibition')
@@ -354,10 +350,11 @@ export async function listFeaturedVideos(limit = 4, offset = 0) {
       }
       return {
         ...row,
+        slug: row.id,
         category: parsedCategory,
         enrichment: null,
       };
-    }) as unknown as VideoWithCategory[];
+    });
   }
 
   const { data: fallbackData, error: fallbackError } = await supabase

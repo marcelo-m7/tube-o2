@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
-import type { Playlist } from '@/entities/playlist/playlist.types';
+import type { Playlist, PlaylistInsert } from '@/entities/playlist/playlist.types';
 import {
   createPlaylist,
   deletePlaylist,
@@ -54,7 +54,7 @@ export function useCreatePlaylist() {
   const { user } = useAuth();
   const { t } = useTranslation();
 
-  return useMutation<Playlist, Error, Omit<Playlist, 'id' | 'author_id' | 'created_at' | 'updated_at' | 'author' | 'video_count' | 'total_duration_seconds'>>({
+  return useMutation<Playlist, Error, Omit<PlaylistInsert, 'author_id'>>({
     mutationFn: async (playlist) => {
       if (!user) throw new Error('Must be logged in to create a playlist');
       return createPlaylist({

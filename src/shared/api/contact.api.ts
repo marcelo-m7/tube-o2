@@ -14,7 +14,7 @@ export interface ContactFormData {
 export async function submitContactForm(data: ContactFormData): Promise<void> {
   try {
     const { error } = await invokeEdgeFunction('send-contact-message', {
-      body: data,
+      body: { ...data },
       headers: { 'Content-Type': 'application/json' },
     });
 

@@ -49,11 +49,7 @@ type ImportYoutubePlaylistResponse = {
   submissions?: ImportedSubmission[];
 };
 
-type TrackableSubmission = {
-  id: string;
-  video_id: string;
-  youtube_url: string;
-};
+type TrackableSubmission = ImportedSubmission & { video_id: string };
 
 function isTrackableSubmission(submission: ImportedSubmission): submission is TrackableSubmission {
   return !!submission.id && !!submission.video_id && !!submission.youtube_url;

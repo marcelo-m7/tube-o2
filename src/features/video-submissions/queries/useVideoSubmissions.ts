@@ -53,7 +53,7 @@ export interface StartSubmissionProcessingPayload {
 
 export async function startVideoSubmissionProcessing(payload: StartSubmissionProcessingPayload) {
   const { data, error } = await invokeEdgeFunction('enrich-video', {
-    body: payload,
+    body: { ...payload },
     headers: { 'Content-Type': 'application/json' },
   });
 

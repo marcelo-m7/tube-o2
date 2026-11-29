@@ -7,7 +7,7 @@ afterEach(() => {
 
 describe('OpenAIClient', () => {
   it('generates summary and tags through OpenAI without requiring Gemini', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       choices: [
         {
           message: {
@@ -49,7 +49,7 @@ describe('OpenAIClient', () => {
       expect.objectContaining({ method: 'POST' }),
     );
 
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
     expect(body.response_format).toEqual({ type: 'json_object' });
     expect(result.summary_description).toContain('integrais de linha');
     expect(result.semantic_tags).toEqual(['integral de linha', 'calculo', 'matematica']);

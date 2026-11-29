@@ -5,7 +5,7 @@ import { pt, enUS, es, fr } from 'date-fns/locale';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Trash2, User as UserIcon } from 'lucide-react';
-import type { Comment } from '@/entities/comment/comment.types';
+import type { Comment } from '@/entities/comment/comment.api';
 import { useAuth } from '@/features/auth/useAuth';
 import { useDeleteComment } from '@/features/comments/queries/useComments';
 import { toast } from 'sonner';

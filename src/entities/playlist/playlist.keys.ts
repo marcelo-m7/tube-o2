@@ -2,7 +2,7 @@ export interface PlaylistListParams {
   authorId?: string;
   isPublic?: boolean;
   searchQuery?: string;
-  filter?: 'all' | 'my' | 'collaborating';
+  filter?: 'all' | 'my' | 'collaborating' | 'editable';
   userId?: string;
   onlyWithVideos?: boolean;
 }
