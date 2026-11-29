@@ -711,6 +711,8 @@
     }
   },
   "videos": {
+    "categoryQuickFilters": "Filtros rápidos por categoría",
+    "topicExplorerOptional": "Explorar temas (opcional)",
     "title": "Explorar Videos",
     "description": "Encuentra videos por búsqueda, categoría o idioma.",
     "searchPlaceholder": "Buscar videos, canales...",
@@ -843,6 +845,26 @@
     "noContributorsFound": "Aún no se encontraron contribuidores destacados. ¡Sé el primero en enviar un video!"
   },
   "homeExhibition": {
+    "casual": {
+      "title": "El lado bueno de internet.",
+      "description": "Memes, cultura, música y curiosidades. Aprende algo si te apetece.",
+      "explore": "Explorar videos",
+      "surprise": "Sorpréndeme",
+      "categories": "¿Qué te apetece hoy?",
+      "categoryDescription": "Elige tu categoría, sin deberes.",
+      "memes": "Memes icónicos y caos de internet",
+      "memesDescription": "Reacciones y momentos que merece la pena volver a ver.",
+      "leisure": "Un poco de todo",
+      "leisureDescription": "Cultura, música, diseño y recetas.",
+      "discover": "Explora sin rumbo",
+      "discoverDescription": "Una mezcla de descubrimientos, favoritos y novedades.",
+      "collections": "Colecciones que merecen la pena",
+      "collectionsDescription": "Guarda para más tarde o disfruta de una colección.",
+      "study": "¿Ganas de estudiar?",
+      "studyDescription": "Las listas y FACODI están aquí si quieres un camino estructurado.",
+      "submit": "¿Encontraste una joya?",
+      "submitDescription": "Comparte ese video del que no paras de hablar."
+    },
     "hero": {
       "title": "Vídeos de YouTube convertidos en caminos de aprendizaje",
       "description": "Tube O2 organiza vídeos públicos, playlists y rutas curriculares con curaduría humana y apoyo de IA para convertir el descubrimiento en estudio práctico.",

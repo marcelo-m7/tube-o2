@@ -3,6 +3,7 @@ import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatal
 import { useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase';
+import { orderDiscoveryCategories } from '@/features/home/discovery';
 import { TopicExplorer } from '@/features/videos/components/TopicExplorer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
@@ -163,6 +164,20 @@ const Videos = () => {
       />
       <div className="container py-8">
 
+        <nav aria-label={t('videos.categoryQuickFilters')} className="mb-4 flex flex-wrap gap-2">
+          <Button size="sm" variant={!selectedCategoryIds.length && !isFeatured ? 'default' : 'outline'} aria-pressed={!selectedCategoryIds.length && !isFeatured} onClick={() => setSearchParams((prev) => { const next = writeCatalogFilter(prev, 'category', []); next.delete('featured'); return next; })}>{t('videos.allCategories')}</Button>
+          {orderDiscoveryCategories(categories ?? []).map((category) => (
+            <Button key={category.id} size="sm" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
+              const current = readCatalogFilters(prev);
+              const selected = current.featured ? [] : current.categoryIds;
+              const next = writeCatalogFilter(prev, 'category', selected.includes(category.id) ? selected.filter((id) => id !== category.id) : [...selected, category.id]);
+              next.delete('featured');
+              return next;
+            })}>
+              <span className="mr-1 h-2.5 w-2.5 shrink-0 border border-border" style={{ backgroundColor: category.color }} aria-hidden="true" />{category.name}
+            </Button>
+          ))}
+        </nav>
         {/* Search and Filter Controls */}
         <div className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
           <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">
@@ -394,14 +409,14 @@ const Videos = () => {
         </div>
 
         {!isFeatured && (
-          <TopicExplorer
+          <details className="mb-4"><summary className="mb-2 cursor-pointer text-sm font-semibold text-muted-foreground">{t('videos.topicExplorerOptional')}</summary><TopicExplorer
             topics={availableSemanticTags}
             selected={selectedSemanticTags}
             loading={semanticTagsLoading}
             error={semanticTagsError}
             onRetry={() => void refetchTopics()}
             onToggle={handleSemanticTagClick}
-          />
+          /></details>
         )}
 
         {!isVideoListLoading && (!videosIsError || hasResults) && !isFeatured && (
