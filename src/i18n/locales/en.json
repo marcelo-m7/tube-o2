@@ -154,7 +154,7 @@
     }
   },
   "footer": {
-    "description": "Tube O2 enriches YouTube videos and organizes them into educational playlists for faster learning.",
+    "description": "Discover humor, nostalgia, music, cinema and curiosities. Learn when you want, watch for fun whenever you like.",
     "navigation": "Navigation",
     "categories": "Categories",
     "recent": "Recent",
@@ -167,7 +167,7 @@
     "faq": "FAQ",
     "madeWithLove": "Made with",
     "byOpen2Technology": "by Open 2 Technology",
-    "monynhaStatement": "Human curation. Deep analysis. Learning with direction.",
+    "monynhaStatement": "Good videos. Good chaos. Your corner of the internet.",
     "columns": {
       "platform": {
         "title": "Platform"
@@ -1059,7 +1059,10 @@
   },
   "notFound": {
     "title": "404",
-    "description": "Oops! Page not found",
+    "description": "This link wandered into the wrong corner of the internet.",
+    "recovery": "The page is missing, but the good stuff is still here. Try a collection, explore videos or take a surprise detour.",
+    "exploreVideos": "Explore videos",
+    "exploreCollections": "Explore collections",
     "returnHome": "Return to Home"
   },
   "community": {
