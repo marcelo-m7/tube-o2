@@ -85,6 +85,8 @@ components:
 
 ## 1. Overview
 
+**Product direction: internet culture first, study optional.** Tube O2 is a playful community video discovery platform: memes, reactions, entertainment, music, culture, curiosities and learning coexist. The homepage must foreground real categories and diverse content rather than academic pathways, curation metrics, or operational dashboards. Keep original creator titles and personality. FACODI and structured study remain accessible, opt-in destinations; never turn the general feed into a classroom. Preserve existing videos, category assignments and learning progress.
+
 **Creative North Star: "Curation Grid Reactor"**
 
 Tube O2 presents curation as an active system, not a passive catalog. The interface is strict, geometric, and high-contrast: hard edges, uppercase labels, dense visual hierarchy, and immediate interaction feedback. The product voice should read as engineered and alive, with clear directional momentum in every route.

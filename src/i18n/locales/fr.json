@@ -711,6 +711,8 @@
     }
   },
   "videos": {
+    "categoryQuickFilters": "Filtres rapides par catégorie",
+    "topicExplorerOptional": "Explorer les thèmes (facultatif)",
     "title": "Explorer les Vidéos",
     "description": "Trouvez des vidéos par recherche, catégorie ou langue.",
     "searchPlaceholder": "Rechercher des vidéos, des chaînes...",
@@ -843,6 +845,26 @@
     "noContributorsFound": "Aucun contributeur principal trouvé pour l'instant. Soyez le premier à soumettre une vidéo !"
   },
   "homeExhibition": {
+    "casual": {
+      "title": "Le bon côté d’internet.",
+      "description": "Mèmes, culture, musique et curiosités. Apprends quelque chose si tu en as envie.",
+      "explore": "Explorer les vidéos",
+      "surprise": "Surprends-moi",
+      "categories": "Quelle est ton envie du jour ?",
+      "categoryDescription": "Choisis ta catégorie, sans devoirs.",
+      "memes": "Mèmes cultes et chaos du web",
+      "memesDescription": "Réactions et moments à revoir.",
+      "leisure": "Un peu de tout",
+      "leisureDescription": "Culture, musique, design et recettes.",
+      "discover": "Au fil des découvertes",
+      "discoverDescription": "Un mélange de trouvailles, favoris et nouveautés.",
+      "collections": "Des collections à découvrir",
+      "collectionsDescription": "Garde une vidéo pour plus tard ou explore une collection.",
+      "study": "Envie d’apprendre ?",
+      "studyDescription": "Les playlists et FACODI sont là si tu veux un parcours structuré.",
+      "submit": "Une pépite trouvée ?",
+      "submitDescription": "Partage cette vidéo dont tu parles sans arrêt."
+    },
     "hero": {
       "title": "Des vidéos YouTube transformées en parcours d’apprentissage",
       "description": "Tube O2 organise des vidéos publiques, playlists et parcours curriculaires avec une curation humaine et l’appui de l’IA pour transformer la découverte en étude concrète.",

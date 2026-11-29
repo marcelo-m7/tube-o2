@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import type { HomeHeroVideo } from '@/entities/home/home.types';
+import { categoryRoute, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
+describe('culture-first discovery', () => {
+  it('keeps memes visible even when academic categories have many videos', () => {
+    const categories = [{slug:'matematica',name:'Math'}, {slug:'memes-iconicos',name:'Memes'}, {slug:'cultura',name:'Culture'}, {slug:'new-category',name:'New'}];
+    expect(orderDiscoveryCategories(categories).map(x => x.slug)).toEqual(['memes-iconicos','cultura','matematica','new-category']);
+  });
+  it('mixes real categories without duplicate videos', () => {
+    expect(mixDiscoveryVideos([video('m1','math'),video('m2','math'),video('m1','math'),video('c1','culture'),video('j1','memes')],4).map(v=>v.id)).toEqual(['m1','c1','j1','m2']);
+  });
+  it('creates real category filter links', () => {
+    expect(new URL(categoryRoute(['a','b']), 'https://example.com').searchParams.get('category')).toBe('a,b');
+  });
+});

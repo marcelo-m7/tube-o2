@@ -33,7 +33,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
   const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.png');
   const hasLanguageBadge = isDisplayableLanguage(video.language);
   const channelName = video.channel_name?.trim() || UNKNOWN_CHANNEL;
-  const canRenderSummary = variant !== 'row' && hasDisplayableSummary(video.summary);
+  const canRenderSummary = variant === 'feature' && hasDisplayableSummary(video.summary);
 
   return (
     <button
@@ -82,7 +82,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
             </span>
           )}
         </div>
-        <h3 className={cn('font-black uppercase leading-tight', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', variant === 'row' && 'line-clamp-2')}>
+        <h3 className={cn('font-bold leading-tight', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', variant === 'row' && 'line-clamp-2')}>
           {video.title}
         </h3>
         {canRenderSummary && <p className="line-clamp-2 text-sm leading-6 text-foreground/80">{video.summary}</p>}

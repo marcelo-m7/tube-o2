@@ -711,6 +711,8 @@
     }
   },
   "videos": {
+    "categoryQuickFilters": "Filtros rápidos por categoria",
+    "topicExplorerOptional": "Explorar temas (opcional)",
     "title": "Explorar Vídeos",
     "description": "Encontre vídeos por busca, categoria ou idioma.",
     "searchPlaceholder": "Buscar vídeos, canais...",
@@ -834,6 +836,26 @@
     "noContributorsFound": "Nenhum contribuidor em destaque encontrado ainda. Seja o primeiro a enviar um vídeo!"
   },
   "homeExhibition": {
+    "casual": {
+      "title": "O lado bom da internet.",
+      "description": "Memes, cultura, música, curiosidades e aquele vídeo que você manda no grupo. Aprende alguma coisa se der vontade.",
+      "explore": "Explorar vídeos",
+      "surprise": "Surpreende-me",
+      "categories": "Qual é a vibe de hoje?",
+      "categoryDescription": "Escolhe a tua categoria. Sem trabalhos de casa.",
+      "memes": "Memes icônicos e caos da internet",
+      "memesDescription": "Reações, pérolas e momentos que merecem ser revistos.",
+      "leisure": "Um pouco de tudo",
+      "leisureDescription": "Cultura, música, design e receitas para sair da rotina.",
+      "discover": "Bora cair num rabbit hole?",
+      "discoverDescription": "Uma mistura de achados, favoritos e novidades.",
+      "collections": "Coleções que valem o play",
+      "collectionsDescription": "Guarda para mais tarde ou maratona uma coleção.",
+      "study": "Deu vontade de estudar?",
+      "studyDescription": "As playlists e a FACODI estão aqui quando quiseres um caminho mais estruturado.",
+      "submit": "Achaste uma pérola?",
+      "submitDescription": "Envia aquele vídeo que não paras de partilhar."
+    },
     "error": "Não foi possível atualizar alguns dados da homepage agora.",
     "actions": {
       "viewAllVideos": "Explorar vídeos",

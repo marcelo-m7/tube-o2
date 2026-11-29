@@ -618,6 +618,8 @@
     }
   },
   "videos": {
+    "categoryQuickFilters": "Quick category filters",
+    "topicExplorerOptional": "Explore topics (optional)",
     "title": "Explore Videos",
     "description": "Find videos by search, category, or language.",
     "searchPlaceholder": "Search videos, channels...",
@@ -750,6 +752,26 @@
     "noContributorsFound": "No top contributors found yet. Be the first to submit a video!"
   },
   "homeExhibition": {
+    "casual": {
+      "title": "The good side of the internet.",
+      "description": "Memes, culture, music, curiosities and rabbit holes. Learn something if you feel like it.",
+      "explore": "Explore videos",
+      "surprise": "Surprise me",
+      "categories": "Pick your vibe",
+      "categoryDescription": "Every category, no homework required.",
+      "memes": "Internet classics & chaos",
+      "memesDescription": "Memes, reactions and iconic moments worth revisiting.",
+      "leisure": "A little bit of everything",
+      "leisureDescription": "Culture, music, design and good things to try.",
+      "discover": "Down the rabbit hole",
+      "discoverDescription": "A mix of finds, favorites and fresh videos.",
+      "collections": "Good stuff in collections",
+      "collectionsDescription": "Save something for later or binge a whole collection.",
+      "study": "In the mood to learn?",
+      "studyDescription": "Playlists and FACODI are here when you want a more structured path.",
+      "submit": "Found a gem?",
+      "submitDescription": "Share that video you can't stop talking about."
+    },
     "hero": {
       "title": "YouTube videos turned into learning paths",
       "description": "Tube O2 organizes public videos, playlists, and curriculum tracks with human curation and AI support, turning discovery into practical study.",
