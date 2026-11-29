@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { usePlaylistById, useDeletePlaylist } from '@/features/playlists/queries/usePlaylists';
 import { usePlaylistVideos } from '@/features/playlists/queries/usePlaylistVideos';
@@ -18,6 +19,7 @@ import { SortableVideoList } from '@/components/playlist/SortableVideoList';
 import { PlaylistCollaboratorsDialog } from '@/components/playlist/PlaylistCollaboratorsDialog';
 import { AddVideoDialog } from '@/components/playlist/AddVideoDialog';
 import { CollectionCommunity } from '@/features/playlists/components/CollectionCommunity';
+import { CollectionBrowser } from '@/features/playlists/components/CollectionBrowser';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
@@ -28,11 +30,12 @@ const PlaylistDetails = () => {
   const { user, loading: authLoading } = useAuth();
 
   const { data: playlist, isLoading: playlistLoading, isError: playlistError } = usePlaylistById(playlistId);
-  const { data: playlistVideos, isLoading: videosLoading, isError: videosError } = usePlaylistVideos(playlistId);
+  const { data: playlistVideos, isLoading: videosLoading, isError: videosError, refetch: refetchVideos } = usePlaylistVideos(playlistId);
   const { data: playlistProgress, isLoading: progressLoading, isError: progressError, refetch: refetchProgress } = usePlaylistProgress(playlistId);
   const { data: collaborators, isLoading: collaboratorsLoading } = usePlaylistCollaborators(playlist?.id);
 
   const deletePlaylistMutation = useDeletePlaylist();
+  const [managePlaylistId, setManagePlaylistId] = useState<string | null>(null);
 
   const isAuthor = useIsPlaylistAuthor(playlist);
   const canEdit = useCanEditPlaylist(playlist);
@@ -51,7 +54,7 @@ const PlaylistDetails = () => {
 
   const { total: totalVideos, watched: watchedVideos, next: nextVideo } = summarizePlaylistProgress(playlistVideos ?? [], playlistProgress ?? []);
 
-  if (playlistLoading || authLoading || videosLoading || (playlist && !playlist.is_public && !!user && collaboratorsLoading)) {
+  if (playlistLoading || authLoading || (playlist && !playlist.is_public && !!user && collaboratorsLoading)) {
     return (
       <MainLayout>
         <div className="container py-8">
@@ -107,6 +110,9 @@ const PlaylistDetails = () => {
     );
   }
 
+  const isCasual = !playlist.is_ordered && !playlist.course_code && !playlist.unit_code;
+  const manage = canEdit && managePlaylistId === playlist.id;
+  const backRoute = isCasual ? '/playlists?type=collection' : '/playlists';
   const playlistThumbnail = getReliableYouTubeThumbnailUrl(
     playlist.thumbnail_url || playlistVideos?.[0]?.video?.thumbnail_url,
     '/placeholder.svg',
@@ -114,10 +120,10 @@ const PlaylistDetails = () => {
 
   return (
     <MainLayout>
-      <div className="container py-8">
+      <div className="container py-5 md:py-8">
         <Button
           variant="ghost"
-          onClick={() => navigate('/playlists')}
+          onClick={() => navigate(backRoute)}
           className="text-muted-foreground hover:text-foreground mb-6"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
@@ -127,7 +133,7 @@ const PlaylistDetails = () => {
         <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
-        {totalVideos > 0 && (
+        {!isCasual && totalVideos > 0 && (
           <section className="mb-8 border-2 border-border bg-card p-4 shadow-sm" aria-label={t('playlistDetails.yourProgress')}>
             {user && progressLoading ? <Skeleton className="h-12 w-full" /> : user && progressError ? (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -151,7 +157,7 @@ const PlaylistDetails = () => {
           </section>
         )}
 
-        <div className="flex flex-wrap gap-3 mb-8">
+        {canEdit && <div className="flex flex-wrap gap-2 mb-5">
           {canEdit && (
             <>
               <Button variant="outline" size="sm" className="gap-2" onClick={() => navigate(`/playlists/${playlist.id}/edit`)}>
@@ -159,6 +165,7 @@ const PlaylistDetails = () => {
               </Button>
               
               <AddVideoDialog playlistId={playlist.id} existingVideos={playlistVideos || []} />
+              {isCasual && <Button size="sm" variant={manage ? 'default' : 'outline'} aria-pressed={manage} onClick={() => setManagePlaylistId(manage ? null : playlist.id)}>{t('playlistDetails.manageVideos')}</Button>}
 
               {isAuthor && (
                 <PlaylistCollaboratorsDialog playlistId={playlist.id} isAuthor={isAuthor} />
@@ -189,20 +196,21 @@ const PlaylistDetails = () => {
               )}
             </>
           )}
-        </div>
+        </div>}
 
-        <div className="mb-6 border-t-2 border-border pt-6">
+        <div className="mb-4 border-t-2 border-border pt-5">
           <h2 className="text-2xl font-black">{t('playlistDetails.videosInPlaylist')}</h2>
         </div>
 
-        {videosError ? (
+        {videosLoading ? <div aria-busy="true" className="grid grid-cols-2 gap-3 md:grid-cols-3">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div> : videosError ? (
           <div className="text-center py-12 text-muted-foreground">
             <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
             <p className="text-lg font-medium mb-2">{t('playlistDetails.videosLoadErrorTitle')}</p>
             <p className="mb-6">{t('playlistDetails.videosLoadErrorDescription')}</p>
+            <Button variant="outline" onClick={()=>void refetchVideos()}>{t('videos.retry')}</Button>
           </div>
         ) : playlistVideos && playlistVideos.length > 0 ? (
-          <SortableVideoList
+          isCasual && !manage ? <CollectionBrowser key={playlist.id} playlistId={playlist.id} videos={playlistVideos} /> : <SortableVideoList
             playlistId={playlist.id}
             videos={playlistVideos}
             progress={playlistProgress || []}
@@ -214,7 +222,7 @@ const PlaylistDetails = () => {
           <div className="text-center py-12 text-muted-foreground">
             <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
             <p className="text-lg font-medium mb-2">{t('playlistDetails.noVideosTitle')}</p>
-            <p className="mb-6">{t('playlistDetails.noVideosDescription')}</p>
+            <p className="mb-6">{t(isCasual ? 'playlistDetails.emptyCollection' : 'playlistDetails.noVideosDescription')}</p>
           </div>
         )}
       </div>

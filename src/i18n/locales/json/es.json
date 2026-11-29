@@ -509,6 +509,18 @@
     }
   },
   "playlistDetails": {
+    "manageVideos": "Gestionar videos",
+    "browseVideos": "Explorar videos",
+    "searchCollection": "Buscar en esta colección",
+    "collectionResults": "{{count}} videos encontrados",
+    "collectionNoMatches": "Ningún video coincide con la búsqueda.",
+    "collectionShuffle": "Sorpréndeme",
+    "emptyCollection": "Esta colección aún no tiene videos.",
+    "watchCollection": "Ver colección",
+    "sortOriginal": "Orden original",
+    "sortShort": "Más cortos primero",
+    "sortLong": "Más largos primero",
+    "sortTitle": "Título A–Z",
     "notFoundTitle": "Lista de reproducción no encontrada",
     "notFoundDescription": "La lista de reproducción que buscas puede no existir o haber sido eliminada.",
     "backToPlaylists": "Volver a Listas de Reproducción",
