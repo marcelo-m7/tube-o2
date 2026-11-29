@@ -62,30 +62,8 @@ export default defineConfig(({ mode, command }) => {
         workbox: {
           navigateFallback: '/index.html',
           globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}'],
-          runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'supabase-cache',
-                expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 3600,
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/.*\.(?:googleapis|google)\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-cache',
-                expiration: {
-                  maxEntries: 20,
-                  maxAgeSeconds: 86400,
-                },
-              },
-            },
-          ],
+          // Never persist authenticated API responses in a shared browser cache.
+          importScripts: ['purge-legacy-api-cache.js'],
         },
       }),
     ].filter((plugin): plugin is PluginOption => Boolean(plugin)),
