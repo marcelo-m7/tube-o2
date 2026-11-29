@@ -719,6 +719,17 @@
     "noVideosFound": "No videos found with the search criteria."
   },
   "videoDetails": {
+    "reactions": {
+      "title": "What's the vibe?",
+      "description": "React to the video. Pick as many as you like.",
+      "funny": "Funny",
+      "iconic": "Iconic",
+      "surprising": "Unexpected",
+      "login": "Sign in to react",
+      "loadError": "Reactions are temporarily unavailable.",
+      "saveError": "Could not save your reaction.",
+      "retry": "Try again"
+    },
     "likeVideo": "Like video",
     "unlikeVideo": "Remove like",
     "shareVideo": "Share video",
