@@ -26,9 +26,10 @@ interface SortableVideoListProps {
   progress: PlaylistProgress[];
   canEdit: boolean;
   isOrdered: boolean;
+  progressAvailable?: boolean;
 }
 
-export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrdered }: SortableVideoListProps) {
+export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrdered, progressAvailable = true }: SortableVideoListProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [items, setItems] = useState(videos);
@@ -52,10 +53,13 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
+    if (!canEdit || reorderMutation.isPending || removeMutation.isPending) return;
     if (over && active.id !== over.id) {
       const oldIndex = items.findIndex((item) => item.video_id === active.id);
       const newIndex = items.findIndex((item) => item.video_id === over.id);
 
+      if (oldIndex < 0 || newIndex < 0) return;
+      const previousItems = items;
       const newItems = arrayMove(items, oldIndex, newIndex);
       setItems(newItems);
 
@@ -63,11 +67,12 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
       reorderMutation.mutate({
         playlistId,
         orderedVideoIds: newItems.map((item) => item.video_id),
-      });
+      }, { onError: () => setItems(previousItems) });
     }
   };
 
   const handleRemove = (videoId: string) => {
+    if (!canEdit || removeMutation.isPending || reorderMutation.isPending) return;
     const previousItems = items;
     setRemovingVideoId(videoId);
     setItems(items.filter((item) => item.video_id !== videoId));
@@ -82,6 +87,7 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
   };
 
   const handleToggleWatched = (videoId: string, currentlyWatched: boolean) => {
+    if (!user || !progressAvailable || markWatchedMutation.isPending) return;
     markWatchedMutation.mutate({
       playlistId,
       videoId,
@@ -133,7 +139,8 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
               index={index}
               isOrdered={isOrdered}
               canEdit={canEdit}
-              canTrackProgress={!!user}
+              canTrackProgress={!!user && progressAvailable}
+              progressPending={markWatchedMutation.isPending}
               isWatched={getVideoProgress(item.video_id)?.watched || false}
               isRemoving={removingVideoId === item.video_id}
               onRemove={() => handleRemove(item.video_id)}

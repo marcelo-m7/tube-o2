@@ -38,6 +38,7 @@ function toPlaylistEntity(row: PlaylistExhibitionRow): Playlist {
 }
 
 export async function listPlaylists(params: ListPlaylistsParams = {}) {
+  if (params.filter && params.filter !== 'all' && !params.userId) return [] as Playlist[];
   const buildQuery = () => {
     let query = supabase
       .from('v_playlist_exhibition')
@@ -75,6 +76,7 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
 
     if (collabError) throw collabError;
     const collabPlaylistIds = (collabData || []).map((c) => c.playlist_id);
+    if (!collabPlaylistIds.length) return [] as Playlist[];
     query = query.in('id', collabPlaylistIds);
   } else if (params.filter === 'editable' && params.userId) {
     // Get collaborated playlist IDs where role is editor

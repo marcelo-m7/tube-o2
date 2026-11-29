@@ -1182,6 +1182,12 @@
     }
   },
   "playlistDetails": {
+    "nextVideo": "Siguiente video",
+    "startLearning": "Empezar a aprender",
+    "continueLearning": "Continuar aprendiendo",
+    "progressUnavailable": "Progreso temporalmente no disponible.",
+    "markWatched": "Marcar {{title}} como visto",
+    "markUnwatched": "Marcar {{title}} como no visto",
     "notFoundTitle": "Lista de reproducción no encontrada",
     "notFoundDescription": "La lista de reproducción que buscas puede no existir o haber sido eliminada.",
     "backToPlaylists": "Volver a Listas de Reproducción",

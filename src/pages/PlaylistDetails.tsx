@@ -1,13 +1,16 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { usePlaylistById, useDeletePlaylist } from '@/features/playlists/queries/usePlaylists';
 import { usePlaylistVideos } from '@/features/playlists/queries/usePlaylistVideos';
+import { usePlaylistCollaborators } from '@/features/playlists/queries/usePlaylistCollaborators';
+import { summarizePlaylistProgress, canViewPlaylist } from '@/features/playlists/learningProgress';
+import { getVideoRoute } from '@/entities/video/video.routes';
 import { usePlaylistProgress } from '@/features/playlists/queries/usePlaylistProgress';
 import { useCanEditPlaylist, useIsPlaylistAuthor } from '@/features/playlists/usePlaylistUtils';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft, ListVideo, Trash2, Edit, Loader2, Lock } from 'lucide-react';
+import { ArrowLeft, ListVideo, Trash2, Edit, Loader2, Lock, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -26,7 +29,8 @@ const PlaylistDetails = () => {
 
   const { data: playlist, isLoading: playlistLoading, isError: playlistError } = usePlaylistById(playlistId);
   const { data: playlistVideos, isLoading: videosLoading, isError: videosError } = usePlaylistVideos(playlistId);
-  const { data: playlistProgress, isLoading: progressLoading } = usePlaylistProgress(playlistId);
+  const { data: playlistProgress, isLoading: progressLoading, isError: progressError, refetch: refetchProgress } = usePlaylistProgress(playlistId);
+  const { data: collaborators, isLoading: collaboratorsLoading } = usePlaylistCollaborators(playlist?.id);
 
   const deletePlaylistMutation = useDeletePlaylist();
 
@@ -45,10 +49,9 @@ const PlaylistDetails = () => {
     navigate('/playlists');
   };
 
-  const totalVideos = playlistVideos?.length || 0;
-  const watchedVideos = playlistProgress?.filter(p => p.watched).length || 0;
+  const { total: totalVideos, watched: watchedVideos, next: nextVideo } = summarizePlaylistProgress(playlistVideos ?? [], playlistProgress ?? []);
 
-  if (playlistLoading || authLoading || videosLoading || progressLoading) {
+  if (playlistLoading || authLoading || videosLoading || (playlist && !playlist.is_public && !!user && collaboratorsLoading)) {
     return (
       <MainLayout>
         <div className="container py-8">
@@ -86,7 +89,7 @@ const PlaylistDetails = () => {
     );
   }
 
-  const canView = playlist.is_public || isAuthor || (playlistProgress && playlistProgress.length > 0);
+  const canView = canViewPlaylist(playlist, user?.id, collaborators ?? [], canEdit);
 
   if (!canView) {
     return (
@@ -123,12 +126,28 @@ const PlaylistDetails = () => {
 
         <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
 
-        {user && totalVideos > 0 && (
-          <PlaylistProgressBar
-            watched={watchedVideos}
-            total={totalVideos}
-            className="mb-8 border-2 border-border bg-card p-4 shadow-sm"
-          />
+        {totalVideos > 0 && (
+          <section className="mb-8 border-2 border-border bg-card p-4 shadow-sm" aria-label={t('playlistDetails.yourProgress')}>
+            {user && progressLoading ? <Skeleton className="h-12 w-full" /> : user && progressError ? (
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span>{t('playlistDetails.progressUnavailable')}</span>
+                <Button variant="outline" size="sm" onClick={() => void refetchProgress()}>{t('videos.retry')}</Button>
+              </div>
+            ) : (
+              <>
+                {user && <PlaylistProgressBar watched={watchedVideos} total={totalVideos} />}
+                {nextVideo?.video && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase text-muted-foreground">{t('playlistDetails.nextVideo')}</p>
+                      <p className="line-clamp-2 font-semibold">{nextVideo.video.title}</p>
+                    </div>
+                    <Button asChild><Link to={getVideoRoute(nextVideo.video)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning')}</Link></Button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
         )}
 
         <div className="flex flex-wrap gap-3 mb-8">
@@ -186,6 +205,7 @@ const PlaylistDetails = () => {
             playlistId={playlist.id}
             videos={playlistVideos}
             progress={playlistProgress || []}
+            progressAvailable={!progressLoading && !progressError}
             canEdit={canEdit}
             isOrdered={playlist.is_ordered}
           />
