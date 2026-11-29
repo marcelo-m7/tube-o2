@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
 import { VideoCarouselRail } from './VideoCarouselRail';
+import { AutoCarousel } from './AutoCarousel';
 
 const api = vi.hoisted(() => ({
   scrollSnapList: vi.fn(() => [0, 1]),
@@ -76,6 +77,20 @@ describe('VideoCarouselRail autoplay', () => {
     tick();
     expect(api.scrollNext).toHaveBeenCalledTimes(1);
     unmount();
+  });
+
+  it('uses the collection-specific cadence and does not move a single item', () => {
+    const { unmount } = render(<AutoCarousel title="Collections" itemCount={2} intervalMs={6500}><span>One</span><span>Two</span></AutoCarousel>);
+    tick();
+    expect(api.scrollNext).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(api.scrollNext).toHaveBeenCalledTimes(1);
+    unmount();
+    api.scrollNext.mockClear();
+    const single = render(<AutoCarousel title="Collection" itemCount={1}><span>One</span></AutoCarousel>);
+    tick();
+    expect(api.scrollNext).not.toHaveBeenCalled();
+    single.unmount();
   });
 
   it('respects reduced motion', () => {
