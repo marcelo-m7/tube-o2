@@ -935,6 +935,12 @@
     "noContributorsFound": "Nenhum contribuidor em destaque encontrado ainda. Seja o primeiro a enviar um vídeo!"
   },
   "homeExhibition": {
+    "carousel": {
+      "pause": "Pausar movimento automático",
+      "resume": "Retomar movimento automático",
+      "previous": "Vídeo anterior",
+      "next": "Próximo vídeo"
+    },
     "casual": {
       "creators": "Conhece os criadores",
       "creatorsDescription": "Explora mais vídeos dos canais desta seleção.",
