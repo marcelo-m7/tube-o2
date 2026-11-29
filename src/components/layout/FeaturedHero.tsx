@@ -55,6 +55,8 @@ export const FeaturedHero = ({ video }: FeaturedHeroProps) => {
           src={getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg')}
           alt={video.title}
           fallbackSrc="/placeholder.svg"
+          loading="eager"
+          fetchPriority="high"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="bottom-4 right-4" />

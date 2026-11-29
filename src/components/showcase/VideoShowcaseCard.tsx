@@ -53,7 +53,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
           variant === 'row' && 'aspect-video h-full',
         )}
       >
-        <LazyImage src={image} fallbackSrc="/placeholder.png" alt={video.title} className="object-cover" />
+        <LazyImage src={image} fallbackSrc="/placeholder.png" alt={video.title} className="object-cover" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="font-black" />
         {hasLanguageBadge && (
           <span className="absolute left-2 top-2 border border-black bg-[#efff00] px-2 py-1 text-[0.62rem] font-black uppercase text-black">

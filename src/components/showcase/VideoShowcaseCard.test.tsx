@@ -30,6 +30,18 @@ describe('VideoShowcaseCard', () => {
     expect(screen.getByText('2:05')).toBeInTheDocument();
   });
 
+  it('prioritizes only the feature image', () => {
+    renderWithProviders(<VideoShowcaseCard video={video} variant="feature" />);
+    expect(screen.getByRole('img', { name: video.title })).toHaveAttribute('fetchpriority', 'high');
+    expect(screen.getByRole('img', { name: video.title })).toHaveAttribute('loading', 'eager');
+  });
+
+  it('keeps ordinary tiles lazy', () => {
+    renderWithProviders(<VideoShowcaseCard video={video} variant="tile" />);
+    expect(screen.getByRole('img', { name: video.title })).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('img', { name: video.title })).toHaveAttribute('fetchpriority', 'auto');
+  });
+
   it('does not render a fake zero duration', () => {
     renderWithProviders(<VideoShowcaseCard video={{ ...video, duration_seconds: null }} />);
 
