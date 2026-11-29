@@ -21,18 +21,16 @@ import { videoSubmissionKeys } from '@/entities/video_submission/video_submissio
 import {
   getVideoSubmissionMetadata,
   type VideoSubmission,
-  type VideoSubmissionStatus,
 } from '@/entities/video_submission/video_submission.types';
 import { useAuth } from '@/features/auth/useAuth';
 import {
-  isPlaylistImportSubmission,
   SubmissionMetricCard,
   SubmissionRowCard,
   SubmissionsFilterBar,
-  terminalStatuses,
   type SubmissionStatusFilter,
   type SubmissionTypeFilter,
 } from '@/features/video-submissions/components/SubmissionsCenterParts';
+import { isPlaylistImportSubmission, isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
 import {
   startVideoSubmissionProcessing,
   useRecentVideoSubmissions,
@@ -236,13 +234,13 @@ export default function Submissions() {
   const importGroups = useMemo(() => buildImportGroups(filteredSubmissions), [filteredSubmissions]);
 
   const totalCount = filteredSubmissions.length;
-  const terminalCount = filteredSubmissions.filter((submission) => terminalStatuses.has(submission.status as VideoSubmissionStatus)).length;
+  const terminalCount = filteredSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
   const readyCount = filteredSubmissions.filter((submission) => submission.status === 'success' || submission.status === 'duplicate').length;
   const failedCount = filteredSubmissions.filter((submission) => submission.status === 'failed' || submission.status === 'recoverable_error').length;
   const processingCount = filteredSubmissions.filter((submission) => submission.status === 'pending' || submission.status === 'processing').length;
   const progressValue = totalCount > 0 ? Math.round((terminalCount / totalCount) * 100) : 0;
 
-  const focusedTerminalCount = focusedSubmissions.filter((submission) => terminalStatuses.has(submission.status as VideoSubmissionStatus)).length;
+  const focusedTerminalCount = focusedSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
   const focusedProgressValue = focusedSubmissions.length > 0
     ? Math.round((focusedTerminalCount / focusedSubmissions.length) * 100)
     : 0;
@@ -336,10 +334,10 @@ export default function Submissions() {
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <SubmissionMetricCard label={t('playlists.import.progress.metrics.found')} value={totalCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.created')} value={readyCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.existing')} value={importGroups.length} />
+              <SubmissionMetricCard label={t('playlists.import.progress.metrics.ready')} value={readyCount} />
+              <SubmissionMetricCard label={t('playlists.import.progress.filters.types.playlist')} value={importGroups.length} />
               <SubmissionMetricCard label={t('playlists.import.progress.metrics.processing')} value={processingCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.ready')} value={failedCount} tone={failedCount > 0 ? 'warning' : 'default'} />
+              <SubmissionMetricCard label={t('playlists.import.progress.filters.status.failed')} value={failedCount} tone={failedCount > 0 ? 'warning' : 'default'} />
             </div>
           </CardContent>
         </Card>
@@ -350,6 +348,14 @@ export default function Submissions() {
           onTypeFilterChange={(value) => updateFilter('type', value)}
           onStatusFilterChange={(value) => updateFilter('status', value)}
         />
+
+        {(recentError || focusedError) && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>{t('playlists.import.progress.loadErrorTitle')}</AlertTitle>
+            <AlertDescription>{t('playlists.import.progress.loadErrorDescription')}</AlertDescription>
+          </Alert>
+        )}
 
         {focusedIds.length > 0 && (
           <Card>
@@ -366,15 +372,7 @@ export default function Submissions() {
               <Progress value={focusedProgressValue} className="h-2" />
             </CardHeader>
             <CardContent className="space-y-3">
-              {(focusedError || recentError) && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>{t('playlists.import.progress.loadErrorTitle')}</AlertTitle>
-                  <AlertDescription>{t('playlists.import.progress.loadErrorDescription')}</AlertDescription>
-                </Alert>
-              )}
-
-              {focusedSubmissions.length === 0 && (
+              {!focusedError && focusedSubmissions.length === 0 && (
                 <Alert>
                   <AlertCircle className="h-4 w-4" />
                   <AlertTitle>{t('playlists.import.progress.emptyTitle')}</AlertTitle>
@@ -405,7 +403,7 @@ export default function Submissions() {
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">{t('playlists.import.title')}</h3>
                 {importGroups.map((group) => {
-                  const groupDoneCount = group.submissions.filter((submission) => terminalStatuses.has(submission.status as VideoSubmissionStatus)).length;
+                  const groupDoneCount = group.submissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
                   const groupProgress = group.submissions.length > 0
                     ? Math.round((groupDoneCount / group.submissions.length) * 100)
                     : 0;
@@ -447,7 +445,7 @@ export default function Submissions() {
               </div>
             )}
 
-            {filteredSubmissions.length === 0 && (
+            {!recentError && !focusedError && filteredSubmissions.length === 0 && (
               <Alert>
                 <AlertCircle className="h-4 w-4" />
                 <AlertTitle>{t('playlists.import.progress.filters.emptyFilteredTitle')}</AlertTitle>

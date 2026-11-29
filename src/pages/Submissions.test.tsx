@@ -107,12 +107,35 @@ describe('Submissions page', () => {
     expect(screen.getByRole('button', { name: /single submissions/i })).toBeInTheDocument();
   });
 
+  it('labels ready and failed counts accurately', () => {
+    renderWithProviders(<Submissions />, { route: '/submissions' });
+
+    expect(screen.getByText('Ready', { selector: 'p' }).parentElement).toHaveTextContent(/Ready1/);
+    expect(screen.getByText('Needs attention', { selector: 'p' }).parentElement).toHaveTextContent(/Needs attention1/);
+  });
+
+  it('shows a recent submissions error even without focused ids', () => {
+    useRecentVideoSubmissionsMock.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    });
+
+    renderWithProviders(<Submissions />, { route: '/submissions' });
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText(/no submissions match your filters/i)).not.toBeInTheDocument();
+  });
+
   it('filters by type and status', async () => {
     const user = userEvent.setup();
 
     renderWithProviders(<Submissions />, { route: '/submissions' });
 
     await user.click(screen.getByRole('button', { name: /playlist imports/i }));
+    expect(screen.getByRole('button', { name: /playlist imports/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /all types/i })).toHaveAttribute('aria-pressed', 'false');
 
     await waitFor(() => {
       expect(screen.getAllByText(/playlist-video/i).length).toBeGreaterThan(0);
