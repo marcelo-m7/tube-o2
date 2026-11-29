@@ -85,11 +85,11 @@ export default function Index() {
       <div className="container space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0"><h2 id="home-collections-title" className="text-2xl font-black md:text-3xl">{t('homeExhibition.casual.collections')}</h2><p className="mt-1 text-sm text-muted-foreground">{t('homeExhibition.casual.collectionsDescription')}</p></div>
-          <Button asChild variant="outline"><Link to="/playlists?type=collection">{t('playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
+          <Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>
         </div>
-        <div className="flex flex-wrap gap-2" aria-label={t('playlists.themes.title')}>{collectionThemes.map(theme=><Button key={theme} asChild size="sm" variant="outline"><Link to={collectionThemeRoute(theme)}>{t('playlists.themes.'+theme)}</Link></Button>)}</div>
+        <div className="flex flex-wrap gap-2" aria-label={t('homeExhibition.playlists.themes.title')}>{collectionThemes.map(theme=><Button key={theme} asChild size="sm" variant="outline"><Link to={collectionThemeRoute(theme)}>{t('homeExhibition.playlists.themes.'+theme)}</Link></Button>)}</div>
         {collectionsLoading ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({length:4},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div> :
-          collectionsError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm"><span>{t('playlists.loadingErrorDescription')}</span><Button variant="outline" size="sm" onClick={()=>void refetchCollections()}>{t('playlists.retryCollections')}</Button></div> :
+          collectionsError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm"><span>{t('playlists.loadingErrorDescription')}</span><Button variant="outline" size="sm" onClick={()=>void refetchCollections()}>{t('homeExhibition.playlists.retryCollections')}</Button></div> :
           collections.length ? <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{collections.map(playlist=><PlaylistCard key={playlist.id} playlist={playlist} compact />)}</div> :
           <p className="text-sm text-muted-foreground">{t('playlists.noPlaylistsTitle')}</p>}
       </div>

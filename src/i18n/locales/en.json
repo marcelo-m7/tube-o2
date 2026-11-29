@@ -96,6 +96,7 @@
     "authentication":{"title":"Sign in to access the Atlas","description":"The curriculum Atlas is available to signed-in FACODI users."}
   },
   "common": {
+    "clear": "Clear",
     "back": "Back",
     "language": {
       "pt": "Portuguese",
@@ -685,9 +686,9 @@
       "secretMessage": "You found the secret. The internet is weird, and that's the point.",
       "title": "um babado forte ai...",
       "description": "No algorithm homework. Jump into a random corner of the catalog.",
-      "enter": "Enter chaos",
+      "enter": "Show me a gem",
       "next": "Another rabbit hole",
-      "exit": "Exit chaos",
+      "exit": "Back to the catalog",
       "loading": "Finding a gem…",
       "empty": "No more discoveries right now. Try again or explore the catalog.",
       "error": "Could not find a video. Try again.",
@@ -1308,6 +1309,20 @@
     }
   },
   "editorialPortal": {
+    "metadataRecovery": {
+      "title": "Recover YouTube metadata",
+      "description": "Recover original titles and channels for videos with provisional information. Manual edits are preserved. Up to five videos per batch.",
+      "simulate": "Preview batch",
+      "apply": "Apply recovery",
+      "previewRequired": "Preview the batch first to verify the metadata.",
+      "unexpectedResponse": "Unexpected response from the recovery service.",
+      "error": "Could not recover metadata.",
+      "checked_one": "{{count}} video checked.",
+      "checked_other": "{{count}} videos checked.",
+      "preview": "Preview: no changes applied.",
+      "complete": "Operation completed.",
+      "empty": "No eligible videos were found in this batch."
+    },
     "title": "FACODI Editorial Portal",
     "description": "Manage FACODI playlists with global editor access.",
     "searchPlaceholder": "Search FACODI playlists...",

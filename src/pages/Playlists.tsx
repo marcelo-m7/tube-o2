@@ -173,7 +173,7 @@ const Playlists = () => {
       });
     }
 
-    if (theme) chips.push({key:'theme', label:t('playlists.themes.'+theme), onRemove:()=>setTheme('')});
+    if (theme) chips.push({key:'theme', label:t('homeExhibition.playlists.themes.'+theme), onRemove:()=>setTheme('')});
 
     if (selectedVideoRange !== 'all') {
       const videoRangeLabelMap: Record<typeof selectedVideoRange, string> = {
@@ -215,12 +215,12 @@ const Playlists = () => {
       <PageHero
         compact
         eyebrow={t('header.playlists')}
-        title={t(selectedPlaylistType === 'collection' ? 'playlists.browseCollections' : 'playlists.title')}
+        title={t(selectedPlaylistType === 'collection' ? 'homeExhibition.playlists.browseCollections' : 'playlists.title')}
         description={t(selectedPlaylistType === 'collection' ? 'playlists.collectionIntro' : 'playlists.description')}
       />
       <main className="flex-1 container py-8">
         <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('all')}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('collection')}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
-        {selectedPlaylistType !== 'learningPath' && <section aria-label={t('playlists.themes.title')} className="mb-5 space-y-2"><h2 className="text-sm font-semibold">{t('playlists.themes.title')}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'collection' && !theme ? 'default' : 'outline'} aria-pressed={selectedPlaylistType === 'collection' && !theme} onClick={()=>setTheme('')}>{t('playlists.themes.all')}</Button>{collectionThemes.map(value=><Button key={value} size="sm" variant={theme===value?'default':'outline'} aria-pressed={theme===value} onClick={()=>setTheme(theme===value?'':value)}>{t('playlists.themes.'+value)}</Button>)}</div></section>}
+        {selectedPlaylistType !== 'learningPath' && <section aria-label={t('homeExhibition.playlists.themes.title')} className="mb-5 space-y-2"><h2 className="text-sm font-semibold">{t('homeExhibition.playlists.themes.title')}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'collection' && !theme ? 'default' : 'outline'} aria-pressed={selectedPlaylistType === 'collection' && !theme} onClick={()=>setTheme('')}>{t('homeExhibition.playlists.themes.all')}</Button>{collectionThemes.map(value=><Button key={value} size="sm" variant={theme===value?'default':'outline'} aria-pressed={theme===value} onClick={()=>setTheme(theme===value?'':value)}>{t('homeExhibition.playlists.themes.'+value)}</Button>)}</div></section>}
         {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}
         <div className="mb-8 border-2 border-border bg-card p-4">
           <div className="w-full space-y-2">
@@ -407,11 +407,11 @@ const Playlists = () => {
           </div>
         )}
 
-        <div aria-busy={isLoading} aria-live="polite" className="mb-3 text-sm text-muted-foreground">{!isLoading && !isError && t('playlists.resultCount', {count: filteredPlaylists.length})}</div>
+        <div aria-busy={isLoading} aria-live="polite" className="mb-3 text-sm text-muted-foreground">{!isLoading && !isError && t('homeExhibition.playlists.resultCount', {count: filteredPlaylists.length})}</div>
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div>
         ) : isError ? (
-          <div role="alert" className="border border-border p-6 text-center space-y-3"><p className="font-semibold">{t('playlists.loadingErrorTitle')}</p><p className="text-sm text-muted-foreground">{t('playlists.loadingErrorDescription')}</p><Button onClick={()=>void refetch()}>{t('playlists.retryCollections')}</Button></div>
+          <div role="alert" className="border border-border p-6 text-center space-y-3"><p className="font-semibold">{t('playlists.loadingErrorTitle')}</p><p className="text-sm text-muted-foreground">{t('playlists.loadingErrorDescription')}</p><Button onClick={()=>void refetch()}>{t('homeExhibition.playlists.retryCollections')}</Button></div>
         ) : filteredPlaylists.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPlaylists.map((playlist, index) => (

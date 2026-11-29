@@ -96,6 +96,7 @@
     "authentication":{"title":"Inicia sesión para acceder al Atlas","description":"El Atlas curricular está disponible para usuarios autenticados de FACODI."}
   },
   "common": {
+    "clear": "Borrar",
     "back": "Volver",
     "language": {
       "pt": "Portugués",
@@ -778,9 +779,9 @@
       "secretMessage": "Encontraste el secreto. Internet es raro, y esa es la gracia.",
       "title": "um babado forte ai...",
       "description": "Sin deberes del algoritmo. Salta a un rincón aleatorio del catálogo.",
-      "enter": "Entrar en el caos",
+      "enter": "A ver qué joya aparece",
       "next": "Otra joya",
-      "exit": "Salir del caos",
+      "exit": "Volver al catálogo",
       "loading": "Buscando una joya…",
       "empty": "No hay más descubrimientos ahora. Vuelve a intentarlo o explora el catálogo.",
       "error": "No se pudo encontrar un video. Inténtalo de nuevo.",
@@ -1308,6 +1309,20 @@
     }
   },
   "editorialPortal": {
+    "metadataRecovery": {
+      "title": "Recuperar metadatos de YouTube",
+      "description": "Recupera los títulos y canales originales de vídeos con información provisional. Conserva los cambios manuales. Hasta cinco vídeos por lote.",
+      "simulate": "Simular lote",
+      "apply": "Aplicar recuperación",
+      "previewRequired": "Simula primero el lote para comprobar los metadatos.",
+      "unexpectedResponse": "Respuesta inesperada del servicio de recuperación.",
+      "error": "No se pudieron recuperar los metadatos.",
+      "checked_one": "{{count}} vídeo comprobado.",
+      "checked_other": "{{count}} vídeos comprobados.",
+      "preview": "Vista previa: no se han aplicado cambios.",
+      "complete": "Operación completada.",
+      "empty": "No se encontraron vídeos aptos en este lote."
+    },
     "title": "Portal Editorial FACODI",
     "description": "Gestiona playlists de FACODI con acceso global de editor.",
     "searchPlaceholder": "Buscar playlists FACODI...",
