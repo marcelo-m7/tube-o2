@@ -127,7 +127,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
           <Link
             to={getVideoRoute(video)}
             onClick={handleClick}
-            className="after:absolute after:inset-0 after:z-30 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring group-hover:text-primary"
+            className="after:absolute after:inset-0 after:z-30 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring group-hover:underline underline-offset-4"
             title={optimizedTitle && optimizedTitle !== displayTitle ? optimizedTitle : undefined}
           >
             {displayTitle}
