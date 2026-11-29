@@ -10,10 +10,25 @@ export function favoriteCategoryIds(favorites: Favorite[], limit = 3) {
   return [...counts].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,limit).map(([id])=>id);
 }
 
+const normalizeChannel = (channel?: string | null) => channel?.trim().toLowerCase() ?? '';
+const isNamedCreator = (name: string) => !!name && !/^(youtube|unknown channel|canal desconhecido|unknown|canal não confirmado)$/i.test(name);
+export function favoriteCreatorNames(favorites: Favorite[], limit = 2) {
+  const counts = new Map<string,{name:string;count:number}>();
+  for(const favorite of favorites) {
+    const name = favorite.video?.channel_name?.trim() ?? '';
+    if(!isNamedCreator(name)) continue;
+    const key = normalizeChannel(name);
+    const current = counts.get(key);
+    counts.set(key,{name:current?.name ?? name,count:(current?.count ?? 0)+1});
+  }
+  return [...counts.values()].sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name)).slice(0,limit).map(x=>x.name);
+}
+
 export function personalPicks(favorites: Favorite[], candidates: VideoWithCategory[][], limit = 6) {
   const excluded = new Set(favorites.map(favorite=>favorite.video_id));
-  const channels = new Set(favorites.flatMap(favorite=>favorite.video?.channel_name ? [favorite.video.channel_name.trim().toLowerCase()] : []));
-  const pools = candidates.map(pool => [...pool].sort((a,b)=>Number(channels.has(b.channel_name.trim().toLowerCase()))-Number(channels.has(a.channel_name.trim().toLowerCase()))));
+  const channels = new Set(favoriteCreatorNames(favorites,Number.MAX_SAFE_INTEGER).map(normalizeChannel));
+  const pools = candidates.map(pool => [...pool].sort((a,b)=>Number(channels.has(normalizeChannel(b.channel_name)))-Number(channels.has(normalizeChannel(a.channel_name)))));
+  const seenYouTube = new Set(favorites.map(favorite=>favorite.video?.youtube_id).filter(Boolean));
   const picks: VideoWithCategory[] = [];
   while (picks.length < limit) {
     let found = false;
@@ -22,7 +37,9 @@ export function personalPicks(favorites: Favorite[], candidates: VideoWithCatego
       if (!candidate) continue;
       found = true;
       if (excluded.has(candidate.id) || !candidate.title?.trim() || candidate.title.trim() === candidate.youtube_id) continue;
+      if (candidate.youtube_id && seenYouTube.has(candidate.youtube_id)) continue;
       excluded.add(candidate.id);
+      if(candidate.youtube_id) seenYouTube.add(candidate.youtube_id);
       picks.push(candidate);
       if (picks.length === limit) break;
     }
