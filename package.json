@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "build:report": "bun scripts/bundle-report.mjs",
     "build:analyze": "vite build && open dist/stats.html || start dist/stats.html",
     "edge:functions:list": "supabase functions list --project-ref wvkjainfwsyiyfcmbtid",
     "edge:deploy:enrich-video": "supabase functions deploy enrich-video --project-ref wvkjainfwsyiyfcmbtid --use-api --yes",
