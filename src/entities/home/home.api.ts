@@ -164,6 +164,15 @@ function mapHomeRow(row: HomeExhibitionRow): HomeExhibition {
   };
 }
 
+/** Homepage needs only category counts and curated hero cards, not operational metrics. */
+export async function getHomeDiscovery(signal?: AbortSignal) {
+  let query = supabase.from('v_home_exhibition').select('categories,hero_videos');
+  if (signal) query = query.abortSignal(signal);
+  const {data,error} = await query.maybeSingle();
+  if (error) throw error;
+  return {categories:arrayValue(data?.categories,mapCategory),hero_videos:arrayValue(data?.hero_videos,mapHeroVideo)};
+}
+
 export async function getHomeExhibition() {
   const { data, error } = await supabase.from('v_home_exhibition').select('*').maybeSingle();
 

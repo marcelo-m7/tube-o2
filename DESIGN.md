@@ -213,3 +213,8 @@ Unexpected routes should offer direct catalog, casual collection and voluntary C
 ### Keyboard and narrow-screen navigation
 
 Public discovery routes expose a focus-visible skip link before the header and a programmatically focusable main landmark. Keep mobile navigation scrollable inside the sheet, wrap translated CTA labels on narrow screens and avoid low-contrast text in active controls. Responsive browser coverage follows the current Collections-first menu and includes a 320px viewport.
+
+
+### Homepage loading budget
+
+Use a lightweight projection of the public exhibition (categories and hero videos). Reuse its featured cards instead of calling the featured RPC and enrichment lookup again; keep a bounded recent sample and per-category discovery. Defer community and opt-in personalization sections until approaching the viewport, with a no-observer fallback. Preserve full exhibition access for editorial/learning consumers and do not claim measured latency improvements without browser evidence.

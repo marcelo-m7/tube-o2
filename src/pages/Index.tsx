@@ -1,5 +1,6 @@
 import { ArrowRight, Send, Shuffle, BookOpen } from 'lucide-react';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
+import { DeferredSection } from '@/components/layout/DeferredSection';
 import { useTranslation } from 'react-i18next';
 import { collectionThemes, collectionThemeRoute } from '@/features/playlists/collectionFilters';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,17 +10,18 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoShowcaseCard } from '@/components/showcase';
-import { useHomeExhibition } from '@/features/home/useHomeExhibition';
+import { useHomeDiscovery } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
-import { useCategoryVideoSamples, useFeaturedVideos, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
+import { useCategoryVideoSamples, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
 import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo, discoverCreators } from '@/features/home/discovery';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
-import { PersonalDiscovery } from '@/features/home/components/PersonalDiscovery';
-import { CommunityHighlights } from '@/features/reactions/components/CommunityHighlights';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
+
+const PersonalDiscovery = lazy(() => import('@/features/home/components/PersonalDiscovery').then(module => ({default:module.PersonalDiscovery})));
+const CommunityHighlights = lazy(() => import('@/features/reactions/components/CommunityHighlights').then(module => ({default:module.CommunityHighlights})));
 
 function toShowcase(video: VideoWithCategory): HomeHeroVideo {
   const original = video.title?.trim();
@@ -37,7 +39,7 @@ function toShowcase(video: VideoWithCategory): HomeHeroVideo {
 export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: home, isLoading: homeLoading } = useHomeExhibition();
+  const { data: home, isLoading: homeLoading } = useHomeDiscovery();
   const { data: categories, isLoading: categoryLoading } = useCategories();
   const allCategories = useMemo(() => {
     const byId = new Map((home?.categories ?? []).map((category) => [category.id, category]));
@@ -50,11 +52,10 @@ export default function Index() {
   const leisureIds = allCategories.filter((category) => leisureCategorySlugs.includes(category.slug)).map((category) => category.id);
   const memes = useVideos({ categoryIds: memeIds, limit: 12, enabled: memeIds.length > 0 });
   const leisure = useCategoryVideoSamples(leisureIds, 6);
-  const featured = useFeaturedVideos(24, 0);
-  const recent = useRecentVideos(24);
+  const recent = useRecentVideos(16);
   const memeVideos = (memes.data ?? []).map(toShowcase);
   const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).map(toShowcase)));
-  const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(featured.data ?? []).map(toShowcase), ...(recent.data ?? []).map(toShowcase), ...(home?.hero_videos ?? [])], 16);
+  const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(home?.hero_videos ?? []), ...(recent.data ?? []).map(toShowcase)], 16);
   const hero = discoveries[0];
   const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, limit: 8 });
   const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
@@ -69,7 +70,7 @@ export default function Index() {
         <Button size="lg" onClick={() => navigate('/videos')}>{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" /></Button>
         <Button size="lg" variant="outline" disabled={!discoveries.length} onClick={surprise}><Shuffle className="h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>
       </div>}
-      aside={hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : homeLoading || featured.isLoading || recent.isLoading ? <Skeleton className="aspect-video w-full" /> : undefined}
+      aside={hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : homeLoading || recent.isLoading ? <Skeleton className="aspect-video w-full" /> : undefined}
     />
     <div className="container py-4"><ChaosDiscovery /></div>
     <section className="border-b-2 border-border py-6">
@@ -96,9 +97,8 @@ export default function Index() {
     </section>
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} variant="dark" />}
     {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} />}
-    <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || featured.isLoading || homeLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} />
-    <PersonalDiscovery />
-    <CommunityHighlights />
+    <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} />
+    <DeferredSection><Suspense fallback={<Skeleton className="container h-32" />}><PersonalDiscovery /><CommunityHighlights /></Suspense></DeferredSection>
     {creators.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group border border-border bg-card p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block font-bold break-words group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
     <section className="py-8"><div className="container grid gap-4 md:grid-cols-2">
       <div className="border-2 border-border p-4 space-y-3"><BookOpen className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.study')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.studyDescription')}</p><Button variant="outline" asChild><Link to="/playlists">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button> <Button variant="ghost" asChild><Link to="/facodi">FACODI</Link></Button></div>
