@@ -200,6 +200,7 @@ export default function Submissions() {
     }).finally(() => {
       if (!cancelled) {
         queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.list(focusedIds) });
+        queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.recentLists() });
       }
     });
 

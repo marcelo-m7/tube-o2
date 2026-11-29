@@ -14,6 +14,12 @@ describe('query key factories', () => {
     expect(videoKeys.detail('video-1')).toEqual(['videos', 'detail', 'video-1']);
   });
 
+  it('separates enriched video results from unenriched results', () => {
+    expect(videoKeys.list()).toEqual(videoKeys.list({ includeEnrichment: true }));
+    expect(videoKeys.list()).not.toEqual(videoKeys.list({ includeEnrichment: false }));
+    expect(videoKeys.infiniteList()).not.toEqual(videoKeys.infiniteList({ includeEnrichment: false }));
+  });
+
   it('creates stable playlist keys', () => {
     const params = { authorId: 'author-1', filter: 'my' as const };
     expect(playlistKeys.list(params)).toEqual(playlistKeys.list({ ...params }));
@@ -32,6 +38,11 @@ describe('query key factories', () => {
       'detail',
       'submission-1',
     ]);
+  });
+
+  it('groups recent and focused submissions for targeted invalidation', () => {
+    expect(videoSubmissionKeys.recent(120)).toEqual([...videoSubmissionKeys.recentLists(), 120]);
+    expect(videoSubmissionKeys.list(['a', 'b'])).toEqual([...videoSubmissionKeys.lists(), 'a,b']);
   });
 
   it('creates stable video analysis job keys', () => {
