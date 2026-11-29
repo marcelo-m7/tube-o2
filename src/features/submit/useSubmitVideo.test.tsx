@@ -78,13 +78,22 @@ describe('useSubmitVideo', () => {
 
     expect(invokeEdgeFunction).toHaveBeenCalledWith('import-video', {
       body: expect.objectContaining({
-        youtubeUrl: 'https://youtu.be/BORLLC3FG2I',
+        youtubeUrl: 'https://www.youtube.com/watch?v=BORLLC3FG2I',
         submissionId: expect.any(String),
         idempotencyKey: expect.any(String),
       }),
       headers: { 'Content-Type': 'application/json' },
     });
     expect(createVideoSubmission).not.toHaveBeenCalled();
+  });
+
+  it('uses the URL identity without preview metadata', async () => {
+    vi.mocked(findVideoByYoutubeId).mockResolvedValue(null);
+    vi.mocked(invokeEdgeFunction).mockResolvedValue({data:{status:'processing',submissionId:'submission-1',videoId:'video-1'},error:null});
+    const {result} = renderHook(()=>useSubmitVideo(),{wrapper:createWrapper()});
+    await act(async()=>{await result.current.mutateAsync({userId:'user-1',youtubeUrl:'https://youtu.be/fe7J3lW3B2Q?si=0euoLmr4N6mg3KR8e'});});
+    expect(findVideoByYoutubeId).toHaveBeenCalledWith('fe7J3lW3B2Q');
+    expect(invokeEdgeFunction).toHaveBeenCalledWith('import-video',expect.objectContaining({body:expect.objectContaining({youtubeUrl:'https://www.youtube.com/watch?v=fe7J3lW3B2Q'})}));
   });
 
   it('marks duplicate submissions without assigning a playlist before processing', async () => {
@@ -105,7 +114,7 @@ describe('useSubmitVideo', () => {
     expect(createVideoSubmission).toHaveBeenCalledWith({
       user_id: 'user-1',
       youtube_id: 'BORLLC3FG2I',
-      youtube_url: 'https://youtu.be/BORLLC3FG2I',
+      youtube_url: 'https://www.youtube.com/watch?v=BORLLC3FG2I',
       duplicate_video_id: 'existing-video-1',
       status: 'duplicate',
       completed_at: expect.any(String),

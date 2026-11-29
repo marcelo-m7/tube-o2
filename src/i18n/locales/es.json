@@ -554,6 +554,7 @@
     }
   },
   "submit": {
+    "previewUnavailable": "Vista previa no disponible. Puedes enviar el video para su procesamiento.",
     "title": "Enviar Video",
     "description": "Comparte un video interesante de YouTube con la comunidad",
     "form": {
