@@ -1,5 +1,6 @@
 import { Heart, ListPlus, Play, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
 import { categoryTone } from '@/entities/category/categoryVisuals';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
@@ -16,8 +17,6 @@ interface VideoShowcaseCardProps {
   className?: string;
 }
 
-const UNKNOWN_CHANNEL = 'Unknown channel';
-
 function isDisplayableLanguage(language: string | null | undefined) {
   if (!language) return false;
 
@@ -30,17 +29,18 @@ function hasDisplayableSummary(summary: string | null | undefined) {
 }
 
 export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoShowcaseCardProps) {
+  const { t } = useTranslation();
   const primaryTag = video.semantic_tags?.[0] ?? video.category_name;
   const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.png');
   const hasLanguageBadge = isDisplayableLanguage(video.language);
-  const channelName = video.channel_name?.trim() || UNKNOWN_CHANNEL;
+  const channelName = video.channel_name?.trim() || t('labels.unknownChannel');
   const canRenderSummary = variant === 'feature' && hasDisplayableSummary(video.summary);
 
   return (
     <Link
       to={getVideoRoute(video)}
       className={cn(
-        'group block w-full border-2 border-border bg-card text-left text-card-foreground motion-safe:transition-transform duration-150 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'group block w-full border-2 border-border bg-card text-left text-card-foreground transition-colors hover:border-primary motion-safe:transition-[transform,border-color] duration-150 motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         variant === 'row' && 'grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3 overflow-hidden p-2',
         className,
       )}
@@ -53,7 +53,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
           variant === 'row' && 'aspect-video h-full',
         )}
       >
-        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={video.title} className="object-cover" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
+        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={video.title} className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="font-black" />
         {hasLanguageBadge && (
           <span className="absolute left-2 top-2 border border-white/40 bg-black/85 px-2 py-1 text-[0.62rem] font-bold uppercase text-white">
@@ -61,8 +61,8 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
           </span>
         )}
         <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
-          <span className="flex h-10 w-10 scale-95 items-center justify-center border-2 border-black bg-[#efff00] text-black opacity-0 transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100">
-            <Play className="h-4 w-4 fill-current" />
+          <span className="flex h-10 w-10 scale-95 items-center justify-center border-2 border-black bg-primary text-primary-foreground opacity-0 transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Play className="h-4 w-4 fill-current" aria-hidden="true" />
           </span>
         </span>
       </div>
@@ -82,7 +82,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
             </span>
           )}
         </div>
-        <h3 className={cn('font-bold leading-tight break-words normal-case tracking-normal', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', variant === 'row' && 'line-clamp-2')}>
+        <h3 className={cn('font-bold leading-tight break-words normal-case tracking-normal', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', variant !== 'feature' && 'line-clamp-2')}>
           {video.title}
         </h3>
         {canRenderSummary && <p className="line-clamp-2 text-sm leading-6 text-foreground/80">{video.summary}</p>}
