@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { CarouselItem } from '@/components/ui/carousel';
+import { AutoCarousel } from './AutoCarousel';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
 import { cn } from '@/lib/utils';
 import { SectionHeader } from './SectionHeader';
@@ -15,6 +16,7 @@ interface VideoCarouselRailProps {
   actionLabel: string;
   onAction: () => void;
   variant?: 'light' | 'dark';
+  intervalMs?: number;
 }
 
 export function VideoCarouselRail({
@@ -26,6 +28,7 @@ export function VideoCarouselRail({
   actionLabel,
   onAction,
   variant = 'light',
+  intervalMs = 4500,
 }: VideoCarouselRailProps) {
   const isDark = variant === 'dark';
 
@@ -63,17 +66,7 @@ export function VideoCarouselRail({
             ))}
           </div>
         ) : videos.length ? (
-          <Carousel
-            opts={{ align: 'start', dragFree: true }}
-            className="px-1 md:px-2"
-          >
-            <CarouselPrevious
-              className={cn(
-                'left-0 top-1/2 h-10 w-10 -translate-y-1/2 border-2 lg:-left-12',
-                isDark && 'border-border bg-background text-foreground hover:bg-primary hover:text-primary-foreground',
-              )}
-            />
-            <CarouselContent>
+          <AutoCarousel title={title} itemCount={videos.length} dark={isDark} intervalMs={intervalMs}>
               {videos.map((video) => (
                 <CarouselItem key={video.id} className="basis-[84%] sm:basis-1/2 lg:basis-1/3 2xl:basis-1/4">
                   <VideoShowcaseCard
@@ -86,14 +79,7 @@ export function VideoCarouselRail({
                   />
                 </CarouselItem>
               ))}
-            </CarouselContent>
-            <CarouselNext
-              className={cn(
-                'right-0 top-1/2 h-10 w-10 -translate-y-1/2 border-2 lg:-right-12',
-                isDark && 'border-border bg-background text-foreground hover:bg-primary hover:text-primary-foreground',
-              )}
-            />
-          </Carousel>
+          </AutoCarousel>
         ) : (
           <div className={cn('border-2 p-8', isDark ? 'border-border text-card-foreground/70' : 'border-border text-muted-foreground')}>
             {emptyMessage}

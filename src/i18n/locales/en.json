@@ -851,6 +851,12 @@
     "noContributorsFound": "No top contributors found yet. Be the first to submit a video!"
   },
   "homeExhibition": {
+    "carousel": {
+      "pause": "Pause automatic scrolling",
+      "resume": "Resume automatic scrolling",
+      "previous": "Previous item",
+      "next": "Next item"
+    },
     "casual": {
       "creators": "Meet the creators",
       "creatorsDescription": "Discover more videos from the channels in this selection.",

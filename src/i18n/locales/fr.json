@@ -944,6 +944,12 @@
     "noContributorsFound": "Aucun contributeur principal trouvé pour l'instant. Soyez le premier à soumettre une vidéo !"
   },
   "homeExhibition": {
+    "carousel": {
+      "pause": "Mettre le défilement automatique en pause",
+      "resume": "Reprendre le défilement automatique",
+      "previous": "Élément précédent",
+      "next": "Élément suivant"
+    },
     "casual": {
       "creators": "Découvre les créateurs",
       "creatorsDescription": "Explore davantage de vidéos des chaînes de cette sélection.",
