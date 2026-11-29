@@ -14,7 +14,7 @@ export interface ListPlaylistsParams {
   authorId?: string;
   isPublic?: boolean;
   searchQuery?: string;
-  filter?: 'all' | 'my' | 'collaborating' | 'editable';
+  filter?: 'all' | 'my' | 'collaborating' | 'editable' | 'following';
   userId?: string;
   onlyWithVideos?: boolean;
 }
@@ -79,6 +79,12 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
     const collabPlaylistIds = (collabData || []).map((c) => c.playlist_id);
     if (!collabPlaylistIds.length) return [] as Playlist[];
     query = query.in('id', collabPlaylistIds);
+  } else if (params.filter === 'following' && params.userId) {
+    const { data, error } = await supabase.from('playlist_follows').select('playlist_id').eq('user_id', params.userId);
+    if (error) throw error;
+    const ids = (data ?? []).map((item) => item.playlist_id);
+    if (!ids.length) return [];
+    query = query.in('id', ids).eq('is_public', true);
   } else if (params.filter === 'editable' && params.userId) {
     // Get collaborated playlist IDs where role is editor
     const { data: collabData, error: collabError } = await supabase

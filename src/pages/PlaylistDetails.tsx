@@ -17,6 +17,7 @@ import { PlaylistProgressBar } from '@/components/playlist/PlaylistProgressBar';
 import { SortableVideoList } from '@/components/playlist/SortableVideoList';
 import { PlaylistCollaboratorsDialog } from '@/components/playlist/PlaylistCollaboratorsDialog';
 import { AddVideoDialog } from '@/components/playlist/AddVideoDialog';
+import { CollectionCommunity } from '@/features/playlists/components/CollectionCommunity';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
@@ -124,6 +125,7 @@ const PlaylistDetails = () => {
         </Button>
 
         <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
+        <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
         {totalVideos > 0 && (
           <section className="mb-8 border-2 border-border bg-card p-4 shadow-sm" aria-label={t('playlistDetails.yourProgress')}>

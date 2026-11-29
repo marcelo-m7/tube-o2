@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Check, CheckCheck, Loader2 } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -31,6 +31,8 @@ function getNotificationCopy(
   const typeKey = `notifications.types.${notification.type}`;
   const localizedTitle = t(`${typeKey}.title`, { defaultValue: notification.title });
   const normalizedMessage = (notification.message ?? '').trim().toLowerCase();
+
+  if (notification.type === 'playlist_new_video') return { title: t('communityCollections.newVideos'), message: t('communityCollections.newVideosMessage') };
 
   if (notification.type === 'new_follower') {
     return {
@@ -142,6 +144,9 @@ const Notifications = () => {
                       <div className="min-w-0 flex-1">
                         <p className="font-medium">{copy.title}</p>
                         {copy.message && <p className="text-sm text-muted-foreground mt-1">{copy.message}</p>}
+                        {notification.entityType === 'playlist' && notification.entityId && notification.type === 'playlist_new_video' && (
+                          <Link className="inline-block mt-2 text-sm font-semibold underline" to={`/playlists/${notification.entityId}`}>{t('communityCollections.openCollection')}</Link>
+                        )}
                         {notification.actorUsername && (
                           <p className="text-xs text-muted-foreground mt-1">
                             @{notification.actorUsername}
