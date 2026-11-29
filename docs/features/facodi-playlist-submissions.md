@@ -2,7 +2,7 @@
 
 ## Objetivo e fronteiras
 
-Mecanismo independente para o FACODI, inspirado na importação de playlists de `tube.open2.tech`, sem reutilizar a estrutura editorial do Tube.
+Mecanismo independente para o FACODI, inspirado na importação de playlists de `open2.tech`, sem reutilizar a estrutura editorial do Tube.
 
 - **`facodi.playlists`**: playlist académica, curso, UC, autor, playlist externa, estados de importação e de revisão.
 - **`facodi.playlist_items`**: sequência de vídeos da playlist; `video_id` é FK opcional para `public.videos(id)` (vídeo ainda por importar = `NULL`).

@@ -21,14 +21,14 @@ interface MetaTagsProps {
 
 const DEFAULT_ALTERNATE_LOCALES = ['en_US', 'es_ES', 'fr_FR'];
 const DEFAULT_HREFLANG_ALTERNATES = [
-  { hrefLang: 'pt-PT', href: 'https://tube.open2.tech/' },
-  { hrefLang: 'x-default', href: 'https://tube.open2.tech/' },
+  { hrefLang: 'pt-PT', href: 'https://open2.tech/' },
+  { hrefLang: 'x-default', href: 'https://open2.tech/' },
 ];
 
 export const useMetaTags = ({
   title,
   description,
-  image = 'https://tube.open2.tech/social-preview-default.png',
+  image = 'https://open2.tech/social-preview-default.png',
   url,
   type = 'website',
   imageAlt = 'Pré-visualização do Tube O2',
@@ -78,7 +78,7 @@ export const useMetaTags = ({
     // Update meta tags
     upsertMetaTag('name', 'description', description);
 
-    const canonicalUrl = url || window.location.href;
+    const canonicalUrl = url || `https://open2.tech${location.pathname}`;
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
@@ -87,12 +87,12 @@ export const useMetaTags = ({
     }
     canonicalLink.setAttribute('href', canonicalUrl);
 
-    document.querySelectorAll('link[data-managed-hreflang="true"]').forEach((node) => node.remove());
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
     for (const alternate of alternates) {
       const alternateLink = document.createElement('link');
       alternateLink.setAttribute('rel', 'alternate');
       alternateLink.setAttribute('hreflang', alternate.hrefLang);
-      alternateLink.setAttribute('href', alternate.href);
+      alternateLink.setAttribute('href', alternates === DEFAULT_HREFLANG_ALTERNATES ? canonicalUrl : alternate.href);
       alternateLink.setAttribute('data-managed-hreflang', 'true');
       document.head.appendChild(alternateLink);
     }

@@ -2,10 +2,10 @@ export type JsonBody = Record<string, unknown> | Array<unknown>;
 export type CorsOptions = { additionalAllowedOrigins?: readonly string[] };
 
 const defaultAllowedOrigins = [
+  'https://open2.tech',
   'https://tube.open2.tech',
   'https://facodi.com',
   'https://facodi.pt',
-  'https://open2.tech',
   'http://localhost:8080',
   'http://127.0.0.1:8080',
 ];
@@ -16,10 +16,12 @@ function configuredAllowedOrigins() {
     return defaultAllowedOrigins;
   }
 
-  return configured
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const origins = configured.split(',').map((origin) => origin.trim()).filter(Boolean);
+  // Preserve the explicit legacy allowlist while the production domain migrates.
+  if (origins.includes('https://tube.open2.tech') && !origins.includes('https://open2.tech')) {
+    origins.unshift('https://open2.tech');
+  }
+  return origins;
 }
 
 function matchesAllowedOrigin(origin: string, allowed: string): boolean {
@@ -47,7 +49,7 @@ export function corsHeadersForRequest(req: Request, options: CorsOptions = {}): 
     ? '*'
     : requestOrigin && allowedOrigins.some((allowed) => matchesAllowedOrigin(requestOrigin, allowed))
       ? requestOrigin
-      : allowedOrigins.find((allowed) => allowed !== '*') ?? 'https://tube.open2.tech';
+      : allowedOrigins.find((allowed) => allowed !== '*') ?? 'https://open2.tech';
 
   return {
     'Access-Control-Allow-Origin': allowedOrigin,

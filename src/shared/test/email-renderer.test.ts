@@ -42,11 +42,11 @@ describe('email renderer', () => {
       bodyHtml: '<p>Body</p>',
       cta: {
         label: 'Open Tube O2',
-        href: 'https://tube.open2.tech',
+        href: 'https://open2.tech',
       },
     });
 
-    expect(html).toContain('https://tube.open2.tech');
     expect(html).toContain('https://open2.tech');
+    expect(html).not.toContain('tube.open2.tech');
   });
 });

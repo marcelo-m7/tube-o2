@@ -5,7 +5,7 @@
 
 > *A passion project by **Marcelo Santos**, crafted with care to bring together the best of cultural video content that gets lost in the algorithmic noise. Now with mention autocomplete because Marcelo got tired of copying usernames like it's 2005.*
 
-**🌐 Live Platform**: https://tube.open2.tech
+**🌐 Live Platform**: https://open2.tech
 
 ---
 
