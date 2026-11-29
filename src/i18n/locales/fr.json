@@ -985,7 +985,10 @@
       "title": "Catégories actives",
       "description": "Des zones réelles du catalogue reliées aux vidéos publiées et prêtes à être explorées par thème.",
       "videoCount": "{{count}} vidéo",
-      "videoCount_plural": "{{count}} vidéos"
+      "videoCount_plural": "{{count}} vidéos",
+      "videoCount_one": "{{count}} vidéo",
+      "videoCount_other": "{{count}} vidéos",
+      "videoCount_zero": "{{count}} vidéos"
     },
     "actions": {
       "viewAllVideos": "Voir toutes les vidéos",
