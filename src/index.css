@@ -27,7 +27,7 @@
     --secondary-foreground: 0 0% 0%;
 
     --muted:              0 0% 95%;
-    --muted-foreground:   216 18% 47%;   /* paragraph gray */
+    --muted-foreground:   216 18% 38%;   /* paragraph gray */
 
     --accent:             64 100% 50%;
     --accent-foreground:  0 0% 0%;
@@ -37,7 +37,7 @@
 
     --border:             0 0% 0%;       /* black, as facodi */
     --input:              0 0% 88%;
-    --ring:               64 100% 50%;
+    --ring:               216 18% 32%;
 
     --radius: 0rem;
 
@@ -56,7 +56,7 @@
     --sidebar-accent:             0 0% 95%;
     --sidebar-accent-foreground:  0 0% 0%;
     --sidebar-border:             0 0% 0%;
-    --sidebar-ring:               64 100% 50%;
+    --sidebar-ring:               216 18% 32%;
   }
 
   .dark {
