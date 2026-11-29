@@ -13,22 +13,10 @@ import { Button } from '@/components/ui/button';
 import {
   getVideoSubmissionMetadata,
   type VideoSubmission,
-  type VideoSubmissionStatus,
 } from '@/entities/video_submission/video_submission.types';
+import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
 
-export const terminalStatuses = new Set<VideoSubmissionStatus>([
-  'success',
-  'failed',
-  'duplicate',
-  'recoverable_error',
-]);
-
-export function isPlaylistImportSubmission(submission: VideoSubmission) {
-  const metadata = getVideoSubmissionMetadata(submission.metadata);
-  return metadata.source === 'youtube_playlist_import';
-}
-
-export function getStatusIcon(status: string) {
+function getStatusIcon(status: string) {
   if (status === 'success') return <CheckCircle2 className="h-4 w-4 text-primary" />;
   if (status === 'duplicate') return <CopyCheck className="h-4 w-4 text-primary" />;
   if (status === 'failed' || status === 'recoverable_error') {
@@ -101,7 +89,7 @@ export function SubmissionRowCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={terminalStatuses.has(submission.status as VideoSubmissionStatus) ? 'default' : 'outline'}>
+          <Badge variant={isTerminalSubmissionStatus(submission.status) ? 'default' : 'outline'}>
             {t(`submitStatus.statusLabels.${submission.status}`)}
           </Badge>
           <Button variant="outline" size="sm" asChild>
@@ -171,6 +159,7 @@ export function SubmissionsFilterBar({
               type="button"
               size="sm"
               variant={typeFilter === option.value ? 'default' : 'outline'}
+              aria-pressed={typeFilter === option.value}
               onClick={() => onTypeFilterChange(option.value)}
             >
               {option.label}
@@ -190,6 +179,7 @@ export function SubmissionsFilterBar({
               type="button"
               size="sm"
               variant={statusFilter === option.value ? 'default' : 'outline'}
+              aria-pressed={statusFilter === option.value}
               onClick={() => onStatusFilterChange(option.value)}
             >
               {option.label}

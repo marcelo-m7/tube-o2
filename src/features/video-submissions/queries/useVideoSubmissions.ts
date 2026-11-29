@@ -2,23 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRecentVideoSubmissions, getVideoSubmissionById, getVideoSubmissionsByIds, markVideoSubmissionClientError } from '@/entities/video_submission/video_submission.api';
 import { videoAnalysisJobKeys } from '@/entities/video_analysis_job/video_analysis_job.keys';
 import { videoSubmissionKeys } from '@/entities/video_submission/video_submission.keys';
-import type { VideoSubmission, VideoSubmissionStatus } from '@/entities/video_submission/video_submission.types';
+import type { VideoSubmission } from '@/entities/video_submission/video_submission.types';
 import { getEdgeFunctionErrorDetails, invokeEdgeFunction } from '@/shared/api/supabase/edgeFunctions';
 
-const TERMINAL_STATUSES: VideoSubmissionStatus[] = [
-  'success',
-  'failed',
-  'duplicate',
-  'recoverable_error',
-];
-
-function isTerminalStatus(status: string | null | undefined) {
-  return TERMINAL_STATUSES.includes(status as VideoSubmissionStatus);
-}
+import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
 
 function submissionRefetchInterval(status: string | null | undefined) {
   if (!status) return 5000;
-  if (isTerminalStatus(status)) return false;
+  if (isTerminalSubmissionStatus(status)) return false;
   return status === 'processing' ? 1000 : 5000;
 }
 
@@ -47,7 +38,7 @@ export function useVideoSubmissions(ids: string[]) {
     refetchInterval: (query) => {
       const submissions = query.state.data ?? [];
       if (submissions.length === 0) return 5000;
-      if (submissions.every((submission) => isTerminalStatus(submission.status))) return false;
+      if (submissions.every((submission) => isTerminalSubmissionStatus(submission.status))) return false;
       if (submissions.some((submission) => submission.status === 'processing')) return 1000;
       return 5000;
     },

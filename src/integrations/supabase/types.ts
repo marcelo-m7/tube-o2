@@ -175,7 +175,7 @@ export type Database = {
         Relationships: []
       }
     }
-    Views: {}
+    Views: { [_ in never]: never }
     Functions: {
       review_playlist: {
         Args: { p_playlist_id: string; p_decision: string; p_review_note?: string | null }
@@ -186,8 +186,8 @@ export type Database = {
         Returns: number
       }
     }
-    Enums: {}
-    CompositeTypes: {}
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
   }
   public: {
     Tables: {
