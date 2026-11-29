@@ -1187,6 +1187,14 @@
     }
   },
   "playlistDetails": {
+    "sequenceTitle": "Séquence de la playlist",
+    "sequencePosition": "Vidéo {{position}} sur {{total}}",
+    "sequencePrevious": "Vidéo précédente",
+    "sequenceNext": "Vidéo suivante",
+    "sequenceMarkWatched": "Marquer comme vue",
+    "sequenceMarkUnwatched": "Marquer comme non vue",
+    "sequenceBack": "Retour à la playlist",
+    "sequenceUnavailable": "Séquence indisponible",
     "nextVideo": "Vidéo suivante",
     "startLearning": "Commencer à apprendre",
     "continueLearning": "Continuer à apprendre",
