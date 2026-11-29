@@ -1019,6 +1019,16 @@
       }
     },
     "playlists": {
+    "themes": {
+      "title": "Elige tu ambiente",
+      "all": "Todas las colecciones",
+      "humor": "Humor",
+      "nostalgia": "Nostalgia",
+      "cinema": "Cine",
+      "music": "Música",
+      "culture": "Cultura",
+      "curiosity": "Curiosidades"
+    },
     "browseCollections": "Explorar colecciones",
     "collectionIntro": "Humor, cine, nostalgia y otros hallazgos para ver a tu ritmo.",
     "retryCollections": "Reintentar",

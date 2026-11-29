@@ -1,5 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Link } from 'react-router-dom';
 import Playlists from './Playlists';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 
@@ -66,6 +68,18 @@ beforeEach(() => {
 });
 
 describe('Playlists page', () => {
+  it('honors theme deep links and changes filters when navigating on the same page', async () => {
+    usePlaylistsMock.mockReturnValue({data:[
+      {id:'humor',name:'Quinta Categoria',tags:['humor'],is_ordered:false,is_public:true,video_count:10},
+      {id:'cinema',name:'Curtas brasileiros',tags:['cinema'],is_ordered:false,is_public:true,video_count:5},
+    ],isLoading:false,isError:false});
+    renderWithProviders(<><Link to="/playlists?type=collection&theme=cinema">Open film selection</Link><Playlists/></>,{route:'/playlists?type=collection&theme=humor'});
+    expect(screen.getByText('Quinta Categoria')).toBeInTheDocument();
+    expect(screen.queryByText('Curtas brasileiros')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link',{name:'Open film selection'}));
+    expect(screen.getByText('Curtas brasileiros')).toBeInTheDocument();
+    expect(screen.queryByText('Quinta Categoria')).not.toBeInTheDocument();
+  });
   it('keeps search available while a collection query is loading', () => {
     usePlaylistsMock.mockReturnValue({ data: undefined, isLoading: true, isError: false });
     renderWithProviders(<Playlists />);

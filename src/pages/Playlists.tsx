@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Plus, ListVideo, Search, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { collectionThemes, matchesCollectionTheme, readCollectionFilters, writeCollectionFilters, clearCollectionFilters, type CollectionFilterPatch } from '@/features/playlists/collectionFilters';
 import { RecentLearningPaths } from '@/features/playlists/components/RecentLearningPaths';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,21 +41,16 @@ const Playlists = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
 
-  const initialSearchQuery = searchParams.get('query') || '';
-  const initialFilter = (searchParams.get('scope') as 'all' | 'my' | 'collaborating' | 'following') || 'all';
-  const initialCourseCode = searchParams.get('course') || '';
-  const initialSemester = searchParams.get('semester') || '';
-  const initialLanguage = searchParams.get('language') || '';
-  const initialPlaylistType = (searchParams.get('type') as 'all' | 'learningPath' | 'collection') || 'all';
-  const initialVideoRange = (searchParams.get('videos') as 'all' | 'empty' | 'withVideos' | '1to9' | '10plus') || 'all';
-
-  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [filter, setFilter] = useState<'all' | 'my' | 'collaborating' | 'following'>(initialFilter);
-  const [selectedCourseCode, setSelectedCourseCode] = useState(initialCourseCode);
-  const [selectedSemester, setSelectedSemester] = useState(initialSemester);
-  const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
-  const [selectedPlaylistType, setSelectedPlaylistType] = useState<'all' | 'learningPath' | 'collection'>(initialPlaylistType);
-  const [selectedVideoRange, setSelectedVideoRange] = useState<'all' | 'empty' | 'withVideos' | '1to9' | '10plus'>(initialVideoRange);
+  const { searchQuery, filter, selectedCourseCode, selectedSemester, selectedLanguage, selectedPlaylistType, selectedVideoRange, theme } = readCollectionFilters(searchParams);
+  const changeFilters = (patch: CollectionFilterPatch, replace = false) => setSearchParams(prev => writeCollectionFilters(prev, patch), {replace});
+  const setSearchQuery = (query: string) => changeFilters({query}, true);
+  const setFilter = (scope: string) => changeFilters({scope});
+  const setSelectedCourseCode = (course: string) => changeFilters({course});
+  const setSelectedSemester = (semester: string) => changeFilters({semester});
+  const setSelectedLanguage = (language: string) => changeFilters({language});
+  const setSelectedPlaylistType = (type: string) => changeFilters({type, theme: '', ...(type === 'collection' || type === 'all' ? {course:'', semester:''} : {})});
+  const setSelectedVideoRange = (videos: string) => changeFilters({videos});
+  const setTheme = (value: string) => changeFilters({theme:value, type:'collection', course:'', semester:''});
 
   const { data: playlists, isLoading, isError, refetch } = usePlaylists({
     searchQuery: searchQuery || undefined,
@@ -64,29 +60,6 @@ const Playlists = () => {
     onlyWithVideos: selectedVideoRange === 'empty' ? false : undefined,
   });
   const { data: courseSummary, isLoading: isCourseSummaryLoading } = useCoursePlaylistSummary();
-
-  useEffect(() => {
-    const newSearchParams = new URLSearchParams();
-
-    if (searchQuery) newSearchParams.set('query', searchQuery);
-    if (filter !== 'all') newSearchParams.set('scope', filter);
-    if (selectedCourseCode) newSearchParams.set('course', selectedCourseCode);
-    if (selectedSemester) newSearchParams.set('semester', selectedSemester);
-    if (selectedLanguage) newSearchParams.set('language', selectedLanguage);
-    if (selectedPlaylistType !== 'all') newSearchParams.set('type', selectedPlaylistType);
-    if (selectedVideoRange !== 'all') newSearchParams.set('videos', selectedVideoRange);
-
-    setSearchParams(newSearchParams, { replace: true });
-  }, [
-    searchQuery,
-    filter,
-    selectedCourseCode,
-    selectedSemester,
-    selectedLanguage,
-    selectedPlaylistType,
-    selectedVideoRange,
-    setSearchParams,
-  ]);
 
   const courseCodeOptions = useMemo(() => {
     const values = new Set<string>();
@@ -135,6 +108,7 @@ const Playlists = () => {
       if (selectedPlaylistType === 'learningPath' && !playlist.is_ordered) return false;
       if (selectedPlaylistType === 'collection' && (playlist.is_ordered || playlist.course_code || playlist.unit_code)) return false;
 
+      if (theme && !matchesCollectionTheme(playlist, theme)) return false;
       const videoCount = playlist.video_count ?? 0;
       if (selectedVideoRange === 'empty' && videoCount !== 0) return false;
       if (selectedVideoRange === 'withVideos' && videoCount <= 0) return false;
@@ -143,7 +117,7 @@ const Playlists = () => {
 
       return true;
     });
-  }, [playlists, selectedCourseCode, selectedSemester, selectedLanguage, selectedPlaylistType, selectedVideoRange]);
+  }, [playlists, selectedCourseCode, selectedSemester, selectedLanguage, selectedPlaylistType, selectedVideoRange, theme]);
 
   const courseSummaryCards = useMemo(() => {
     return (courseSummary || []).filter((course) => course.playlists_total > 0);
@@ -154,9 +128,9 @@ const Playlists = () => {
     !!selectedSemester ||
     !!selectedLanguage ||
     selectedPlaylistType !== 'all' ||
-    selectedVideoRange !== 'all';
+    selectedVideoRange !== 'all' || !!theme;
 
-  const activeFilterChips = useMemo(() => {
+  const activeFilterChips = (() => {
     const chips: Array<{ key: string; label: string; onRemove: () => void }> = [];
 
     if (searchQuery) {
@@ -199,6 +173,8 @@ const Playlists = () => {
       });
     }
 
+    if (theme) chips.push({key:'theme', label:t('playlists.themes.'+theme), onRemove:()=>setTheme('')});
+
     if (selectedVideoRange !== 'all') {
       const videoRangeLabelMap: Record<typeof selectedVideoRange, string> = {
         empty: t('playlists.filter.emptyVideos'),
@@ -229,26 +205,9 @@ const Playlists = () => {
     }
 
     return chips;
-  }, [
-    searchQuery,
-    selectedCourseCode,
-    selectedSemester,
-    selectedLanguage,
-    selectedPlaylistType,
-    selectedVideoRange,
-    filter,
-    t,
-  ]);
+  })();
 
-  const handleClearFilters = () => {
-    setSearchQuery('');
-    setFilter('all');
-    setSelectedCourseCode('');
-    setSelectedSemester('');
-    setSelectedLanguage('');
-    setSelectedPlaylistType('all');
-    setSelectedVideoRange('all');
-  };
+  const handleClearFilters = () => setSearchParams(prev => clearCollectionFilters(prev, selectedPlaylistType === 'collection'), {replace:true});
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -260,7 +219,8 @@ const Playlists = () => {
         description={t(selectedPlaylistType === 'collection' ? 'playlists.collectionIntro' : 'playlists.description')}
       />
       <main className="flex-1 container py-8">
-        <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('all'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('collection'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
+        <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('all')}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('collection')}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
+        {selectedPlaylistType !== 'learningPath' && <section aria-label={t('playlists.themes.title')} className="mb-5 space-y-2"><h2 className="text-sm font-semibold">{t('playlists.themes.title')}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'collection' && !theme ? 'default' : 'outline'} aria-pressed={selectedPlaylistType === 'collection' && !theme} onClick={()=>setTheme('')}>{t('playlists.themes.all')}</Button>{collectionThemes.map(value=><Button key={value} size="sm" variant={theme===value?'default':'outline'} aria-pressed={theme===value} onClick={()=>setTheme(theme===value?'':value)}>{t('playlists.themes.'+value)}</Button>)}</div></section>}
         {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}
         <div className="mb-8 border-2 border-border bg-card p-4">
           <div className="w-full space-y-2">
