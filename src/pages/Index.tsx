@@ -10,8 +10,8 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoShowcaseCard, PlaylistShowcaseCard } from '@/components/showcase';
 import { useHomeExhibition } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
-import { useFeaturedVideos, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
-import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories } from '@/features/home/discovery';
+import { useCategoryVideoSamples, useFeaturedVideos, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
+import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo } from '@/features/home/discovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
 
 function toShowcase(video: VideoWithCategory): HomeHeroVideo {
@@ -42,16 +42,17 @@ export default function Index() {
   const memeIds = allCategories.filter((category) => category.slug === 'memes-iconicos').map((category) => category.id);
   const leisureIds = allCategories.filter((category) => leisureCategorySlugs.includes(category.slug)).map((category) => category.id);
   const memes = useVideos({ categoryIds: memeIds, limit: 12, enabled: memeIds.length > 0 });
-  const leisure = useVideos({ categoryIds: leisureIds, limit: 24, enabled: leisureIds.length > 0 });
+  const leisure = useCategoryVideoSamples(leisureIds, 6);
   const featured = useFeaturedVideos(24, 0);
   const recent = useRecentVideos(24);
   const memeVideos = (memes.data ?? []).map(toShowcase);
-  const leisureVideos = mixDiscoveryVideos((leisure.data ?? []).map(toShowcase));
+  const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).map(toShowcase)));
   const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(featured.data ?? []).map(toShowcase), ...(recent.data ?? []).map(toShowcase), ...(home?.hero_videos ?? [])], 16);
   const hero = discoveries[0];
   const collections = (home?.featured_playlists ?? []).filter((playlist) => !playlist.course_code && !playlist.unit_code).slice(0, 3);
   const surprise = () => {
-    if (discoveries.length) navigate(getVideoRoute(discoveries[Math.floor(Math.random() * discoveries.length)]));
+    const choice = surpriseVideo(discoveries, hero?.id);
+    if (choice) navigate(getVideoRoute(choice));
   };
 
   return <MainLayout>
@@ -72,7 +73,7 @@ export default function Index() {
       </div>
     </section>
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} variant="dark" />}
-    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.isLoading || leisure.isError) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={leisure.isLoading} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} />}
+    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} />}
     <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || featured.isLoading || homeLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} />
     {collections.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} /><div className="grid gap-4 md:grid-cols-3">{collections.map((playlist) => <PlaylistShowcaseCard key={playlist.id} playlist={playlist} />)}</div></div></section>}
     <section className="py-8"><div className="container grid gap-4 md:grid-cols-2">

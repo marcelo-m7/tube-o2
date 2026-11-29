@@ -21,9 +21,10 @@ interface VideoCardProps {
   onClick?: () => void;
   onTagClick?: (tag: string) => void;
   variant?: 'default' | 'compact';
+  showDetails?: boolean;
 }
 
-const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }: VideoCardProps) => {
+const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', showDetails = true }: VideoCardProps) => {
   const { t } = useTranslation();
   const { viewCount, showPlus, handleViewIncrement } = useVideoViewIncrement(video.view_count || 0);
   const originalTitle = video.title?.trim();
@@ -59,7 +60,8 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
     <article
       className={cn(
         "group relative isolate bg-card overflow-hidden transition-colors border border-border hover:border-primary focus-within:border-primary",
-        variant === 'default' && "flex h-full min-h-[320px] flex-col",
+        variant === 'default' && "flex h-full flex-col",
+        variant === 'default' && showDetails && "min-h-[320px]",
         variant === 'compact' && "flex items-center gap-3 p-2 hover:bg-muted/30 border border-border/40"
       )}
     >
@@ -93,7 +95,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         </div>
 
           {/* Enrichment indicator */}
-          {video.enrichment && variant === 'default' && (
+          {showDetails && video.enrichment && variant === 'default' && (
             <div className="absolute right-2 top-2 z-10">
               <EnrichmentIndicator size="sm" />
             </div>
@@ -142,10 +144,10 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         </p>
 
           {/* Semantic tags */}
-          {variant === 'default' && summary && (
+          {variant === 'default' && showDetails && summary && (
             <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">{summary}</p>
           )}
-          {variant === 'default' && tags.length > 0 && (
+          {variant === 'default' && showDetails && tags.length > 0 && (
             <div className="flex min-h-6 flex-wrap gap-1.5">
               {tags.map((tag, index) => (
                 <SemanticTagBadge

@@ -37,3 +37,29 @@ export function mixDiscoveryVideos(videos: HomeHeroVideo[], limit = 12): HomeHer
 export function categoryRoute(ids: string[]): string {
   return ids.length ? '/videos?' + new URLSearchParams({ category: ids.join(',') }).toString() : '/videos';
 }
+
+/** Select a result not recently offered, excluding the current hero when possible. */
+export function chooseSurpriseVideo<T extends { id: string }>(videos: T[], recentIds: string[] = [], excludedId?: string, random = Math.random): T | undefined {
+  const unique = [...new Map(videos.map((video) => [video.id, video])).values()];
+  const alternatives = unique.filter((video) => video.id !== excludedId);
+  const pool = alternatives.length ? alternatives : unique;
+  const fresh = pool.filter((video) => !recentIds.includes(video.id));
+  const candidates = fresh.length ? fresh : pool;
+  return candidates[Math.floor(random() * candidates.length)];
+}
+
+/** Keep only a short session-local history; storage denial never blocks discovery. */
+export function surpriseVideo<T extends { id: string }>(videos: T[], excludedId?: string): T | undefined {
+  const key = 'tube-o2-surprise-history';
+  let recent: string[] = [];
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]');
+    if (Array.isArray(parsed)) recent = parsed.filter((value): value is string => typeof value === 'string').slice(0, 24);
+  } catch { /* Browsing still works without storage. */ }
+  const choice = chooseSurpriseVideo(videos, recent, excludedId);
+  if (choice) {
+    try { sessionStorage.setItem(key, JSON.stringify([choice.id, ...recent.filter((id) => id !== choice.id)].slice(0, 24))); }
+    catch { /* Browsing still works without storage. */ }
+  }
+  return choice;
+}
