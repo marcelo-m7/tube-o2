@@ -17,6 +17,8 @@ export interface ListPlaylistsParams {
   filter?: 'all' | 'my' | 'collaborating' | 'editable';
   userId?: string;
   onlyWithVideos?: boolean;
+  onlyCollections?: boolean;
+  limit?: number;
 }
 
 type PlaylistExhibitionRow = Playlist & {
@@ -54,6 +56,7 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
       query = query.eq('is_public', params.isPublic);
     }
 
+    if (params.onlyCollections) query = query.eq('is_ordered', false).is('course_code', null).is('unit_code', null);
     const textFilter = buildTextSearchFilter(['name', 'description'], params.searchQuery ?? '');
     if (textFilter) query = query.or(textFilter);
 
@@ -94,6 +97,7 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
     query = query.or(`author_id.eq.${params.userId},id.in.(${collabPlaylistIds.length > 0 ? collabPlaylistIds.join(',') : '00000000-0000-0000-0000-000000000000'})`);
   }
 
+  if (params.limit !== undefined) query = query.limit(params.limit);
   const { data, error } = await query;
 
   if (error) throw error;

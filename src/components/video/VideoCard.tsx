@@ -1,6 +1,7 @@
 "use client";
 
 import type { VideoWithCategory } from "@/entities/video/video.types";
+import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { getVideoRoute } from "@/entities/video/video.routes";
 import { formatViewCount } from "@/shared/lib/format";
 import { Play, Eye, Heart, ListPlus } from "lucide-react";
@@ -140,7 +141,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
           "text-muted-foreground line-clamp-1",
           variant === 'default' ? "text-xs" : "text-2xs"
         )}>
-          {video.channel_name}
+          {variant === 'default' && video.channel_name ? <Link to={catalogChannelRoute(video.channel_name)} className="relative z-40 hover:underline focus-visible:ring-2 focus-visible:ring-ring">{video.channel_name}</Link> : video.channel_name}
         </p>
 
           {/* Semantic tags */}

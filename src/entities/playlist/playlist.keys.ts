@@ -5,6 +5,8 @@ export interface PlaylistListParams {
   filter?: 'all' | 'my' | 'collaborating' | 'editable';
   userId?: string;
   onlyWithVideos?: boolean;
+  onlyCollections?: boolean;
+  limit?: number;
 }
 
 const normalizePlaylistListParams = (params: PlaylistListParams = {}) => ({
@@ -14,6 +16,8 @@ const normalizePlaylistListParams = (params: PlaylistListParams = {}) => ({
   filter: params.filter ?? 'all',
   userId: params.userId ?? '',
   onlyWithVideos: params.onlyWithVideos ?? null,
+  onlyCollections: params.onlyCollections ?? false,
+  limit: params.limit ?? null,
 });
 
 export const playlistKeys = {
