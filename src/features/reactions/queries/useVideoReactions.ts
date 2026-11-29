@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { listReactionTotals, listOwnReactions, listReactionHighlights, setReaction } from '@/entities/reaction/reaction.api';
-import { reactionKeys, type ReactionType } from '@/entities/reaction/reaction.types';
+import { reactionKeys, type ReactionType, type ReactionPeriod } from '@/entities/reaction/reaction.types';
 
-export function useReactionHighlights(reaction: ReactionType) {
-  return useQuery({queryKey: reactionKeys.highlight(reaction), queryFn: ({signal}) => listReactionHighlights(reaction,signal), staleTime: 60_000});
+export function useReactionHighlights(reaction: ReactionType, period: ReactionPeriod = 'all') {
+  return useQuery({queryKey: reactionKeys.highlight(reaction,period), queryFn: ({signal}) => listReactionHighlights(reaction,period,signal), staleTime: 60_000});
 }
 
 export function useVideoReactions(videoId: string) {

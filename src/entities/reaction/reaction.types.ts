@@ -1,8 +1,9 @@
 export const reactionTypes = ['funny', 'iconic', 'surprising'] as const;
 export type ReactionType = typeof reactionTypes[number];
+export type ReactionPeriod = 'week' | 'all';
 export const reactionKeys = {
   highlights: () => ['video-reactions', 'highlights'] as const,
-  highlight: (reaction: ReactionType) => [...reactionKeys.highlights(), reaction] as const,
+  highlight: (reaction: ReactionType, period?: ReactionPeriod) => period ? [...reactionKeys.highlights(), reaction, period] as const : [...reactionKeys.highlights(), reaction] as const,
   totals: (videoId: string) => ['video-reactions', 'totals', videoId] as const,
   own: (videoId: string, userId?: string) => ['video-reactions', 'own', videoId, userId ?? null] as const,
 };

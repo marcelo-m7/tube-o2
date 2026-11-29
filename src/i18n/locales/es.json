@@ -744,7 +744,21 @@
     }
   },
   "videos": {
+    "personalDiscovery": {
+      "title": "Para ti",
+      "description": "Sugerencias de tus favoritos, solo cuando quieras.",
+      "show": "Mostrar sugerencias",
+      "hide": "Ocultar sugerencias",
+      "noFavorites": "Guarda algunos favoritos para descubrir videos parecidos.",
+      "empty": "Aún no hay nuevas sugerencias de tus favoritos.",
+      "error": "No se pudieron cargar tus sugerencias."
+    },
     "communityPicks": {
+      "week": "Últimos 7 días",
+      "all": "Desde siempre",
+      "period": "Periodo",
+      "weekDescription": "Reacciones activas de hoy y los seis días anteriores (UTC).",
+      "weekEmpty": "Aún no hay reacciones en los últimos siete días de calendario.",
       "title": "Favoritos de la comunidad",
       "description": "Descubre los videos con más reacciones acumuladas.",
       "funny": "Los más graciosos",
@@ -755,6 +769,8 @@
       "explore": "Explorar videos"
     },
     "chaos": {
+      "secret": "Psst…",
+      "secretMessage": "Encontraste el secreto. Internet es raro, y esa es la gracia.",
       "title": "Modo caos",
       "description": "Sin deberes del algoritmo. Salta a un rincón aleatorio del catálogo.",
       "enter": "Entrar en el caos",

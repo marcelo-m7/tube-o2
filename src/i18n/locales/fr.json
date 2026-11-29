@@ -744,7 +744,21 @@
     }
   },
   "videos": {
+    "personalDiscovery": {
+      "title": "Pour toi",
+      "description": "Des suggestions à partir de tes favoris, seulement si tu le souhaites.",
+      "show": "Afficher mes suggestions",
+      "hide": "Masquer mes suggestions",
+      "noFavorites": "Ajoute des favoris pour découvrir des vidéos similaires.",
+      "empty": "Pas encore de nouvelles suggestions à partir de tes favoris.",
+      "error": "Impossible de charger tes suggestions."
+    },
     "communityPicks": {
+      "week": "7 derniers jours",
+      "all": "Depuis toujours",
+      "period": "Période",
+      "weekDescription": "Réactions actives d’aujourd’hui et des six jours précédents (UTC).",
+      "weekEmpty": "Aucune réaction au cours des sept derniers jours calendaires.",
       "title": "Les choix de la communauté",
       "description": "Découvre les vidéos ayant reçu le plus de réactions.",
       "funny": "Les plus drôles",
@@ -755,6 +769,8 @@
       "explore": "Explorer les vidéos"
     },
     "chaos": {
+      "secret": "Psst…",
+      "secretMessage": "Tu as trouvé le secret. Internet est étrange, et c’est tout l’intérêt.",
       "title": "Mode chaos",
       "description": "Pas de devoirs algorithmiques. Explore un coin aléatoire du catalogue.",
       "enter": "Entrer dans le chaos",

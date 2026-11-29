@@ -2354,6 +2354,10 @@ export type Database = {
       }
     }
     Views: {
+      v_video_reaction_weekly: {
+        Row: { video_id: string | null; reaction: string | null; total: number | null }
+        Relationships: []
+      }
       v_course_playlist_catalog: {
         Row: {
           author_id: string | null
