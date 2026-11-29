@@ -22,7 +22,7 @@ const normalizeVideoListParams = (params: VideoListParams = {}) => ({
   featured: params.featured ?? false,
   limit: params.limit ?? null,
   offset: params.offset ?? 0,
-  searchQuery: params.searchQuery ?? '',
+  searchQuery: params.searchQuery?.trim() ?? '',
   filterMode: params.filterMode ?? 'all',
   categoryIds: normalizeStringArray(params.categoryIds),
   categoryId: params.categoryId ?? '',

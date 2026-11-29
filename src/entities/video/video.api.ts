@@ -9,6 +9,7 @@ import type {
 } from './video.types';
 import type { AiEnrichment } from '@/entities/ai_enrichment/ai_enrichment.types';
 import { extractYouTubeId } from '@/shared/lib/youtube';
+import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
 import type { Json } from '@/integrations/supabase/types';
 
 // Helper to extract the latest enrichment from an array
@@ -177,14 +178,17 @@ export async function listVideos(params: ListVideosParams = {}) {
   // Stable ordering for equal timestamps or popularity scores across pages.
   query = query.order('id', { ascending: true }).range(offset, offset + limit - 1);
 
-  if (params.searchQuery) {
-    const youtubeId = extractYouTubeId(params.searchQuery);
-    if (youtubeId) {
-      // If it looks like a YouTube ID or URL, search by ID, title, or channel
-      query = query.or(`youtube_id.eq.${youtubeId},title.ilike.%${params.searchQuery}%,channel_name.ilike.%${params.searchQuery}%`);
-    } else {
-      query = query.or(`title.ilike.%${params.searchQuery}%,channel_name.ilike.%${params.searchQuery}%`);
-    }
+  const search = params.searchQuery?.trim();
+  if (search) {
+    const youtubeId = extractYouTubeId(search);
+    const textFilter = buildTextSearchFilter([
+      'title', 'channel_name', 'enrichment_optimized_title',
+      'enrichment_short_summary', 'enrichment_summary_description',
+    ], search);
+    const filters = youtubeId && YOUTUBE_ID_REGEX.test(youtubeId)
+      ? [`youtube_id.eq.${youtubeId}`, textFilter]
+      : [textFilter];
+    query = query.or(filters.join(','));
   }
 
   if (filterMode === 'any') {

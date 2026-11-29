@@ -105,7 +105,7 @@ const Videos = () => {
       return () => observer.disconnect();
     }, [isFeatured, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const { data: featuredVideos, isLoading: featuredLoading } = useFeaturedVideos(24, 0, isFeatured);
+  const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, error: featuredError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
   const { data: categories, isLoading: categoriesLoading } = useCategories();
   const { data: semanticTagStats, isLoading: semanticTagsLoading } = useVideoSemanticTags(200, !isFeatured);
 
@@ -159,6 +159,8 @@ const Videos = () => {
     ? featuredVideos
     : (videosPages?.pages ?? []).flat();
   const isVideoListLoading = isFeatured ? featuredLoading : videosLoading;
+  const isVideoListError = isFeatured ? featuredIsError : videosIsError;
+  const videoListError = isFeatured ? featuredError : videosError;
   const hasFilters = !!(
     searchQuery ||
     selectedCategoryIds.length > 0 ||
@@ -201,6 +203,7 @@ const Videos = () => {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
+              aria-label={t('videos.searchPlaceholder')}
               placeholder={t('videos.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -457,11 +460,11 @@ const Videos = () => {
                 </div>
               ))}
             </div>
-        ) : videosIsError && !isFeatured ? (
-          <div className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
+        ) : isVideoListError ? (
+          <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
             <p className="text-sm text-foreground">{t('videos.loadingErrorTitle')}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{videosError?.message || t('videos.loadingErrorDescription')}</p>
-            <Button className="mt-4" onClick={() => void refetchVideos()}>
+            <p className="mt-2 text-sm text-muted-foreground">{videoListError?.message || t('videos.loadingErrorDescription')}</p>
+            <Button className="mt-4" onClick={() => void (isFeatured ? refetchFeatured() : refetchVideos())}>
               {t('videos.retry')}
             </Button>
           </div>

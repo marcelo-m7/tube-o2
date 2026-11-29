@@ -22,6 +22,7 @@ describe('query key factories', () => {
   it('creates stable video keys', () => {
     const params = { searchQuery: 'react', limit: 4, categoryId: 'cat-1' };
     expect(videoKeys.list(params)).toEqual(videoKeys.list({ ...params }));
+    expect(videoKeys.list(params)).toEqual(videoKeys.list({ ...params, searchQuery: ' react ' }));
     expect(videoKeys.detail('video-1')).toEqual(['videos', 'detail', 'video-1']);
   });
 
