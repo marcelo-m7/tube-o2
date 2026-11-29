@@ -36,7 +36,7 @@ export function VideoCarouselRail({
     <section className={cn('overflow-x-clip border-y-2 border-border py-6 md:py-10', isDark ? 'bg-secondary text-secondary-foreground' : 'bg-background text-foreground')}>
       <div className="container">
         <SectionHeader
-          className="mb-4 gap-3"
+          className={cn("mb-4 gap-3", isDark && "[&_p]:text-secondary-foreground/80")}
           title={title}
           description={description}
           action={
@@ -54,12 +54,12 @@ export function VideoCarouselRail({
         />
 
         {isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="flex gap-4 overflow-hidden">
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
                 className={cn(
-                  'aspect-video border-2 animate-pulse',
+                  'aspect-video shrink-0 basis-[84%] border-2 motion-safe:animate-pulse sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.667rem)] 2xl:basis-[calc(25%-0.75rem)]',
                   isDark ? 'border-border bg-muted/30' : 'border-border bg-muted/60',
                 )}
               />
@@ -81,7 +81,7 @@ export function VideoCarouselRail({
               ))}
           </AutoCarousel>
         ) : (
-          <div className={cn('border-2 p-8', isDark ? 'border-border text-card-foreground/70' : 'border-border text-muted-foreground')}>
+          <div className={cn('border-2 p-8', isDark ? 'border-border text-secondary-foreground/80' : 'border-border text-muted-foreground')}>
             {emptyMessage}
           </div>
         )}
