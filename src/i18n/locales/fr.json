@@ -96,6 +96,7 @@
     "authentication":{"title":"Connectez-vous pour accéder à l'Atlas","description":"L'Atlas des programmes est accessible aux utilisateurs FACODI connectés."}
   },
   "common": {
+    "clear": "Effacer",
     "back": "Retour",
     "language": {
       "pt": "Portugais",
@@ -778,9 +779,9 @@
       "secretMessage": "Tu as trouvé le secret. Internet est étrange, et c’est tout l’intérêt.",
       "title": "um babado forte ai...",
       "description": "Pas de devoirs algorithmiques. Explore un coin aléatoire du catalogue.",
-      "enter": "Entrer dans le chaos",
+      "enter": "À nous les pépites",
       "next": "Une autre pépite",
-      "exit": "Quitter le chaos",
+      "exit": "Retour au catalogue",
       "loading": "À la recherche d’une pépite…",
       "empty": "Plus de découvertes pour le moment. Réessaie ou explore le catalogue.",
       "error": "Impossible de trouver une vidéo. Réessaie.",
@@ -1305,6 +1306,20 @@
     "description": "Parcours d'apprentissage organisés et collections de vidéos."
   },
   "editorialPortal": {
+    "metadataRecovery": {
+      "title": "Récupérer les métadonnées YouTube",
+      "description": "Récupère les titres et chaînes d’origine des vidéos aux informations provisoires. Les modifications manuelles sont conservées. Jusqu’à cinq vidéos par lot.",
+      "simulate": "Simuler le lot",
+      "apply": "Appliquer la récupération",
+      "previewRequired": "Simule d’abord le lot pour vérifier les métadonnées.",
+      "unexpectedResponse": "Réponse inattendue du service de récupération.",
+      "error": "Impossible de récupérer les métadonnées.",
+      "checked_one": "{{count}} vidéo vérifiée.",
+      "checked_other": "{{count}} vidéos vérifiées.",
+      "preview": "Aperçu : aucune modification appliquée.",
+      "complete": "Opération terminée.",
+      "empty": "Aucune vidéo admissible trouvée dans ce lot."
+    },
     "title": "Portail Éditorial FACODI",
     "description": "Gérez les playlists FACODI avec un accès global éditeur.",
     "searchPlaceholder": "Rechercher des playlists FACODI...",
