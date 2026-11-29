@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { PageHero } from './PageHero';
 
 describe('PageHero', () => {
+  it('uses a compact title for collection and catalog entry points', () => {
+    render(<PageHero compact title="Collections" />);
+    expect(screen.getByRole('heading', { name: 'Collections' })).toHaveClass('text-3xl');
+    expect(screen.getByRole('heading', { name: 'Collections' })).not.toHaveClass('xl:text-8xl');
+  });
   it('does not animate by default', () => {
     render(
       <PageHero

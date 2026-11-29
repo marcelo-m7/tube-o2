@@ -922,6 +922,11 @@
       }
     },
     "playlists": {
+    "browseCollections": "Explore collections",
+    "collectionIntro": "Comedy, cinema, nostalgia and other finds, organized to watch at your own pace.",
+    "retryCollections": "Try again",
+    "resultCount": "{{count}} results",
+    "noFilteredCollections": "No playlists match these filters. Try clearing them.",
       "title": "Featured playlists",
       "description": "Public sequences that help learners move beyond a single video and follow a learning line."
     },

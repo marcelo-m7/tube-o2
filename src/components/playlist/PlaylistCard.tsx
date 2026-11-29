@@ -3,14 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { ListVideo, BookOpen, Code, Globe, Lock, GraduationCap, Users, Clock3 } from 'lucide-react';
 import type { Playlist } from '@/entities/playlist/playlist.types';
 import { formatDuration } from '@/shared/lib/format';
+import { LazyImage } from '@/shared/components/LazyImage';
+import { cn } from '@/lib/utils';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
 interface PlaylistCardProps {
   playlist: Playlist;
   index?: number;
+  compact?: boolean;
 }
 
-export function PlaylistCard({ playlist, index = 0 }: PlaylistCardProps) {
+export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistCardProps) {
   const { t } = useTranslation();
 
   // Use thumbnail_url from playlist, fallback to placeholder icon
@@ -22,22 +25,13 @@ export function PlaylistCard({ playlist, index = 0 }: PlaylistCardProps) {
   return (
     <Link
       to={`/playlists/${playlist.id}`}
-      className="group bg-card border border-border overflow-hidden transition-colors hover:border-primary flex flex-col"
+      className="group min-w-0 bg-card border border-border overflow-hidden transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 flex flex-col"
       style={{ animationDelay: `${index * 0.05}s` }}
     >
       {/* Thumbnail / Header */}
-      <div className="relative h-32 bg-muted/30 overflow-hidden">
+      <div className="relative aspect-video bg-muted/30 overflow-hidden">
         {thumbnailUrl ? (
-          <img 
-            src={thumbnailUrl} 
-            alt={playlist.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src = '/placeholder.svg'; // Fallback to placeholder
-              target.onerror = null;
-            }}
-          />
+          <LazyImage src={thumbnailUrl} alt="" fallbackSrc="/placeholder.svg" className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ListVideo className="w-12 h-12 text-muted-foreground/50" />
@@ -76,8 +70,8 @@ export function PlaylistCard({ playlist, index = 0 }: PlaylistCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-4 flex flex-col flex-1">
-        <h2 className="font-semibold text-lg group-hover:opacity-75 transition-opacity line-clamp-1 mb-1 uppercase tracking-[0.08em]">
+      <div className={cn("flex flex-col flex-1 min-w-0", compact ? "p-2.5 sm:p-3" : "p-4")}>
+        <h2 className={cn("font-semibold leading-snug group-hover:underline line-clamp-2 mb-1 break-words", compact ? "text-sm sm:text-base" : "text-lg")}>
           {playlist.name}
         </h2>
         
@@ -86,7 +80,7 @@ export function PlaylistCard({ playlist, index = 0 }: PlaylistCardProps) {
           {playlist.author?.username && ` • ${playlist.author.username}`}
         </p>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3 uppercase tracking-widest">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-2">
           {totalDuration > 0 && (
             <span className="inline-flex items-center gap-1">
               <Clock3 className="w-3 h-3" /> {formatDuration(totalDuration)}
@@ -99,12 +93,12 @@ export function PlaylistCard({ playlist, index = 0 }: PlaylistCardProps) {
           )}
         </div>
 
-        <p className="text-muted-foreground text-sm line-clamp-2 mb-3 flex-1">
+        {!compact && <p className="text-muted-foreground text-sm line-clamp-2 mb-3 flex-1">
           {playlist.description || t('playlists.noDescription')}
-        </p>
+        </p>}
 
         {/* Metadata tags */}
-        <div className="flex flex-wrap gap-2 text-[0.65rem] text-muted-foreground mt-auto uppercase tracking-widest">
+        <div className={cn("flex flex-wrap gap-2 text-[0.65rem] text-muted-foreground mt-auto uppercase tracking-widest", compact && "hidden")}>
           {playlist.course_code && (
             <span className="flex items-center gap-1 px-2 py-1 rounded-sm bg-muted/50">
               <BookOpen className="w-3 h-3" /> {playlist.course_code}

@@ -56,7 +56,7 @@ const Playlists = () => {
   const [selectedPlaylistType, setSelectedPlaylistType] = useState<'all' | 'learningPath' | 'collection'>(initialPlaylistType);
   const [selectedVideoRange, setSelectedVideoRange] = useState<'all' | 'empty' | 'withVideos' | '1to9' | '10plus'>(initialVideoRange);
 
-  const { data: playlists, isLoading, isError } = usePlaylists({
+  const { data: playlists, isLoading, isError, refetch } = usePlaylists({
     searchQuery: searchQuery || undefined,
     filter: filter,
     enabled: filter === 'all' || !!user,
@@ -76,7 +76,7 @@ const Playlists = () => {
     if (selectedPlaylistType !== 'all') newSearchParams.set('type', selectedPlaylistType);
     if (selectedVideoRange !== 'all') newSearchParams.set('videos', selectedVideoRange);
 
-    setSearchParams(newSearchParams);
+    setSearchParams(newSearchParams, { replace: true });
   }, [
     searchQuery,
     filter,
@@ -250,55 +250,17 @@ const Playlists = () => {
     setSelectedVideoRange('all');
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-8">
-          <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <Skeleton className="h-10 w-48" />
-            <div className="flex gap-2 w-full md:w-auto">
-              <Skeleton className="h-10 flex-1 md:w-64" />
-              <Skeleton className="h-10 w-32" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('playlists.loadingErrorTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('playlists.loadingErrorDescription')}
-          </p>
-          <Button onClick={() => navigate('/')}>{t('common.backToHome')}</Button>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <PageHero
+        compact
         eyebrow={t('header.playlists')}
-        title={t('playlists.title')}
-        description={t('playlists.description')}
+        title={t(selectedPlaylistType === 'collection' ? 'playlists.browseCollections' : 'playlists.title')}
+        description={t(selectedPlaylistType === 'collection' ? 'playlists.collectionIntro' : 'playlists.description')}
       />
       <main className="flex-1 container py-8">
-        <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('all'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.filter.allTypes')}</Button><Button size="sm" variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('collection'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.casualCollections')}</Button><Button size="sm" variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
+        <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('all'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('collection'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
         {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}
         <div className="mb-8 border-2 border-border bg-card p-4">
           <div className="w-full space-y-2">
@@ -314,6 +276,7 @@ const Playlists = () => {
                   className="w-full pl-10 pr-4 h-10 bg-muted/50 border-0 focus-visible:ring-primary/30"
                 />
               </div>
+              {selectedPlaylistType !== 'collection' && <>
               <Select value={selectedCourseCode || 'all'} onValueChange={(value) => setSelectedCourseCode(value === 'all' ? '' : value)}>
                 <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allCourseCodes')} />
@@ -340,6 +303,7 @@ const Playlists = () => {
                   ))}
                 </SelectContent>
               </Select>
+              </>}
               <Select value={selectedLanguage || 'all'} onValueChange={(value) => setSelectedLanguage(value === 'all' ? '' : value)}>
                 <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allLanguages')} />
@@ -351,16 +315,6 @@ const Playlists = () => {
                       {t(`common.language.${language}`, { defaultValue: language.toUpperCase() })}
                     </SelectItem>
                   ))}
-                </SelectContent>
-              </Select>
-              <Select value={selectedPlaylistType} onValueChange={(value: 'all' | 'learningPath' | 'collection') => setSelectedPlaylistType(value)}>
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
-                  <SelectValue placeholder={t('playlists.filter.allTypes')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('playlists.filter.allTypes')}</SelectItem>
-                  <SelectItem value="learningPath">{t('playlists.learningPath')}</SelectItem>
-                  <SelectItem value="collection">{t('playlists.collection')}</SelectItem>
                 </SelectContent>
               </Select>
               <Select
@@ -493,7 +447,12 @@ const Playlists = () => {
           </div>
         )}
 
-        {filteredPlaylists.length > 0 ? (
+        <div aria-busy={isLoading} aria-live="polite" className="mb-3 text-sm text-muted-foreground">{!isLoading && !isError && t('playlists.resultCount', {count: filteredPlaylists.length})}</div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div>
+        ) : isError ? (
+          <div role="alert" className="border border-border p-6 text-center space-y-3"><p className="font-semibold">{t('playlists.loadingErrorTitle')}</p><p className="text-sm text-muted-foreground">{t('playlists.loadingErrorDescription')}</p><Button onClick={()=>void refetch()}>{t('playlists.retryCollections')}</Button></div>
+        ) : filteredPlaylists.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPlaylists.map((playlist, index) => (
               <PlaylistCard key={playlist.id} playlist={playlist} index={index} />
@@ -503,8 +462,8 @@ const Playlists = () => {
           <div className="text-center py-12 text-muted-foreground">
             <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
             <p className="text-lg font-medium mb-2">{t('playlists.noPlaylistsTitle')}</p>
-            <p className="mb-6">{t('playlists.noPlaylistsDescription')}</p>
-            <Button onClick={() => navigate('/playlists/new')}>{t('playlists.createFirstPlaylist')}</Button>
+            <p className="mb-6">{t(searchQuery || filter !== 'all' || hasAdvancedFilters ? 'playlists.noFilteredCollections' : 'playlists.noPlaylistsDescription')}</p>
+            {searchQuery || filter !== 'all' || hasAdvancedFilters ? <Button onClick={handleClearFilters}>{t('common.clear')}</Button> : <Button onClick={() => navigate('/playlists/new')}>{t('playlists.createFirstPlaylist')}</Button>}
           </div>
         )}
       </main>
