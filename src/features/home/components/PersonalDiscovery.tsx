@@ -7,7 +7,9 @@ import { VideoCard } from '@/components/video/VideoCard';
 import { useAuth } from '@/features/auth/useAuth';
 import { useFavorites } from '@/features/favorites/queries/useFavorites';
 import { useCategoryVideoSamples } from '@/features/videos/queries/useVideos';
-import { favoriteCategoryIds, personalPicks } from '../personalDiscovery';
+import { favoriteCategoryIds, favoriteCreatorNames, personalPicks } from '../personalDiscovery';
+import { useFavoriteCreatorSamples } from '../queries/useFavoriteCreatorSamples';
+import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 
 export function PersonalDiscovery() {
   const {user,loading} = useAuth();
@@ -17,14 +19,19 @@ export function PersonalDiscovery() {
 function PersonalDiscoveryPanel() {
   const {t} = useTranslation();
   const [enabled,setEnabled] = useState(false);
+  const [mode,setMode] = useState<'mixed'|'creators'>('mixed');
   const favorites = useFavorites(enabled);
-  const categories = enabled ? favoriteCategoryIds(favorites.data ?? []) : [];
-  const samples = useCategoryVideoSamples(categories,18);
+  const creators = enabled ? favoriteCreatorNames(favorites.data ?? []) : [];
+  const categories = enabled && mode === 'mixed' ? favoriteCategoryIds(favorites.data ?? []) : [];
+  const categorySamples = useCategoryVideoSamples(categories,18);
+  const creatorSamples = useFavoriteCreatorSamples(creators);
+  const samples = [...creatorSamples,...categorySamples];
   const picks = personalPicks(favorites.data ?? [],samples.map(query=>query.data ?? []));
   const loading = favorites.isLoading || samples.some(query=>query.isLoading);
   const failed = favorites.isError || (!picks.length && samples.some(query=>query.isError));
   return <section aria-label={t('videos.personalDiscovery.title')} className="container py-8 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-bold">{t('videos.personalDiscovery.title')}</h2><p className="text-sm text-muted-foreground">{t('videos.personalDiscovery.description')}</p></div><Button variant="outline" aria-expanded={enabled} onClick={()=>setEnabled(value=>!value)}>{t(enabled?'videos.personalDiscovery.hide':'videos.personalDiscovery.show')}</Button></div>
+    {enabled && !!creators.length && <div className="space-y-2"><div className="flex flex-wrap gap-2"><Button size="sm" variant={mode==='mixed'?'default':'outline'} aria-pressed={mode==='mixed'} onClick={()=>setMode('mixed')}>{t('videos.personalDiscovery.mix')}</Button><Button size="sm" variant={mode==='creators'?'default':'outline'} aria-pressed={mode==='creators'} onClick={()=>setMode('creators')}>{t('videos.personalDiscovery.creators')}</Button></div><div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-muted-foreground">{t('videos.personalDiscovery.fromCreators')}</span>{creators.map(name=><Link className="border border-border px-2 py-1 hover:underline focus-visible:ring-2 focus-visible:ring-ring" to={catalogChannelRoute(name)} key={name}>{name}</Link>)}</div></div>}
     {enabled && (loading ? <Skeleton className="h-32 w-full" /> : failed ? <div role="alert" className="flex flex-wrap items-center gap-2"><span>{t('videos.personalDiscovery.error')}</span><Button size="sm" variant="outline" onClick={()=>{void favorites.refetch(); samples.forEach(query=>void query.refetch());}}>{t('videos.retry')}</Button></div> : !favorites.data?.length ? <p className="text-sm text-muted-foreground">{t('videos.personalDiscovery.noFavorites')} <Link className="underline" to="/videos">{t('videos.communityPicks.explore')}</Link></p> : !picks.length ? <p role="status" className="text-sm text-muted-foreground">{t('videos.personalDiscovery.empty')}</p> : <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{picks.map(video=><VideoCard key={video.id} video={video} showDetails={false}/>)}</div>)}
   </section>;
 }

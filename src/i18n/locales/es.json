@@ -747,6 +747,9 @@
   },
   "videos": {
     "personalDiscovery": {
+      "mix": "Mezclar temas y creadores",
+      "creators": "Creadores favoritos",
+      "fromCreators": "A partir de:",
       "title": "Para ti",
       "description": "Sugerencias de tus favoritos, solo cuando quieras.",
       "show": "Mostrar sugerencias",
