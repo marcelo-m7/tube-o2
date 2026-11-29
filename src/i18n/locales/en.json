@@ -1307,6 +1307,18 @@
     }
   },
   "playlistDetails": {
+    "manageVideos": "Manage videos",
+    "browseVideos": "Browse videos",
+    "searchCollection": "Search this collection",
+    "collectionResults": "{{count}} videos found",
+    "collectionNoMatches": "No videos match your search.",
+    "collectionShuffle": "Surprise me",
+    "emptyCollection": "This collection has no videos yet.",
+    "watchCollection": "Watch collection",
+    "sortOriginal": "Original order",
+    "sortShort": "Shortest first",
+    "sortLong": "Longest first",
+    "sortTitle": "Title A–Z",
     "sequenceTitle": "Playlist sequence",
     "sequencePosition": "Video {{position}} of {{total}}",
     "sequencePrevious": "Previous video",

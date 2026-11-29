@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import { playlistVideoRoute } from '@/features/playlists/learningProgress';
 import { cn } from '@/lib/utils';
+import { LazyImage } from '@/shared/components/LazyImage';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
 interface SortableVideoItemProps {
@@ -57,7 +58,7 @@ export function SortableVideoItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group flex items-center gap-3 p-3 bg-card border border-border rounded-xl transition-[background-color,border-color,box-shadow,opacity,transform] duration-150",
+        "group flex items-center gap-2 sm:gap-3 p-2 sm:p-3 bg-card border border-border rounded-xl transition-[background-color,border-color,box-shadow,opacity,transform] duration-150",
         isDragging && "opacity-50 shadow-lg scale-[1.02]",
         isWatched && "bg-primary/5 border-primary/20"
       )}
@@ -75,7 +76,7 @@ export function SortableVideoItem({
 
       {/* Position number (for ordered playlists) */}
       {isOrdered && (
-        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium shrink-0">
+        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium shrink-0">
           {index + 1}
         </div>
       )}
@@ -105,18 +106,9 @@ export function SortableVideoItem({
       {/* Thumbnail */}
       <Link
         to={item.video ? playlistVideoRoute(item.video, item.playlist_id) : '/videos'}
-        className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 group-hover:ring-2 ring-primary/50 transition-shadow duration-150"
+        className="relative w-16 sm:w-24 aspect-video rounded-lg overflow-hidden shrink-0 group-hover:ring-2 ring-primary/50 transition-shadow duration-150"
       >
-        <img
-            src={getReliableYouTubeThumbnailUrl(item.video?.thumbnail_url, '/placeholder.svg')}
-          alt={item.video?.title}
-          className="w-full h-full object-cover"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.src = '/placeholder.svg'; // Fallback to placeholder
-            target.onerror = null;
-          }}
-        />
+        <LazyImage src={getReliableYouTubeThumbnailUrl(item.video?.thumbnail_url, '/placeholder.svg')} alt={item.video?.title ?? ''} fallbackSrc="/placeholder.svg" />
         <VideoDurationBadge durationSeconds={item.video?.duration_seconds} className="bottom-1 right-1 min-w-9 rounded px-1.5 py-0.5 text-[0.6rem]" />
       </Link>
 
@@ -126,7 +118,7 @@ export function SortableVideoItem({
         className="flex-1 min-w-0"
       >
         <h3 className={cn(
-          "font-medium line-clamp-1 group-hover:opacity-75 transition-opacity",
+          "font-medium text-sm sm:text-base line-clamp-2 break-words group-hover:opacity-75 transition-opacity",
           isWatched && "text-muted-foreground"
         )}>
           {item.video?.title}
