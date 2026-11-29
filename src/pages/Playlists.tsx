@@ -8,6 +8,7 @@ import { Plus, ListVideo, Search, Filter, Youtube, X, BookOpen, Layers3, FileVid
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { useEffect, useMemo, useState } from 'react';
+import { RecentLearningPaths } from '@/features/playlists/components/RecentLearningPaths';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/features/auth/useAuth';
@@ -58,7 +59,8 @@ const Playlists = () => {
   const { data: playlists, isLoading, isError } = usePlaylists({
     searchQuery: searchQuery || undefined,
     filter: filter,
-    enabled: filter !== 'my' || !!user, // Only enable 'my' filter if user is logged in
+    enabled: filter === 'all' || !!user,
+    onlyWithVideos: selectedVideoRange === 'empty' ? false : undefined,
   });
   const { data: courseSummary, isLoading: isCourseSummaryLoading } = useCoursePlaylistSummary();
 
@@ -294,6 +296,7 @@ const Playlists = () => {
         description={t('playlists.description')}
       />
       <main className="flex-1 container py-8">
+        {user && <RecentLearningPaths />}
         <div className="mb-8 border-2 border-border bg-card p-4">
           <div className="w-full space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
@@ -301,6 +304,7 @@ const Playlists = () => {
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="search"
+                  aria-label={t('playlists.searchPlaceholder')}
                   placeholder={t('playlists.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}

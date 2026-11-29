@@ -1029,6 +1029,11 @@
     }
   },
   "playlists": {
+    "resumeTitle": "Continue learning",
+    "resumeDescription": "Recently studied playlists",
+    "resumeEmpty": "No recent learning activity yet. Mark a video as watched in a playlist to see it here.",
+    "resumeOpen": "Open playlist",
+    "resumeReview": "Review playlist",
     "title": "Playlists",
     "description": "Curated learning paths and video collections.",
     "searchPlaceholder": "Search playlists...",
