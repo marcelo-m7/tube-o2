@@ -14,6 +14,7 @@ import {
   getVideoSubmissionMetadata,
   type VideoSubmission,
 } from '@/entities/video_submission/video_submission.types';
+import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
 
 function getStatusIcon(status: string) {
   if (status === 'success') return <CheckCircle2 className="h-4 w-4 text-primary" />;
@@ -24,8 +25,6 @@ function getStatusIcon(status: string) {
   if (status === 'processing') return <Loader2 className="h-4 w-4 animate-spin text-primary" />;
   return <Clock3 className="h-4 w-4 text-muted-foreground" />;
 }
-
-import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
 
 export function SubmissionMetricCard({
   label,
