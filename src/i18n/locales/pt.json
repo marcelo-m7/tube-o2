@@ -1005,6 +1005,16 @@
       "videoCount_plural": "{{count}} vídeos"
     },
     "playlists": {
+    "themes": {
+      "title": "Escolhe a vibe",
+      "all": "Todas as coleções",
+      "humor": "Humor",
+      "nostalgia": "Nostalgia",
+      "cinema": "Cinema",
+      "music": "Música",
+      "culture": "Cultura",
+      "curiosity": "Curiosidades"
+    },
     "browseCollections": "Explorar coleções",
     "collectionIntro": "Humor, cinema, nostalgia e outros achados, para ver ao teu ritmo.",
     "retryCollections": "Tentar novamente",

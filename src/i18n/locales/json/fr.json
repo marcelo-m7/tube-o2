@@ -396,6 +396,16 @@
     "createFirstPlaylist": "Créez votre première playlist"
   },
   "playlists": {
+    "themes": {
+      "title": "Choisis ton ambiance",
+      "all": "Toutes les collections",
+      "humor": "Humour",
+      "nostalgia": "Nostalgie",
+      "cinema": "Cinéma",
+      "music": "Musique",
+      "culture": "Culture",
+      "curiosity": "Curiosités"
+    },
     "browseCollections": "Explorer les collections",
     "collectionIntro": "Humour, cinéma, nostalgie et autres découvertes à regarder à ton rythme.",
     "retryCollections": "Réessayer",

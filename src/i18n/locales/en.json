@@ -926,6 +926,16 @@
       }
     },
     "playlists": {
+    "themes": {
+      "title": "Pick a vibe",
+      "all": "All collections",
+      "humor": "Comedy",
+      "nostalgia": "Nostalgia",
+      "cinema": "Cinema",
+      "music": "Music",
+      "culture": "Culture",
+      "curiosity": "Curiosities"
+    },
     "browseCollections": "Explore collections",
     "collectionIntro": "Comedy, cinema, nostalgia and other finds, organized to watch at your own pace.",
     "retryCollections": "Try again",
