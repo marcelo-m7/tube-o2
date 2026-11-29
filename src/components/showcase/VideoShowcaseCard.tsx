@@ -7,7 +7,7 @@ import type { HomeHeroVideo } from '@/entities/home/home.types';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { formatViewCount } from '@/shared/lib/format';
-import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 import { cn } from '@/lib/utils';
 
 interface VideoShowcaseCardProps {
@@ -53,7 +53,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
           variant === 'row' && 'aspect-video h-full',
         )}
       >
-        <LazyImage src={image} fallbackSrc="/placeholder.png" alt={video.title} className="object-cover" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
+        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={video.title} className="object-cover" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="font-black" />
         {hasLanguageBadge && (
           <span className="absolute left-2 top-2 border border-white/40 bg-black/85 px-2 py-1 text-[0.62rem] font-bold uppercase text-white">

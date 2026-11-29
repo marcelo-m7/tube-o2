@@ -12,6 +12,8 @@ interface LazyImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   /** Optional explicit visibility gate; native lazy loading is the default. */
   observerOptions?: IntersectionObserverInit;
   fallbackSrc?: string;
+  /** Retry the original source without responsive candidates before the placeholder. */
+  retryOriginalOnResponsiveError?: boolean;
   onLoadComplete?: () => void;
   onErrorOccurred?: (error: Error) => void;
 }
@@ -25,13 +27,14 @@ export function LazyImage(props: LazyImageProps) {
 function ImageContent({
   src, alt, className, fallbackClassName, blurDataURL, observerOptions,
   fallbackSrc, onLoadComplete, onErrorOccurred, onLoad, onError,
-  decoding = 'async', loading = 'lazy', fetchPriority, srcSet, sizes, ...props
+  decoding = 'async', loading = 'lazy', fetchPriority, srcSet, sizes, retryOriginalOnResponsiveError = false, ...props
 }: LazyImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(!observerOptions || loading === 'eager');
   const [imageSrc, setImageSrc] = useState(src);
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [usingFallback, setUsingFallback] = useState(false);
+  const [responsiveFailed, setResponsiveFailed] = useState(false);
 
   useEffect(() => {
     if (visible) return;
@@ -64,10 +67,10 @@ function ImageContent({
       {visible && status !== 'error' && (
         <img
           {...props}
-          key={imageSrc}
+          key={imageSrc + ':' + responsiveFailed}
           src={imageSrc}
-          srcSet={usingFallback ? undefined : srcSet}
-          sizes={usingFallback ? undefined : sizes}
+          srcSet={usingFallback || responsiveFailed ? undefined : srcSet}
+          sizes={usingFallback || responsiveFailed ? undefined : sizes}
           alt={alt}
           className={cn('w-full h-full object-cover', className)}
           decoding={decoding}
@@ -81,7 +84,10 @@ function ImageContent({
           onError={(event) => {
             onError?.(event);
             onErrorOccurred?.(new Error(`Failed to load image: ${imageSrc}`));
-            if (fallbackSrc && !usingFallback && imageSrc !== fallbackSrc) {
+            if (retryOriginalOnResponsiveError && srcSet && !usingFallback && !responsiveFailed) {
+              setResponsiveFailed(true);
+              setStatus('loading');
+            } else if (fallbackSrc && !usingFallback && imageSrc !== fallbackSrc) {
               setUsingFallback(true);
               setStatus('loading');
               setImageSrc(fallbackSrc);

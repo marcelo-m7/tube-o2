@@ -5,6 +5,7 @@ import { Search, Shuffle, Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
@@ -30,7 +31,7 @@ export function CollectionBrowser({playlistId,videos}:{playlistId:string;videos:
     <p role="status" className="text-sm text-muted-foreground">{t('playlistDetails.collectionResults',{count:items.length})}</p>
     {items.length===0 ? <div className="border border-border p-5 space-y-3 text-center"><p>{t(query?'playlistDetails.collectionNoMatches':'playlistDetails.emptyCollection')}</p>{query&&<Button variant="outline" onClick={()=>setQuery('')}>{t('common.clear')}</Button>}</div> :
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{items.map(item=>item.video&&<Link key={item.video_id} to={playlistVideoRoute(item.video,playlistId)} className="group min-w-0 border border-border bg-card hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-        <div className="relative aspect-video"><LazyImage src={item.video.thumbnail_url||'/placeholder.svg'} alt="" fallbackSrc="/placeholder.svg"/><VideoDurationBadge durationSeconds={item.video.duration_seconds}/></div>
+        <div className="relative aspect-video"><LazyImage src={item.video.thumbnail_url||'/placeholder.svg'} srcSet={getYouTubeThumbnailSrcSet(item.video.thumbnail_url)} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" retryOriginalOnResponsiveError alt="" fallbackSrc="/placeholder.svg"/><VideoDurationBadge durationSeconds={item.video.duration_seconds}/></div>
         <div className="p-2.5 sm:p-3"><h3 className="font-semibold text-sm sm:text-base line-clamp-2 break-words group-hover:underline">{item.video.title}</h3><p className="text-xs text-muted-foreground truncate mt-1">{item.video.channel_name}</p></div>
       </Link>)}</div>}
   </section>;
