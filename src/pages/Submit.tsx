@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -36,8 +36,9 @@ export default function Submit() {
   const { data: editablePlaylists } = useEditablePlaylists();
   const submitVideoMutation = useSubmitVideo();
   const addVideoToPlaylistMutation = useAddVideoToPlaylist();
+  const submitting = useRef(false);
 
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<SubmitVideoFormValues>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<SubmitVideoFormValues>({
     resolver: zodResolver(submitVideoSchema),
     defaultValues: {
       youtubeUrl: '',
@@ -72,7 +73,8 @@ export default function Submit() {
   }, [location.state, location.pathname, setValue, navigate]);
 
   const onSubmit = async (values: SubmitVideoFormValues) => {
-    if (!user || submitVideoMutation.isPending) return;
+    if (!user || submitting.current) return;
+    submitting.current = true;
 
     try {
       const result = await submitVideoMutation.mutateAsync({
@@ -83,22 +85,25 @@ export default function Submit() {
         youtubeUrl: values.youtubeUrl,
       });
 
-      if (result.status === 'duplicate') {
-        navigate(`/submit/status/${result.submission.id}`);
-        return;
-      }
-
+      // The import has already been accepted. A collection error must not hide its receipt.
+      const submissionId = result.status === 'duplicate' ? result.submission.id : result.submissionId;
       if (values.playlistId && values.playlistId !== 'none') {
-        await addVideoToPlaylistMutation.mutateAsync({
-          playlistId: values.playlistId,
-          videoId: result.videoId,
-        });
+        try {
+          await addVideoToPlaylistMutation.mutateAsync({
+            playlistId: values.playlistId,
+            videoId: result.videoId,
+          });
+        } catch {
+          notify.warning(t('submit.collectionNotSaved'), { duration: 6000 });
+        }
       }
 
-      notify.success(t('submit.success.videoQueuedTitle'));
-      navigate(`/submit/status/${result.submissionId}`);
+      if (result.status === 'processing') notify.success(t('submit.success.videoQueuedTitle'));
+      navigate(`/submit/status/${submissionId}`);
     } catch (err) {
       notify.error(t('submit.error.genericSubmitTitle'), { description: err instanceof Error ? err.message : undefined });
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -204,9 +209,9 @@ export default function Submit() {
                 type="submit" 
                 className="w-full" 
                 size="lg"
-                disabled={submitVideoMutation.isPending || !user}
+                disabled={isSubmitting || submitVideoMutation.isPending || !user}
               >
-                {submitVideoMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                {(isSubmitting || submitVideoMutation.isPending) ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                 {t('submit.form.submitButton')}
               </Button>
             </form>

@@ -462,6 +462,7 @@
     }
   },
   "submit": {
+    "collectionNotSaved": "Video accepted, but the collection could not be saved. Try adding it from the submission receipt.",
     "previewUnavailable": "Preview unavailable. You can still submit the video for processing.",
     "title": "Submit Video",
     "description": "Share an interesting YouTube video with the community",

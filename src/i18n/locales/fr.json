@@ -555,6 +555,7 @@
     }
   },
   "submit": {
+    "collectionNotSaved": "Vidéo acceptée, mais impossible de l’ajouter à la collection. Réessaie depuis le suivi de l’envoi.",
     "previewUnavailable": "Aperçu indisponible. Tu peux quand même envoyer la vidéo pour traitement.",
     "title": "Soumettre une Vidéo",
     "description": "Partagez une vidéo YouTube intéressante avec la communauté",

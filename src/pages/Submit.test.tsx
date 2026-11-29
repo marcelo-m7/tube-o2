@@ -164,6 +164,46 @@ describe('Submit page', () => {
     expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1');
   });
 
+  it('opens the accepted submission receipt even when saving a collection fails', async () => {
+    const add = vi.fn().mockRejectedValue(new Error('Collection access changed'));
+    useAddVideoToPlaylistMock.mockReturnValue({mutateAsync:add,isPending:false});
+    useEditablePlaylistsMock.mockReturnValue({data:[{id:'collection-1',name:'My collection'}],isLoading:false});
+    useYouTubeMetadataMock.mockReturnValue({metadata:null,isLoading:false,error:null});
+    renderWithProviders(<Submit />);
+    const input = screen.getByLabelText(/youtube url/i);
+    fireEvent.change(input,{target:{value:'https://youtu.be/fe7J3lW3B2Q'}});
+    const user = userEvent.setup();
+    const form = input.closest('form');
+    if (!form) throw new Error('Submit form not found');
+    const selects = within(form).getAllByRole('combobox');
+    await user.click(selects[selects.length-1]);
+    await user.click(await screen.findByRole('option',{name:'My collection'}));
+    await user.click(within(form).getByRole('button',{name:/submit video/i}));
+    await waitFor(()=>expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1'));
+    expect(add).toHaveBeenCalledWith({playlistId:'collection-1',videoId:'video-1'});
+    expect(mutateAsyncMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('also saves a duplicate video to the chosen collection before opening its receipt', async () => {
+    const add = vi.fn().mockResolvedValue({});
+    useAddVideoToPlaylistMock.mockReturnValue({mutateAsync:add,isPending:false});
+    useEditablePlaylistsMock.mockReturnValue({data:[{id:'collection-1',name:'My collection'}],isLoading:false});
+    useYouTubeMetadataMock.mockReturnValue({metadata:null,isLoading:false,error:null});
+    mutateAsyncMock.mockResolvedValue({status:'duplicate',submission:{id:'duplicate-receipt'},videoId:'existing-video'});
+    renderWithProviders(<Submit />);
+    const input=screen.getByLabelText(/youtube url/i);
+    fireEvent.change(input,{target:{value:'https://youtu.be/fe7J3lW3B2Q'}});
+    const user=userEvent.setup();
+    const form=input.closest('form');
+    if(!form) throw new Error('Submit form not found');
+    const selects=within(form).getAllByRole('combobox');
+    await user.click(selects[selects.length-1]);
+    await user.click(await screen.findByRole('option',{name:'My collection'}));
+    await user.click(within(form).getByRole('button',{name:/submit video/i}));
+    await waitFor(()=>expect(navigateMock).toHaveBeenCalledWith('/submit/status/duplicate-receipt'));
+    expect(add).toHaveBeenCalledWith({playlistId:'collection-1',videoId:'existing-video'});
+  });
+
   it('submits the form when pressing enter on youtube url field', async () => {
     useYouTubeMetadataMock.mockReturnValue({
       metadata: {

@@ -180,6 +180,12 @@ export async function addVideoToPlaylist(payload: { playlistId: string; videoId:
     .select()
     .single();
 
+  if (error?.code === '23505') {
+    // Repeated membership is success if the same row is visible under current RLS.
+    const existing = await supabase.from('playlist_videos').select('*')
+      .eq('playlist_id', payload.playlistId).eq('video_id', payload.videoId).maybeSingle();
+    if (!existing.error && existing.data) return existing.data as PlaylistVideo;
+  }
   if (error) throw error;
   return data as PlaylistVideo;
 }
