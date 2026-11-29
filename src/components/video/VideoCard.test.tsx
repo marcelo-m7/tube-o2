@@ -48,7 +48,27 @@ describe('VideoCard', () => {
     expect(screen.getByText('Learning React')).toBeInTheDocument();
     expect(screen.getByText('Test Curator')).toBeInTheDocument();
     expect(screen.getByText('2:05')).toBeInTheDocument();
-    expect(article).toHaveClass('min-h-[320px]');
+    expect(article.closest('article')).toHaveClass('min-h-[320px]');
+    expect(article).toHaveAttribute('href', '/videos/learning-react');
+  });
+
+  it('uses the enriched title when the original is unavailable', () => {
+    renderWithProviders(<VideoCard video={{ ...sampleVideo, title: sampleVideo.youtube_id, enrichment: { optimized_title: 'React for beginners' } as VideoWithCategory['enrichment'] }} />);
+    expect(screen.getByRole('link', { name: 'React for beginners' })).toBeInTheDocument();
+  });
+
+  it('allows keyboard activation of a topic without navigating or recording a view', async () => {
+    const onTagClick = vi.fn();
+    const onClick = vi.fn();
+    incrementVideoViewCount.mockClear();
+    renderWithProviders(<VideoCard video={{ ...sampleVideo, enrichment: { semantic_tags: ['react', 'react'], short_summary: 'A useful introduction.' } as VideoWithCategory['enrichment'] }} onTagClick={onTagClick} onClick={onClick} />);
+    expect(screen.getByText('A useful introduction.')).toBeInTheDocument();
+    const tag = screen.getByRole('button', { name: 'react' });
+    tag.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onTagClick).toHaveBeenCalledWith('react');
+    expect(onClick).not.toHaveBeenCalled();
+    expect(incrementVideoViewCount).not.toHaveBeenCalled();
   });
 
   it('renders duration in compact cards', () => {
