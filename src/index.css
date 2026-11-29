@@ -223,12 +223,12 @@
     fill: none;
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
-    animation: splashDraw 1s cubic-bezier(0.8, 0, 0.2, 1) forwards,
-               splashGlow 0.8s ease-in-out 0.8s forwards;
+    animation: splashDraw 0.25s cubic-bezier(0.8, 0, 0.2, 1) forwards,
+               splashGlow 0.1s ease-in-out 0.25s forwards;
   }
 
   .splash-container.zoom-out {
-    animation: splashZoomOut 0.6s cubic-bezier(0.8, 0, 0.2, 1) forwards;
+    animation: splashZoomOut 0.2s cubic-bezier(0.8, 0, 0.2, 1) forwards;
   }
 }
 

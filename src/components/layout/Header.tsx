@@ -83,8 +83,13 @@ function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
 
   const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-    localStorage.setItem('i18nextLng', lng);
+    void i18n.changeLanguage(lng).then(() => {
+      try {
+        localStorage.setItem('i18nextLng', lng);
+      } catch {
+        // Language changes still work when browser storage is restricted.
+      }
+    });
   };
 
   return (

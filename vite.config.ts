@@ -98,7 +98,7 @@ export default defineConfig(({ mode, command }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('/src/i18n/locales/')) return 'i18n-locales';
+            // Keep dynamically imported locales in independent chunks.
 
             if (!id.includes('node_modules')) return undefined;
 
