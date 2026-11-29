@@ -1001,6 +1001,11 @@
       "videoCount_plural": "{{count}} vídeos"
     },
     "playlists": {
+    "browseCollections": "Explorar coleções",
+    "collectionIntro": "Humor, cinema, nostalgia e outros achados, para ver ao teu ritmo.",
+    "retryCollections": "Tentar novamente",
+    "resultCount": "{{count}} resultados",
+    "noFilteredCollections": "Nenhuma playlist corresponde aos filtros. Tenta limpá-los.",
       "title": "Playlists em destaque",
       "description": "Coleções públicas com thumbnails reais, contagem de vídeos e caminhos que dão forma ao conteúdo aberto."
     },

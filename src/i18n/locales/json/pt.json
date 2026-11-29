@@ -384,6 +384,11 @@
     "createFirstPlaylist": "Criar sua primeira playlist"
   },
   "playlists": {
+    "browseCollections": "Explorar coleções",
+    "collectionIntro": "Humor, cinema, nostalgia e outros achados, para ver ao teu ritmo.",
+    "retryCollections": "Tentar novamente",
+    "resultCount": "{{count}} resultados",
+    "noFilteredCollections": "Nenhuma playlist corresponde aos filtros. Tenta limpá-los.",
     "title": "Playlists",
     "description": "Caminhos de aprendizado curados e coleções de vídeos.",
     "searchPlaceholder": "Buscar playlists...",

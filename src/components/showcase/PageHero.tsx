@@ -10,6 +10,7 @@ interface PageHeroProps {
   className?: string;
   contentClassName?: string;
   animateEntrance?: boolean;
+  compact?: boolean;
 }
 
 export function PageHero({
@@ -21,6 +22,7 @@ export function PageHero({
   className,
   contentClassName,
   animateEntrance = false,
+  compact = false,
 }: PageHeroProps) {
   const titleDelayClass = eyebrow ? 'animation-delay-70' : 'animation-delay-0';
   const descriptionDelayClass = eyebrow ? 'animation-delay-140' : 'animation-delay-70';
@@ -28,8 +30,8 @@ export function PageHero({
 
   return (
     <section className={cn('border-b-2 border-border bg-background text-foreground', className)}>
-      <div className="container grid gap-10 py-10 md:py-14 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:py-20">
-        <div className={cn('max-w-3xl space-y-6', contentClassName)}>
+      <div className={cn('container grid lg:items-center', aside && 'lg:grid-cols-[0.92fr_1.08fr]', compact ? 'gap-5 py-6 md:py-8' : 'gap-10 py-10 md:py-14 lg:py-20')}>
+        <div className={cn('max-w-3xl', compact ? 'space-y-3' : 'space-y-6', contentClassName)}>
           {eyebrow && (
             <p
               className={cn(
@@ -42,7 +44,8 @@ export function PageHero({
           )}
           <h1
             className={cn(
-              'text-5xl font-black leading-[0.92] md:text-7xl xl:text-8xl',
+              'font-black leading-[0.98] break-words',
+              compact ? 'text-3xl md:text-5xl' : 'text-5xl md:text-7xl xl:text-8xl',
               animateEntrance && `animate-home-hero-item ${titleDelayClass}`,
             )}
           >
@@ -51,7 +54,8 @@ export function PageHero({
           {description && (
             <p
               className={cn(
-                'max-w-2xl text-base leading-7 text-muted-foreground md:text-xl md:leading-8',
+                'max-w-2xl text-base leading-7 text-muted-foreground',
+                !compact && 'md:text-xl md:leading-8',
                 animateEntrance && `animate-home-hero-item ${descriptionDelayClass}`,
               )}
             >

@@ -1,5 +1,3 @@
-import { useRef } from 'react';
-import Autoplay from 'embla-carousel-autoplay';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -31,19 +29,11 @@ export function VideoCarouselRail({
 }: VideoCarouselRailProps) {
   const isDark = variant === 'dark';
 
-  const autoplayPlugin = useRef(
-    Autoplay({
-      delay: 4000,
-      stopOnInteraction: false,
-      stopOnMouseEnter: true,
-      stopOnFocusIn: true,
-    })
-  );
-
   return (
-    <section className={cn('overflow-x-clip border-y-2 border-border py-14 md:py-20', isDark ? 'bg-secondary text-secondary-foreground' : 'bg-background text-foreground')}>
+    <section className={cn('overflow-x-clip border-y-2 border-border py-6 md:py-10', isDark ? 'bg-secondary text-secondary-foreground' : 'bg-background text-foreground')}>
       <div className="container">
         <SectionHeader
+          className="mb-4 gap-3"
           title={title}
           description={description}
           action={
@@ -62,7 +52,7 @@ export function VideoCarouselRail({
 
         {isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => (
+            {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
                 className={cn(
@@ -75,7 +65,6 @@ export function VideoCarouselRail({
         ) : videos.length ? (
           <Carousel
             opts={{ align: 'start', dragFree: true }}
-            plugins={[autoplayPlugin.current]}
             className="px-1 md:px-2"
           >
             <CarouselPrevious

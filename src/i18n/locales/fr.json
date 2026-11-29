@@ -1015,6 +1015,11 @@
       }
     },
     "playlists": {
+    "browseCollections": "Explorer les collections",
+    "collectionIntro": "Humour, cinéma, nostalgie et autres découvertes à regarder à ton rythme.",
+    "retryCollections": "Réessayer",
+    "resultCount": "{{count}} résultats",
+    "noFilteredCollections": "Aucune playlist ne correspond à ces filtres. Essaie de les effacer.",
       "title": "Playlists à la une",
       "description": "Des séquences publiques pour dépasser la vidéo isolée et suivre une ligne d’apprentissage."
     },

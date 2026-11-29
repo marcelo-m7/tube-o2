@@ -66,6 +66,11 @@ beforeEach(() => {
 });
 
 describe('Playlists page', () => {
+  it('keeps search available while a collection query is loading', () => {
+    usePlaylistsMock.mockReturnValue({ data: undefined, isLoading: true, isError: false });
+    renderWithProviders(<Playlists />);
+    expect(screen.getByRole('searchbox', {name: /search playlists/i})).toBeInTheDocument();
+  });
   it('renders playlists from the hook', () => {
     renderWithProviders(<Playlists />);
 
