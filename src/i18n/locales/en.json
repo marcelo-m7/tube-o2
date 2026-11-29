@@ -651,6 +651,16 @@
     }
   },
   "videos": {
+    "communityPicks": {
+      "title": "Community picks",
+      "description": "Discover the videos with the most reactions so far.",
+      "funny": "Most funny",
+      "iconic": "Most iconic",
+      "surprising": "Most surprising",
+      "empty": "Be the first to react! No votes yet in this category.",
+      "error": "Community picks are temporarily unavailable.",
+      "explore": "Explore videos"
+    },
     "chaos": {
       "title": "Chaos mode",
       "description": "No algorithm homework. Jump into a random corner of the catalog.",
