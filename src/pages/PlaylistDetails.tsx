@@ -2,8 +2,7 @@ import { Link, useParams, useNavigate } from 'react-router-dom';
 import { usePlaylistById, useDeletePlaylist } from '@/features/playlists/queries/usePlaylists';
 import { usePlaylistVideos } from '@/features/playlists/queries/usePlaylistVideos';
 import { usePlaylistCollaborators } from '@/features/playlists/queries/usePlaylistCollaborators';
-import { summarizePlaylistProgress, canViewPlaylist } from '@/features/playlists/learningProgress';
-import { getVideoRoute } from '@/entities/video/video.routes';
+import { summarizePlaylistProgress, canViewPlaylist, playlistVideoRoute } from '@/features/playlists/learningProgress';
 import { usePlaylistProgress } from '@/features/playlists/queries/usePlaylistProgress';
 import { useCanEditPlaylist, useIsPlaylistAuthor } from '@/features/playlists/usePlaylistUtils';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
@@ -142,7 +141,7 @@ const PlaylistDetails = () => {
                       <p className="text-xs font-bold uppercase text-muted-foreground">{t('playlistDetails.nextVideo')}</p>
                       <p className="line-clamp-2 font-semibold">{nextVideo.video.title}</p>
                     </div>
-                    <Button asChild><Link to={getVideoRoute(nextVideo.video)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning')}</Link></Button>
+                    <Button asChild><Link to={playlistVideoRoute(nextVideo.video, playlist.id)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning')}</Link></Button>
                   </div>
                 )}
               </>

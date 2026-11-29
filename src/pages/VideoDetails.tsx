@@ -13,6 +13,8 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { getVideoRoute } from '@/entities/video/video.routes';
+import { readPlaylistContext } from '@/features/playlists/learningProgress';
+import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge'; // Import Badge component
@@ -50,6 +52,7 @@ const VideoDetails = () => {
   const { videoId } = useParams<{ videoId: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const contextPlaylistId = readPlaylistContext(location.search);
   const { user, loading: authLoading } = useAuth();
   const { data: video, isLoading, isError } = useVideoById(videoId);
   const { data: analysisJob } = useLatestVideoAnalysisJob({ videoId: video?.id });
@@ -256,6 +259,8 @@ const VideoDetails = () => {
                 allowFullScreen
               ></iframe>
             </AspectRatio>
+
+            {contextPlaylistId && <PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} />}
 
             {/* Video Info */}
             <div className="space-y-3">

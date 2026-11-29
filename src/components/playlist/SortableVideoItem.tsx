@@ -8,7 +8,7 @@ import { GripVertical, X, Check } from 'lucide-react';
 import type { PlaylistVideo } from '@/features/playlists';
 import { Button } from '@/components/ui/button';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
-import { getVideoRoute } from '@/entities/video/video.routes';
+import { playlistVideoRoute } from '@/features/playlists/learningProgress';
 import { cn } from '@/lib/utils';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
@@ -81,7 +81,7 @@ export function SortableVideoItem({
       )}
 
       {/* Progress checkbox */}
-      {canTrackProgress && (
+      {canTrackProgress && item.video && (
         <button
           type="button"
           aria-pressed={isWatched}
@@ -104,7 +104,7 @@ export function SortableVideoItem({
 
       {/* Thumbnail */}
       <Link
-        to={item.video ? getVideoRoute(item.video) : '/videos'}
+        to={item.video ? playlistVideoRoute(item.video, item.playlist_id) : '/videos'}
         className="relative w-24 h-14 rounded-lg overflow-hidden shrink-0 group-hover:ring-2 ring-primary/50 transition-shadow duration-150"
       >
         <img
@@ -122,7 +122,7 @@ export function SortableVideoItem({
 
       {/* Video info */}
       <Link
-        to={item.video ? getVideoRoute(item.video) : '/videos'}
+        to={item.video ? playlistVideoRoute(item.video, item.playlist_id) : '/videos'}
         className="flex-1 min-w-0"
       >
         <h3 className={cn(
