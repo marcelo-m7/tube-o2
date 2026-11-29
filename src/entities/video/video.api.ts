@@ -124,7 +124,7 @@ export function getVideoLookupColumn(value: string): 'id' | 'youtube_id' | 'slug
   return 'slug';
 }
 
-export async function listVideos(params: ListVideosParams = {}) {
+export async function listVideos(params: ListVideosParams = {}, signal?: AbortSignal) {
   const includeEnrichment = params.includeEnrichment !== false; // Default true
   const sortBy = params.sortBy ?? 'recent';
   const filterMode = params.filterMode ?? 'all';
@@ -229,6 +229,7 @@ export async function listVideos(params: ListVideosParams = {}) {
     query = query.eq('submitted_by', params.submittedBy);
   }
 
+  if (signal) query = query.abortSignal(signal);
   const { data, error } = await query;
 
   if (error) throw error;

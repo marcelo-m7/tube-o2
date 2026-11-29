@@ -1,0 +1,47 @@
+import type { VideoListParams } from '@/entities/video/video.keys';
+
+type Sort = NonNullable<VideoListParams['sortBy']>;
+type Match = NonNullable<VideoListParams['filterMode']>;
+const unique = (values: string[]) => [...new Set(values.map((v) => v.trim()).filter(Boolean))];
+
+export function readCatalogFilters(params: URLSearchParams) {
+  const sort = params.get('sort');
+  return {
+    searchQuery: params.get('query') ?? '',
+    categoryIds: unique((params.get('category') ?? '').split(',')),
+    languages: unique((params.get('language') ?? '').split(',').map((v) => v.trim() === 'und' ? 'other' : v)),
+    semanticTags: unique(params.has('topic') ? params.getAll('topic') : (params.get('tag') ?? '').split(',')),
+    sortBy: (sort === 'mostViewed' || sort === 'mostFavorited' ? sort : 'recent') as Sort,
+    filterMode: (params.get('match') === 'any' ? 'any' : 'all') as Match,
+    featured: params.get('featured') === 'true',
+  };
+}
+
+export function writeCatalogFilter(params: URLSearchParams, key: string, value: string | string[]) {
+  const next = new URLSearchParams(params);
+  next.delete(key);
+  if (key === 'topic') next.delete('tag');
+  if (Array.isArray(value)) {
+    const values = unique(value);
+    if (key === 'topic') values.forEach((item) => next.append(key, item));
+    else if (values.length) next.set(key, values.join(','));
+  } else if (value && !(key === 'sort' && value === 'recent') && !(key === 'match' && value === 'all')) {
+    next.set(key, value);
+  }
+  return next;
+}
+
+export function clearCatalogFilters(params: URLSearchParams) {
+  const next = new URLSearchParams(params);
+  ['query', 'category', 'language', 'tag', 'topic', 'sort', 'match'].forEach((key) => next.delete(key));
+  return next;
+}
+
+export function uniqueCatalogItems<T extends { id: string }>(pages: T[][]): T[] {
+  const seen = new Set<string>();
+  return pages.flat().filter((item) => {
+    if (seen.has(item.id)) return false;
+    seen.add(item.id);
+    return true;
+  });
+}
