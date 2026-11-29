@@ -947,8 +947,8 @@
     "carousel": {
       "pause": "Mettre le défilement automatique en pause",
       "resume": "Reprendre le défilement automatique",
-      "previous": "Vidéo précédente",
-      "next": "Vidéo suivante"
+      "previous": "Élément précédent",
+      "next": "Élément suivant"
     },
     "casual": {
       "creators": "Découvre les créateurs",
