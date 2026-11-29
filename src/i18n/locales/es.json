@@ -119,6 +119,7 @@
     "durationLabel": "Duración: {{duration}}"
   },
   "header": {
+    "collections": "Colecciones",
     "searchPlaceholder": "Buscar videos, canales...",
     "videos": "Videos",
     "favorites": "Favoritos",
@@ -838,6 +839,8 @@
     "noVideosFound": "No se encontraron videos con los criterios de búsqueda."
   },
   "videoDetails": {
+    "watchOnYouTube": "Ver en YouTube",
+    "backToCatalog": "Volver a los videos",
     "reactions": {
       "title": "¿Qué te pareció?",
       "description": "Reacciona al video. Elige todas las que quieras.",

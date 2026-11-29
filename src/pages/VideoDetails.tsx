@@ -7,7 +7,7 @@ import { formatDuration, formatViewCount } from '@/shared/lib/format';
 import { useAuth } from '@/features/auth/useAuth';
 import { useIsFavorited, useAddFavorite, useRemoveFavorite } from '@/features/favorites/queries/useFavorites';
 import { useProfileById } from '@/features/profile/queries/useProfile';
-import { getYouTubeEmbedUrl } from '@/shared/lib/youtube';
+import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '@/shared/lib/youtube';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -25,7 +25,7 @@ import { CheckCircle2, Clock3, FileText, Sparkles } from 'lucide-react';
 import { CulturalRelevanceBadge } from '@/components/video/CulturalRelevanceBadge';
 import { catalogTopicRoute, catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { SemanticTagBadge } from '@/components/video/SemanticTagBadge';
-import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo, Share2, Shuffle } from 'lucide-react';
+import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo, Share2, Shuffle, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,6 +56,7 @@ const VideoDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const contextPlaylistId = readPlaylistContext(location.search);
+  const chaosActive = new URLSearchParams(location.search).get('mode') === 'chaos';
   const { user, loading: authLoading } = useAuth();
   const { data: video, isLoading, isError } = useVideoById(videoId);
   const { data: analysisJob } = useLatestVideoAnalysisJob({ videoId: video?.id });
@@ -231,7 +232,7 @@ const VideoDetails = () => {
     const leftIsLearningPath = left.is_ordered || !!left.course_code || !!left.unit_code;
     const rightIsLearningPath = right.is_ordered || !!right.course_code || !!right.unit_code;
     if (leftIsLearningPath !== rightIsLearningPath) {
-      return leftIsLearningPath ? -1 : 1;
+      return leftIsLearningPath ? 1 : -1;
     }
     return left.name.localeCompare(right.name);
   });
@@ -240,20 +241,15 @@ const VideoDetails = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       <main className="flex-1 container py-8">
-        <Button
-          variant="ghost"
-          onClick={() => navigate(-1)} // Navigates back to the previous page
-          className="text-muted-foreground hover:text-foreground mb-6"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t('common.back')}
+        <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-3">
+          <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 lg:gap-8">
           {/* Main Video Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 space-y-4">
             {/* Video Player */}
-            <AspectRatio ratio={16 / 9} className="overflow-hidden border-2 border-border bg-muted shadow-[10px_10px_0_#000]">
+            <AspectRatio ratio={16 / 9} className="overflow-hidden border border-border bg-black sm:shadow-[4px_4px_0_hsl(var(--border))]">
               <iframe
                 className="w-full h-full"
                 src={getYouTubeEmbedUrl(video.youtube_id)}
@@ -263,14 +259,13 @@ const VideoDetails = () => {
               ></iframe>
             </AspectRatio>
 
-            {contextPlaylistId && <PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} />}
-            {!contextPlaylistId && <ChaosDiscovery key={video.id} currentVideoId={video.id} currentCategoryId={video.category_id} active={new URLSearchParams(location.search).get('mode') === 'chaos'} />}
 
             {/* Video Info */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <h1 className="text-2xl md:text-3xl font-bold leading-tight">{video.title}</h1>
-                <div className="flex shrink-0 items-center gap-1">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h1 className="w-full min-w-0 break-words text-xl md:text-3xl font-bold leading-tight">{video.title}</h1>
+                <div className="flex flex-wrap items-center gap-1">
+                  <Button variant="outline" size="sm" asChild><a href={getYouTubeWatchUrl(video.youtube_id)} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" />{t("videoDetails.watchOnYouTube")}</a></Button>
                   {isOwner && (
                     <>
                       <Button
@@ -314,7 +309,7 @@ const VideoDetails = () => {
                     </>
                   )}
                   <Button variant="ghost" size="icon" aria-label={t('videoDetails.shareVideo')} onClick={async () => {
-                    const url = new URL(getVideoRoute(video), window.location.origin).href;
+                    const url = new URL(getVideoRoute(video), 'https://open2.tech').href;
                     try {
                       if (typeof navigator.share === 'function') await navigator.share({title: video.title, url});
                       else { await navigator.clipboard.writeText(url); notify.success(t('videoDetails.linkCopied')); }
@@ -343,7 +338,7 @@ const VideoDetails = () => {
               <p className="text-sm text-muted-foreground">
                 {t('videoDetails.addedBy')}{' '}
                 {profile?.username ? (
-                  <Link to={`/profile/${profile.username}`} className="text-primary hover:underline">
+                  <Link to={`/profile/${profile.username}`} className="text-foreground font-semibold hover:underline">
                     @{profile.username}
                   </Link>
                 ) : (
@@ -370,11 +365,10 @@ const VideoDetails = () => {
                 {video.category && (
                   <Badge 
                     variant="outline" 
-                    className="text-sm px-2.5 py-1 flex items-center gap-1"
-                    style={{ borderColor: video.category.color, color: video.category.color }}
+                    className="text-sm px-2.5 py-1 flex items-center gap-1 text-foreground border-border"
                   >
                     <Folder className="w-3.5 h-3.5" />
-                    {video.category.name}
+                    <Link to={`/videos?category=${encodeURIComponent(video.category.id)}`} className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{video.category.name}</Link>
                   </Badge>
                 )}
                 {video.language && (
@@ -404,12 +398,12 @@ const VideoDetails = () => {
                     {assignedPlaylists.map((playlist) => {
                       const isLearningPath = playlist.is_ordered || !!playlist.course_code || !!playlist.unit_code;
                       return (
-                        <Link key={playlist.id} to={`/playlists/${playlist.id}`}>
+                        <Link key={playlist.id} to={`/playlists/${playlist.id}`} className="min-w-0 max-w-full">
                           <Badge
                             variant="outline"
-                            className="max-w-full gap-1.5 px-2.5 py-1 text-sm hover:bg-muted"
+                            className="max-w-full flex-wrap gap-1.5 px-2.5 py-1 text-sm hover:bg-muted"
                           >
-                            <span className="truncate">{playlist.name}</span>
+                            <span className="min-w-0 break-words whitespace-normal">{playlist.name}</span>
                             <span className="shrink-0 text-xs text-muted-foreground">
                               {isLearningPath ? t('playlists.learningPath') : t('playlists.collection')}
                             </span>
@@ -422,10 +416,14 @@ const VideoDetails = () => {
               )}
             </div>
 
+            <VideoReactions key={video.id} videoId={video.id} />
+            {contextPlaylistId && <PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} />}
+            {!contextPlaylistId && <ChaosDiscovery key={video.id} currentVideoId={video.id} currentCategoryId={video.category_id} active={chaosActive} />}
+
             {/* Description */}
             <div className="border-t border-border/50 pt-6 mt-6">
               <h2 className="text-xl font-bold mb-3">{t('videoDetails.descriptionTitle')}</h2>
-              <p className="text-muted-foreground whitespace-pre-wrap">
+              <p className="text-muted-foreground whitespace-pre-wrap break-words">
                 {video.description || t('videoDetails.noDescription')}
               </p>
             </div>
@@ -435,10 +433,10 @@ const VideoDetails = () => {
                 <Card className="border-2 border-primary/30 bg-card p-6">
                   <div className="flex items-start gap-3">
                     <div className="bg-primary p-2 flex-shrink-0">
-                      <Sparkles className="w-5 h-5 text-white" />
+                      <Sparkles className="w-5 h-5 text-primary-foreground" />
                     </div>
-                    <div className="flex-1 space-y-3">
-                      <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0 space-y-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <h3 className="text-lg font-semibold">{t('videoDetails.aiSummaryTitle')}</h3>
                         <div className="flex flex-wrap items-center justify-end gap-2">
                           <Badge variant="secondary" className="gap-1.5 bg-muted text-foreground border-border">
@@ -503,8 +501,6 @@ const VideoDetails = () => {
                 </Card>
               )}
 
-            <VideoReactions key={video.id} videoId={video.id} />
-
             {/* Comments Section */}
             {video.id && (
               <div className="border-t border-border/50 pt-6 mt-6">
@@ -514,7 +510,7 @@ const VideoDetails = () => {
           </div>
 
           {/* Related Videos Sidebar */}
-          <div className="lg:col-span-1 space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">

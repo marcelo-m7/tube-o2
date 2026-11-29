@@ -119,6 +119,7 @@
     "durationLabel": "Durée : {{duration}}"
   },
   "header": {
+    "collections": "Collections",
     "searchPlaceholder": "Rechercher des vidéos, des chaînes...",
     "videos": "Vidéos",
     "favorites": "Favoris",
@@ -838,6 +839,8 @@
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
   "videoDetails": {
+    "watchOnYouTube": "Voir sur YouTube",
+    "backToCatalog": "Retour aux vidéos",
     "reactions": {
       "title": "Quelle est ton impression ?",
       "description": "Réagis à la vidéo. Choisis autant de réactions que tu veux.",

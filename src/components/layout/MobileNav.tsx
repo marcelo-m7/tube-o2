@@ -72,8 +72,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             placeholder={t('header.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 bg-muted/50 border-transparent focus-visible:ring-primary/30 h-12 rounded-xl transition-[border-color,box-shadow] shadow-sm"
+            className="w-full pl-10 pr-12 bg-muted/50 border-transparent focus-visible:ring-primary/30 h-12 rounded-xl transition-[border-color,box-shadow] shadow-sm"
           />
+          <Button type="submit" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={!searchQuery.trim()} aria-label={t("header.searchPlaceholder")}><Search className="h-4 w-4" aria-hidden="true" /></Button>
         </form>
         <div className="grid grid-cols-2 gap-2">
           <Button
@@ -116,7 +117,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                       <NavLink
                         key={link.to}
                         to={link.to}
-                        end={link.to === '/' || link.to === '/playlists'}
+                        end={link.to === '/'}
                         className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         activeClassName="bg-primary/10 text-foreground font-bold"
                         onClick={onClose}

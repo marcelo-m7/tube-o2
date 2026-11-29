@@ -19,6 +19,7 @@
     "none": "Aucun"
   },
   "header": {
+    "collections": "Collections",
     "searchPlaceholder": "Rechercher des vidéos, des chaînes...",
     "videos": "Vidéos",
     "favorites": "Favoris",
@@ -313,6 +314,8 @@
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
   "videoDetails": {
+    "watchOnYouTube": "Voir sur YouTube",
+    "backToCatalog": "Retour aux vidéos",
     "videoNotFoundTitle": "Vidéo introuvable",
     "videoNotFoundDescription": "La vidéo que vous recherchez n'existe peut-être pas ou a été supprimée.",
     "backToHome": "Retour à l'accueil",
