@@ -26,6 +26,10 @@ vi.mock('@/components/layout/Footer', () => ({
   Footer: () => <footer data-testid="footer" />,
 }));
 
+vi.mock('@/features/reactions/components/VideoReactions', () => ({
+  VideoReactions: () => <section data-testid="video-reactions" />,
+}));
+
 vi.mock('@/components/comment/CommentsSection', () => ({
   CommentsSection: () => <section data-testid="comments" />,
 }));
@@ -136,6 +140,7 @@ describe('VideoDetails owner management', () => {
   it('shows edit and delete actions to the video owner', () => {
     renderVideoDetails();
 
+    expect(screen.getByTestId('video-reactions')).toBeInTheDocument();
     expect(screen.getByLabelText('Edit video')).toBeInTheDocument();
     expect(screen.getByLabelText('Remove video')).toBeInTheDocument();
   });

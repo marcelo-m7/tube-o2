@@ -812,6 +812,17 @@
     "noVideosFound": "No se encontraron videos con los criterios de búsqueda."
   },
   "videoDetails": {
+    "reactions": {
+      "title": "¿Qué te pareció?",
+      "description": "Reacciona al video. Elige todas las que quieras.",
+      "funny": "Gracioso",
+      "iconic": "Icónico",
+      "surprising": "Sorprendente",
+      "login": "Inicia sesión para reaccionar",
+      "loadError": "Reacciones temporalmente no disponibles.",
+      "saveError": "No se pudo guardar tu reacción.",
+      "retry": "Reintentar"
+    },
     "likeVideo": "Me gusta",
     "unlikeVideo": "Quitar me gusta",
     "shareVideo": "Compartir video",

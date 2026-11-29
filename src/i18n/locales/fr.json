@@ -812,6 +812,17 @@
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
   "videoDetails": {
+    "reactions": {
+      "title": "Quelle est ton impression ?",
+      "description": "Réagis à la vidéo. Choisis autant de réactions que tu veux.",
+      "funny": "Drôle",
+      "iconic": "Culte",
+      "surprising": "Surprenant",
+      "login": "Connecte-toi pour réagir",
+      "loadError": "Réactions temporairement indisponibles.",
+      "saveError": "Impossible d’enregistrer ta réaction.",
+      "retry": "Réessayer"
+    },
     "likeVideo": "Aimer la vidéo",
     "unlikeVideo": "Retirer le j’aime",
     "shareVideo": "Partager la vidéo",

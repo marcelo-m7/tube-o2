@@ -812,6 +812,17 @@
     "noVideosFound": "Nenhum vídeo encontrado com os critérios de busca."
   },
   "videoDetails": {
+    "reactions": {
+      "title": "Qual é a vibe?",
+      "description": "Reage ao vídeo. Escolhe quantas quiseres.",
+      "funny": "Engraçado",
+      "iconic": "Icônico",
+      "surprising": "Surpreendente",
+      "login": "Entra para reagir",
+      "loadError": "Reações temporariamente indisponíveis.",
+      "saveError": "Não foi possível guardar a reação.",
+      "retry": "Tentar novamente"
+    },
     "likeVideo": "Curtir vídeo",
     "unlikeVideo": "Remover curtida",
     "shareVideo": "Partilhar vídeo",

@@ -922,6 +922,18 @@ export type Database = {
           },
         ]
       }
+      video_reactions: {
+        Row: { video_id: string; user_id: string; reaction: string; created_at: string }
+        Insert: { video_id: string; user_id: string; reaction: string; created_at?: string }
+        Update: { video_id?: string; user_id?: string; reaction?: string; created_at?: string }
+        Relationships: []
+      }
+      video_reaction_totals: {
+        Row: { video_id: string; reaction: string; total: number }
+        Insert: { video_id: string; reaction: string; total?: number }
+        Update: { video_id?: string; reaction?: string; total?: number }
+        Relationships: []
+      }
       favorites: {
         Row: {
           created_at: string

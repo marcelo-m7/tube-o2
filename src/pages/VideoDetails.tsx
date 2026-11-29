@@ -14,6 +14,7 @@ import { Footer } from '@/components/layout/Footer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { readPlaylistContext } from '@/features/playlists/learningProgress';
+import { VideoReactions } from '@/features/reactions/components/VideoReactions';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
@@ -501,6 +502,8 @@ const VideoDetails = () => {
                   </div>
                 </Card>
               )}
+
+            <VideoReactions key={video.id} videoId={video.id} />
 
             {/* Comments Section */}
             {video.id && (
