@@ -28,7 +28,14 @@ async function observe(page) {
           if (type === 'largest-contentful-paint') state.lcp = entry.startTime;
           if (type === 'paint' && entry.name === 'first-contentful-paint') state.fcp = entry.startTime;
           if (type === 'layout-shift' && !entry.hadRecentInput) {
-            state.shifts.push({time:entry.startTime,value:entry.value});
+            const allowed = ['home-feature','home-categories','catalog-categories','catalog-results','catalog-filters'];
+            const regions = [...new Set((entry.sources ?? []).map(source => {
+              const node = source.node;
+              const element = node instanceof Element ? node : node?.parentElement;
+              const region = element?.closest('[data-lab-region]')?.getAttribute('data-lab-region');
+              return allowed.includes(region) ? region : 'other';
+            }))];
+            state.shifts.push({time:entry.startTime,value:entry.value,regions});
             let start = -1, last = -1, score = 0;
             for (const shift of state.shifts) {
               if (start < 0 || shift.time-last >= 1000 || shift.time-start >= 5000) {
@@ -60,6 +67,7 @@ async function readSample(page, phase, profile, route) {
     return {
       lcpMs:lab?.lcp ?? null, fcpMs:lab?.fcp ?? null,
       cls:lab?.supported.includes('layout-shift') ? lab.cls : null,
+      largestLayoutShifts: [...(lab?.shifts ?? [])].sort((a,b)=>b.value-a.value).slice(0,3),
       ttfbMs:navigation?.responseStart ?? null,
       domContentLoadedMs:navigation?.domContentLoadedEventEnd ?? null,
       sameOriginResourceTransferBytes:local.reduce((sum,entry)=>sum+entry.transferSize,0),
@@ -117,6 +125,7 @@ try {
   mkdirSync('test-results',{recursive:true});
   writeFileSync('test-results/browser-performance.json',JSON.stringify(report,null,2)+'\n');
   console.table(report.samples);
+  console.log('Layout shifts:',JSON.stringify(report.samples.map(({profile,route,phase,largestLayoutShifts})=>({profile,route,phase,largestLayoutShifts}))));
   console.log('PWA:',JSON.stringify(report.pwa));
   if(failed) process.exitCode=1;
 }

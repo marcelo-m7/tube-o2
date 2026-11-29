@@ -170,10 +170,11 @@ const Videos = () => {
       />
       <div className="container py-8">
 
-        <nav aria-label={t('videos.categoryQuickFilters')} className="mb-4 flex flex-wrap gap-2">
+        <nav data-lab-region="catalog-categories" aria-label={t('videos.categoryQuickFilters')} className="mb-4 flex h-12 max-w-full min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain pb-1">
           <Button size="sm" variant={!selectedCategoryIds.length && !isFeatured ? 'default' : 'outline'} aria-pressed={!selectedCategoryIds.length && !isFeatured} onClick={() => setSearchParams((prev) => { const next = writeCatalogFilter(prev, 'category', []); next.delete('featured'); return next; })}>{t('videos.allCategories')}</Button>
+          {categoriesLoading && !categories?.length && Array.from({length:4},(_,i)=><Skeleton key={i} aria-hidden="true" className="h-9 w-24 shrink-0" />)}
           {orderDiscoveryCategories(categories ?? []).map((category) => (
-            <Button key={category.id} size="sm" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
+            <Button key={category.id} size="sm" className="shrink-0" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
               const current = readCatalogFilters(prev);
               const selected = current.featured ? [] : current.categoryIds;
               const next = writeCatalogFilter(prev, 'category', selected.includes(category.id) ? selected.filter((id) => id !== category.id) : [...selected, category.id]);
@@ -186,7 +187,7 @@ const Videos = () => {
         </nav>
         {channelName && !isFeatured && <div className="mb-4 flex flex-wrap items-center gap-3 border border-border bg-card p-3"><span className="font-semibold">{t('videos.channelFilter', { channel: channelName })}</span><Button size="sm" variant="ghost" aria-label={t('videos.clearChannel')} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'channel', ''))}><X className="h-4 w-4" />{t('videos.clearChannel')}</Button></div>}
         {/* Search and Filter Controls */}
-        <div className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
+        <div data-lab-region="catalog-filters" className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
           <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -426,12 +427,10 @@ const Videos = () => {
           /></details>
         )}
 
-        {!isVideoListLoading && (!videosIsError || hasResults) && !isFeatured && (
-          <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        {!isFeatured && (
+          <div data-lab-region="catalog-results" className="mb-4 flex min-h-7 flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span role="status" aria-live="polite">
-              {t((renderedVideos?.length ?? 0) === 1 ? 'videos.resultCountOne' : 'videos.resultCount', {
-                count: renderedVideos?.length ?? 0,
-              })}
+              {isVideoListLoading ? t('common.loading') : (!videosIsError || hasResults) ? t((renderedVideos?.length ?? 0) === 1 ? 'videos.resultCountOne' : 'videos.resultCount', {count: renderedVideos?.length ?? 0}) : ''}
             </span>
             {selectedCategoryIds.map((id) => (
               <Button key={id} variant="outline" size="sm" className="h-7 gap-2 px-2" onClick={() => toggleArrayValue(id, setSelectedCategoryIds)}>
