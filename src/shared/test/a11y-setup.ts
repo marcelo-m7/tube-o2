@@ -6,7 +6,9 @@
  * keyboard navigation, and focus management.
  */
 
-import { axe as axeCore, Result } from 'axe-core';
+import axe from 'axe-core';
+import type { AxeResults } from 'axe-core';
+const axeCore = axe.run;
 import { screen } from '@testing-library/react';
 
 /**
@@ -45,7 +47,7 @@ export async function auditElementA11y(container: HTMLElement) {
  * @param violationType - Filter by violation type (e.g., 'color-contrast')
  */
 export function filterViolationsByType(
-  results: Result,
+  results: AxeResults,
   violationType: string
 ) {
   return (results.violations || []).filter((v) => v.id === violationType);

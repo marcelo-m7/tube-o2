@@ -17,11 +17,11 @@ class IntersectionObserverMock {
     // Trigger intersection for testing
     this.callback(
       [
-        {
-          target: document.createElement('div'),
-          isIntersecting: true,
-          intersectionRatio: 1,
-        } as IntersectionObserverEntry,
+        (() => {
+          const target = document.createElement('div');
+          const rect = target.getBoundingClientRect();
+          return { target, isIntersecting: true, intersectionRatio: 1, boundingClientRect: rect, intersectionRect: rect, rootBounds: null, time: performance.now() };
+        })(),
       ],
       this as unknown as IntersectionObserver
     );
