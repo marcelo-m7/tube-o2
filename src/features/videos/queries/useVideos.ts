@@ -1,6 +1,6 @@
 import { useAuth } from '@/features/auth/useAuth';
 import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
-import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteVideo,
   getVideoById,
@@ -37,6 +37,18 @@ export function useVideos(options: UseVideosOptions = {}) {
     enabled,
     staleTime: 60_000,
     retry: 2,
+  });
+}
+
+/** Small independent samples prevent high-volume categories from crowding out smaller ones. */
+export function useCategoryVideoSamples(categoryIds: string[], limit = 6) {
+  return useQueries({
+    queries: [...new Set(categoryIds)].map((categoryId) => ({
+      queryKey: videoKeys.list({ categoryId, limit }),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listVideos({ categoryId, limit }, signal),
+      staleTime: 2 * 60_000,
+      retry: 1,
+    })),
   });
 }
 

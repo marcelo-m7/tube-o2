@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
-import { categoryRoute, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+import { categoryRoute, chooseSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
 const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
 describe('culture-first discovery', () => {
   it('keeps memes visible even when academic categories have many videos', () => {
@@ -9,6 +9,12 @@ describe('culture-first discovery', () => {
   });
   it('mixes real categories without duplicate videos', () => {
     expect(mixDiscoveryVideos([video('m1','math'),video('m2','math'),video('m1','math'),video('c1','culture'),video('j1','memes')],4).map(v=>v.id)).toEqual(['m1','c1','j1','m2']);
+  });
+  it('avoids recently offered videos and the hero until the pool is exhausted', () => {
+    const candidates = [video('hero','memes'), video('seen','culture'), video('fresh','music')];
+    expect(chooseSurpriseVideo(candidates, ['seen'], 'hero', () => 0)?.id).toBe('fresh');
+    expect(chooseSurpriseVideo(candidates, ['seen','fresh'], 'hero', () => 0)?.id).toBe('seen');
+    expect(chooseSurpriseVideo([], [], undefined, () => 0)).toBeUndefined();
   });
   it('creates real category filter links', () => {
     expect(new URL(categoryRoute(['a','b']), 'https://example.com').searchParams.get('category')).toBe('a,b');

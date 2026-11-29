@@ -71,6 +71,15 @@ describe('VideoCard', () => {
     expect(incrementVideoViewCount).not.toHaveBeenCalled();
   });
 
+  it('keeps creator title, category and duration in casual view without editorial details', () => {
+    renderWithProviders(<VideoCard video={{...sampleVideo, enrichment: {short_summary: 'A hidden summary.', semantic_tags: ['react']} as VideoWithCategory['enrichment']}} showDetails={false} />);
+    expect(screen.getByRole('link', {name: 'Learning React'})).toBeInTheDocument();
+    expect(screen.getByText('Frontend')).toBeInTheDocument();
+    expect(screen.getByText('2:05')).toBeInTheDocument();
+    expect(screen.queryByText('A hidden summary.')).not.toBeInTheDocument();
+    expect(screen.queryByText('react', {exact: true})).not.toBeInTheDocument();
+  });
+
   it('renders duration in compact cards', () => {
     renderWithProviders(<VideoCard video={sampleVideo} variant="compact" />);
 

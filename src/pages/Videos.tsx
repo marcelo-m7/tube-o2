@@ -1,10 +1,12 @@
 import { useMemo, useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from '@/features/videos/catalogFilters';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase';
-import { orderDiscoveryCategories } from '@/features/home/discovery';
+import { orderDiscoveryCategories, surpriseVideo } from '@/features/home/discovery';
 import { TopicExplorer } from '@/features/videos/components/TopicExplorer';
+import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
+import { getVideoRoute } from '@/entities/video/video.routes';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -19,13 +21,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, X } from 'lucide-react';
+import { Search, X, Shuffle, SlidersHorizontal } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 
 const Videos = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
   useMetaTags({
     title: `${t('videos.title')} | Tube O2`,
@@ -35,6 +38,7 @@ const Videos = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = readCatalogFilters(searchParams);
+  const showDetails = searchParams.get('view') === 'details';
   const { searchQuery, categoryIds: selectedCategoryIds, languages: selectedLanguages, sortBy: selectedSortBy,
     filterMode: selectedFilterMode, semanticTags: selectedSemanticTags, featured: isFeatured } = filters;
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery.trim());
@@ -174,7 +178,7 @@ const Videos = () => {
               next.delete('featured');
               return next;
             })}>
-              <span className="mr-1 h-2.5 w-2.5 shrink-0 border border-border" style={{ backgroundColor: category.color }} aria-hidden="true" />{category.name}
+              <DiscoveryCategoryIcon slug={category.slug} className="mr-1 h-4 w-4 shrink-0" />{category.name}
             </Button>
           ))}
         </nav>
@@ -451,6 +455,13 @@ const Videos = () => {
           </div>
         )}
 
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <Button size="sm" variant="outline" disabled={!hasResults || isVideoListLoading} onClick={() => {
+            const choice = surpriseVideo(renderedVideos ?? []);
+            if (choice) navigate(getVideoRoute(choice));
+          }}><Shuffle className="mr-2 h-4 w-4" aria-hidden="true" />{t('videos.surpriseResults')}</Button>
+          <Button size="sm" variant={showDetails ? 'default' : 'ghost'} aria-pressed={showDetails} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'view', showDetails ? '' : 'details'), {replace: true})}><SlidersHorizontal className="mr-2 h-4 w-4" aria-hidden="true" />{t('videos.cardDetails')}</Button>
+        </div>
         {/* Video List */}
         {isVideoListLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -475,7 +486,7 @@ const Videos = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {renderedVideos.map((video) => (
                 <div key={video.id}>
-                  <VideoCard video={video} variant="default" onTagClick={handleSemanticTagClick} />
+                  <VideoCard video={video} variant="default" showDetails={showDetails} onTagClick={handleSemanticTagClick} />
                 </div>
               ))}
             </div>

@@ -711,6 +711,8 @@
     }
   },
   "videos": {
+    "surpriseResults": "Surpreende-me com estes vídeos",
+    "cardDetails": "Mostrar mais detalhes",
     "categoryQuickFilters": "Filtros rápidos por categoria",
     "topicExplorerOptional": "Explorar temas (opcional)",
     "title": "Explorar Vídeos",

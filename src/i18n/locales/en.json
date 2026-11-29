@@ -618,6 +618,8 @@
     }
   },
   "videos": {
+    "surpriseResults": "Surprise me from these videos",
+    "cardDetails": "Show more details",
     "categoryQuickFilters": "Quick category filters",
     "topicExplorerOptional": "Explore topics (optional)",
     "title": "Explore Videos",
