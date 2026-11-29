@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Film, Layers3 } from 'lucide-react';
@@ -9,8 +10,9 @@ import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 export default function NotFound() {
   const {t} = useTranslation();
   return <div className="min-h-screen flex flex-col">
+    <SkipToContent />
     <Header />
-    <main className="flex-1 container py-10 md:py-16">
+    <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-10 md:py-16">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="border-2 border-border bg-card p-5 sm:p-8 space-y-4">
           <p className="inline-flex bg-primary px-3 py-1 text-2xl font-black text-primary-foreground tabular-nums">{t('notFound.title')}</p>

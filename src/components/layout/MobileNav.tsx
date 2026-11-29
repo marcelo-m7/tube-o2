@@ -62,24 +62,24 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   };
 
   return (
-    <div className="flex flex-col flex-1 h-full overflow-hidden">
-      <div className="space-y-3 px-1 pb-6 pt-2">
+    <div className="flex min-h-0 flex-col flex-1 overflow-hidden">
+      <div className="shrink-0 space-y-2 px-1 pb-3 pt-1">
         <form onSubmit={onSearchSubmit} className="relative group">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground transition-colors" />
           <Input
             type="search"
             aria-label={t('header.searchPlaceholder')}
             placeholder={t('header.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-12 bg-muted/50 border-transparent focus-visible:ring-primary/30 h-12 rounded-xl transition-[border-color,box-shadow] shadow-sm"
+            className="w-full pl-10 pr-12 bg-muted/50 border-transparent focus-visible:ring-ring h-12 rounded-xl transition-[border-color,box-shadow] shadow-sm"
           />
           <Button type="submit" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={!searchQuery.trim()} aria-label={t("header.searchPlaceholder")}><Search className="h-4 w-4" aria-hidden="true" /></Button>
         </form>
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="hero"
-            className="h-11 justify-center gap-2 rounded-xl"
+            className="min-h-11 h-auto min-w-0 whitespace-normal break-words justify-center gap-1 px-2 py-2 text-center"
             onClick={() => handleNavigate('/submit')}
           >
             <Plus className="h-4 w-4" />
@@ -87,7 +87,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           </Button>
           <Button
             variant="outline"
-            className="h-11 justify-center gap-2 rounded-xl"
+            className="min-h-11 h-auto min-w-0 whitespace-normal break-words justify-center gap-1 px-2 py-2 text-center"
             onClick={() => handleNavigate('/submissions')}
           >
             <UploadCloud className="h-4 w-4" />
@@ -98,7 +98,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
       <Separator className="opacity-50" />
 
-      <ScrollArea className="flex-1 py-4 px-1">
+      <ScrollArea className="min-h-0 flex-1 py-3 px-1">
         <div className="space-y-8">
           <nav className="space-y-6" aria-label={t('footer.navigation')}>
             <p className="px-4 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-70">
@@ -106,7 +106,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             </p>
             {mobileNavigationGroups.map((group) => (
               <div key={group.key} className="space-y-2">
-                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground/70">
+                <p className="px-4 text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                   {t(group.labelKey)}
                 </p>
                 <div className="grid gap-1">
@@ -149,7 +149,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               <div className="flex items-center gap-3 p-4 bg-muted/30 rounded-2xl mx-4 border border-border/50">
                 <Avatar className="h-10 w-10 border-2 border-primary/20 shadow-sm">
                   <AvatarImage src={profile?.avatar_url || undefined} alt={displayName} />
-                  <AvatarFallback className="bg-primary/10 text-primary font-bold">
+                  <AvatarFallback className="bg-muted text-foreground font-bold">
                     {displayName[0].toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

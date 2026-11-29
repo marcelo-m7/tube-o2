@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { useTranslation } from 'react-i18next';
@@ -23,8 +24,9 @@ const Community = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SkipToContent />
       <Header />
-      <main className="flex-1 container py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
         <div className="mb-8">
           <Button 
             variant="ghost" 

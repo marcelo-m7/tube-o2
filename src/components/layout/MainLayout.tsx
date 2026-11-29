@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import React from 'react';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -10,8 +11,9 @@ interface MainLayoutProps {
 export const MainLayout: React.FC<MainLayoutProps> = ({ children, className }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <SkipToContent />
       <Header />
-      <main className={`flex-1 px-0 sm:px-0 ${className}`}>
+      <main id="main-content" tabIndex={-1} className={`flex-1 min-w-0 scroll-mt-20 ${className ?? ""}`}>
         {children}
       </main>
       <Footer />

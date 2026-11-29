@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
@@ -211,6 +212,7 @@ const Playlists = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SkipToContent />
       <Header />
       <PageHero
         compact
@@ -218,7 +220,7 @@ const Playlists = () => {
         title={t(selectedPlaylistType === 'collection' ? 'homeExhibition.playlists.browseCollections' : 'playlists.title')}
         description={t(selectedPlaylistType === 'collection' ? 'playlists.collectionIntro' : 'playlists.description')}
       />
-      <main className="flex-1 container py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
         <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('all')}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('collection')}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
         {selectedPlaylistType !== 'learningPath' && <section aria-label={t('homeExhibition.playlists.themes.title')} className="mb-5 space-y-2"><h2 className="text-sm font-semibold">{t('homeExhibition.playlists.themes.title')}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'collection' && !theme ? 'default' : 'outline'} aria-pressed={selectedPlaylistType === 'collection' && !theme} onClick={()=>setTheme('')}>{t('homeExhibition.playlists.themes.all')}</Button>{collectionThemes.map(value=><Button key={value} size="sm" variant={theme===value?'default':'outline'} aria-pressed={theme===value} onClick={()=>setTheme(theme===value?'':value)}>{t('homeExhibition.playlists.themes.'+value)}</Button>)}</div></section>}
         {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}

@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
@@ -25,8 +26,9 @@ const Favorites = () => {
   if (authLoading || favoritesLoading) {
     return (
       <div className="min-h-screen flex flex-col">
+        <SkipToContent />
         <Header />
-        <main className="flex-1 container py-8 flex items-center justify-center">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8 flex items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </main>
         <Footer />
@@ -37,8 +39,9 @@ const Favorites = () => {
   if (favoritesError) {
     return (
       <div className="min-h-screen flex flex-col">
+        <SkipToContent />
         <Header />
-        <main className="flex-1 container py-16 text-center">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-16 text-center">
           <h1 className="text-3xl font-bold mb-4">{t('favorites.loadingErrorTitle')}</h1>
           <p className="text-muted-foreground mb-8">
             {t('favorites.loadingErrorDescription')}
@@ -52,8 +55,9 @@ const Favorites = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SkipToContent />
       <Header />
-      <main className="flex-1 container py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold">{t('favorites.title')}</h1>
           <p className="text-muted-foreground mt-2">

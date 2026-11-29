@@ -22,7 +22,7 @@ const MOBILE_MENU_ID = "mobile-navigation-menu";
 function BrandLogo({ onClick }: { onClick?: () => void }) {
   return (
     <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 group" onClick={onClick} aria-label="Tube O2 home">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground transition-transform group-hover:scale-105">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground motion-safe:transition-transform motion-safe:group-hover:scale-105">
         <span className="text-sm font-bold tracking-tighter">O2</span>
       </div>
       <span className="hidden truncate font-bold text-lg tracking-[0.16em] uppercase sm:inline-block">
@@ -44,7 +44,7 @@ function DesktopNavigation() {
           key={item.to}
           to={item.to}
           end={item.to === '/'}
-          className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground 2xl:px-3"
+          className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:px-3"
           activeClassName="text-foreground bg-primary/12 hover:bg-primary/16"
         >
           <item.icon className="mr-1.5 hidden h-4 w-4 shrink-0 2xl:inline-block" aria-hidden="true" />{t(item.labelKey)}
@@ -99,7 +99,7 @@ function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
         aria-label={t('header.languageLabel')}
         className={compact
           ? "w-full h-12 bg-muted/50 border-transparent focus:ring-primary/30 rounded-2xl shadow-sm"
-          : "w-[72px] h-8 bg-transparent border-0 shadow-none focus:ring-0 text-xs font-medium text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/60"}
+          : "w-[72px] h-8 bg-transparent border-0 shadow-none focus-visible:ring-2 focus-visible:ring-ring text-xs font-medium text-muted-foreground hover:text-foreground rounded-md hover:bg-muted/60"}
       >
         <Globe className={compact ? "w-5 h-5 mr-2 text-muted-foreground" : "w-3.5 h-3.5 mr-1 shrink-0"} />
         <SelectValue />
@@ -233,10 +233,10 @@ function UserMenu({ user, profile, onSignOut }: { user: NonNullable<NavigationAc
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="ml-1 h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/40 focus-visible:ring-primary/50 focus-visible:outline-none transition-shadow duration-150" aria-label={t('header.myProfile')}>
+        <button className="ml-1 h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/40 focus-visible:ring-ring focus-visible:outline-none transition-shadow duration-150" aria-label={t('header.myProfile')}>
           <Avatar className="h-9 w-9">
             <AvatarImage src={profile?.avatar_url || undefined} alt={displayName} />
-            <AvatarFallback className="bg-primary/10 text-primary font-bold text-sm">
+            <AvatarFallback className="bg-muted text-foreground font-bold text-sm">
               {displayName[0].toUpperCase()}
             </AvatarFallback>
           </Avatar>
@@ -247,7 +247,7 @@ function UserMenu({ user, profile, onSignOut }: { user: NonNullable<NavigationAc
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9">
               <AvatarImage src={profile?.avatar_url || undefined} />
-              <AvatarFallback className="bg-primary/10 text-primary font-bold text-sm">
+              <AvatarFallback className="bg-muted text-foreground font-bold text-sm">
                 {displayName[0].toUpperCase()}
               </AvatarFallback>
             </Avatar>
@@ -366,7 +366,7 @@ export const Header = () => {
           </SheetTrigger>
         </div>
 
-        <SheetContent id={MOBILE_MENU_ID} side="right" className="w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex flex-col overflow-hidden p-4 sm:p-6 rounded-l-3xl border-none elevation-dialog">
+        <SheetContent id={MOBILE_MENU_ID} side="right" className="w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex min-h-0 flex-col overflow-hidden p-3 sm:p-6 border-none elevation-dialog">
           <SheetHeader className="mb-4">
             <SheetTitle className="text-left">
               <BrandLogo onClick={() => setIsSheetOpen(false)} />

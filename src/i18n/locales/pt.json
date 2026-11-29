@@ -120,6 +120,7 @@
     "durationLabel": "Duração: {{duration}}"
   },
   "header": {
+    "skipToContent": "Saltar para o conteúdo",
     "collections": "Coleções",
     "searchPlaceholder": "Buscar vídeos, canais...",
     "videos": "Vídeos",

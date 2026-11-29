@@ -1,3 +1,4 @@
+import { SkipToContent } from '@/components/layout/SkipToContent';
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useDeleteVideo, useUpdateVideo, useVideoById, useRelatedVideos } from '@/features/videos/queries/useVideos';
@@ -175,8 +176,9 @@ const VideoDetails = () => {
   if (isLoading || authLoading) {
     return (
       <div className="min-h-screen flex flex-col">
+        <SkipToContent />
         <Header />
-        <main className="flex-1 container py-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
           <Skeleton className="h-10 w-48 mb-6" /> {/* Added skeleton for back button */}
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
@@ -209,8 +211,9 @@ const VideoDetails = () => {
   if (isError || !video) {
     return (
       <div className="min-h-screen flex flex-col">
+        <SkipToContent />
         <Header />
-        <main className="flex-1 container py-16 text-center">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-16 text-center">
           <h1 className="text-3xl font-bold mb-4">{t('videoDetails.videoNotFoundTitle')}</h1>
           <p className="text-muted-foreground mb-8">
             {t('videoDetails.videoNotFoundDescription')}
@@ -239,8 +242,9 @@ const VideoDetails = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SkipToContent />
       <Header />
-      <main className="flex-1 container py-8">
+      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
         <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-3">
           <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
