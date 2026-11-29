@@ -11,7 +11,7 @@ const favoriteKeys = {
     [...favoriteKeys.all, 'status', userId ?? '', videoId ?? ''] as const,
 };
 
-export function useFavorites() {
+export function useFavorites(enabled = true) {
   const { user } = useAuth();
 
   return useQuery<Favorite[], Error>({
@@ -20,7 +20,7 @@ export function useFavorites() {
       if (!user) return [];
       return listFavorites(user.id);
     },
-    enabled: !!user,
+    enabled: enabled && !!user,
   });
 }
 

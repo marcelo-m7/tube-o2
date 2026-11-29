@@ -651,7 +651,21 @@
     }
   },
   "videos": {
+    "personalDiscovery": {
+      "title": "For you",
+      "description": "Suggestions from your favorites, only when you ask.",
+      "show": "Show my picks",
+      "hide": "Hide my picks",
+      "noFavorites": "Save a few favorites to find similar videos.",
+      "empty": "No new picks from your favorites yet.",
+      "error": "Could not load your picks."
+    },
     "communityPicks": {
+      "week": "Last 7 days",
+      "all": "All time",
+      "period": "Period",
+      "weekDescription": "Reactions still active over today and the previous six UTC dates.",
+      "weekEmpty": "No reactions in the last seven calendar days yet.",
       "title": "Community picks",
       "description": "Discover the videos with the most reactions so far.",
       "funny": "Most funny",
@@ -662,6 +676,8 @@
       "explore": "Explore videos"
     },
     "chaos": {
+      "secret": "Psst…",
+      "secretMessage": "You found the secret. The internet is weird, and that's the point.",
       "title": "Chaos mode",
       "description": "No algorithm homework. Jump into a random corner of the catalog.",
       "enter": "Enter chaos",

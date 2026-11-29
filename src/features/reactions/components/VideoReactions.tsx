@@ -17,9 +17,9 @@ export function VideoReactions({ videoId }: {videoId: string}) {
       {reactionTypes.map(reaction => {
         const Icon = icons[reaction]; const active = own.data?.includes(reaction) ?? false;
         const label = t('videoDetails.reactions.' + reaction);
-        return <Button key={reaction} size="sm" variant={active ? 'default' : 'outline'} aria-label={label + ' ' + (totals.isLoading ? '…' : counts[reaction])} aria-pressed={active} disabled={!userId || loading || totals.isLoading || own.isLoading || own.isFetching || mutation.isPending} onClick={() => {
+        return <Button key={reaction} className="group motion-safe:active:scale-[.98]" size="sm" variant={active ? 'default' : 'outline'} aria-label={label + ' ' + (totals.isLoading ? '…' : counts[reaction])} aria-pressed={active} disabled={!userId || loading || totals.isLoading || own.isLoading || own.isFetching || mutation.isPending} onClick={() => {
           if(userId) mutation.mutate({videoId,userId,reaction,active:!active});
-        }}><Icon aria-hidden="true" className="mr-2 h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:scale-110" />{label}<span className="ml-2 tabular-nums">{totals.isLoading ? '…' : counts[reaction]}</span></Button>;
+        }}><Icon aria-hidden="true" className="mr-2 h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:scale-110 motion-safe:group-active:scale-90" />{label}<span className="ml-2 tabular-nums">{totals.isLoading ? '…' : counts[reaction]}</span></Button>;
       })}
     </div>}
     {!loading && !userId && <Link to="/auth" className="text-sm font-semibold hover:underline">{t('videoDetails.reactions.login')}</Link>}
