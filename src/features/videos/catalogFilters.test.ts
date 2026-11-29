@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from './catalogFilters';
+import { catalogTopicRoute, clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from './catalogFilters';
 
 describe('catalog navigation', () => {
   it('normalizes invalid options, duplicates and legacy links', () => {
@@ -12,6 +12,11 @@ describe('catalog navigation', () => {
     expect(readCatalogFilters(next).semanticTags).toEqual(['math, physics', 'react']);
     expect(next.has('tag')).toBe(false);
     expect(clearCatalogFilters(next).toString()).toBe('featured=true&source=home');
+  });
+  it('creates a shareable topic link without splitting punctuation', () => {
+    const url = new URL(catalogTopicRoute('C++, cálculo & física'), 'https://example.com');
+    expect(url.pathname).toBe('/videos');
+    expect(readCatalogFilters(url.searchParams).semanticTags).toEqual(['C++, cálculo & física']);
   });
   it('deduplicates overlapping pages without changing first-seen ordering', () => {
     expect(uniqueCatalogItems([[{id:'a'}, {id:'b'}], [{id:'b'}, {id:'c'}]]).map((item) => item.id)).toEqual(['a','b','c']);

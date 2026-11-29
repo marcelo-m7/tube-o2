@@ -3,6 +3,7 @@ import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatal
 import { useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase';
+import { TopicExplorer } from '@/features/videos/components/TopicExplorer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -87,7 +88,7 @@ const Videos = () => {
 
   const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, error: featuredError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
   const { data: categories, isLoading: categoriesLoading } = useCategories();
-  const { data: semanticTagStats, isLoading: semanticTagsLoading } = useVideoSemanticTags(200, !isFeatured);
+  const { data: semanticTagStats, isLoading: semanticTagsLoading, isError: semanticTagsError, refetch: refetchTopics } = useVideoSemanticTags(200, !isFeatured);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -392,6 +393,17 @@ const Videos = () => {
           )}
         </div>
 
+        {!isFeatured && (
+          <TopicExplorer
+            topics={availableSemanticTags}
+            selected={selectedSemanticTags}
+            loading={semanticTagsLoading}
+            error={semanticTagsError}
+            onRetry={() => void refetchTopics()}
+            onToggle={handleSemanticTagClick}
+          />
+        )}
+
         {!isVideoListLoading && (!videosIsError || hasResults) && !isFeatured && (
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span role="status" aria-live="polite">
@@ -399,6 +411,16 @@ const Videos = () => {
                 count: renderedVideos?.length ?? 0,
               })}
             </span>
+            {selectedCategoryIds.map((id) => (
+              <Button key={id} variant="outline" size="sm" className="h-7 gap-2 px-2" onClick={() => toggleArrayValue(id, setSelectedCategoryIds)}>
+                {categories?.find((category) => category.id === id)?.name ?? id}<X className="h-3 w-3" aria-hidden="true" />
+              </Button>
+            ))}
+            {selectedLanguages.map((language) => (
+              <Button key={language} variant="outline" size="sm" className="h-7 gap-2 px-2" onClick={() => toggleArrayValue(language, setSelectedLanguages)}>
+                {availableLanguages.find((item) => item.value === language)?.label ?? language}<X className="h-3 w-3" aria-hidden="true" />
+              </Button>
+            ))}
             {selectedSemanticTags.map((tag) => (
               <Button
                 key={tag}
@@ -466,6 +488,7 @@ const Videos = () => {
         ) : (
           <div className="text-center py-12 text-muted-foreground">
             {isFeatured ? t('index.noFeaturedVideos') : t('videos.noVideosFound')}
+            {!isFeatured && hasFilters && <div className="mt-4"><Button variant="outline" onClick={handleClearFilters}>{t('videos.clearFilters')}</Button></div>}
           </div>
         )}
       </div>

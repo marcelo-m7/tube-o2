@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge'; // Import Badge component
 import { Card } from '@/components/ui/card';
 import { CheckCircle2, Clock3, FileText, Sparkles } from 'lucide-react';
 import { CulturalRelevanceBadge } from '@/components/video/CulturalRelevanceBadge';
+import { catalogTopicRoute } from '@/features/videos/catalogFilters';
 import { SemanticTagBadge } from '@/components/video/SemanticTagBadge';
 import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -457,7 +458,7 @@ const VideoDetails = () => {
                       {video.enrichment.semantic_tags && video.enrichment.semantic_tags.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 pt-2">
                           {video.enrichment.semantic_tags.map((tag, index) => (
-                            <SemanticTagBadge key={`${tag}-${index}`} tag={tag} />
+                            <Link key={`${tag}-${index}`} to={catalogTopicRoute(tag)} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><SemanticTagBadge tag={tag} /></Link>
                           ))}
                         </div>
                       )}

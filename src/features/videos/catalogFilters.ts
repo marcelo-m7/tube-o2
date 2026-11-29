@@ -45,3 +45,8 @@ export function uniqueCatalogItems<T extends { id: string }>(pages: T[][]): T[] 
     return true;
   });
 }
+
+/** A shareable topic link, including tags with commas or reserved URL characters. */
+export function catalogTopicRoute(tag: string): string {
+  return '/videos?' + writeCatalogFilter(new URLSearchParams(), 'topic', [tag]).toString();
+}
