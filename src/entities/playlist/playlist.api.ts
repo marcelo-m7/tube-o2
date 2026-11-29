@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
 import type {
   Playlist,
   PlaylistCollaborator,
@@ -51,9 +52,8 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
       query = query.eq('is_public', params.isPublic);
     }
 
-    if (params.searchQuery) {
-      query = query.or(`name.ilike.%${params.searchQuery}%,description.ilike.%${params.searchQuery}%`);
-    }
+    const textFilter = buildTextSearchFilter(['name', 'description'], params.searchQuery ?? '');
+    if (textFilter) query = query.or(textFilter);
 
     return query;
   };
