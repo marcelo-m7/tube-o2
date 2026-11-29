@@ -15,6 +15,7 @@ import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscovery
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
+import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
 
 function toShowcase(video: VideoWithCategory): HomeHeroVideo {
@@ -67,6 +68,7 @@ export default function Index() {
       </div>}
       aside={hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : homeLoading || featured.isLoading || recent.isLoading ? <Skeleton className="aspect-video w-full" /> : undefined}
     />
+    <div className="container py-5"><ChaosDiscovery /></div>
     <section className="border-b-2 border-border py-6">
       <div className="container">
         <SectionHeader title={t('homeExhibition.casual.categories')} description={t('homeExhibition.casual.categoryDescription')} />

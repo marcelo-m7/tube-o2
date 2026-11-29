@@ -14,6 +14,7 @@ import { Footer } from '@/components/layout/Footer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { readPlaylistContext } from '@/features/playlists/learningProgress';
+import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -262,6 +263,7 @@ const VideoDetails = () => {
             </AspectRatio>
 
             {contextPlaylistId && <PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} />}
+            {!contextPlaylistId && <ChaosDiscovery key={video.id} currentVideoId={video.id} currentCategoryId={video.category_id} active={new URLSearchParams(location.search).get('mode') === 'chaos'} />}
 
             {/* Video Info */}
             <div className="space-y-3">

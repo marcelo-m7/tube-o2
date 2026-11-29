@@ -744,6 +744,17 @@
     }
   },
   "videos": {
+    "chaos": {
+      "title": "Modo caos",
+      "description": "Sin deberes del algoritmo. Salta a un rincón aleatorio del catálogo.",
+      "enter": "Entrar en el caos",
+      "next": "Otra joya",
+      "exit": "Salir del caos",
+      "loading": "Buscando una joya…",
+      "empty": "No hay más descubrimientos ahora. Vuelve a intentarlo o explora el catálogo.",
+      "error": "No se pudo encontrar un video. Inténtalo de nuevo.",
+      "hint": "Cambia de categoría, no solo de video."
+    },
     "channelFilter": "Canal: {{channel}}",
     "clearChannel": "Quitar canal",
     "surpriseResults": "Sorpréndeme con estos videos",

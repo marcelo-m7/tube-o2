@@ -744,6 +744,17 @@
     }
   },
   "videos": {
+    "chaos": {
+      "title": "Mode chaos",
+      "description": "Pas de devoirs algorithmiques. Explore un coin aléatoire du catalogue.",
+      "enter": "Entrer dans le chaos",
+      "next": "Une autre pépite",
+      "exit": "Quitter le chaos",
+      "loading": "À la recherche d’une pépite…",
+      "empty": "Plus de découvertes pour le moment. Réessaie ou explore le catalogue.",
+      "error": "Impossible de trouver une vidéo. Réessaie.",
+      "hint": "Change de catégorie, pas seulement de vidéo."
+    },
     "channelFilter": "Chaîne : {{channel}}",
     "clearChannel": "Effacer la chaîne",
     "surpriseResults": "Surprends-moi avec ces vidéos",

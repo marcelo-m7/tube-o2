@@ -652,3 +652,11 @@ export async function getVideoCount() {
   if (error) throw error;
   return count || 0;
 }
+
+/** On-demand count of a public category for bounded random sampling. */
+export async function countPlayableCategoryVideos(categoryId: string) {
+  const { count, error } = await supabase.from('v_video_exhibition')
+    .select('id', { count: 'exact', head: true }).eq('category_id', categoryId);
+  if (error) throw error;
+  return count ?? 0;
+}

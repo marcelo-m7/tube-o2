@@ -744,6 +744,17 @@
     }
   },
   "videos": {
+    "chaos": {
+      "title": "Modo Caos",
+      "description": "Sem trabalhos de casa do algoritmo. Cai num canto aleatório do catálogo.",
+      "enter": "Entrar no caos",
+      "next": "Mais uma pérola",
+      "exit": "Sair do caos",
+      "loading": "À procura de uma pérola…",
+      "empty": "Não há mais descobertas agora. Tenta novamente ou explora o catálogo.",
+      "error": "Não foi possível encontrar um vídeo. Tenta novamente.",
+      "hint": "Muda de categoria, não só de vídeo."
+    },
     "channelFilter": "Canal: {{channel}}",
     "clearChannel": "Limpar canal",
     "surpriseResults": "Surpreende-me com estes vídeos",
