@@ -26,6 +26,11 @@ describe('query key factories', () => {
     expect(videoKeys.detail('video-1')).toEqual(['videos', 'detail', 'video-1']);
   });
 
+  it('includes normalized topic tags in recommendation cache keys', () => {
+    expect(videoKeys.related('v', 'c', 4, ['web', 'React'])).toEqual(videoKeys.related('v', 'c', 4, [' React ', 'web', 'web']));
+    expect(videoKeys.related('v', 'c', 4, ['web'])).not.toEqual(videoKeys.related('v', 'c', 4, ['React']));
+  });
+
   it('separates enriched video results from unenriched results', () => {
     expect(videoKeys.list()).toEqual(videoKeys.list({ includeEnrichment: true }));
     expect(videoKeys.list()).not.toEqual(videoKeys.list({ includeEnrichment: false }));

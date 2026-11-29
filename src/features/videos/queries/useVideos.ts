@@ -83,11 +83,11 @@ export function useVideoById(id: string | undefined) {
   });
 }
 
-export function useRelatedVideos(currentVideoId: string, categoryId: string | null, limit = 4) {
+export function useRelatedVideos(currentVideoId: string, categoryId: string | null, limit = 4, semanticTags: readonly string[] = []) {
   return useQuery<VideoWithCategory[], Error>({
-    queryKey: videoKeys.related(currentVideoId, categoryId, limit),
-    queryFn: () => listRelatedVideos(currentVideoId, categoryId, limit),
-    enabled: !!categoryId,
+    queryKey: videoKeys.related(currentVideoId, categoryId, limit, semanticTags),
+    queryFn: () => listRelatedVideos(currentVideoId, categoryId, limit, semanticTags),
+    enabled: !!currentVideoId && (!!categoryId || semanticTags.some((tag) => !!tag.trim())),
     staleTime: 2 * 60_000,
   });
 }

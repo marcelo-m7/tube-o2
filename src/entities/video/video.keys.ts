@@ -1,3 +1,5 @@
+import { normalizeRelatedTags } from './relatedVideos';
+
 export interface VideoListParams {
   featured?: boolean;
   limit?: number;
@@ -50,7 +52,7 @@ export const videoKeys = {
   detail: (id: string) => [...videoKeys.details(), id] as const,
   featured: (limit: number, offset = 0) => [...videoKeys.all, 'featured', limit, offset] as const,
   recent: (limit: number) => [...videoKeys.all, 'recent', limit] as const,
-  related: (currentVideoId: string, categoryId: string | null, limit: number) =>
-    [...videoKeys.all, 'related', currentVideoId, categoryId ?? 'none', limit] as const,
+  related: (currentVideoId: string, categoryId: string | null, limit: number, semanticTags: readonly string[] = []) =>
+    [...videoKeys.all, 'related', currentVideoId, categoryId ?? 'none', limit, normalizeRelatedTags(semanticTags)] as const,
   count: () => [...videoKeys.all, 'count'] as const,
 };

@@ -10,6 +10,7 @@ import type {
 import type { AiEnrichment } from '@/entities/ai_enrichment/ai_enrichment.types';
 import { extractYouTubeId } from '@/shared/lib/youtube';
 import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
+import { normalizeRelatedTags, rankRelatedVideos } from './relatedVideos';
 import type { Json } from '@/integrations/supabase/types';
 
 // Helper to extract the latest enrichment from an array
@@ -390,36 +391,32 @@ export async function listRecentVideos(limit = 4) {
   );
 }
 
-export async function listRelatedVideos(currentVideoId: string, categoryId: string | null, limit = 4) {
-  if (!categoryId) return [] as VideoWithCategory[];
-  const { data, error } = await supabase
-    .from('videos')
-    .select(
-      `
-      *,
-        category:categories(id, name, slug, color),
-        ai_enrichments!video_id(*)
-    `,
-    )
-      .order('created_at', { foreignTable: 'ai_enrichments', ascending: false })
-    .eq('category_id', categoryId)
+export async function listRelatedVideos(
+  currentVideoId: string,
+  categoryId: string | null,
+  limit = 4,
+  semanticTags: readonly string[] = [],
+) {
+  const tags = normalizeRelatedTags(semanticTags);
+  if (!currentVideoId || (!categoryId && !tags.length) || limit <= 0) return [];
+  const candidateLimit = Math.min(Math.max(limit * 5, 20), 100);
+  const candidates = () => supabase
+    .from('v_video_exhibition')
+    .select('*')
     .neq('id', currentVideoId)
     .order('created_at', { ascending: false })
-    .limit(limit);
+    .order('id', { ascending: true })
+    .limit(candidateLimit);
 
-  if (error) throw error;
-  
-    // Process enrichments
-    if (data) {
-        const videos = data as VideoWithRelations[];
-        return videos.map((video) => ({
-        ...video,
-        enrichment: getLatestEnrichment(video.ai_enrichments),
-        ai_enrichments: undefined,
-      })) as unknown as VideoWithCategory[];
-    }
-  
-    return data as unknown as VideoWithCategory[];
+  const requests = [];
+  if (categoryId) requests.push(candidates().eq('category_id', categoryId));
+  if (tags.length) requests.push(candidates().overlaps('enrichment_semantic_tags', tags));
+  const results = await Promise.all(requests);
+  const available = results.filter((result) => !result.error);
+  if (!available.length) throw results[0].error;
+
+  const rows = available.flatMap((result) => (result.data ?? []) as VideoExhibitionRow[]);
+  return rankRelatedVideos(rows.map((row) => mapExhibitionRowToVideoWithCategory(row)), currentVideoId, categoryId, tags, limit);
 }
 
   export async function listEditableVideos(submittedBy: string) {
