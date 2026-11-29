@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/useAuth';
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -11,13 +13,14 @@ import {
 } from '@/entities/playlist/playlist.api';
 
 export function usePlaylistCollaborators(playlistId: string | undefined) {
+  const { user, loading } = useAuth();
   return useQuery<PlaylistCollaborator[], Error>({
-    queryKey: playlistId ? playlistKeys.collaborators(playlistId) : playlistKeys.collaborators(''),
+    queryKey: viewerQueryKey(playlistKeys.collaborators(playlistId ?? ''), user?.id),
     queryFn: async () => {
       if (!playlistId) return [];
       return listPlaylistCollaborators(playlistId);
     },
-    enabled: !!playlistId,
+    enabled: !loading && !!user && !!playlistId,
   });
 }
 

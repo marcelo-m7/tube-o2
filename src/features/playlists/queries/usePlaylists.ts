@@ -1,3 +1,4 @@
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -39,13 +40,14 @@ export function useEditablePlaylists() {
 }
 
 export function usePlaylistById(id: string | undefined) {
+  const { user, loading } = useAuth();
   return useQuery<Playlist, Error>({
-    queryKey: id ? playlistKeys.detail(id) : playlistKeys.detail(''),
+    queryKey: viewerQueryKey(playlistKeys.detail(id ?? ''), user?.id),
     queryFn: async () => {
       if (!id) throw new Error('Playlist ID is required');
       return getPlaylistById(id);
     },
-    enabled: !!id,
+    enabled: !loading && !!id,
   });
 }
 

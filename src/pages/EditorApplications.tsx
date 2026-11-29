@@ -32,7 +32,7 @@ export default function EditorApplications() {
     limit: 100,
   };
 
-  const { data, isLoading, isError } = useEditorApplicationsList(listParams);
+  const { data, isLoading, isError } = useEditorApplicationsList(listParams, isEditor && !roleLoading);
   const updateStatusMutation = useUpdateEditorApplicationStatus();
 
   useEffect(() => {
