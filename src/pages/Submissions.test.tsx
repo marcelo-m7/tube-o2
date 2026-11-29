@@ -108,10 +108,19 @@ describe('Submissions page', () => {
   });
 
   it('labels ready and failed counts accurately', () => {
+    const recent = useRecentVideoSubmissionsMock();
+    useRecentVideoSubmissionsMock.mockReturnValue({
+      ...recent,
+      data: [
+        ...recent.data,
+        makeSubmission({ id: 's-4', youtube_id: 'duplicate-video', status: 'duplicate' }),
+      ],
+    });
+
     renderWithProviders(<Submissions />, { route: '/submissions' });
 
-    expect(screen.getByText('Ready', { selector: 'p' }).parentElement).toHaveTextContent(/Ready1/);
-    expect(screen.getByText('Needs attention', { selector: 'p' }).parentElement).toHaveTextContent(/Needs attention1/);
+    expect(screen.getByText('Ready', { selector: 'p' }).parentElement).toHaveTextContent(/Ready\s*2/);
+    expect(screen.getByText('Needs attention', { selector: 'p' }).parentElement).toHaveTextContent(/Needs attention\s*1/);
   });
 
   it('shows a recent submissions error even without focused ids', () => {
@@ -124,7 +133,7 @@ describe('Submissions page', () => {
 
     renderWithProviders(<Submissions />, { route: '/submissions' });
 
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Could not load import progress')).toBeInTheDocument();
     expect(screen.queryByText(/no submissions match your filters/i)).not.toBeInTheDocument();
   });
 
