@@ -19,7 +19,7 @@ interface LegalPageProps {
   canonicalPath: string;
 }
 
-const metaImage = 'https://tube.open2.tech/social-preview-default.png';
+const metaImage = 'https://open2.tech/social-preview-default.png';
 
 export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPageProps) => {
   const { t } = useTranslation();
@@ -44,7 +44,7 @@ export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPa
     imageWidth: 1200,
     imageHeight: 630,
     imageType: 'image/png',
-    url: `https://tube.open2.tech${canonicalPath}`,
+    url: `https://open2.tech${canonicalPath}`,
   });
 
   return (

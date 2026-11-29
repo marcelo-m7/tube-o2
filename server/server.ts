@@ -100,7 +100,7 @@ const buildMetaBlock = (params: {
       url: 'https://open2.tech',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://tube.open2.tech/favicon.svg',
+        url: 'https://open2.tech/favicon.svg',
       },
     },
   });
@@ -220,7 +220,7 @@ const fetchVideoMeta = async (videoIdOrYoutubeId: string): Promise<{
   return {
     title: `${video.title} | Tube O2`,
     description: shortSummary || fallbackDescription || 'Watch this video on Tube O2.',
-    image: video.thumbnail_url || 'https://tube.open2.tech/social-preview-default.png',
+    image: video.thumbnail_url || 'https://open2.tech/social-preview-default.png',
     youtubeId: video.youtube_id,
   };
 };
@@ -258,7 +258,7 @@ const serveIndex = async (url: URL): Promise<Response> => {
       title: metadata.title,
       description: metadata.description,
       image: metadata.image,
-      url: url.toString(),
+      url: `https://open2.tech${url.pathname}`,
       youtubeId: metadata.youtubeId,
     });
 

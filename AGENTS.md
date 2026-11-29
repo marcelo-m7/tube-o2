@@ -22,7 +22,7 @@ This file is the fast-start guide for AI coding agents in this repository. Keep 
 
 ## Quick Start
 
-- Product: Tube O2 (https://tube.open2.tech)
+- Product: Tube O2 (https://open2.tech)
 - Company: Open 2 Technology (Open2 / O2T)
 - Stack: React 18, TypeScript, Vite, Tailwind, shadcn/ui, Supabase, TanStack Query
 - Architecture style: Feature-Sliced Design
@@ -229,8 +229,8 @@ This repository is mid-transition:
 
 When editing copy, metadata, URLs, docs, or SEO files, prefer:
 
-- `tube.open2.tech` for the product
-- `open2.tech` for corporate references
+- `https://open2.tech/` is the canonical product URL and organization domain.
+- `tube.open2.tech` is a legacy compatibility origin only; do not generate new public links to it.
 
 ## Source Of Truth Docs
 

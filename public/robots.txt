@@ -5,5 +5,5 @@ Disallow: /messages
 Disallow: /notifications
 Disallow: /editor/applications
 
-Host: https://tube.open2.tech
-Sitemap: https://tube.open2.tech/sitemap.xml
+Host: https://open2.tech
+Sitemap: https://open2.tech/sitemap.xml

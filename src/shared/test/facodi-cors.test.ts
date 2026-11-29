@@ -42,6 +42,13 @@ describe('FACODI CORS preview origins', () => {
     expect(headers['Access-Control-Allow-Origin']).not.toBe(origin);
   });
 
+  it('accepts the new production domain with a legacy explicit allowlist, without allowing lookalikes', () => {
+    vi.stubGlobal('Deno', { env: { get: () => 'https://tube.open2.tech' } });
+    expect(corsHeadersForRequest(preflight('https://open2.tech'))['Access-Control-Allow-Origin']).toBe('https://open2.tech');
+    expect(corsHeadersForRequest(preflight('https://tube.open2.tech'))['Access-Control-Allow-Origin']).toBe('https://tube.open2.tech');
+    expect(corsHeadersForRequest(preflight('https://open2.tech.evil.com'))['Access-Control-Allow-Origin']).not.toBe('https://open2.tech.evil.com');
+  });
+
   it('keeps configured origins working after adding FACODI preview origins', () => {
     vi.stubGlobal('Deno', { env: { get: () => 'https://tube.open2.tech' } });
     const headers = corsHeadersForRequest(preflight('https://tube.open2.tech'), facodiCorsOptions);

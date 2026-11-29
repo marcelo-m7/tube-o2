@@ -103,7 +103,7 @@ const VideoDetails = () => {
   useMetaTags({
     title: metaTitle,
     description: metaDescription,
-    image: video?.thumbnail_url || 'https://tube.open2.tech/opengraph-image-tube-o2.png',
+    image: video?.thumbnail_url || 'https://open2.tech/opengraph-image-tube-o2.png',
     type: 'video.other',
     siteName: 'Tube O2',
     twitterImageAlt: video?.title || t('videoDetails.metaImageAlt'),
