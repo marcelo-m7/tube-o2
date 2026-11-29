@@ -462,6 +462,7 @@
     }
   },
   "submit": {
+    "previewUnavailable": "Preview unavailable. You can still submit the video for processing.",
     "title": "Submit Video",
     "description": "Share an interesting YouTube video with the community",
     "form": {

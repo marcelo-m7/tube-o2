@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { extractYouTubeId, getYouTubeThumbnail } from '@/shared/lib/youtube';
+import { getYouTubeThumbnail, getYouTubeWatchUrl } from '@/shared/lib/youtube';
+import { extractSubmitVideoId } from './submitVideoSchema';
 
 export interface YouTubeMetadata {
   videoId: string;
@@ -16,58 +17,31 @@ interface UseYouTubeMetadataResult {
 }
 
 export function useYouTubeMetadata(url: string): UseYouTubeMetadataResult {
-  const [metadata, setMetadata] = useState<YouTubeMetadata | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const videoId = extractSubmitVideoId(url);
+  const [result, setResult] = useState<{id: string; metadata: YouTubeMetadata | null; error: string | null} | null>(null);
 
   useEffect(() => {
-    const fetchMetadata = async () => {
-      if (!url.trim()) {
-        setMetadata(null);
-        setError(null);
-        return;
-      }
-
-      const videoId = extractYouTubeId(url);
-      if (!videoId) {
-        setMetadata(null);
-        setError('URL do YouTube inválida');
-        return;
-      }
-
-      setIsLoading(true);
-      setError(null);
-
+    if (!videoId) return;
+    const controller = new AbortController();
+    let disposed = false;
+    const debounce = setTimeout(async () => {
+      const timeout = setTimeout(() => controller.abort(), 8000);
       try {
-        // Use YouTube oEmbed API (no API key required)
-        const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
-        const response = await fetch(oembedUrl);
-        
-        if (!response.ok) {
-          throw new Error('Vídeo não encontrado ou indisponível');
-        }
-
+        const response = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(getYouTubeWatchUrl(videoId)), { signal: controller.signal });
+        if (!response.ok) throw new Error('Preview unavailable');
         const data = await response.json();
-        
-        setMetadata({
-          videoId,
-          title: data.title,
-          channelName: data.author_name,
-          thumbnailUrl: getYouTubeThumbnail(videoId, 'high'),
-          description: ''
-        });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erro ao buscar informações do vídeo');
-        setMetadata(null);
+        if (!disposed) setResult({id: videoId, error: null, metadata: {
+          videoId, title: data.title, channelName: data.author_name, thumbnailUrl: getYouTubeThumbnail(videoId, 'high'), description: ''
+        }});
+      } catch {
+        if (!disposed) setResult({id: videoId, error: 'Preview unavailable', metadata: null});
       } finally {
-        setIsLoading(false);
+        clearTimeout(timeout);
       }
-    };
+    }, 500);
+    return () => { disposed = true; clearTimeout(debounce); controller.abort(); };
+  }, [videoId]);
 
-    // Debounce the fetch
-    const timeoutId = setTimeout(fetchMetadata, 500);
-    return () => clearTimeout(timeoutId);
-  }, [url]);
-
-  return { metadata, isLoading, error };
+  const current = result?.id === videoId ? result : null;
+  return {metadata: current?.metadata ?? null, isLoading: !!videoId && !current, error: current?.error ?? null};
 }

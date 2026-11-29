@@ -50,6 +50,7 @@ vi.mock('@/features/playlists', () => ({
 
 beforeEach(() => {
   navigateMock.mockReset();
+  mutateAsyncMock.mockReset();
   useAuthMock.mockReturnValue({ user: { id: 'user-1' }, loading: false });
   useCategoriesMock.mockReturnValue({ data: [], isLoading: false });
   useSubmitVideoMock.mockReturnValue({ mutateAsync: mutateAsyncMock, isPending: false });
@@ -148,6 +149,18 @@ describe('Submit page', () => {
         language: expect.anything(),
       }),
     );
+    expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1');
+  });
+
+  it('submits a valid shared URL even when the preview fails', async () => {
+    useYouTubeMetadataMock.mockReturnValue({metadata: null, isLoading: false, error: 'Preview unavailable'});
+    renderWithProviders(<Submit />);
+    const input = screen.getByLabelText(/youtube url/i);
+    fireEvent.change(input,{target:{value:'https://youtu.be/fe7J3lW3B2Q?si=0euoLmr4N6mg3KR8e'}});
+    const form = input.closest('form');
+    if (!form) throw new Error('Submit form not found');
+    await userEvent.setup().click(within(form).getByRole('button',{name:/submit video/i}));
+    await waitFor(()=>expect(mutateAsyncMock).toHaveBeenCalledWith(expect.objectContaining({youtubeUrl:'https://youtu.be/fe7J3lW3B2Q?si=0euoLmr4N6mg3KR8e',userId:'user-1'})));
     expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1');
   });
 

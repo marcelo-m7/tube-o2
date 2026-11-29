@@ -72,15 +72,15 @@ export default function Submit() {
   }, [location.state, location.pathname, setValue, navigate]);
 
   const onSubmit = async (values: SubmitVideoFormValues) => {
-    if (!metadata || !user) return;
+    if (!user || submitVideoMutation.isPending) return;
 
     try {
       const result = await submitVideoMutation.mutateAsync({
-        metadata,
+        metadata: metadata ?? undefined,
         description: values.description,
         categoryId: values.categoryId || undefined,
         userId: user.id,
-        youtubeUrl,
+        youtubeUrl: values.youtubeUrl,
       });
 
       if (result.status === 'duplicate') {
@@ -98,7 +98,7 @@ export default function Submit() {
       notify.success(t('submit.success.videoQueuedTitle'));
       navigate(`/submit/status/${result.submissionId}`);
     } catch (err) {
-      notify.error(t('submit.error.genericSubmitTitle'));
+      notify.error(t('submit.error.genericSubmitTitle'), { description: err instanceof Error ? err.message : undefined });
     }
   };
 
@@ -147,7 +147,7 @@ export default function Submit() {
                   )}
                 </div>
                 {errors.youtubeUrl && <p className="text-sm text-destructive">{t(errors.youtubeUrl.message as string)}</p>}
-                {metadataError && !errors.youtubeUrl && <p className="text-sm text-destructive">{metadataError}</p>}
+                {metadataError && !errors.youtubeUrl && <p role="status" className="text-sm text-muted-foreground">{t('submit.previewUnavailable')}</p>}
               </div>
 
               <div className="space-y-2">
@@ -204,7 +204,7 @@ export default function Submit() {
                 type="submit" 
                 className="w-full" 
                 size="lg"
-                disabled={submitVideoMutation.isPending || !metadata || metadataLoading}
+                disabled={submitVideoMutation.isPending || !user}
               >
                 {submitVideoMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                 {t('submit.form.submitButton')}
