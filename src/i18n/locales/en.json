@@ -854,8 +854,8 @@
     "carousel": {
       "pause": "Pause automatic scrolling",
       "resume": "Resume automatic scrolling",
-      "previous": "Previous video",
-      "next": "Next video"
+      "previous": "Previous item",
+      "next": "Next item"
     },
     "casual": {
       "creators": "Meet the creators",
