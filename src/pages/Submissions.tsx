@@ -396,7 +396,7 @@ export default function Submissions() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('home.curationSignals.recent_submissions')}</CardTitle>
+            <CardTitle>{t('homeExhibition.curation.signals.recent_submissions')}</CardTitle>
             <CardDescription>{t('home.onboarding.subtitle')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
