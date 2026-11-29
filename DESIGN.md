@@ -218,3 +218,8 @@ Public discovery routes expose a focus-visible skip link before the header and a
 ### Homepage loading budget
 
 Use a lightweight projection of the public exhibition (categories and hero videos). Reuse its featured cards instead of calling the featured RPC and enrichment lookup again; keep a bounded recent sample and per-category discovery. Defer community and opt-in personalization sections until approaching the viewport, with a no-observer fallback. Preserve full exhibition access for editorial/learning consumers and do not claim measured latency improvements without browser evidence.
+
+
+### Catalog payloads
+
+Card-oriented queries explicitly request the base video fields, category labels and short enrichment fields required by cards. Long summaries and transcript metadata remain available through the full detail path, and search still filters all indexed/searchable text regardless of the returned projection. Distinguish card and full list caches. Fetch only the latest enrichment relation on video detail, preserving the existing ownership/RLS and playlist relations.

@@ -35,6 +35,9 @@ describe('query key factories', () => {
     expect(videoKeys.list()).toEqual(videoKeys.list({ includeEnrichment: true }));
     expect(videoKeys.list()).not.toEqual(videoKeys.list({ includeEnrichment: false }));
     expect(videoKeys.infiniteList()).not.toEqual(videoKeys.infiniteList({ includeEnrichment: false }));
+    expect(videoKeys.list()).not.toEqual(videoKeys.list({projection:'card'}));
+    expect(videoKeys.infiniteList()).not.toEqual(videoKeys.infiniteList({projection:'card'}));
+    expect(videoKeys.list({includeEnrichment:false})).toEqual(videoKeys.list({includeEnrichment:false,projection:'card'}));
   });
 
   it('isolates the recent learning cache by user', () => {

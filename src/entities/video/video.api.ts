@@ -109,6 +109,7 @@ export interface ListVideosParams {
   semanticTag?: string;
   submittedBy?: string;
   includeEnrichment?: boolean;
+  projection?: 'full' | 'card';
 }
 
 export interface SemanticTagStat {
@@ -123,6 +124,15 @@ export function getVideoLookupColumn(value: string): 'id' | 'youtube_id' | 'slug
   if (UUID_REGEX.test(value)) return 'id';
   if (YOUTUBE_ID_REGEX.test(value)) return 'youtube_id';
   return 'slug';
+}
+
+// Preserve all base video fields and the small enrichment fields consumed by cards.
+// The full projection remains the default for other clients.
+const baseVideoColumns = 'id,slug,youtube_id,title,description,channel_name,thumbnail_url,category_id,language,duration_seconds,view_count,favorites_count,playlist_add_count,is_featured,submitted_by,created_at,updated_at,category_name,category_slug,category_color';
+const cardEnrichmentColumns = 'enrichment_optimized_title,enrichment_short_summary,enrichment_semantic_tags,enrichment_cultural_relevance,enrichment_language';
+export function videoListProjection(params: Pick<ListVideosParams,'projection'|'includeEnrichment'> = {}) {
+  if (params.includeEnrichment === false) return baseVideoColumns;
+  return params.projection === 'card' ? baseVideoColumns + ',' + cardEnrichmentColumns : '*';
 }
 
 export async function listVideos(params: ListVideosParams = {}, signal?: AbortSignal) {
@@ -163,7 +173,7 @@ export async function listVideos(params: ListVideosParams = {}, signal?: AbortSi
   
   let query = supabase
     .from('v_video_exhibition')
-    .select('*');
+    .select(videoListProjection(params));
 
   if (sortBy === 'mostViewed') {
     query = query.order('view_count', { ascending: false, nullsFirst: false });
@@ -238,7 +248,7 @@ export async function listVideos(params: ListVideosParams = {}, signal?: AbortSi
 
   if (error) throw error;
 
-  return ((data as VideoExhibitionRow[] | null) || []).map((row) =>
+  return ((data as unknown as VideoExhibitionRow[] | null) || []).map((row) =>
     mapExhibitionRowToVideoWithCategory(row, includeEnrichment),
   );
 }
@@ -274,7 +284,9 @@ export async function getVideoById(id: string) {
           )
       `,
       )
-      .order('created_at', { foreignTable: 'ai_enrichments', ascending: false });
+      .order('created_at', { foreignTable: 'ai_enrichments', ascending: false })
+      .order('id', { foreignTable: 'ai_enrichments', ascending: false })
+      .limit(1, { foreignTable: 'ai_enrichments' });
 
   let resolvedLookupColumn = lookupColumn;
   let { data, error } = await selectVideo().eq(lookupColumn, id).maybeSingle();
@@ -326,6 +338,7 @@ export async function listFeaturedVideos(limit = 4, offset = 0) {
   if (!error && data) {
     const rpcRows = data;
     const featuredIds = rpcRows.map((row) => row.id);
+    if (!featuredIds.length) return [];
     const { data: enrichedRows, error: enrichedError } = await supabase
       .from('v_video_exhibition')
       .select('*')
@@ -384,14 +397,15 @@ export async function listFeaturedVideos(limit = 4, offset = 0) {
 export async function listRecentVideos(limit = 4) {
   const { data, error } = await supabase
     .from('v_video_exhibition')
-    .select('*')
+    .select(videoListProjection({projection:'card'}))
     .eq('is_featured', false)
     .order('created_at', { ascending: false })
+    .order('id', { ascending: true })
     .limit(limit);
 
   if (error) throw error;
 
-  return ((data as VideoExhibitionRow[] | null) || []).map((row) =>
+  return ((data as unknown as VideoExhibitionRow[] | null) || []).map((row) =>
     mapExhibitionRowToVideoWithCategory(row),
   );
 }
@@ -407,7 +421,7 @@ export async function listRelatedVideos(
   const candidateLimit = Math.min(Math.max(limit * 5, 20), 100);
   const candidates = () => supabase
     .from('v_video_exhibition')
-    .select('*')
+    .select(videoListProjection({projection:'card'}))
     .neq('id', currentVideoId)
     .order('created_at', { ascending: false })
     .order('id', { ascending: true })
@@ -420,7 +434,7 @@ export async function listRelatedVideos(
   const available = results.filter((result) => !result.error);
   if (!available.length) throw results[0].error;
 
-  const rows = available.flatMap((result) => (result.data ?? []) as VideoExhibitionRow[]);
+  const rows = available.flatMap((result) => (result.data ?? []) as unknown as VideoExhibitionRow[]);
   return rankRelatedVideos(rows.map((row) => mapExhibitionRowToVideoWithCategory(row)), currentVideoId, categoryId, tags, limit);
 }
 

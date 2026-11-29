@@ -44,8 +44,8 @@ export function useVideos(options: UseVideosOptions = {}) {
 export function useCategoryVideoSamples(categoryIds: string[], limit = 6) {
   return useQueries({
     queries: [...new Set(categoryIds)].map((categoryId) => ({
-      queryKey: videoKeys.list({ categoryId, limit }),
-      queryFn: ({ signal }: { signal: AbortSignal }) => listVideos({ categoryId, limit }, signal),
+      queryKey: videoKeys.list({ categoryId, limit, projection:'card' }),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listVideos({ categoryId, limit, projection:'card' }, signal),
       staleTime: 2 * 60_000,
       retry: 1,
     })),
