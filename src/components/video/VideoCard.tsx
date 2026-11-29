@@ -5,12 +5,11 @@ import { getVideoRoute } from "@/entities/video/video.routes";
 import { formatViewCount } from "@/shared/lib/format";
 import { Play, Eye, Heart, ListPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useTranslation } from 'react-i18next';
 import { useVideoViewIncrement } from '@/shared/hooks/useVideoViewIncrement';
-import { KeyboardEvent, memo, useCallback } from "react";
+import { type MouseEvent, memo, useCallback } from "react";
 import { LazyImage } from "@/shared/components/LazyImage";
 import { getReliableYouTubeThumbnailUrl } from "@/shared/lib/youtube";
 import { SemanticTagBadge } from "./SemanticTagBadge";
@@ -26,12 +25,16 @@ interface VideoCardProps {
 
 const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }: VideoCardProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { viewCount, showPlus, handleViewIncrement } = useVideoViewIncrement(video.view_count || 0);
-  const displayTitle = !video.title?.trim() || video.title.trim().toLowerCase() === video.youtube_id?.toLowerCase()
-    ? 'Título indisponível — metadados pendentes'
-    : video.title;
-  const hasOptimizedTitleTooltip = !!video.enrichment?.optimized_title && video.enrichment.optimized_title !== video.title;
+  const originalTitle = video.title?.trim();
+  const optimizedTitle = video.enrichment?.optimized_title?.trim();
+  const displayTitle = originalTitle && originalTitle.toLowerCase() !== video.youtube_id?.toLowerCase()
+    ? originalTitle
+    : optimizedTitle && optimizedTitle.toLowerCase() !== video.youtube_id?.toLowerCase()
+      ? optimizedTitle
+      : t('labels.videoTitlePending');
+  const summary = video.enrichment?.short_summary?.trim();
+  const tags = [...new Set((video.enrichment?.semantic_tags ?? []).map((tag) => tag.trim()).filter(Boolean))].slice(0, 3);
   const normalizedLanguage = (video.language || '').toLowerCase();
   const languageLabel =
     normalizedLanguage === 'pt' ||
@@ -43,34 +46,21 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         ? t('common.language.other')
         : video.language;
 
-  const handleClick = useCallback(() => {
-    handleViewIncrement(video.id);
-
+  const handleClick = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    void handleViewIncrement(video.id);
     if (onClick) {
-      onClick();
-    } else {
-      navigate(getVideoRoute(video));
-    }
-  }, [handleViewIncrement, navigate, onClick, video]);
-
-  const handleKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      handleClick();
+      onClick();
     }
-  }, [handleClick]);
+  }, [handleViewIncrement, onClick, video.id]);
 
   return (
     <article
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="link"
-      aria-label={displayTitle}
       className={cn(
-        "group cursor-pointer bg-card overflow-hidden transition-colors border border-border hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        "group relative isolate bg-card overflow-hidden transition-colors border border-border hover:border-primary focus-within:border-primary",
         variant === 'default' && "flex h-full min-h-[320px] flex-col",
-        variant === 'compact' && "flex items-center gap-3 p-2 rounded-md hover:bg-muted/30 hover:shadow-none border border-border/40"
+        variant === 'compact' && "flex items-center gap-3 p-2 hover:bg-muted/30 border border-border/40"
       )}
     >
       {/* Thumbnail */}
@@ -112,7 +102,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         {/* Overlay on hover */}
         <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300 flex items-center justify-center">
           <div className={cn(
-            "bg-primary flex items-center justify-center opacity-0 scale-90 transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 group-hover:opacity-100",
+            "bg-primary flex items-center justify-center opacity-0 scale-90 transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 group-hover:opacity-100 group-focus-within:opacity-100",
             variant === 'default' ? "w-14 h-14" : "w-10 h-10"
           )}>
             <Play className={cn(
@@ -130,30 +120,20 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         "flex flex-col",
         variant === 'default' ? "flex-1 space-y-3 p-4" : "min-w-0 flex-1 space-y-1"
       )}>
-          {hasOptimizedTitleTooltip ? (
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger asChild>
-                <h3 className={cn(
-                  "font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity uppercase tracking-[0.05em]",
-                  variant === 'default' ? "text-sm" : "text-xs"
-                )}>
-                  {displayTitle}
-                </h3>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="max-w-xs">
-                <p className="text-xs font-semibold mb-1">{t('labels.aiOptimizedTitle')}</p>
-                <p className="text-sm">{video.enrichment?.optimized_title}</p>
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <h3 className={cn(
-              "font-semibold leading-snug line-clamp-2 group-hover:opacity-75 transition-opacity uppercase tracking-[0.05em]",
-              variant === 'default' ? "text-sm" : "text-xs"
-            )}>
-              {displayTitle}
-            </h3>
-          )}
-        
+        <h3 className={cn(
+          "font-bold leading-snug line-clamp-2 transition-colors",
+          variant === 'default' ? "text-base" : "text-sm"
+        )}>
+          <Link
+            to={getVideoRoute(video)}
+            onClick={handleClick}
+            className="after:absolute after:inset-0 after:z-30 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring group-hover:underline underline-offset-4"
+            title={optimizedTitle && optimizedTitle !== displayTitle ? optimizedTitle : undefined}
+          >
+            {displayTitle}
+          </Link>
+        </h3>
+
         <p className={cn(
           "text-muted-foreground line-clamp-1",
           variant === 'default' ? "text-xs" : "text-2xs"
@@ -162,12 +142,16 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
         </p>
 
           {/* Semantic tags */}
-          {variant === 'default' && video.enrichment?.semantic_tags && video.enrichment.semantic_tags.length > 0 && (
-            <div className="flex min-h-6 flex-wrap gap-1.5 overflow-hidden">
-              {video.enrichment.semantic_tags.slice(0, 3).map((tag, index) => (
+          {variant === 'default' && summary && (
+            <p className="text-xs leading-relaxed text-muted-foreground line-clamp-2">{summary}</p>
+          )}
+          {variant === 'default' && tags.length > 0 && (
+            <div className="flex min-h-6 flex-wrap gap-1.5">
+              {tags.map((tag, index) => (
                 <SemanticTagBadge
                   key={`${tag}-${index}`}
                   tag={tag}
+                  className={onTagClick ? 'relative z-40' : undefined}
                   onClick={onTagClick ? () => onTagClick(tag) : undefined}
                 />
               ))}
@@ -199,8 +183,8 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default' }:
           {video.category && (
             <Badge 
               variant="outline" 
-              className="text-[0.65rem] px-2 py-0.5 uppercase tracking-widest"
-              style={{ borderColor: video.category.color, color: video.category.color }}
+              className="max-w-[45%] truncate text-[0.65rem] px-2 py-0.5 uppercase tracking-widest"
+              style={{ borderColor: video.category.color }}
             >
               {video.category.name}
             </Badge>

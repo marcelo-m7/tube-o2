@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge, badgeVariants } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface SemanticTagBadgeProps {
@@ -29,23 +29,16 @@ function getTagColor(tag: string): string {
 }
 
 export function SemanticTagBadge({ tag, className, onClick }: SemanticTagBadgeProps) {
-  const colorClasses = getTagColor(tag);
-  
-  return (
-    <Badge
-      variant="secondary"
-      className={cn(
-        'text-xs font-medium transition-colors border border-border/60',
-        colorClasses,
-        className,
-      )}
-      onClick={(event) => {
-        event.preventDefault();
+  const classes = cn('text-xs font-medium transition-colors border border-border/60', getTagColor(tag), className);
+  if (onClick) {
+    return (
+      <button type="button" className={cn(badgeVariants({ variant: 'secondary' }), classes, 'cursor-pointer focus-visible:ring-2 focus-visible:ring-ring')} onClick={(event) => {
         event.stopPropagation();
-        onClick?.();
-      }}
-    >
-      {tag}
-    </Badge>
-  );
+        onClick();
+      }}>
+        {tag}
+      </button>
+    );
+  }
+  return <Badge variant="secondary" className={classes}>{tag}</Badge>;
 }

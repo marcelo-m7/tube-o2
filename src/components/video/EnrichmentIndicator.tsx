@@ -23,7 +23,7 @@ export function EnrichmentIndicator({ className, size = 'sm' }: EnrichmentIndica
       )}
       title={t('labels.aiEnhanced')}
     >
-      <Sparkles className={cn('text-white', sizeClasses[size])} />
+      <Sparkles className={cn('text-primary-foreground', sizeClasses[size])} />
     </div>
   );
 }

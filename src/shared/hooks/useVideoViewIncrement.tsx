@@ -1,11 +1,11 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { incrementVideoViewCount } from '@/entities/video/video.api';
 
 const SESSION_STORAGE_KEY = 'video-vault-session-id';
 
 const getStoredSessionId = () => {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(SESSION_STORAGE_KEY);
+  try { return window.localStorage.getItem(SESSION_STORAGE_KEY); } catch { return null; }
 };
 
 const createSessionId = () => {
@@ -28,6 +28,10 @@ export function useVideoViewIncrement(initialViewCount: number, animationDuratio
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sessionIdRef = useRef<string | null>(null);
 
+  useEffect(() => () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  }, []);
+
   const resolveSessionId = useCallback(() => {
     if (sessionIdRef.current) return sessionIdRef.current;
     const existing = getStoredSessionId();
@@ -37,7 +41,7 @@ export function useVideoViewIncrement(initialViewCount: number, animationDuratio
     }
     const created = createSessionId();
     if (created) {
-      window.localStorage.setItem(SESSION_STORAGE_KEY, created);
+      try { window.localStorage.setItem(SESSION_STORAGE_KEY, created); } catch { /* Keep the in-memory session. */ }
     }
     sessionIdRef.current = created;
     return created;

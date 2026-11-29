@@ -59,6 +59,7 @@
     "cookies": "Cookies"
   },
   "labels": {
+    "videoTitlePending": "Título no disponible — metadatos pendientes",
     "featured": "Destacado"
   },
   "hero": {

@@ -163,6 +163,7 @@
     "cookies": "Cookies"
   },
   "labels": {
+    "videoTitlePending": "Titre indisponible — métadonnées en attente",
     "featured": "En Vedette",
     "aiEnhanced": "Enrichi par IA",
     "aiOptimizedTitle": "Titre optimisé par IA"
