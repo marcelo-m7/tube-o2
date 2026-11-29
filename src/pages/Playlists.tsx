@@ -41,7 +41,7 @@ const Playlists = () => {
   const { user } = useAuth();
 
   const initialSearchQuery = searchParams.get('query') || '';
-  const initialFilter = (searchParams.get('scope') as 'all' | 'my' | 'collaborating') || 'all';
+  const initialFilter = (searchParams.get('scope') as 'all' | 'my' | 'collaborating' | 'following') || 'all';
   const initialCourseCode = searchParams.get('course') || '';
   const initialSemester = searchParams.get('semester') || '';
   const initialLanguage = searchParams.get('language') || '';
@@ -49,7 +49,7 @@ const Playlists = () => {
   const initialVideoRange = (searchParams.get('videos') as 'all' | 'empty' | 'withVideos' | '1to9' | '10plus') || 'all';
 
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [filter, setFilter] = useState<'all' | 'my' | 'collaborating'>(initialFilter);
+  const [filter, setFilter] = useState<'all' | 'my' | 'collaborating' | 'following'>(initialFilter);
   const [selectedCourseCode, setSelectedCourseCode] = useState(initialCourseCode);
   const [selectedSemester, setSelectedSemester] = useState(initialSemester);
   const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
@@ -217,6 +217,7 @@ const Playlists = () => {
       const scopeLabelMap: Record<typeof filter, string> = {
         my: t('playlists.filter.myPlaylists'),
         collaborating: t('playlists.filter.collaborating'),
+        following: t('communityCollections.followingCollections'),
       };
 
       chips.push({
@@ -375,7 +376,7 @@ const Playlists = () => {
                   <SelectItem value="10plus">{t('playlists.filter.videos10plus')}</SelectItem>
                 </SelectContent>
               </Select>
-              <Select value={filter} onValueChange={(value: 'all' | 'my' | 'collaborating') => setFilter(value)}>
+              <Select value={filter} onValueChange={(value: 'all' | 'my' | 'collaborating' | 'following') => setFilter(value)}>
                 <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
                   <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
                   <SelectValue placeholder={t('playlists.filter.all')} />
@@ -386,6 +387,7 @@ const Playlists = () => {
                     <>
                       <SelectItem value="my">{t('playlists.filter.myPlaylists')}</SelectItem>
                       <SelectItem value="collaborating">{t('playlists.filter.collaborating')}</SelectItem>
+                      <SelectItem value="following">{t('communityCollections.followingCollections')}</SelectItem>
                     </>
                   )}
                 </SelectContent>
