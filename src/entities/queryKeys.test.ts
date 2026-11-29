@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { directMessageKeys } from './direct_message/direct_message.keys';
+import { notificationKeys } from './notification/notification.keys';
 import { videoKeys } from './video/video.keys';
 import { playlistKeys } from './playlist/playlist.keys';
 import { profileKeys } from './profile/profile.keys';
@@ -8,6 +10,15 @@ import { videoAnalysisJobKeys } from './video_analysis_job/video_analysis_job.ke
 import { courseKeys } from './course/course.keys';
 
 describe('query key factories', () => {
+  it('isolates private message and notification caches by account', () => {
+    expect(directMessageKeys.inbox('alice')).not.toEqual(directMessageKeys.inbox('bob'));
+    expect(directMessageKeys.conversation('alice', 'charlie')).not.toEqual(directMessageKeys.conversation('bob', 'charlie'));
+    expect(directMessageKeys.unreadCount('alice')).not.toEqual(directMessageKeys.unreadCount(null));
+    expect(notificationKeys.list('alice', 100)).not.toEqual(notificationKeys.list('bob', 100));
+    expect(notificationKeys.unreadCount('alice')).not.toEqual(notificationKeys.unreadCount(null));
+    expect(notificationKeys.list('alice', 100)).toEqual([...notificationKeys.lists('alice'), 100]);
+  });
+
   it('creates stable video keys', () => {
     const params = { searchQuery: 'react', limit: 4, categoryId: 'cat-1' };
     expect(videoKeys.list(params)).toEqual(videoKeys.list({ ...params }));

@@ -29,10 +29,10 @@ function useDirectMessagesRealtime(otherUsername?: string) {
     if (!user?.id || import.meta.env.MODE === 'test') return;
 
     const invalidateMessages = () => {
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox() });
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount() });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
       if (otherUsername) {
-        queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(otherUsername) });
+        queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, otherUsername) });
       }
     };
 
@@ -70,7 +70,7 @@ export function useInboxConversations() {
   const { user } = useAuth();
 
   return useQuery<ConversationSummary[], Error>({
-    queryKey: directMessageKeys.inbox(),
+    queryKey: directMessageKeys.inbox(user?.id ?? null),
     queryFn: () => listInboxConversations(),
     enabled: !!user,
     staleTime: 10000,
@@ -83,7 +83,7 @@ export function useConversation(otherUsername: string | undefined) {
   useDirectMessagesRealtime(otherUsername);
 
   return useQuery<DirectMessage[], Error>({
-    queryKey: directMessageKeys.conversation(otherUsername || ''),
+    queryKey: directMessageKeys.conversation(user?.id ?? null, otherUsername || ''),
     queryFn: async () => {
       if (!otherUsername) return [];
       return getConversationByUsername(otherUsername);
@@ -99,7 +99,7 @@ export function useUnreadMessagesCount() {
   useDirectMessagesRealtime();
 
   return useQuery<number, Error>({
-    queryKey: directMessageKeys.unreadCount(),
+    queryKey: directMessageKeys.unreadCount(user?.id ?? null),
     queryFn: async () => {
       if (!user) return 0;
       return getUnreadMessagesCount();
@@ -111,14 +111,15 @@ export function useUnreadMessagesCount() {
 }
 
 export function useSendDirectMessage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<DirectMessage, Error, { receiverUsername: string; content: string }>({
     mutationFn: ({ receiverUsername, content }) => sendDirectMessageByUsername(receiverUsername, content),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox() });
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount() });
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(variables.receiverUsername) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, variables.receiverUsername) });
     },
     onError: (error) => {
       toast.error('Nao foi possivel enviar a mensagem.', { description: error.message });
@@ -127,14 +128,15 @@ export function useSendDirectMessage() {
 }
 
 export function useMarkConversationAsRead() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<number, Error, { otherUsername: string }>({
     mutationFn: ({ otherUsername }) => markConversationAsReadByUsername(otherUsername),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox() });
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount() });
-      queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(variables.otherUsername) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
+      queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, variables.otherUsername) });
     },
     onError: (error) => {
       toast.error('Nao foi possivel marcar a conversa como lida.', { description: error.message });
