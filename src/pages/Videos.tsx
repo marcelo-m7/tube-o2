@@ -78,6 +78,7 @@ const Videos = () => {
     filterMode: selectedFilterMode,
     semanticTags: selectedSemanticTags,
     pageSize: 24,
+    projection: 'card',
     enabled: !isFeatured,
   });
   useEffect(() => {

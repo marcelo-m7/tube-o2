@@ -50,7 +50,7 @@ export default function Index() {
   }, [categories, home?.categories]);
   const memeIds = allCategories.filter((category) => category.slug === 'memes-iconicos').map((category) => category.id);
   const leisureIds = allCategories.filter((category) => leisureCategorySlugs.includes(category.slug)).map((category) => category.id);
-  const memes = useVideos({ categoryIds: memeIds, limit: 12, enabled: memeIds.length > 0 });
+  const memes = useVideos({ categoryIds: memeIds, limit: 12, projection:'card', enabled: memeIds.length > 0 });
   const leisure = useCategoryVideoSamples(leisureIds, 6);
   const recent = useRecentVideos(16);
   const memeVideos = (memes.data ?? []).map(toShowcase);

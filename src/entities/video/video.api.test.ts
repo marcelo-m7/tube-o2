@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getVideoLookupColumn } from './video.api';
+import { getVideoLookupColumn, videoListProjection } from './video.api';
 
 describe('video API route lookup', () => {
   it('uses the UUID column for legacy id URLs', () => {
@@ -12,5 +12,20 @@ describe('video API route lookup', () => {
 
   it('uses the slug column for canonical title slugs', () => {
     expect(getVideoLookupColumn('educacao-ia-aula-1')).toBe('slug');
+  });
+});
+
+
+describe('video card projection',()=>{
+  it('retains card metadata but avoids long enrichment and transcript columns',()=>{
+    const columns=videoListProjection({projection:'card'}).split(',');
+    expect(columns).toEqual(expect.arrayContaining(['id','slug','youtube_id','category_id','category_slug','enrichment_short_summary','enrichment_semantic_tags','enrichment_optimized_title']));
+    expect(columns).not.toContain('transcript_summary');
+    expect(columns).not.toContain('enrichment_summary_description');
+    expect(videoListProjection()).toBe('*');
+  });
+  it('avoids enrichment transfer when enrichment is disabled',()=>{
+    expect(videoListProjection({includeEnrichment:false})).not.toContain('enrichment_');
+    expect(videoListProjection({includeEnrichment:false})).not.toContain('transcript_');
   });
 });
