@@ -744,6 +744,16 @@
     }
   },
   "videos": {
+    "communityPicks": {
+      "title": "Favoritos de la comunidad",
+      "description": "Descubre los videos con más reacciones acumuladas.",
+      "funny": "Los más graciosos",
+      "iconic": "Los más icónicos",
+      "surprising": "Los más sorprendentes",
+      "empty": "¡Sé la primera persona en reaccionar! Aún no hay votos.",
+      "error": "Los destacados no están disponibles temporalmente.",
+      "explore": "Explorar videos"
+    },
     "chaos": {
       "title": "Modo caos",
       "description": "Sin deberes del algoritmo. Salta a un rincón aleatorio del catálogo.",

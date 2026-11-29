@@ -744,6 +744,16 @@
     }
   },
   "videos": {
+    "communityPicks": {
+      "title": "Les choix de la communauté",
+      "description": "Découvre les vidéos ayant reçu le plus de réactions.",
+      "funny": "Les plus drôles",
+      "iconic": "Les plus cultes",
+      "surprising": "Les plus surprenantes",
+      "empty": "Sois la première personne à réagir ! Aucun vote pour le moment.",
+      "error": "Les sélections sont temporairement indisponibles.",
+      "explore": "Explorer les vidéos"
+    },
     "chaos": {
       "title": "Mode chaos",
       "description": "Pas de devoirs algorithmiques. Explore un coin aléatoire du catalogue.",

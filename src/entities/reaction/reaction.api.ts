@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { reactionCounts, reactionTypes, type ReactionType } from './reaction.types';
+import { reactionCounts, reactionTypes, buildReactionHighlights, type ReactionType } from './reaction.types';
 
 export async function listReactionTotals(videoId: string, signal?: AbortSignal) {
   let query = supabase.from('video_reaction_totals').select('reaction,total').eq('video_id', videoId);
@@ -26,4 +26,20 @@ export async function setReaction(input: {videoId: string; userId: string; react
     const {error} = await supabase.from('video_reactions').delete().eq('video_id',videoId).eq('user_id',userId).eq('reaction',reaction);
     if (error) throw error;
   }
+}
+
+/** Fetch positive public totals, then resolve video metadata in a single bounded batch. */
+export async function listReactionHighlights(reaction: ReactionType, signal?: AbortSignal) {
+  let ranking = supabase.from('video_reaction_totals').select('video_id,total')
+    .eq('reaction', reaction).gt('total', 0).order('total', {ascending: false}).order('video_id').limit(24);
+  if (signal) ranking = ranking.abortSignal(signal);
+  const {data: rows,error} = await ranking;
+  if (error) throw error;
+  if (!rows?.length) return [];
+  let videos = supabase.from('videos').select('id,slug,title,youtube_id,channel_name,thumbnail_url')
+    .in('id', rows.map(row => row.video_id));
+  if (signal) videos = videos.abortSignal(signal);
+  const result = await videos;
+  if (result.error) throw result.error;
+  return buildReactionHighlights(rows, result.data ?? [], 6);
 }

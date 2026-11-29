@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
-import { listReactionTotals, listOwnReactions, setReaction } from '@/entities/reaction/reaction.api';
+import { listReactionTotals, listOwnReactions, listReactionHighlights, setReaction } from '@/entities/reaction/reaction.api';
 import { reactionKeys, type ReactionType } from '@/entities/reaction/reaction.types';
+
+export function useReactionHighlights(reaction: ReactionType) {
+  return useQuery({queryKey: reactionKeys.highlight(reaction), queryFn: ({signal}) => listReactionHighlights(reaction,signal), staleTime: 60_000});
+}
 
 export function useVideoReactions(videoId: string) {
   const { user, loading } = useAuth();
@@ -12,7 +16,7 @@ export function useVideoReactions(videoId: string) {
   const mutation = useMutation({
     mutationFn: (input: {videoId: string; userId: string; reaction: ReactionType; active: boolean}) => setReaction(input),
     onSuccess: async (_, input) => {
-      await Promise.all([client.invalidateQueries({queryKey:reactionKeys.totals(input.videoId)}),client.invalidateQueries({queryKey:reactionKeys.own(input.videoId,input.userId)})]);
+      await Promise.all([client.invalidateQueries({queryKey:reactionKeys.totals(input.videoId)}),client.invalidateQueries({queryKey:reactionKeys.own(input.videoId,input.userId)}),client.invalidateQueries({queryKey:reactionKeys.highlight(input.reaction)})]);
     },
   });
   return {userId,loading,totals,own,mutation};
