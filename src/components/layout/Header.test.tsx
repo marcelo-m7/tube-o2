@@ -84,9 +84,11 @@ describe('Header', () => {
 
     expect(screen.getByRole('button', { name: /submit video/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /login/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /imports/i })).toHaveAttribute('href', '/submissions');
+    expect(screen.getAllByRole("link", {name: /collections/i}).some(link=>link.getAttribute("href")==="/playlists")).toBe(true);
+    expect(screen.getByRole("link", {name: /search videos/i})).toHaveAttribute("href","/videos");
 
     await userEvent.click(screen.getByRole('button', { name: /project/i }));
+    expect(screen.getByRole('menuitem', { name: /imports/i })).toHaveAttribute('href', '/submissions');
     expect(screen.getByRole('menuitem', { name: /curation/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /about/i })).toBeInTheDocument();
   });

@@ -7,6 +7,7 @@ import {
   Home,
   Info,
   ListVideo,
+  Layers3,
   Mail,
   MessageCircle,
   Scale,
@@ -26,13 +27,13 @@ export interface NavigationItem {
 export const primaryNavigationItems: NavigationItem[] = [
   { to: "/", labelKey: "header.home", icon: Home },
   { to: "/videos", labelKey: "header.videos", icon: ListVideo },
-  { to: "/playlists", labelKey: "header.playlists", icon: ListVideo },
-  { to: "/submissions", labelKey: "header.imports", icon: UploadCloud },
-  { to: "/facodi", labelKey: "header.facodi", icon: GraduationCap },
+  { to: "/playlists", labelKey: "header.collections", icon: Layers3 },
   { to: "/community", labelKey: "header.community", icon: Users },
 ];
 
 export const projectNavigationItems: NavigationItem[] = [
+  { to: "/facodi", labelKey: "header.facodi", icon: GraduationCap },
+  { to: "/submissions", labelKey: "header.imports", icon: UploadCloud },
   { to: "/curadoria", labelKey: "header.curation", icon: Sparkles },
   { to: "/editorial", labelKey: "header.editorialPortal", icon: ShieldCheck },
   { to: "/editor/board", labelKey: "header.editorialBoard", icon: ListVideo },
@@ -49,8 +50,7 @@ export const mobileNavigationGroups = [
     items: [
       { to: "/", labelKey: "header.home", icon: Home },
       { to: "/videos", labelKey: "header.videos", icon: ListVideo },
-      { to: "/playlists", labelKey: "header.playlists", icon: ListVideo },
-      { to: "/submissions", labelKey: "header.imports", icon: UploadCloud },
+      { to: "/playlists", labelKey: "header.collections", icon: Layers3 },
     ],
   },
   {
@@ -73,7 +73,7 @@ export const mobileNavigationGroups = [
   {
     key: "project",
     labelKey: "header.sections.project",
-    items: projectNavigationItems,
+    items: projectNavigationItems.filter(item => item.to !== "/facodi" && item.to !== "/curadoria"),
   },
 ];
 
@@ -84,7 +84,7 @@ export const footerNavigationSections = [
     links: [
       { to: "/", labelKey: "header.home" },
       { to: "/videos", labelKey: "header.videos" },
-      { to: "/playlists", labelKey: "header.playlists" },
+      { to: "/playlists", labelKey: "header.collections" },
       { to: "/submissions", labelKey: "header.imports" },
     ],
   },

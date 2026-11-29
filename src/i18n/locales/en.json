@@ -119,6 +119,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "header": {
+    "collections": "Collections",
     "searchPlaceholder": "Search videos, channels...",
     "videos": "Videos",
     "favorites": "Favorites",
@@ -745,6 +746,8 @@
     "noVideosFound": "No videos found with the search criteria."
   },
   "videoDetails": {
+    "watchOnYouTube": "Watch on YouTube",
+    "backToCatalog": "Back to videos",
     "reactions": {
       "title": "What's the vibe?",
       "description": "React to the video. Pick as many as you like.",

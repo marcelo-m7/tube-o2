@@ -137,6 +137,12 @@ beforeEach(() => {
 });
 
 describe('VideoDetails owner management', () => {
+  it('offers a direct YouTube fallback and safe catalog return for deep links', () => {
+    renderVideoDetails();
+    expect(screen.getByRole('link', {name: 'Watch on YouTube'})).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc123DEF45');
+    expect(screen.getByRole('link', {name: 'Back to videos'})).toHaveAttribute('href', '/videos');
+    expect(screen.getByRole('link', {name: 'Frontend'})).toHaveAttribute('href', '/videos?category=cat-1');
+  });
   it('shows edit and delete actions to the video owner', () => {
     renderVideoDetails();
 

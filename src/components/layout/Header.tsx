@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo } from "lucide-react";
+import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo, Search, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type ReactNode, useState } from "react";
 import { useAuth } from "@/features/auth/useAuth";
@@ -26,7 +26,7 @@ function BrandLogo({ onClick }: { onClick?: () => void }) {
         <span className="text-sm font-bold tracking-tighter">O2</span>
       </div>
       <span className="hidden truncate font-bold text-lg tracking-[0.16em] uppercase sm:inline-block">
-        Tube<span className="text-primary font-black">O2</span>
+        Tube<span className="font-black">O2</span>
       </span>
     </Link>
   );
@@ -38,16 +38,16 @@ function DesktopNavigation() {
   const projectSectionIsActive = projectNavigationItems.some((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
 
   return (
-    <nav className="hidden min-w-0 items-center gap-0 xl:flex" aria-label={t('footer.navigation')}>
+    <nav className="hidden min-w-0 items-center gap-1 xl:flex" aria-label={t('footer.navigation')}>
       {primaryNavigationItems.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
-          end={item.to === '/' || item.to === '/playlists'}
+          end={item.to === '/'}
           className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground 2xl:px-3"
           activeClassName="text-foreground bg-primary/12 hover:bg-primary/16"
         >
-          {t(item.labelKey)}
+          <item.icon className="mr-1.5 hidden h-4 w-4 shrink-0 2xl:inline-block" aria-hidden="true" />{t(item.labelKey)}
         </NavLink>
       ))}
       <DropdownMenu>
@@ -327,7 +327,7 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-      <div className="container flex h-16 items-center gap-3 xl:gap-4">
+      <div className="container flex h-14 sm:h-16 items-center gap-2 xl:gap-3">
         <BrandLogo />
 
         {/* Divider */}
@@ -338,6 +338,8 @@ export const Header = () => {
         {/* Spacer */}
         <div className="min-w-2 flex-1" />
 
+        <Button variant="ghost" size="icon" asChild className="h-10 w-10 shrink-0"><Link to="/videos" aria-label={t("header.searchPlaceholder")}><Search className="h-5 w-5" aria-hidden="true" /></Link></Button>
+        <Button variant="ghost" size="icon" asChild className="h-10 w-10 shrink-0 xl:hidden"><Link to="/playlists" aria-label={t("header.collections")}><Layers3 className="h-5 w-5" aria-hidden="true" /></Link></Button>
         <NavigationActions
           loading={authLoading}
           user={user}
