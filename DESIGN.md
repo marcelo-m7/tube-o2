@@ -208,3 +208,8 @@ Category icon tiles and metadata chips use curated, paired light/dark semantic c
 ### Recovery and footer
 
 Unexpected routes should offer direct catalog, casual collection and voluntary Chaos discovery actions. Keep the footer culture-first, compact and truthful: no decorative fabricated progress bars, placeholder social destinations or additional catalog request for operational counters. Preserve the learning and institutional navigation.
+
+
+### Keyboard and narrow-screen navigation
+
+Public discovery routes expose a focus-visible skip link before the header and a programmatically focusable main landmark. Keep mobile navigation scrollable inside the sheet, wrap translated CTA labels on narrow screens and avoid low-contrast text in active controls. Responsive browser coverage follows the current Collections-first menu and includes a 320px viewport.

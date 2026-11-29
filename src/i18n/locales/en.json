@@ -119,6 +119,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "header": {
+    "skipToContent": "Skip to content",
     "collections": "Collections",
     "searchPlaceholder": "Search videos, channels...",
     "videos": "Videos",

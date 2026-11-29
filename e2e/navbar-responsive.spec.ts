@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 const screenshotDir = 'test-results/navbar-responsive';
 
 const viewports = [
+  { name: 'mobile-narrow', width: 320, height: 640 },
   { name: 'mobile-small', width: 375, height: 812 },
   { name: 'mobile-common', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
@@ -13,8 +14,8 @@ const viewports = [
 ];
 
 const desktopBreakpoint = 1280;
-const desktopPrimaryLinks = [/videos/i, /playlists/i, /imports/i, /facodi/i, /community/i];
-const mobilePrimaryLinks = [/videos/i, /playlists/i, /imports/i, /facodi/i, /curation/i, /community/i];
+const desktopPrimaryLinks = [/^home$/i, /^videos$/i, /^collections$/i, /^community$/i];
+const mobilePrimaryLinks = [/^videos$/i, /^collections$/i, /^imports$/i, /^facodi$/i, /^curation$/i, /^community$/i];
 
 async function preparePage(page: Page) {
   await page.addInitScript(() => {
@@ -112,6 +113,11 @@ test.describe('responsive top navigation', () => {
       await expect(page.getByRole('link', { name: /tube o2 home/i }).first()).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertHeaderItemsFit(page);
+      const skip = page.getByRole('link', {name:'Skip to content'});
+      await skip.focus();
+      await expect(skip).toBeVisible();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('main')).toBeFocused();
 
       const header = page.locator('header');
 
@@ -133,7 +139,10 @@ test.describe('responsive top navigation', () => {
         const projectMenuButton = header.getByRole('button', { name: /project/i });
         await expect(projectMenuButton).toBeVisible();
         await projectMenuButton.click();
-        await expect(page.getByRole('menu').getByText(/curation/i)).toBeVisible();
+        const menu = page.getByRole('menu');
+        await expect(menu.getByRole('menuitem', {name:/curation/i})).toBeVisible();
+        await expect(menu.getByRole('menuitem', {name:/imports/i})).toBeVisible();
+        await expect(menu.getByRole('menuitem', {name:/facodi/i})).toBeVisible();
         await page.keyboard.press('Escape');
 
         return;
@@ -163,7 +172,7 @@ test.describe('responsive top navigation', () => {
       await expect(page.getByRole('dialog')).toBeHidden();
 
       dialog = await openMobileMenu(page);
-      await dialog.getByRole('link', { name: /videos/i }).click();
+      await dialog.getByRole('link', { name: /^videos$/i }).click();
       await expect(page).toHaveURL(/\/videos/);
       await expect(page.getByRole('dialog')).toBeHidden();
       await assertNoHorizontalOverflow(page);
