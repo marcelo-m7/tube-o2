@@ -88,7 +88,6 @@ export function renderBaseEmail({ title, preview, bodyHtml, cta }: BaseEmailPara
               <td style="background:#0a0a0a;border:2px solid #1e1e1e;border-top:none;padding:20px 32px;">
                 <p style="margin:0;font-size:11px;line-height:1.6;color:#555555;">
                   Tube O2 &mdash; Open 2 Technology &middot;
-                  <a href="https://tube.open2.tech" style="color:#888888;text-decoration:none;">tube.open2.tech</a> &middot;
                   <a href="https://open2.tech" style="color:#888888;text-decoration:none;">open2.tech</a> &middot;
                   <a href="mailto:hello@open2.tech" style="color:#888888;text-decoration:none;">hello@open2.tech</a>
                 </p>
@@ -130,7 +129,7 @@ export function renderEditorApplicationConfirmation(params: {
     `,
     cta: {
       label: 'Abrir Tube O2',
-      href: 'https://tube.open2.tech',
+      href: 'https://open2.tech',
     },
   });
 }
@@ -192,7 +191,7 @@ export function renderContactReceipt(params: {
     `,
     cta: {
       label: 'Voltar ao Tube O2',
-      href: 'https://tube.open2.tech',
+      href: 'https://open2.tech',
     },
   });
 }

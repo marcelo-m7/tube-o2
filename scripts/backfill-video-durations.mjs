@@ -141,7 +141,7 @@ async function resolveDurationSeconds(youtubeId) {
     headers: {
       accept: 'text/html,application/xhtml+xml',
       'accept-language': 'en-US,en;q=0.9,pt;q=0.8',
-      'user-agent': 'TubeO2DurationBackfill/1.0 (+https://tube.open2.tech)',
+      'user-agent': 'TubeO2DurationBackfill/1.0 (+https://open2.tech)',
     },
   });
 
