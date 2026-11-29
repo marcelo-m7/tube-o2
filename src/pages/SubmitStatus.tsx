@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { useLatestVideoAnalysisJob } from '@/features/video-analysis/useVideoAnalysisJob';
 import { useStartSubmissionProcessing, useVideoSubmission } from '@/features/video-submissions/queries/useVideoSubmissions';
 import { getVideoSubmissionMetadata } from '@/entities/video_submission/video_submission.types';
+import { getCreatedAutomaticAssignment } from '@/features/submit/collectionSuggestions';
 import { SubmissionCollectionPicker } from '@/features/submit/SubmissionCollectionPicker';
 import { useVideoById } from '@/features/videos/queries/useVideos';
 import { getVideoRoute } from '@/entities/video/video.routes';
@@ -421,7 +422,7 @@ export default function SubmitStatus() {
             )}
 
             {videoId && linkedVideo && user && (status === 'success' || status === 'duplicate') && (
-              <SubmissionCollectionPicker key={videoId} video={linkedVideo} userId={user.id} candidateIds={topCandidates.map((candidate) => candidate.playlistId)} />
+              <SubmissionCollectionPicker key={videoId} video={linkedVideo} userId={user.id} candidateIds={topCandidates.map((candidate) => candidate.playlistId)} automaticAssignment={status === 'success' && submission.user_id === user.id ? getCreatedAutomaticAssignment(metadata.assignment) : undefined} />
             )}
             <div className="flex flex-col gap-3 sm:flex-row">
               {videoId && (status === 'success' || status === 'duplicate') && (

@@ -101,6 +101,11 @@ const baseAnalysis: PlaylistAssignmentAnalysis = {
 };
 
 describe('playlist assignment', () => {
+  it.each(['memes-iconicos','musica','cultura'])('does not force curricular suggestions for %s', categorySlug => {
+    const result=assignPlaylist({playlists,analysis:{...baseAnalysis,categorySlug,title:'Matematica integral de linha',semanticTags:['matematica','integral'],suggestedPlaylistId:'math-ii',classificationConfidence:0.95}});
+    expect(result.assignedPlaylistId).toBeNull();
+    expect(result.topCandidates).toEqual([]);
+  });
   it('accepts an OpenAI playlist suggestion when local signals agree', () => {
     const result = assignPlaylist({
       playlists,

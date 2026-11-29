@@ -21,6 +21,7 @@ export type PlaylistAssignmentPlaylist = {
 };
 
 export type PlaylistAssignmentAnalysis = {
+  categorySlug?: string | null;
   title?: string | null;
   description?: string | null;
   semanticTags: string[];
@@ -543,6 +544,13 @@ export function assignPlaylist(params: {
   const sourceText = analysisText(analysis);
   const signals = getSubjectSignals(sourceText);
   const providerConfidence = normalizeConfidence(analysis.classificationConfidence);
+
+  // Culture-first: a casual video is complete without a curricular assignment.
+  if (['memes-iconicos','musica','cultura'].includes(analysis.categorySlug ?? '')) {
+    return { algorithmVersion: PLAYLIST_ASSIGNMENT_ALGORITHM_VERSION, assignedPlaylistId: null, score: 0,
+      reliability: 'low', reason: 'Collection selection is optional for cultural and entertainment videos.',
+      topCandidates: [], rejectedPlaylistId: null, providerConfidence, decisionSource: 'none', signals };
+  }
 
   const scoredCandidates = playlists
     .map((playlist) => {

@@ -741,6 +741,7 @@ serve(async (req) => {
     const playlistAssignment = assignPlaylist({
       playlists: playlistCandidates,
       analysis: {
+        categorySlug: selectedCategory?.slug ?? null,
         title: fastEnrichment.optimizedTitle,
         description: enrichedDescription,
         semanticTags,
