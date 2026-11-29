@@ -178,7 +178,8 @@ export async function listVideos(params: ListVideosParams = {}) {
     query = query.eq('is_featured', true);
   }
 
-  query = query.range(offset, offset + limit - 1);
+  // Stable ordering for equal timestamps or popularity scores across pages.
+  query = query.order('id', { ascending: true }).range(offset, offset + limit - 1);
 
   if (params.searchQuery) {
     const youtubeId = extractYouTubeId(params.searchQuery);

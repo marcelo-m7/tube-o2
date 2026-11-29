@@ -12,6 +12,7 @@ export interface VideoListParams {
   semanticTags?: string[];
   semanticTag?: string;
   submittedBy?: string;
+  includeEnrichment?: boolean;
 }
 
 const normalizeStringArray = (value?: string[] | null) =>
@@ -31,6 +32,7 @@ const normalizeVideoListParams = (params: VideoListParams = {}) => ({
   semanticTags: normalizeStringArray(params.semanticTags),
   semanticTag: params.semanticTag ?? '',
   submittedBy: params.submittedBy ?? '',
+  includeEnrichment: params.includeEnrichment !== false,
 });
 
 export const videoKeys = {

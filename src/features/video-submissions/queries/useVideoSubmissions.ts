@@ -5,13 +5,7 @@ import { videoSubmissionKeys } from '@/entities/video_submission/video_submissio
 import type { VideoSubmission } from '@/entities/video_submission/video_submission.types';
 import { getEdgeFunctionErrorDetails, invokeEdgeFunction } from '@/shared/api/supabase/edgeFunctions';
 
-import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
-
-function submissionRefetchInterval(status: string | null | undefined) {
-  if (!status) return 5000;
-  if (isTerminalSubmissionStatus(status)) return false;
-  return status === 'processing' ? 1000 : 5000;
-}
+import { submissionRefetchInterval, batchSubmissionRefetchInterval, recentSubmissionRefetchInterval } from '@/features/video-submissions/submissionPolling';
 
 export function useVideoSubmission(id: string | undefined) {
   return useQuery<VideoSubmission | null, Error>({
@@ -36,26 +30,18 @@ export function useVideoSubmissions(ids: string[]) {
     queryFn: () => getVideoSubmissionsByIds(uniqueIds),
     enabled: uniqueIds.length > 0,
     refetchInterval: (query) => {
-      const submissions = query.state.data ?? [];
-      if (submissions.length === 0) return 5000;
-      if (submissions.every((submission) => isTerminalSubmissionStatus(submission.status))) return false;
-      if (submissions.some((submission) => submission.status === 'processing')) return 1000;
-      return 5000;
+      return batchSubmissionRefetchInterval(query.state.data, uniqueIds.length);
     },
   });
 }
 
 export function useRecentVideoSubmissions(limit = 100, enabled = true) {
   return useQuery<VideoSubmission[], Error>({
-    queryKey: [...videoSubmissionKeys.all, 'recent', limit],
+    queryKey: videoSubmissionKeys.recent(limit),
     queryFn: () => getRecentVideoSubmissions(limit),
     enabled,
-    refetchInterval: (query) => {
-      const submissions = query.state.data ?? [];
-      if (submissions.length === 0) return 5000;
-      if (submissions.some((submission) => submission.status === 'processing' || submission.status === 'pending')) return 1500;
-      return 5000;
-    },
+    refetchOnWindowFocus: 'always',
+    refetchInterval: (query) => recentSubmissionRefetchInterval(query.state.data),
   });
 }
 
@@ -102,6 +88,8 @@ export function useStartSubmissionProcessing() {
     onSettled: (_data, _error, variables) => {
       if (variables) {
         queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.detail(variables.submissionId) });
+        queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.lists() });
+        queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.recentLists() });
         queryClient.invalidateQueries({ queryKey: videoAnalysisJobKeys.bySubmission(variables.submissionId) });
         queryClient.invalidateQueries({ queryKey: videoAnalysisJobKeys.byVideo(variables.videoId) });
       }
