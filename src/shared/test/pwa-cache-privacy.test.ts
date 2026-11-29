@@ -10,6 +10,17 @@ describe('PWA API cache privacy', () => {
     expect(config).toContain("importScripts: ['purge-legacy-api-cache.js']");
   });
 
+  it('keeps route bundles and modern fonts in precache while excluding duplicate and non-app assets', () => {
+    const config = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+    expect(config).toContain("globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}']");
+    expect(config).toContain("'assets/space-grotesk-*.woff'");
+    expect(config).toContain("'brand/o2t/concepts/**'");
+    expect(config).toContain("'social-preview-default.png'");
+    expect(config).toContain("'stats.html'");
+    expect(config).not.toContain("'assets/space-grotesk-*.woff2'");
+    expect(config).toContain("navigateFallback: '/index.html'");
+  });
+
   it('removes only the named legacy API caches on activation', async () => {
     const deleteCache = vi.fn(async (_name: string) => true);
     let activate: (event: { waitUntil: (promise: Promise<unknown>) => void }) => void;
