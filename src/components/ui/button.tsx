@@ -20,7 +20,7 @@ const buttonVariants = cva(
         ghost:
           "bg-transparent hover:bg-muted text-muted-foreground hover:text-foreground border-transparent hover:shadow-sm",
         link:
-          "text-primary underline-offset-4 hover:underline bg-transparent border-none normal-case tracking-normal",
+          "text-foreground underline underline-offset-4 hover:decoration-2 bg-transparent border-none normal-case tracking-normal",
         hero:
           "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover active:brightness-95 text-xs shadow-md hover:shadow-lg focus-visible:shadow-lg",
         accent:

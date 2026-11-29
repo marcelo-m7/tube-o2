@@ -109,7 +109,7 @@ describe('CategorySection', () => {
 
     expect(screen.getByText('Frontend')).toBeInTheDocument();
     expect(screen.getByText('Backend')).toBeInTheDocument();
-    expect(screen.getByText('2 vídeos')).toBeInTheDocument();
-    expect(screen.getByText('0 vídeos')).toBeInTheDocument();
+    expect(screen.getByText('2 videos')).toBeInTheDocument();
+    expect(screen.getByText('0 videos')).toBeInTheDocument();
   });
 });

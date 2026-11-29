@@ -985,7 +985,10 @@
       "title": "Categorías vivas",
       "description": "Áreas reales del acervo conectadas a vídeos publicados y listas para explorar por tema.",
       "videoCount": "{{count}} vídeo",
-      "videoCount_plural": "{{count}} vídeos"
+      "videoCount_plural": "{{count}} vídeos",
+      "videoCount_one": "{{count}} vídeo",
+      "videoCount_other": "{{count}} vídeos",
+      "videoCount_zero": "{{count}} vídeos"
     },
     "actions": {
       "viewAllVideos": "Ver todos los vídeos",

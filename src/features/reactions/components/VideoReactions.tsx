@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Laugh, Sparkles, Zap } from 'lucide-react';
+import { Laugh, Sparkles, Zap, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { reactionTypes, reactionCounts } from '@/entities/reaction/reaction.types';
 import { useVideoReactions } from '../queries/useVideoReactions';
@@ -17,12 +17,12 @@ export function VideoReactions({ videoId }: {videoId: string}) {
       {reactionTypes.map(reaction => {
         const Icon = icons[reaction]; const active = own.data?.includes(reaction) ?? false;
         const label = t('videoDetails.reactions.' + reaction);
-        return <Button key={reaction} className="group motion-safe:active:scale-[.98]" size="sm" variant={active ? 'default' : 'outline'} aria-label={label + ' ' + (totals.isLoading ? '…' : counts[reaction])} aria-pressed={active} disabled={!userId || loading || totals.isLoading || own.isLoading || own.isFetching || mutation.isPending} onClick={() => {
+        return <Button key={reaction} className="group min-h-10 motion-safe:active:scale-[.98] disabled:opacity-70" size="sm" variant={active ? 'default' : 'outline'} aria-label={label + ' ' + (totals.isLoading ? '…' : counts[reaction])} aria-pressed={active} disabled={!userId || loading || totals.isLoading || own.isLoading || own.isFetching || mutation.isPending} onClick={() => {
           if(userId) mutation.mutate({videoId,userId,reaction,active:!active});
-        }}><Icon aria-hidden="true" className="mr-2 h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:scale-110 motion-safe:group-active:scale-90" />{label}<span className="ml-2 tabular-nums">{totals.isLoading ? '…' : counts[reaction]}</span></Button>;
+        }}><Icon aria-hidden="true" className="mr-2 h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:scale-110 motion-safe:group-active:scale-90" />{label}{active && <Check aria-hidden="true" className="h-3.5 w-3.5" />}<span className="ml-1 tabular-nums">{totals.isLoading ? '…' : counts[reaction]}</span></Button>;
       })}
     </div>}
-    {!loading && !userId && <Link to="/auth" className="text-sm font-semibold hover:underline">{t('videoDetails.reactions.login')}</Link>}
+    {!loading && !userId && <Link to="/auth" className="text-sm font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('videoDetails.reactions.login')}</Link>}
     {mutation.isError && <p role="alert" className="text-sm text-destructive">{t('videoDetails.reactions.saveError')}</p>}
   </section>;
 }

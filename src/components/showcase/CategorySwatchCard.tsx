@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { categoryTone } from '@/entities/category/categoryVisuals';
 import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
 import { categoryRoute } from '@/features/home/discovery';
 import type { HomeCategory } from '@/entities/home/home.types';
@@ -18,17 +19,17 @@ export function CategorySwatchCard({ category, className }: CategorySwatchCardPr
     <Link
       to={categoryRoute([category.id])}
       className={cn(
-        'group flex min-h-28 flex-col justify-between border-2 border-border bg-card p-4 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'group flex min-h-28 min-w-0 flex-col justify-between gap-3 border-2 border-border bg-card p-3 sm:p-4 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-4">
-        <span className="relative flex h-9 w-9 items-center justify-center border border-border bg-muted"><DiscoveryCategoryIcon slug={category.slug} className="h-5 w-5" /><span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-1" style={{backgroundColor: category.color}} /></span>
-        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center border motion-safe:transition-transform motion-safe:group-hover:-rotate-3", categoryTone(category.slug))}><DiscoveryCategoryIcon slug={category.slug} className="h-6 w-6" /></span>
+        <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
       </div>
       <div>
-        <h3 className="text-sm font-bold leading-tight">{category.name}</h3>
-        <p className="mt-2 text-xs font-black uppercase text-muted-foreground">
+        <h3 className="break-words text-sm font-bold leading-tight normal-case tracking-normal">{category.name}</h3>
+        <p className="mt-1 text-xs font-medium text-muted-foreground">
           {category.video_count >= 0 ? t('homeExhibition.categories.videoCount', { count: category.video_count }) : t('homeExhibition.actions.viewAllVideos')}
         </p>
       </div>

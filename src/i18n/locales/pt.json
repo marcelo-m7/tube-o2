@@ -1002,7 +1002,10 @@
       "title": "Categorias vivas",
       "description": "A descoberta começa pelos temas reais da comunidade: educação, tecnologia, cultura, música, tutoriais e mais.",
       "videoCount": "{{count}} vídeo",
-      "videoCount_plural": "{{count}} vídeos"
+      "videoCount_plural": "{{count}} vídeos",
+      "videoCount_one": "{{count}} vídeo",
+      "videoCount_other": "{{count}} vídeos",
+      "videoCount_zero": "{{count}} vídeos"
     },
     "playlists": {
     "themes": {

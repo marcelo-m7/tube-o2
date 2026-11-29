@@ -892,7 +892,10 @@
       "title": "Live categories",
       "description": "Real collection areas connected to published videos and ready to explore by topic.",
       "videoCount": "{{count}} video",
-      "videoCount_plural": "{{count}} videos"
+      "videoCount_plural": "{{count}} videos",
+      "videoCount_one": "{{count}} video",
+      "videoCount_other": "{{count}} videos",
+      "videoCount_zero": "{{count}} videos"
     },
     "actions": {
       "viewAllVideos": "View all videos",
