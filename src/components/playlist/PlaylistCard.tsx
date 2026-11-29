@@ -5,7 +5,7 @@ import type { Playlist } from '@/entities/playlist/playlist.types';
 import { formatDuration } from '@/shared/lib/format';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { cn } from '@/lib/utils';
-import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 
 interface PlaylistCardProps {
   playlist: Playlist;
@@ -31,7 +31,7 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
       {/* Thumbnail / Header */}
       <div className="relative aspect-video bg-muted/30 overflow-hidden">
         {thumbnailUrl ? (
-          <LazyImage src={thumbnailUrl} alt="" fallbackSrc="/placeholder.svg" className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
+          <LazyImage src={thumbnailUrl} srcSet={getYouTubeThumbnailSrcSet(thumbnailUrl)} sizes={compact ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError alt="" fallbackSrc="/placeholder.svg" className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ListVideo className="w-12 h-12 text-muted-foreground/50" />

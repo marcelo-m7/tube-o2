@@ -79,6 +79,24 @@ export function getReliableYouTubeThumbnailUrl(src: string | null | undefined, f
   return src.replace(/\/maxresdefault\.jpg(?=$|[?#])/i, '/hqdefault.jpg');
 }
 
+/** Responsive sources only for standard YouTube thumbnails, never custom artwork. */
+export function getYouTubeThumbnailSrcSet(src: string | null | undefined): string | undefined {
+  if (!src) return undefined;
+  try {
+    const url = new URL(src);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || !['img.youtube.com','i.ytimg.com'].includes(url.hostname)) return undefined;
+    if (!/^\/vi\/[a-zA-Z0-9_-]{11}\/(?:hqdefault|mqdefault|maxresdefault)\.jpg$/i.test(url.pathname)) return undefined;
+    const variant = (quality: string) => {
+      const candidate = new URL(url);
+      candidate.pathname = candidate.pathname.replace(/[^/]+$/, quality + '.jpg');
+      candidate.search = '';
+      candidate.hash = '';
+      return candidate.href;
+    };
+    return variant('mqdefault') + ' 320w, ' + variant('hqdefault') + ' 480w';
+  } catch { return undefined; }
+}
+
 export function getYouTubeEmbedUrl(videoId: string): string {
   return `https://www.youtube.com/embed/${videoId}`;
 }

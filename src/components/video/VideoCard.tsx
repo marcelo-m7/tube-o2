@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useVideoViewIncrement } from '@/shared/hooks/useVideoViewIncrement';
 import { type MouseEvent, memo, useCallback } from "react";
 import { LazyImage } from "@/shared/components/LazyImage";
-import { getReliableYouTubeThumbnailUrl } from "@/shared/lib/youtube";
+import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet } from "@/shared/lib/youtube";
 import { SemanticTagBadge } from "./SemanticTagBadge";
 import { EnrichmentIndicator } from "./EnrichmentIndicator";
 import { VideoDurationBadge } from "./VideoDurationBadge";
@@ -74,6 +74,9 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
         <LazyImage
           src={getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg')}
           alt={displayTitle}
+          srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)}
+          sizes={variant === 'compact' ? '112px' : '(min-width: 1280px) 300px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw'}
+          retryOriginalOnResponsiveError
           fallbackSrc="/placeholder.svg"
           className="w-full h-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.02]"
         />

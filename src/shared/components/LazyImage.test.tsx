@@ -46,6 +46,16 @@ describe('LazyImage', () => {
     expect(onErrorOccurred).toHaveBeenCalledTimes(2);
   });
 
+  it('can retry the original image before using the final fallback', () => {
+    render(<LazyImage src={src} alt="Responsive" srcSet="/small.jpg 320w" sizes="160px" retryOriginalOnResponsiveError fallbackSrc={fallback} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Responsive' }));
+    const retry = screen.getByRole('img', { name: 'Responsive' });
+    expect(retry).toHaveAttribute('src', src);
+    expect(retry).not.toHaveAttribute('srcset');
+    fireEvent.error(retry);
+    expect(screen.getByRole('img', { name: 'Responsive' })).toHaveAttribute('src', fallback);
+  });
+
   it('resets a failed image when its source changes', () => {
     const { rerender } = render(<LazyImage src={src} alt="Test" />);
     fireEvent.error(screen.getByRole('img', { name: 'Test' }));

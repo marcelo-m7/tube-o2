@@ -223,3 +223,8 @@ Use a lightweight projection of the public exhibition (categories and hero video
 ### Catalog payloads
 
 Card-oriented queries explicitly request the base video fields, category labels and short enrichment fields required by cards. Long summaries and transcript metadata remain available through the full detail path, and search still filters all indexed/searchable text regardless of the returned projection. Distinguish card and full list caches. Fetch only the latest enrichment relation on video detail, preserving the existing ownership/RLS and playlist relations.
+
+
+### Responsive media delivery
+
+Standard HTTPS YouTube thumbnails use 320w and 480w responsive candidates for cards and collection grids, with explicit sizes and original-source retry before the placeholder. Custom artwork and the high-priority hero retain their original source. Mount and import watch-page comments near the viewport; preserve comment behavior and avoid remounting when scrolling away. Browser transfer sizes and bundle deltas require measurement.

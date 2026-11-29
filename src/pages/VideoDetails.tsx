@@ -1,5 +1,6 @@
 import { SkipToContent } from '@/components/layout/SkipToContent';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { DeferredSection } from '@/components/layout/DeferredSection';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useDeleteVideo, useUpdateVideo, useVideoById, useRelatedVideos } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -37,7 +38,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { surpriseVideo } from '@/features/home/discovery';
 import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
-import { CommentsSection } from '@/components/comment/CommentsSection'; // Import CommentsSection
+const CommentsSection = lazy(() => import('@/components/comment/CommentsSection').then(module => ({default: module.CommentsSection})));
 
 function getLanguageLabelKey(language?: string | null) {
   if (!language || language === 'und') {
@@ -508,7 +509,7 @@ const VideoDetails = () => {
             {/* Comments Section */}
             {video.id && (
               <div className="border-t border-border/50 pt-6 mt-6">
-                <CommentsSection videoId={video.id} />
+                <DeferredSection key={video.id}><Suspense fallback={<Skeleton className="h-32 w-full" />}><CommentsSection videoId={video.id} /></Suspense></DeferredSection>
               </div>
             )}
           </div>

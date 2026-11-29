@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractYouTubeId, getReliableYouTubeThumbnailUrl, getYouTubeEmbedUrl, getYouTubeThumbnail, getYouTubeWatchUrl, extractYouTubePlaylistId } from './youtube';
+import { extractYouTubeId, getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet, getYouTubeEmbedUrl, getYouTubeThumbnail, getYouTubeWatchUrl, extractYouTubePlaylistId } from './youtube';
 
 describe('youtube helpers', () => {
   it('extracts YouTube IDs from supported URLs', () => {
@@ -47,6 +47,13 @@ describe('youtube helpers', () => {
       'https://img.youtube.com/vi/abc123DEF45/hqdefault.jpg',
     );
     expect(getReliableYouTubeThumbnailUrl(null, '/placeholder.svg')).toBe('/placeholder.svg');
+  });
+
+  it('only offers responsive variants for recognized standard YouTube thumbnails', () => {
+    expect(getYouTubeThumbnailSrcSet('https://i.ytimg.com/vi/abc123DEF45/hqdefault.jpg')).toBe('https://i.ytimg.com/vi/abc123DEF45/mqdefault.jpg 320w, https://i.ytimg.com/vi/abc123DEF45/hqdefault.jpg 480w');
+    for (const src of [null,'/placeholder.svg','https://example.com/vi/abc123DEF45/hqdefault.jpg','https://i.ytimg.com.evil.test/vi/abc123DEF45/hqdefault.jpg','https://i.ytimg.com/vi/abc123DEF45/custom.jpg']) {
+      expect(getYouTubeThumbnailSrcSet(src)).toBeUndefined();
+    }
   });
 
   it('extracts YouTube playlist IDs from supported URLs', () => {
