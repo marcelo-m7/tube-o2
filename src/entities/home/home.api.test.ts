@@ -1,14 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getHomeExhibition } from './home.api';
+import { getHomeExhibition, getHomeDiscovery } from './home.api';
 
 const maybeSingle = vi.fn();
+const select = vi.fn(() => ({maybeSingle}));
 
 vi.mock('@/shared/api/supabase/supabaseClient', () => ({
   supabase: {
     from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        maybeSingle,
-      })),
+      select: (...args: []) => select(...args),
     })),
   },
 }));
@@ -79,5 +78,20 @@ describe('getHomeExhibition', () => {
     expect(result.categories).toEqual([]);
     expect(result.featured_playlists).toEqual([]);
     expect(result.facodi_highlights).toEqual([]);
+  });
+});
+
+
+describe('getHomeDiscovery', () => {
+  it('requests only discovery columns and maps an empty response', async () => {
+    maybeSingle.mockResolvedValue({data:null,error:null});
+    expect(await getHomeDiscovery()).toEqual({categories:[],hero_videos:[]});
+    expect(select).toHaveBeenLastCalledWith('categories,hero_videos');
+  });
+  it('preserves categories and hero mapping without operational fields', async () => {
+    maybeSingle.mockResolvedValue({data:{categories:[{id:'m',name:'Humor',slug:'memes-iconicos',video_count:42}],hero_videos:[{id:'v',title:'A gem'}]},error:null});
+    const data=await getHomeDiscovery();
+    expect(data.categories[0]).toMatchObject({id:'m',video_count:42});
+    expect(data.hero_videos[0]).toMatchObject({id:'v',title:'A gem'});
   });
 });
