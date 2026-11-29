@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/useAuth';
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getLatestVideoAnalysisJobBySubmissionId,
@@ -18,6 +20,7 @@ export function useLatestVideoAnalysisJob(params: {
   videoId?: string | null;
   submissionId?: string | null;
 }) {
+  const { user, loading } = useAuth();
   const key = params.videoId
     ? videoAnalysisJobKeys.byVideo(params.videoId)
     : params.submissionId
@@ -25,13 +28,13 @@ export function useLatestVideoAnalysisJob(params: {
       : videoAnalysisJobKeys.byVideo('');
 
   return useQuery<VideoAnalysisJob | null, Error>({
-    queryKey: key,
+    queryKey: viewerQueryKey(key, user?.id),
     queryFn: async () => {
       if (params.videoId) return getLatestVideoAnalysisJobByVideoId(params.videoId);
       if (params.submissionId) return getLatestVideoAnalysisJobBySubmissionId(params.submissionId);
       return null;
     },
-    enabled: !!params.videoId || !!params.submissionId,
+    enabled: !loading && (!!params.videoId || (!!user && !!params.submissionId)),
     refetchInterval: (query) => (
       isActiveAnalysisStatus(query.state.data?.status) ? 5000 : false
     ),
@@ -39,8 +42,10 @@ export function useLatestVideoAnalysisJob(params: {
 }
 
 export function useVideoAnalysisJobs(params: { status?: string; limit?: number } = {}) {
+  const { user, loading } = useAuth();
   return useQuery({
-    queryKey: videoAnalysisJobKeys.list(params),
+    queryKey: viewerQueryKey(videoAnalysisJobKeys.list(params), user?.id),
+    enabled: !loading && !!user,
     queryFn: () => listVideoAnalysisJobs(params),
   });
 }

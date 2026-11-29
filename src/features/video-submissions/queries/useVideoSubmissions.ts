@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/useAuth';
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRecentVideoSubmissions, getVideoSubmissionById, getVideoSubmissionsByIds, markVideoSubmissionClientError } from '@/entities/video_submission/video_submission.api';
 import { videoAnalysisJobKeys } from '@/entities/video_analysis_job/video_analysis_job.keys';
@@ -8,13 +10,14 @@ import { getEdgeFunctionErrorDetails, invokeEdgeFunction } from '@/shared/api/su
 import { submissionRefetchInterval, batchSubmissionRefetchInterval, recentSubmissionRefetchInterval } from '@/features/video-submissions/submissionPolling';
 
 export function useVideoSubmission(id: string | undefined) {
+  const { user, loading } = useAuth();
   return useQuery<VideoSubmission | null, Error>({
-    queryKey: id ? videoSubmissionKeys.detail(id) : videoSubmissionKeys.detail(''),
+    queryKey: viewerQueryKey(videoSubmissionKeys.detail(id ?? ''), user?.id),
     queryFn: async () => {
       if (!id) return null;
       return getVideoSubmissionById(id);
     },
-    enabled: !!id,
+    enabled: !loading && !!user && !!id,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       return submissionRefetchInterval(status);
@@ -23,12 +26,13 @@ export function useVideoSubmission(id: string | undefined) {
 }
 
 export function useVideoSubmissions(ids: string[]) {
+  const { user, loading } = useAuth();
   const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
 
   return useQuery<VideoSubmission[], Error>({
-    queryKey: videoSubmissionKeys.list(uniqueIds),
+    queryKey: viewerQueryKey(videoSubmissionKeys.list(uniqueIds), user?.id),
     queryFn: () => getVideoSubmissionsByIds(uniqueIds),
-    enabled: uniqueIds.length > 0,
+    enabled: !loading && !!user && uniqueIds.length > 0,
     refetchInterval: (query) => {
       return batchSubmissionRefetchInterval(query.state.data, uniqueIds.length);
     },
@@ -36,10 +40,11 @@ export function useVideoSubmissions(ids: string[]) {
 }
 
 export function useRecentVideoSubmissions(limit = 100, enabled = true) {
+  const { user, loading } = useAuth();
   return useQuery<VideoSubmission[], Error>({
-    queryKey: videoSubmissionKeys.recent(limit),
+    queryKey: viewerQueryKey(videoSubmissionKeys.recent(limit), user?.id),
     queryFn: () => getRecentVideoSubmissions(limit),
-    enabled,
+    enabled: enabled && !loading && !!user,
     refetchOnWindowFocus: 'always',
     refetchInterval: (query) => recentSubmissionRefetchInterval(query.state.data),
   });

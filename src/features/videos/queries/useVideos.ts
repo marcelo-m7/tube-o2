@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/useAuth';
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   deleteVideo,
@@ -69,13 +71,14 @@ export function useInfiniteVideos(options: UseInfiniteVideosOptions = {}) {
 }
 
 export function useVideoById(id: string | undefined) {
+  const { user, loading } = useAuth();
   return useQuery<VideoWithCategory | null, Error>({
-    queryKey: id ? videoKeys.detail(id) : videoKeys.detail(''),
+    queryKey: viewerQueryKey(videoKeys.detail(id ?? ''), user?.id),
     queryFn: async () => {
       if (!id) return null;
       return getVideoById(id);
     },
-    enabled: !!id,
+    enabled: !loading && !!id,
     staleTime: 60_000,
   });
 }

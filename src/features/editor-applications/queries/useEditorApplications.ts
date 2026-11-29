@@ -1,3 +1,4 @@
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { invokeEdgeFunction } from '@/shared/api/supabase/edgeFunctions';
 import {
@@ -79,9 +80,11 @@ export function useSubmitEditorApplication() {
   });
 }
 
-export function useEditorApplicationsList(params: ListEditorApplicationsParams) {
+export function useEditorApplicationsList(params: ListEditorApplicationsParams, enabled = true) {
+  const { user, loading } = useAuth();
   return useQuery<EditorApplication[], Error>({
-    queryKey: editorApplicationKeys.list(params),
+    queryKey: viewerQueryKey(editorApplicationKeys.list(params), user?.id),
+    enabled: enabled && !loading && !!user,
     queryFn: () => listEditorApplications(params),
   });
 }
@@ -110,9 +113,9 @@ export function useUpdateEditorApplicationStatus() {
 
       return updateEditorApplicationReview(applicationId, payload);
     },
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: editorApplicationKeys.list(variables.listParams),
+        queryKey: editorApplicationKeys.lists(),
       });
     },
   });

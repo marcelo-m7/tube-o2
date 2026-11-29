@@ -1,3 +1,4 @@
+import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
@@ -7,13 +8,14 @@ import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
 import { addVideoToPlaylist, listPlaylistVideos, removeVideoFromPlaylist, reorderPlaylistVideos } from '@/entities/playlist/playlist.api';
 
 export function usePlaylistVideos(playlistId: string | undefined) {
+  const { user, loading } = useAuth();
   return useQuery<PlaylistVideo[], Error>({
-    queryKey: playlistId ? playlistKeys.videos(playlistId) : playlistKeys.videos(''),
+    queryKey: viewerQueryKey(playlistKeys.videos(playlistId ?? ''), user?.id),
     queryFn: async () => {
       if (!playlistId) return [];
       return listPlaylistVideos(playlistId);
     },
-    enabled: !!playlistId,
+    enabled: !loading && !!playlistId,
   });
 }
 
