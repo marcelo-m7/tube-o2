@@ -127,6 +127,7 @@ export function buildAutoAssociationDecision(params: {
   const playlistAssignment = assignPlaylist({
     playlists: params.playlists,
     analysis: {
+      categorySlug: category?.slug ?? null,
       title: params.analysis.title ?? null,
       description: params.analysis.description ?? null,
       semanticTags: params.analysis.semanticTags,
@@ -183,6 +184,7 @@ export async function persistPlaylistAssignment(params: {
     .from('playlist_videos')
     .select('id, playlist_id')
     .eq('video_id', videoId)
+    .eq('added_by', userId)
     .ilike('notes', 'Assigned by playlist-assignment-v%');
 
   if (existingAutoAssignmentsError) {
@@ -197,7 +199,9 @@ export async function persistPlaylistAssignment(params: {
     const { error: staleAutoAssignmentsDeleteError } = await supabaseServiceRole
       .from('playlist_videos')
       .delete()
-      .in('id', staleAutoAssignmentIds);
+      .in('id', staleAutoAssignmentIds)
+      .eq('added_by', userId)
+      .ilike('notes', 'Assigned by playlist-assignment-v%');
 
     if (staleAutoAssignmentsDeleteError) {
       throw new Error(`Failed to clean stale automatic playlist assignments: ${staleAutoAssignmentsDeleteError.message}`);

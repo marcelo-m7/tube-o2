@@ -1,5 +1,8 @@
 {
   "communityCollections": {
+    "suggestions": "Colecciones sugeridas",
+    "automaticHint": "Puedes retirar la asociación automática de este envío sin afectar otras colecciones.",
+    "removeAutomatic": "Quitar asociación automática",
     "follow": "Seguir colección",
     "unfollow": "Dejar de seguir",
     "followingCollections": "Colecciones seguidas",

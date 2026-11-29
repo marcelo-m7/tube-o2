@@ -40,3 +40,18 @@ export async function saveVideoToCollection(playlistId: string, videoId: string,
   const {error} = await supabase.from('playlist_videos').upsert({playlist_id:playlistId,video_id:videoId,added_by:userId},{onConflict:'playlist_id,video_id',ignoreDuplicates:true});
   if (error) throw error;
 }
+
+/** Only this submission's marked automatic row, and only under current playlist RLS. */
+export async function getOwnAutomaticAssignment(assignment: {id:string;playlistId:string}, videoId:string, userId:string) {
+  const {data,error}=await supabase.from('playlist_videos').select('id').eq('id',assignment.id)
+    .eq('playlist_id',assignment.playlistId).eq('video_id',videoId).eq('added_by',userId)
+    .ilike('notes','Assigned by playlist-assignment-v%').maybeSingle();
+  if(error) throw error;
+  return data;
+}
+export async function removeOwnAutomaticAssignment(assignment: {id:string;playlistId:string}, videoId:string, userId:string) {
+  const {error}=await supabase.from('playlist_videos').delete().eq('id',assignment.id)
+    .eq('playlist_id',assignment.playlistId).eq('video_id',videoId).eq('added_by',userId)
+    .ilike('notes','Assigned by playlist-assignment-v%').select('id').single();
+  if(error) throw error;
+}

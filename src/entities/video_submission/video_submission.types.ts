@@ -36,6 +36,7 @@ export type VideoSubmissionAssignment = {
   topCandidates?: VideoSubmissionAssignmentCandidate[];
   rejectedPlaylistId?: string | null;
   rejectedAiPlaylistId?: string | null;
+  persisted?: { id?: string | null; created?: boolean | null; position?: number | null } | null;
 };
 
 export type VideoSubmissionMetadata = {

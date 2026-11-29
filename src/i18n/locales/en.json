@@ -1,5 +1,8 @@
 {
   "communityCollections": {
+    "suggestions": "Suggested collections",
+    "automaticHint": "An automatic association from this submission can be removed without affecting other collections.",
+    "removeAutomatic": "Remove automatic association",
     "follow": "Follow collection",
     "unfollow": "Unfollow",
     "followingCollections": "Following",
