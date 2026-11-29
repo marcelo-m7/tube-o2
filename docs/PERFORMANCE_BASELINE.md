@@ -39,3 +39,13 @@ The global Supabase client validates its public URL and publishable key once dur
 ## Confirmed PWA reference — PR #122
 
 CI run https://github.com/marcelo-m7/tube-o2/actions/runs/46325133343 reports 151 entries / 2281.87 KiB, versus PR #120's 167 entries / 3535.74 KiB: approximately 35.5% less precache volume. Offline browser behavior still requires testing.
+
+## Confirmed bootstrap improvement — PR #125
+
+CI run https://github.com/marcelo-m7/tube-o2/actions/runs/46325512792: static entry 936.6 KiB raw, 268.1 KiB gzip and 229.4 KiB Brotli (PR #121: 1024.5 / 294.2 / 252.4 KiB). This is a build comparison, not a runtime speedup.
+
+## Browser performance lab
+
+The separate Browser performance lab workflow runs on relevant PRs to facodi using a built Vite preview and Chromium. A manually dispatched run with production=true measures the fixed public https://open2.tech origin without credentials or writes. It records cold and warm reloads on mobile and desktop for the homepage, catalog and collections, with a two-second observation window after the main landmark appears. A separate anonymous context installs the service worker, reports precache body bytes/entries and verifies that the application shell opens offline. API data and YouTube playback are not expected offline.
+
+Metrics are bounded lab observations (LCP, FCP, CLS session windows, TTFB, main-ready and same-origin resource transfer). The mobile profile emulates device dimensions, not a throttled network/CPU. No INP or field percentile claim is made; interactions and production field data need separate measurement. Warm reloads reuse their cold context. Service workers are blocked for timing samples. Production mode uses fresh anonymous contexts. Local build measurements depend on the configured public API; dummy credentials measure the shell only. Cache body bytes are not network bytes. Reports contain aggregates only, no URLs of resources, credentials, response bodies, or user data. No arbitrary latency threshold; navigation/offline-shell failures produce a report and fail the lab.
