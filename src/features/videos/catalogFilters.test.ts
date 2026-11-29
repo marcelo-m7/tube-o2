@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogTopicRoute, clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from './catalogFilters';
+import { catalogChannelRoute, catalogTopicRoute, clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from './catalogFilters';
 
 describe('catalog navigation', () => {
   it('normalizes invalid options, duplicates and legacy links', () => {
@@ -17,6 +17,11 @@ describe('catalog navigation', () => {
     const url = new URL(catalogTopicRoute('C++, cálculo & física'), 'https://example.com');
     expect(url.pathname).toBe('/videos');
     expect(readCatalogFilters(url.searchParams).semanticTags).toEqual(['C++, cálculo & física']);
+  });
+  it('preserves creator names including punctuation and clears the creator filter', () => {
+    const url = new URL(catalogChannelRoute('Música & Companhia, PT'), 'https://example.com');
+    expect(readCatalogFilters(url.searchParams).channelName).toBe('Música & Companhia, PT');
+    expect(clearCatalogFilters(url.searchParams).has('channel')).toBe(false);
   });
   it('deduplicates overlapping pages without changing first-seen ordering', () => {
     expect(uniqueCatalogItems([[{id:'a'}, {id:'b'}], [{id:'b'}, {id:'c'}]]).map((item) => item.id)).toEqual(['a','b','c']);

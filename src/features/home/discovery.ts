@@ -63,3 +63,17 @@ export function surpriseVideo<T extends { id: string }>(videos: T[], excludedId?
   }
   return choice;
 }
+
+/** First real video per distinct creator in the current discovery sample. */
+export function discoverCreators(videos: HomeHeroVideo[], limit = 8) {
+  const seen = new Set<string>();
+  const result: {name: string; video: HomeHeroVideo}[] = [];
+  for (const video of videos) {
+    const name = video.channel_name?.trim();
+    if (!name || /^(youtube|unknown channel|canal desconhecido)$/i.test(name) || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    result.push({name, video});
+    if (result.length >= limit) break;
+  }
+  return result;
+}

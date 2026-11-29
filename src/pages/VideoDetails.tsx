@@ -21,9 +21,9 @@ import { Badge } from '@/components/ui/badge'; // Import Badge component
 import { Card } from '@/components/ui/card';
 import { CheckCircle2, Clock3, FileText, Sparkles } from 'lucide-react';
 import { CulturalRelevanceBadge } from '@/components/video/CulturalRelevanceBadge';
-import { catalogTopicRoute } from '@/features/videos/catalogFilters';
+import { catalogTopicRoute, catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { SemanticTagBadge } from '@/components/video/SemanticTagBadge';
-import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo } from 'lucide-react';
+import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo, Share2, Shuffle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,6 +31,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { surpriseVideo } from '@/features/home/discovery';
 import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
 import { CommentsSection } from '@/components/comment/CommentsSection'; // Import CommentsSection
@@ -309,9 +310,20 @@ const VideoDetails = () => {
                       </AlertDialog>
                     </>
                   )}
+                  <Button variant="ghost" size="icon" aria-label={t('videoDetails.shareVideo')} onClick={async () => {
+                    const url = new URL(getVideoRoute(video), window.location.origin).href;
+                    try {
+                      if (typeof navigator.share === 'function') await navigator.share({title: video.title, url});
+                      else { await navigator.clipboard.writeText(url); notify.success(t('videoDetails.linkCopied')); }
+                    } catch (error) {
+                      if (!(error instanceof DOMException && error.name === 'AbortError')) notify.error(t('videoDetails.shareFailed'));
+                    }
+                  }}><Share2 className="h-5 w-5" aria-hidden="true" /></Button>
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label={t(isFavorited ? 'videoDetails.unlikeVideo' : 'videoDetails.likeVideo')}
+                    aria-pressed={!!isFavorited}
                     onClick={handleFavoriteToggle}
                     disabled={isFavoritedLoading || addFavoriteMutation.isPending || removeFavoriteMutation.isPending}
                     className="text-muted-foreground hover:text-primary"
@@ -324,7 +336,7 @@ const VideoDetails = () => {
                   </Button>
                 </div>
               </div>
-              <p className="text-lg text-muted-foreground">{video.channel_name}</p>
+              <Link to={catalogChannelRoute(video.channel_name)} className="inline-block text-lg font-semibold text-foreground hover:underline">{video.channel_name}</Link>
               <p className="text-sm text-muted-foreground">
                 {t('videoDetails.addedBy')}{' '}
                 {profile?.username ? (
@@ -498,7 +510,7 @@ const VideoDetails = () => {
 
           {/* Related Videos Sidebar */}
           <div className="lg:col-span-1 space-y-4">
-            <h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">
                 {Array.from({ length: 4 }).map((_, i) => (

@@ -60,6 +60,7 @@ const Playlists = () => {
     searchQuery: searchQuery || undefined,
     filter: filter,
     enabled: filter === 'all' || !!user,
+    onlyCollections: selectedPlaylistType === 'collection',
     onlyWithVideos: selectedVideoRange === 'empty' ? false : undefined,
   });
   const { data: courseSummary, isLoading: isCourseSummaryLoading } = useCoursePlaylistSummary();
@@ -132,7 +133,7 @@ const Playlists = () => {
       if (selectedLanguage && playlist.language !== selectedLanguage) return false;
 
       if (selectedPlaylistType === 'learningPath' && !playlist.is_ordered) return false;
-      if (selectedPlaylistType === 'collection' && playlist.is_ordered) return false;
+      if (selectedPlaylistType === 'collection' && (playlist.is_ordered || playlist.course_code || playlist.unit_code)) return false;
 
       const videoCount = playlist.video_count ?? 0;
       if (selectedVideoRange === 'empty' && videoCount !== 0) return false;
@@ -297,7 +298,8 @@ const Playlists = () => {
         description={t('playlists.description')}
       />
       <main className="flex-1 container py-8">
-        {user && <RecentLearningPaths />}
+        <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('all'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.filter.allTypes')}</Button><Button size="sm" variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => {setSelectedPlaylistType('collection'); setSelectedCourseCode(''); setSelectedSemester('');}}>{t('playlists.casualCollections')}</Button><Button size="sm" variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
+        {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}
         <div className="mb-8 border-2 border-border bg-card p-4">
           <div className="w-full space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
@@ -433,7 +435,7 @@ const Playlists = () => {
           </div>
         </div>
 
-        {!isCourseSummaryLoading && courseSummaryCards.length > 0 && (
+        {selectedPlaylistType !== 'collection' && !isCourseSummaryLoading && courseSummaryCards.length > 0 && (
           <div className="mb-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {courseSummaryCards.map((course) => {
               const isActive = selectedCourseCode === course.course_code;

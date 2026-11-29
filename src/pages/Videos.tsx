@@ -39,7 +39,7 @@ const Videos = () => {
 
   const filters = readCatalogFilters(searchParams);
   const showDetails = searchParams.get('view') === 'details';
-  const { searchQuery, categoryIds: selectedCategoryIds, languages: selectedLanguages, sortBy: selectedSortBy,
+  const { searchQuery, channelName, categoryIds: selectedCategoryIds, languages: selectedLanguages, sortBy: selectedSortBy,
     filterMode: selectedFilterMode, semanticTags: selectedSemanticTags, featured: isFeatured } = filters;
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery.trim());
 
@@ -71,6 +71,7 @@ const Videos = () => {
     isFetchNextPageError,
   } = useInfiniteVideos({
     searchQuery: debouncedSearchQuery || undefined,
+    channelName: channelName || undefined,
     categoryIds: selectedCategoryIds,
     languages: selectedLanguages,
     sortBy: selectedSortBy,
@@ -127,7 +128,7 @@ const Videos = () => {
   const hasResults = !!renderedVideos?.length;
   const videoListError = isFeatured ? featuredError : videosError;
   const hasFilters = !!(
-    searchQuery ||
+    searchQuery || channelName ||
     selectedCategoryIds.length > 0 ||
     selectedLanguages.length > 0 ||
     selectedSemanticTags.length > 0 ||
@@ -182,6 +183,7 @@ const Videos = () => {
             </Button>
           ))}
         </nav>
+        {channelName && !isFeatured && <div className="mb-4 flex flex-wrap items-center gap-3 border border-border bg-card p-3"><span className="font-semibold">{t('videos.channelFilter', { channel: channelName })}</span><Button size="sm" variant="ghost" aria-label={t('videos.clearChannel')} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'channel', ''))}><X className="h-4 w-4" />{t('videos.clearChannel')}</Button></div>}
         {/* Search and Filter Controls */}
         <div className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
           <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">

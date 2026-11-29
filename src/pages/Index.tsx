@@ -7,11 +7,14 @@ import type { VideoWithCategory } from '@/entities/video/video.types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoShowcaseCard, PlaylistShowcaseCard } from '@/components/showcase';
+import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoShowcaseCard } from '@/components/showcase';
 import { useHomeExhibition } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
 import { useCategoryVideoSamples, useFeaturedVideos, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
-import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo } from '@/features/home/discovery';
+import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo, discoverCreators } from '@/features/home/discovery';
+import { PlaylistCard } from '@/components/playlist/PlaylistCard';
+import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
+import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { getVideoRoute } from '@/entities/video/video.routes';
 
 function toShowcase(video: VideoWithCategory): HomeHeroVideo {
@@ -49,7 +52,8 @@ export default function Index() {
   const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).map(toShowcase)));
   const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(featured.data ?? []).map(toShowcase), ...(recent.data ?? []).map(toShowcase), ...(home?.hero_videos ?? [])], 16);
   const hero = discoveries[0];
-  const collections = (home?.featured_playlists ?? []).filter((playlist) => !playlist.course_code && !playlist.unit_code).slice(0, 3);
+  const { data: collections = [] } = usePlaylists({ isPublic: true, onlyCollections: true, limit: 6 });
+  const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
   const surprise = () => {
     const choice = surpriseVideo(discoveries, hero?.id);
     if (choice) navigate(getVideoRoute(choice));
@@ -75,7 +79,8 @@ export default function Index() {
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} variant="dark" />}
     {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} />}
     <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || featured.isLoading || homeLoading)} emptyMessage={t('homeExhibition.empty.hero')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} />
-    {collections.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} /><div className="grid gap-4 md:grid-cols-3">{collections.map((playlist) => <PlaylistShowcaseCard key={playlist.id} playlist={playlist} />)}</div></div></section>}
+    {creators.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group border border-border bg-card p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block font-bold break-words group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
+    {collections.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} action={<Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button>} /><div className="grid gap-4 md:grid-cols-3">{collections.map((playlist) => <PlaylistCard key={playlist.id} playlist={playlist} />)}</div></div></section>}
     <section className="py-8"><div className="container grid gap-4 md:grid-cols-2">
       <div className="border-2 border-border p-4 space-y-3"><BookOpen className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.study')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.studyDescription')}</p><Button variant="outline" asChild><Link to="/playlists">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button> <Button variant="ghost" asChild><Link to="/facodi">FACODI</Link></Button></div>
       <div className="border-2 border-border p-4 space-y-3"><Send className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.submit')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.submitDescription')}</p><Button asChild><Link to="/submit">{t('homeExhibition.hero.secondaryCta')}</Link></Button></div>

@@ -8,6 +8,7 @@ export function readCatalogFilters(params: URLSearchParams) {
   const sort = params.get('sort');
   return {
     searchQuery: params.get('query') ?? '',
+    channelName: params.get('channel')?.trim() ?? '',
     categoryIds: unique((params.get('category') ?? '').split(',')),
     languages: unique((params.get('language') ?? '').split(',').map((v) => v.trim() === 'und' ? 'other' : v)),
     semanticTags: unique(params.has('topic') ? params.getAll('topic') : (params.get('tag') ?? '').split(',')),
@@ -33,7 +34,7 @@ export function writeCatalogFilter(params: URLSearchParams, key: string, value: 
 
 export function clearCatalogFilters(params: URLSearchParams) {
   const next = new URLSearchParams(params);
-  ['query', 'category', 'language', 'tag', 'topic', 'sort', 'match'].forEach((key) => next.delete(key));
+  ['query', 'channel', 'category', 'language', 'tag', 'topic', 'sort', 'match'].forEach((key) => next.delete(key));
   return next;
 }
 
@@ -49,4 +50,9 @@ export function uniqueCatalogItems<T extends { id: string }>(pages: T[][]): T[] 
 /** A shareable topic link, including tags with commas or reserved URL characters. */
 export function catalogTopicRoute(tag: string): string {
   return '/videos?' + writeCatalogFilter(new URLSearchParams(), 'topic', [tag]).toString();
+}
+
+export function catalogChannelRoute(channel: string): string {
+  const name = channel.trim();
+  return name ? '/videos?' + new URLSearchParams({ channel: name }).toString() : '/videos';
 }

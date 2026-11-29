@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
-import { categoryRoute, chooseSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+import { categoryRoute, discoverCreators, chooseSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
 const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
 describe('culture-first discovery', () => {
   it('keeps memes visible even when academic categories have many videos', () => {
@@ -15,6 +15,9 @@ describe('culture-first discovery', () => {
     expect(chooseSurpriseVideo(candidates, ['seen'], 'hero', () => 0)?.id).toBe('fresh');
     expect(chooseSurpriseVideo(candidates, ['seen','fresh'], 'hero', () => 0)?.id).toBe('seen');
     expect(chooseSurpriseVideo([], [], undefined, () => 0)).toBeUndefined();
+  });
+  it('excludes placeholder creators and deduplicates sampled channels', () => {
+    expect(discoverCreators([{...video('a','memes'),channel_name:'Lorelay Fox'}, {...video('b','culture'),channel_name:'lorelay fox'}, {...video('c','music'),channel_name:'YouTube'}, {...video('d','music'),channel_name:'Tiny Desk Brasil'}]).map(x => x.name)).toEqual(['Lorelay Fox','Tiny Desk Brasil']);
   });
   it('creates real category filter links', () => {
     expect(new URL(categoryRoute(['a','b']), 'https://example.com').searchParams.get('category')).toBe('a,b');

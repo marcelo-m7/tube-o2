@@ -94,6 +94,7 @@ function isVideoCategory(value: unknown): value is VideoCategory {
 }
 
 export interface ListVideosParams {
+  channelName?: string;
   featured?: boolean;
   limit?: number;
   offset?: number;
@@ -178,6 +179,9 @@ export async function listVideos(params: ListVideosParams = {}, signal?: AbortSi
 
   // Stable ordering for equal timestamps or popularity scores across pages.
   query = query.order('id', { ascending: true }).range(offset, offset + limit - 1);
+
+  const channel = params.channelName?.trim();
+  if (channel) query = query.eq('channel_name', channel);
 
   const search = params.searchQuery?.trim();
   if (search) {

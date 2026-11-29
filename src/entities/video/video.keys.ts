@@ -5,6 +5,7 @@ export interface VideoListParams {
   limit?: number;
   offset?: number;
   searchQuery?: string;
+  channelName?: string;
   filterMode?: 'all' | 'any';
   categoryIds?: string[];
   categoryId?: string;
@@ -25,6 +26,7 @@ const normalizeVideoListParams = (params: VideoListParams = {}) => ({
   limit: params.limit ?? null,
   offset: params.offset ?? 0,
   searchQuery: params.searchQuery?.trim() ?? '',
+  channelName: params.channelName?.trim() ?? '',
   filterMode: params.filterMode ?? 'all',
   categoryIds: normalizeStringArray(params.categoryIds),
   categoryId: params.categoryId ?? '',

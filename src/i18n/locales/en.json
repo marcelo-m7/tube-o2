@@ -651,6 +651,8 @@
     }
   },
   "videos": {
+    "channelFilter": "Channel: {{channel}}",
+    "clearChannel": "Clear channel",
     "surpriseResults": "Surprise me from these videos",
     "cardDetails": "Show more details",
     "categoryQuickFilters": "Quick category filters",
@@ -706,6 +708,11 @@
     "noVideosFound": "No videos found with the search criteria."
   },
   "videoDetails": {
+    "likeVideo": "Like video",
+    "unlikeVideo": "Remove like",
+    "shareVideo": "Share video",
+    "linkCopied": "Link copied",
+    "shareFailed": "Could not share. Copy the address from your browser.",
     "videoNotFoundTitle": "Video not found",
     "videoNotFoundDescription": "The video you are looking for may not exist or have been removed.",
     "backToHome": "Back to Home",
@@ -788,6 +795,8 @@
   },
   "homeExhibition": {
     "casual": {
+      "creators": "Meet the creators",
+      "creatorsDescription": "Discover more videos from the channels in this selection.",
       "title": "The good side of the internet.",
       "description": "Memes, culture, music, curiosities and rabbit holes. Learn something if you feel like it.",
       "explore": "Explore videos",
@@ -1086,6 +1095,7 @@
     }
   },
   "playlists": {
+    "casualCollections": "Just for fun",
     "resumeTitle": "Continue learning",
     "resumeDescription": "Recently studied playlists",
     "resumeEmpty": "No recent learning activity yet. Mark a video as watched in a playlist to see it here.",

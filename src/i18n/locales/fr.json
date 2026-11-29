@@ -744,6 +744,8 @@
     }
   },
   "videos": {
+    "channelFilter": "Chaîne : {{channel}}",
+    "clearChannel": "Effacer la chaîne",
     "surpriseResults": "Surprends-moi avec ces vidéos",
     "cardDetails": "Afficher plus de détails",
     "categoryQuickFilters": "Filtres rapides par catégorie",
@@ -799,6 +801,11 @@
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
   "videoDetails": {
+    "likeVideo": "Aimer la vidéo",
+    "unlikeVideo": "Retirer le j’aime",
+    "shareVideo": "Partager la vidéo",
+    "linkCopied": "Lien copié",
+    "shareFailed": "Impossible de partager. Copie l’adresse du navigateur.",
     "videoNotFoundTitle": "Vidéo introuvable",
     "videoNotFoundDescription": "La vidéo que vous recherchez n'existe peut-être pas ou a été supprimée.",
     "backToHome": "Retour à l'accueil",
@@ -881,6 +888,8 @@
   },
   "homeExhibition": {
     "casual": {
+      "creators": "Découvre les créateurs",
+      "creatorsDescription": "Explore davantage de vidéos des chaînes de cette sélection.",
       "title": "Le bon côté d’internet.",
       "description": "Mèmes, culture, musique et curiosités. Apprends quelque chose si tu en as envie.",
       "explore": "Explorer les vidéos",
@@ -1086,6 +1095,7 @@
     "createFirstPlaylist": "Créez votre première playlist"
   },
   "playlists": {
+    "casualCollections": "Pour le plaisir",
     "resumeTitle": "Continuer à apprendre",
     "resumeDescription": "Playlists étudiées récemment",
     "resumeEmpty": "Aucune activité récente. Marquez une vidéo comme vue pour retrouver sa playlist ici.",

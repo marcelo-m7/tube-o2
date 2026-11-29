@@ -744,6 +744,8 @@
     }
   },
   "videos": {
+    "channelFilter": "Canal: {{channel}}",
+    "clearChannel": "Limpar canal",
     "surpriseResults": "Surpreende-me com estes vídeos",
     "cardDetails": "Mostrar mais detalhes",
     "categoryQuickFilters": "Filtros rápidos por categoria",
@@ -799,6 +801,11 @@
     "noVideosFound": "Nenhum vídeo encontrado com os critérios de busca."
   },
   "videoDetails": {
+    "likeVideo": "Curtir vídeo",
+    "unlikeVideo": "Remover curtida",
+    "shareVideo": "Partilhar vídeo",
+    "linkCopied": "Link copiado",
+    "shareFailed": "Não foi possível partilhar. Copia o endereço do navegador.",
     "videoNotFoundTitle": "Vídeo não encontrado",
     "videoNotFoundDescription": "O vídeo que você está procurando pode não existir ou ter sido removido.",
     "backToHome": "Voltar para a página inicial",
@@ -872,6 +879,8 @@
   },
   "homeExhibition": {
     "casual": {
+      "creators": "Conhece os criadores",
+      "creatorsDescription": "Explora mais vídeos dos canais desta seleção.",
       "title": "O lado bom da internet.",
       "description": "Memes, cultura, música, curiosidades e aquele vídeo que você manda no grupo. Aprende alguma coisa se der vontade.",
       "explore": "Explorar vídeos",
@@ -1086,6 +1095,7 @@
     "createFirstPlaylist": "Criar sua primeira playlist"
   },
   "playlists": {
+    "casualCollections": "Só pela diversão",
     "resumeTitle": "Continuar a aprender",
     "resumeDescription": "Playlists estudadas recentemente",
     "resumeEmpty": "Ainda não há atividade recente. Marque um vídeo como visto numa playlist para a encontrar aqui.",
