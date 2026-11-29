@@ -30,8 +30,9 @@ export async function setReaction(input: {videoId: string; userId: string; react
 
 /** Fetch positive public totals, then resolve video metadata in a single bounded batch. */
 export async function listReactionHighlights(reaction: ReactionType, period: ReactionPeriod = 'all', signal?: AbortSignal) {
-  let ranking = supabase.from(period === 'week' ? 'v_video_reaction_weekly' : 'video_reaction_totals').select('video_id,total')
-    .eq('reaction', reaction).gt('total', 0).order('total', {ascending: false}).order('video_id').limit(24);
+  let ranking = period === 'week'
+    ? supabase.from('v_video_reaction_weekly').select('video_id,total').eq('reaction', reaction).gt('total', 0).order('total', {ascending: false}).order('video_id').limit(24)
+    : supabase.from('video_reaction_totals').select('video_id,total').eq('reaction', reaction).gt('total', 0).order('total', {ascending: false}).order('video_id').limit(24);
   if (signal) ranking = ranking.abortSignal(signal);
   const {data: rows,error} = await ranking;
   if (error) throw error;
