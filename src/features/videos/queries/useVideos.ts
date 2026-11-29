@@ -33,7 +33,7 @@ export function useVideos(options: UseVideosOptions = {}) {
 
   return useQuery<VideoWithCategory[], Error>({
     queryKey: videoKeys.list(params),
-    queryFn: () => listVideos(params),
+    queryFn: ({ signal }) => listVideos(params, signal),
     enabled,
     staleTime: 60_000,
     retry: 2,
@@ -51,12 +51,12 @@ export function useInfiniteVideos(options: UseInfiniteVideosOptions = {}) {
     number
   >({
     queryKey: videoKeys.infiniteList({ ...params, limit: pageSize }),
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam, signal }) =>
       listVideos({
         ...params,
         limit: pageSize,
         offset: pageParam,
-      }),
+      }, signal),
     initialPageParam: 0,
     enabled,
     staleTime: 60_000,

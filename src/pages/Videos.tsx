@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from '@/features/videos/catalogFilters';
 import { useSearchParams } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase';
@@ -21,11 +22,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 
-const normalizeLanguageFilterValue = (value: string) => {
-  if (value === 'und') return 'other';
-  return value;
-};
-
 const Videos = () => {
   const { t } = useTranslation();
 
@@ -36,34 +32,23 @@ const Videos = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialSearchQuery = searchParams.get('query') || '';
-  const initialCategoryIds = (searchParams.get('category') || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const initialLanguages = [
-    ...new Set(
-      (searchParams.get('language') || '')
-        .split(',')
-        .map((item) => normalizeLanguageFilterValue(item.trim()))
-        .filter(Boolean),
-    ),
-  ];
-  const initialSortBy = (searchParams.get('sort') as 'recent' | 'mostViewed' | 'mostFavorited' | null) || 'recent';
-  const initialFilterMode = (searchParams.get('match') as 'all' | 'any' | null) || 'all';
-  const initialSemanticTags = (searchParams.get('tag') || '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const isFeatured = searchParams.get('featured') === 'true';
+  const filters = readCatalogFilters(searchParams);
+  const { searchQuery, categoryIds: selectedCategoryIds, languages: selectedLanguages, sortBy: selectedSortBy,
+    filterMode: selectedFilterMode, semanticTags: selectedSemanticTags, featured: isFeatured } = filters;
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery.trim());
 
-  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(initialSearchQuery);
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>(initialCategoryIds);
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(initialLanguages);
-  const [selectedSortBy, setSelectedSortBy] = useState<'recent' | 'mostViewed' | 'mostFavorited'>(initialSortBy);
-  const [selectedFilterMode, setSelectedFilterMode] = useState<'all' | 'any'>(initialFilterMode);
-  const [selectedSemanticTags, setSelectedSemanticTags] = useState<string[]>(initialSemanticTags);
+  const setSearchQuery = (value: string) => setSearchParams((prev) => writeCatalogFilter(prev, 'query', value), { replace: true });
+  const setSelectedSortBy = (value: typeof selectedSortBy) => setSearchParams((prev) => writeCatalogFilter(prev, 'sort', value));
+  const setSelectedFilterMode = (value: typeof selectedFilterMode) => setSearchParams((prev) => writeCatalogFilter(prev, 'match', value));
+  const updateArrayFilter = (key: 'category' | 'language' | 'topic', value: SetStateAction<string[]>) =>
+    setSearchParams((prev) => {
+      const current = readCatalogFilters(prev);
+      const items = key === 'category' ? current.categoryIds : key === 'language' ? current.languages : current.semanticTags;
+      return writeCatalogFilter(prev, key, typeof value === 'function' ? value(items) : value);
+    });
+  const setSelectedCategoryIds: Dispatch<SetStateAction<string[]>> = (value) => updateArrayFilter('category', value);
+  const setSelectedLanguages: Dispatch<SetStateAction<string[]>> = (value) => updateArrayFilter('language', value);
+  const setSelectedSemanticTags: Dispatch<SetStateAction<string[]>> = (value) => updateArrayFilter('topic', value);
 
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -76,6 +61,8 @@ const Videos = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetching,
+    isFetchNextPageError,
   } = useInfiniteVideos({
     searchQuery: debouncedSearchQuery || undefined,
     categoryIds: selectedCategoryIds,
@@ -86,24 +73,17 @@ const Videos = () => {
     pageSize: 24,
     enabled: !isFeatured,
   });
-    useEffect(() => {
-      if (isFeatured || !hasNextPage || isFetchingNextPage || !loadMoreRef.current) {
-        return;
+  useEffect(() => {
+    if (isFeatured || !hasNextPage || isFetching || isFetchNextPageError || videosIsError ||
+      !loadMoreRef.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        void fetchNextPage({ cancelRefetch: false });
       }
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const [entry] = entries;
-          if (entry?.isIntersecting) {
-            void fetchNextPage();
-          }
-        },
-        { rootMargin: '250px 0px', threshold: 0.01 },
-      );
-
-      observer.observe(loadMoreRef.current);
-      return () => observer.disconnect();
-    }, [isFeatured, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    }, { rootMargin: '250px 0px', threshold: 0.01 });
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [isFeatured, hasNextPage, isFetching, isFetchNextPageError, videosIsError, fetchNextPage]);
 
   const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, error: featuredError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
   const { data: categories, isLoading: categoriesLoading } = useCategories();
@@ -117,29 +97,9 @@ const Videos = () => {
     return () => window.clearTimeout(timer);
   }, [searchQuery]);
 
-  useEffect(() => {
-    const newSearchParams = new URLSearchParams();
-    if (debouncedSearchQuery) newSearchParams.set('query', debouncedSearchQuery);
-    if (selectedCategoryIds.length > 0) newSearchParams.set('category', selectedCategoryIds.join(','));
-    if (selectedLanguages.length > 0) newSearchParams.set('language', selectedLanguages.join(','));
-    if (selectedSortBy !== 'recent') newSearchParams.set('sort', selectedSortBy);
-    if (selectedFilterMode !== 'all') newSearchParams.set('match', selectedFilterMode);
-    if (selectedSemanticTags.length > 0) newSearchParams.set('tag', selectedSemanticTags.join(','));
-    if (isFeatured) newSearchParams.set('featured', 'true');
-    setSearchParams(newSearchParams);
-  }, [debouncedSearchQuery, selectedCategoryIds, selectedLanguages, selectedSortBy, selectedFilterMode, selectedSemanticTags, isFeatured, setSearchParams]);
-
   const handleClearFilters = () => {
-    setSearchQuery('');
     setDebouncedSearchQuery('');
-    setSelectedCategoryIds([]);
-    setSelectedLanguages([]);
-    setSelectedSortBy('recent');
-    setSelectedFilterMode('all');
-    setSelectedSemanticTags([]);
-    const resetParams = new URLSearchParams();
-    if (isFeatured) resetParams.set('featured', 'true');
-    setSearchParams(resetParams);
+    setSearchParams((prev) => clearCatalogFilters(prev));
   };
 
   const availableLanguages = useMemo(() => [
@@ -155,11 +115,10 @@ const Videos = () => {
     [semanticTagStats],
   );
 
-  const renderedVideos = isFeatured
-    ? featuredVideos
-    : (videosPages?.pages ?? []).flat();
+  const renderedVideos = isFeatured ? featuredVideos : uniqueCatalogItems(videosPages?.pages ?? []);
   const isVideoListLoading = isFeatured ? featuredLoading : videosLoading;
   const isVideoListError = isFeatured ? featuredIsError : videosIsError;
+  const hasResults = !!renderedVideos?.length;
   const videoListError = isFeatured ? featuredError : videosError;
   const hasFilters = !!(
     searchQuery ||
@@ -185,7 +144,13 @@ const Videos = () => {
   };
 
   const handleSemanticTagClick = (tag: string) => {
-    toggleArrayValue(tag, setSelectedSemanticTags);
+    if (isFeatured) {
+      setSearchParams((prev) => {
+        const next = writeCatalogFilter(clearCatalogFilters(prev), 'topic', [tag]);
+        next.delete('featured');
+        return next;
+      });
+    } else toggleArrayValue(tag, setSelectedSemanticTags);
   };
 
   return (
@@ -198,8 +163,8 @@ const Videos = () => {
       <div className="container py-8">
 
         {/* Search and Filter Controls */}
-        <div className="mb-8 flex flex-col gap-4 border-2 border-border bg-card p-4 md:flex-row">
-          <div className="relative flex-1">
+        <div className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
+          <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
@@ -427,9 +392,9 @@ const Videos = () => {
           )}
         </div>
 
-        {!isVideoListLoading && !videosIsError && !isFeatured && (
+        {!isVideoListLoading && (!videosIsError || hasResults) && !isFeatured && (
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span>
+            <span role="status" aria-live="polite">
               {t((renderedVideos?.length ?? 0) === 1 ? 'videos.resultCountOne' : 'videos.resultCount', {
                 count: renderedVideos?.length ?? 0,
               })}
@@ -460,7 +425,7 @@ const Videos = () => {
                 </div>
               ))}
             </div>
-        ) : isVideoListError ? (
+        ) : isVideoListError && !hasResults ? (
           <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
             <p className="text-sm text-foreground">{t('videos.loadingErrorTitle')}</p>
             <p className="mt-2 text-sm text-muted-foreground">{videoListError?.message || t('videos.loadingErrorDescription')}</p>
@@ -477,13 +442,19 @@ const Videos = () => {
                 </div>
               ))}
             </div>
+            {isVideoListError && hasResults && (
+              <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-destructive/30 p-3 text-sm">
+                <span>{t('videos.loadingErrorTitle')}</span>
+                <Button size="sm" variant="outline" disabled={isFetching} onClick={() => void (isFeatured ? refetchFeatured() : isFetchNextPageError ? fetchNextPage({ cancelRefetch: false }) : refetchVideos())}>{t('videos.retry')}</Button>
+              </div>
+            )}
             {!isFeatured && (
               <div className="mt-8 flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
                 <div ref={loadMoreRef} className="h-1 w-full" aria-hidden="true" />
                 {isFetchingNextPage ? (
-                  <span>{t('videos.loadingMore')}</span>
-                ) : hasNextPage ? (
-                  <Button variant="outline" size="sm" onClick={() => void fetchNextPage()}>
+                  <span role="status">{t('videos.loadingMore')}</span>
+                ) : isFetchNextPageError ? null : hasNextPage ? (
+                  <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void fetchNextPage({ cancelRefetch: false })}>
                     {t('videos.loadMore')}
                   </Button>
                 ) : (
