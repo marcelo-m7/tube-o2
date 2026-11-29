@@ -62,6 +62,15 @@ export default defineConfig(({ mode, command }) => {
         workbox: {
           navigateFallback: '/index.html',
           globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}'],
+          // Keep every application route and WOFF2 font available offline, but
+          // do not pre-download duplicate legacy fonts or non-app artwork.
+          globIgnores: [
+            '**/node_modules/**/*',
+            'assets/space-grotesk-*.woff',
+            'brand/o2t/concepts/**',
+            'social-preview-default.png',
+            'stats.html',
+          ],
           // Never persist authenticated API responses in a shared browser cache.
           importScripts: ['purge-legacy-api-cache.js'],
         },
