@@ -938,8 +938,8 @@
     "carousel": {
       "pause": "Pausar movimento automático",
       "resume": "Retomar movimento automático",
-      "previous": "Vídeo anterior",
-      "next": "Próximo vídeo"
+      "previous": "Item anterior",
+      "next": "Próximo item"
     },
     "casual": {
       "creators": "Conhece os criadores",
