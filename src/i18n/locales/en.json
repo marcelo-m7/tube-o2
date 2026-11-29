@@ -199,6 +199,7 @@
     "cookies": "Cookies"
   },
   "labels": {
+    "unknownChannel": "Unknown channel",
     "videoTitlePending": "Title unavailable — metadata pending",
     "featured": "Featured",
     "aiEnhanced": "Enhanced with AI",

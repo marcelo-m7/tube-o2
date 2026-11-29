@@ -24,6 +24,11 @@ const video: HomeHeroVideo = {
 };
 
 describe('VideoShowcaseCard', () => {
+  it('shows a localized fallback for a missing channel', () => {
+    renderWithProviders(<VideoShowcaseCard video={{ ...video, channel_name: ' ' }} />);
+    expect(screen.getByText('Unknown channel')).toBeInTheDocument();
+  });
+
   it('renders duration when available', () => {
     renderWithProviders(<VideoShowcaseCard video={video} />);
 

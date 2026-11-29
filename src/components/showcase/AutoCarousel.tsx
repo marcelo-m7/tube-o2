@@ -49,7 +49,10 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
 
   useEffect(() => {
     if (!api || itemCount < 2) return;
-    const updateScrollable = () => setScrollable(api.scrollSnapList().length > 1);
+    const updateScrollable = () => {
+      setScrollable(api.scrollSnapList().length > 1);
+      setDragging(false);
+    };
     const startDrag = () => setDragging(true);
     const stopDrag = () => setDragging(false);
     updateScrollable();
@@ -63,7 +66,8 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
     };
   }, [api, itemCount]);
 
-  const canAutoplay = scrollable && !reducedMotion && itemCount > 1;
+  const hasNavigation = scrollable && itemCount > 1;
+  const canAutoplay = hasNavigation && !reducedMotion;
 
   useEffect(() => {
     if (!api || !canAutoplay || paused || hovered || focused || dragging || !visible || !pageVisible) return;
@@ -79,13 +83,6 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
 
   return (
     <div ref={sectionRef} className="space-y-2">
-      {canAutoplay && (
-        <div className="flex justify-end">
-          <Button type="button" variant="outline" size="icon" className={buttonClass} aria-label={t(paused ? 'homeExhibition.carousel.resume' : 'homeExhibition.carousel.pause')} onClick={() => setPaused(value => !value)}>
-            {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-          </Button>
-        </div>
-      )}
       <Carousel
         opts={{ align: 'start', loop: true, dragFree: false }}
         setApi={setApi}
@@ -96,11 +93,20 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
         }}
-        className="px-1 md:px-2"
+        className="min-w-0 space-y-2"
       >
-        <CarouselPrevious aria-label={t('homeExhibition.carousel.previous')} className={cn('left-0 top-1/2 z-10 h-10 w-10 -translate-y-1/2', buttonClass)} />
-        <CarouselContent>{children}</CarouselContent>
-        <CarouselNext aria-label={t('homeExhibition.carousel.next')} className={cn('right-0 top-1/2 z-10 h-10 w-10 -translate-y-1/2', buttonClass)} />
+        {hasNavigation && (
+          <div className="flex min-h-11 flex-wrap items-center justify-end gap-2">
+            {canAutoplay && (
+              <Button type="button" variant="outline" size="icon" className={cn('h-11 w-11 shrink-0', buttonClass)} aria-label={t(paused ? 'homeExhibition.carousel.resume' : 'homeExhibition.carousel.pause')} onClick={() => setPaused(value => !value)}>
+                {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+              </Button>
+            )}
+            <CarouselPrevious aria-label={t('homeExhibition.carousel.previous')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
+            <CarouselNext aria-label={t('homeExhibition.carousel.next')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
+          </div>
+        )}
+        <CarouselContent className="pb-1">{children}</CarouselContent>
       </Carousel>
     </div>
   );
