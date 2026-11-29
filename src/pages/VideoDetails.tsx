@@ -56,7 +56,9 @@ const VideoDetails = () => {
   const { data: profile } = useProfileById(video?.submitted_by);
   const { data: relatedVideos, isLoading: relatedLoading } = useRelatedVideos(
     video?.id || '', 
-    video?.category_id || null
+    video?.category_id || null,
+    4,
+    video?.enrichment?.semantic_tags ?? [],
   );
 
   const { data: isFavorited, isLoading: isFavoritedLoading } = useIsFavorited(video?.id);
