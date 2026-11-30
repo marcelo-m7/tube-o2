@@ -355,7 +355,8 @@ async function computeFastEnrichment(params: {
       return {
         provider: 'openai',
         providerModel: openAiClient.modelName,
-        optimizedTitle: normalizeSummary(openAiResult.optimized_title, params.title).slice(0, 120),
+        optimizedTitle: hasMeaningfulVideoTitle(openAiResult.optimized_title, params.youtubeId)
+          ? normalizeSummary(openAiResult.optimized_title, params.title).slice(0, 120) : params.title,
         summaryDescription,
         shortSummary,
         semanticTags: normalizeEditorialTags(openAiResult.semantic_tags ?? []).length
@@ -736,14 +737,14 @@ serve(async (req) => {
     const previousSummary = !isProvisionalSummary(previous?.short_summary) ? previous?.short_summary : null;
     const previousDescription = !isProvisionalSummary(previous?.summary_description) ? previous?.summary_description : null;
     const previousTags = normalizeEditorialTags(previous?.semantic_tags ?? []);
-    if (usePrevious && previousSummary || isProvisionalSummary(fastEnrichment.shortSummary) && previousSummary) {
-      fastEnrichment.shortSummary = previousSummary!;
+    if (previousSummary && (usePrevious || isProvisionalSummary(fastEnrichment.shortSummary))) {
+      fastEnrichment.shortSummary = previousSummary;
     }
-    if (usePrevious && previousDescription || isProvisionalSummary(fastEnrichment.summaryDescription) && previousDescription) {
-      fastEnrichment.summaryDescription = previousDescription!;
+    if (previousDescription && (usePrevious || isProvisionalSummary(fastEnrichment.summaryDescription))) {
+      fastEnrichment.summaryDescription = previousDescription;
     }
-    if (usePrevious && hasMeaningfulVideoTitle(previous?.optimized_title, requestYoutubeId)) {
-      fastEnrichment.optimizedTitle = previous!.optimized_title!;
+    if (usePrevious && previous?.optimized_title && hasMeaningfulVideoTitle(previous.optimized_title, requestYoutubeId)) {
+      fastEnrichment.optimizedTitle = previous.optimized_title;
     }
     const candidateTags = normalizeEditorialTags(fastEnrichment.semanticTags);
     const semanticTags = (usePrevious || !candidateTags.length) && previousTags.length
