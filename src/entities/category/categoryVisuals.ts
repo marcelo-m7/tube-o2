@@ -14,7 +14,10 @@ const tones = {
 const slugs: Readonly<Record<string,keyof typeof tones>> = {
   'memes-iconicos':'humor',humor:'humor',cultura:'culture',cinema:'culture',musica:'music',receitas:'recipes','receitas-tradicionais':'recipes',design:'design',tech:'tech',tecnologia:'tech',educacao:'learning',matematica:'learning',tutoriais:'tech','tutoriais-antigos':'nostalgia',nostalgia:'nostalgia',curiosidades:'curiosity',
 };
-export function categoryTone(slug?: string|null) {
+export function categoryMood(slug?: string|null): keyof typeof tones {
   const key=slug?.trim().toLowerCase() ?? '';
-  return tones[Object.prototype.hasOwnProperty.call(slugs,key) ? slugs[key] : 'neutral'];
+  return Object.prototype.hasOwnProperty.call(slugs,key) ? slugs[key] : 'neutral';
+}
+export function categoryTone(slug?: string|null) {
+  return tones[categoryMood(slug)];
 }
