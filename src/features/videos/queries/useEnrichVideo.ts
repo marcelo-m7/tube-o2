@@ -1,4 +1,4 @@
-import i18n from '@/i18n/config';
+import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { notify } from '@/shared/lib/notify';
@@ -53,12 +53,13 @@ export interface EnrichVideoResponse {
  * );
  */
 export function useEnrichVideo() {
+  const { t } = useTranslation();
   const { session } = useAuth();
 
   return useMutation<EnrichVideoResponse, Error, EnrichVideoRequest>({
     mutationFn: async (request) => {
       if (!session?.access_token) {
-        throw new Error(i18n.t('interactionFeedback.authRequired'));
+        throw new Error(t('interactionFeedback.authRequired'));
       }
 
       const { data, error } = await invokeEdgeFunction<EnrichVideoResponse>('enrich-video', {
@@ -72,17 +73,17 @@ export function useEnrichVideo() {
       }
 
       if (!data) {
-        throw new Error(i18n.t('interactionFeedback.enrichmentNoResponse'));
+        throw new Error(t('interactionFeedback.enrichmentNoResponse'));
       }
 
       return data;
     },
     onSuccess: (data) => {
-      notify.success(data.status === 'processing' ? i18n.t('interactionFeedback.enrichmentStarted') : i18n.t('interactionFeedback.enrichmentSuccess'));
+      notify.success(data.status === 'processing' ? t('interactionFeedback.enrichmentStarted') : t('interactionFeedback.enrichmentSuccess'));
     },
     onError: (error) => {
-      const message = error instanceof Error ? error.message : i18n.t('interactionFeedback.enrichmentError');
-      notify.error(i18n.t('interactionFeedback.enrichmentError'), { description: message });
+      const message = error instanceof Error ? error.message : t('interactionFeedback.enrichmentError');
+      notify.error(t('interactionFeedback.enrichmentError'), { description: message });
     },
   });
 }
