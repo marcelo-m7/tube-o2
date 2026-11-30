@@ -106,7 +106,7 @@ describe('legacy fast enrichment helpers', () => {
     expect(selected?.id).toBe('cat-design');
   });
 
-  it('falls back to education instead of leaving the category empty', () => {
+  it('keeps uncertain subjects unclassified instead of forcing education', () => {
     const selected = pickCategory(categories, {
       currentCategoryId: 'cat-unclassified',
       title: 'A quiet video without strong keyword signals',
@@ -115,7 +115,7 @@ describe('legacy fast enrichment helpers', () => {
       semanticTags: ['youtube', 'curadoria', 'pt'],
     });
 
-    expect(selected?.id).toBe('cat-educacao');
+    expect(selected?.id).toBe('cat-unclassified');
   });
 
   it('detects recipe signals and routes culinary videos to receitas category', () => {
