@@ -1389,6 +1389,15 @@
       "analysisQueue": "Analyses en attente"
     },
     "analysisQueue": {
+      "pilotTitle": "Analyse audiovisuelle pilote — Tube O2",
+      "pilotDescription": "Exécutez une tâche à la fois. Le résultat est enregistré pour révision, sans publication automatique. Les tâches curriculaires ne sont pas éligibles.",
+      "jobId": "ID de la tâche",
+      "runPilot": "Analyser la vidéo",
+      "processingPilot": "Analyse en cours…",
+      "pilotCompleted": "Analyse terminée. Résultat enregistré pour révision, non publié.",
+      "pilotRetryable": "Preuves insuffisantes ou erreur récupérable. Le résultat n’a pas été publié.",
+      "pilotError": "Impossible de lancer l’analyse",
+      "selectPilot": "Sélectionner pour analyse",
       "title": "File d'analyse et de révision",
       "description": "Suivez les vidéos avec curation rapide et analyse approfondie en attente.",
       "unknownVideo": "Vidéo sans titre",

@@ -1,3 +1,4 @@
+import { getEdgeFunctionErrorDetails, invokeEdgeFunction } from '@/shared/api/supabase/edgeFunctions';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
 import { getSupabaseErrorMessage } from '@/shared/api/supabase/supabaseErrors';
 import type { VideoAnalysisJob, VideoAnalysisJobUpdate, VideoAnalysisJobWithVideo } from './video_analysis_job.types';
@@ -56,4 +57,24 @@ export async function updateVideoAnalysisJob(id: string, values: VideoAnalysisJo
 
   if (error) throw new Error(getSupabaseErrorMessage(error));
   return data as VideoAnalysisJob;
+}
+
+export type TubeAnalysisPilotResult = {
+  jobId: string;
+  status: 'completed' | 'recoverable_error';
+  publicationStatus: 'not_published';
+  attempt: number;
+};
+
+export async function processTubeAnalysisJob(jobId: string): Promise<TubeAnalysisPilotResult> {
+  const { data, error } = await invokeEdgeFunction<TubeAnalysisPilotResult>('process-tube-analysis-job', { body: { jobId } });
+  if (error) {
+    const details = await getEdgeFunctionErrorDetails(error);
+    throw new Error(details.code ? `${details.code}: ${details.message}` : details.message);
+  }
+  if (!data || data.jobId !== jobId || data.publicationStatus !== 'not_published' ||
+      !['completed', 'recoverable_error'].includes(data.status)) {
+    throw new Error('INVALID_PILOT_RESPONSE');
+  }
+  return data;
 }

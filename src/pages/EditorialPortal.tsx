@@ -10,6 +10,7 @@ import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { useAuth } from '@/features/auth/useAuth';
+import { useProcessTubeAnalysisJob } from '@/features/video-analysis/useProcessTubeAnalysisJob';
 import { useVideoAnalysisJobs } from '@/features/video-analysis/useVideoAnalysisJob';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { useIsEditor } from '@/features/profile/queries/useProfile';
@@ -25,6 +26,9 @@ const EditorialPortal = () => {
   const { data: playlists, isLoading: playlistsLoading, isError } = usePlaylists();
   const { data: analysisJobs, isLoading: analysisJobsLoading } = useVideoAnalysisJobs({ limit: 6 });
   const [query, setQuery] = useState('');
+  const [pilotJobId, setPilotJobId] = useState('');
+  const pilot = useProcessTubeAnalysisJob();
+  const validPilotId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pilotJobId.trim());
   type RecoveryItem = {
     youtube_id: string;
     status: string;
@@ -216,6 +220,25 @@ const EditorialPortal = () => {
               <p className="text-sm text-muted-foreground">{t('editorialPortal.analysisQueue.description')}</p>
             </div>
           </div>
+          <form className="rounded-xl border bg-card p-4 space-y-3" onSubmit={(event) => {
+            event.preventDefault();
+            if (validPilotId && !pilot.isPending) pilot.mutate(pilotJobId.trim());
+          }}>
+            <h3 className="font-semibold">{t('editorialPortal.analysisQueue.pilotTitle')}</h3>
+            <p className="text-sm text-muted-foreground">{t('editorialPortal.analysisQueue.pilotDescription')}</p>
+            <label htmlFor="pilot-job-id" className="block text-sm font-medium">{t('editorialPortal.analysisQueue.jobId')}</label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <Input id="pilot-job-id" value={pilotJobId} disabled={pilot.isPending}
+                onChange={(event) => { setPilotJobId(event.target.value); pilot.reset(); }}
+                placeholder="00000000-0000-0000-0000-000000000000" autoComplete="off" />
+              <Button type="submit" disabled={!validPilotId || pilot.isPending}>
+                {pilot.isPending ? t('editorialPortal.analysisQueue.processingPilot') : t('editorialPortal.analysisQueue.runPilot')}
+              </Button>
+            </div>
+            {pilot.data && <p role="status" className="text-sm">{t(pilot.data.status === 'completed'
+              ? 'editorialPortal.analysisQueue.pilotCompleted' : 'editorialPortal.analysisQueue.pilotRetryable')}</p>}
+            {pilot.isError && <p role="alert" className="text-sm text-destructive break-words">{t('editorialPortal.analysisQueue.pilotError')}: {pilot.error.message}</p>}
+          </form>
           {analysisJobsLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {Array.from({ length: 2 }).map((_, index) => (
@@ -253,6 +276,12 @@ const EditorialPortal = () => {
                       </p>
                     </div>
                   </div>
+                  {job.provider === 'v2' && ['pending', 'recoverable_error'].includes(job.status) && job.video?.title && job.video.title !== job.video.youtube_id && (
+                    <Button type="button" variant="outline" size="sm" className="mt-3 mr-2"
+                      disabled={pilot.isPending} onClick={() => { setPilotJobId(job.id); pilot.reset(); }}>
+                      {t('editorialPortal.analysisQueue.selectPilot')}
+                    </Button>
+                  )}
                   {job.video_id && (
                     <Button
                       variant="outline"
