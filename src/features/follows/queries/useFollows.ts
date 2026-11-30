@@ -1,3 +1,4 @@
+import i18n from '@/i18n/config';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/lib/notify';
 import {
@@ -66,7 +67,7 @@ export function useFollowByUsername() {
   return useMutation<string, Error, { targetUsername: string; currentUsername?: string }>({
     mutationFn: ({ targetUsername }) => followByUsername(targetUsername),
     onSuccess: (_, variables) => {
-      notify.success('Agora voce esta seguindo este perfil.');
+      notify.success(i18n.t('interactionFeedback.followed'));
       queryClient.invalidateQueries({ queryKey: followKeys.status(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.stats(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.followers(variables.targetUsername) });
@@ -76,7 +77,7 @@ export function useFollowByUsername() {
       }
     },
     onError: (error) => {
-      notify.error('Nao foi possivel seguir este perfil.', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.followError'), { description: error.message });
     },
   });
 }
@@ -87,7 +88,7 @@ export function useUnfollowByUsername() {
   return useMutation<number, Error, { targetUsername: string; currentUsername?: string }>({
     mutationFn: ({ targetUsername }) => unfollowByUsername(targetUsername),
     onSuccess: (_, variables) => {
-      notify.success('Voce deixou de seguir este perfil.');
+      notify.success(i18n.t('interactionFeedback.unfollowed'));
       queryClient.invalidateQueries({ queryKey: followKeys.status(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.stats(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.followers(variables.targetUsername) });
@@ -97,7 +98,7 @@ export function useUnfollowByUsername() {
       }
     },
     onError: (error) => {
-      notify.error('Nao foi possivel deixar de seguir este perfil.', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.unfollowError'), { description: error.message });
     },
   });
 }
