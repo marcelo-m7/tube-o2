@@ -1389,6 +1389,15 @@
       "analysisQueue": "Pending analyses"
     },
     "analysisQueue": {
+      "pilotTitle": "Audiovisual analysis pilot — Tube O2",
+      "pilotDescription": "Run one job at a time. Results are saved for review without automatic publication. Curricular jobs are not eligible.",
+      "jobId": "Job ID",
+      "runPilot": "Analyze video",
+      "processingPilot": "Analyzing…",
+      "pilotCompleted": "Analysis completed. Result saved for review, not published.",
+      "pilotRetryable": "Insufficient evidence or recoverable failure. The result was not published.",
+      "pilotError": "Unable to run analysis",
+      "selectPilot": "Select for analysis",
       "title": "Analysis and review queue",
       "description": "Track videos with fast curation and pending deep analysis.",
       "unknownVideo": "Untitled video",
