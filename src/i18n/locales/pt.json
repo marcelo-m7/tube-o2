@@ -764,6 +764,8 @@
       "error": "Não foi possível carregar as sugestões."
     },
     "communityPicks": {
+      "popularFallbackTitle": "Mais vistos desde sempre",
+      "popularFallbackDescription": "Sugestões baseadas nas visualizações acumuladas, não nas tendências semanais.",
       "week": "Últimos 7 dias",
       "all": "Desde sempre",
       "period": "Período",
