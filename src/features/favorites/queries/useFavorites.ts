@@ -1,3 +1,4 @@
+import i18n from '@/i18n/config';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { addFavorite, isFavorited, listFavorites, removeFavorite } from '@/entities/favorite/favorite.api';
 import type { Favorite } from '@/entities/favorite/favorite.types';
@@ -43,16 +44,16 @@ export function useAddFavorite() {
 
   return useMutation<Favorite, Error, string>({
     mutationFn: async (videoId: string) => {
-      if (!user) throw new Error('User not authenticated');
+      if (!user) throw new Error(i18n.t('interactionFeedback.authRequired'));
       return addFavorite(user.id, videoId);
     },
     onSuccess: (newFavorite) => {
-      notify.success('Vídeo adicionado aos favoritos!');
+      notify.success(i18n.t('interactionFeedback.favoriteAdded'));
       queryClient.invalidateQueries({ queryKey: favoriteKeys.list(user?.id) });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.status(user?.id, newFavorite.video_id) });
     },
     onError: (error) => {
-      notify.error('Erro ao adicionar aos favoritos', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.favoriteAddError'), { description: error.message });
     },
   });
 }
@@ -63,16 +64,16 @@ export function useRemoveFavorite() {
 
   return useMutation<void, Error, string>({
     mutationFn: async (videoId: string) => {
-      if (!user) throw new Error('User not authenticated');
+      if (!user) throw new Error(i18n.t('interactionFeedback.authRequired'));
       return removeFavorite(user.id, videoId);
     },
     onSuccess: (_, videoId) => {
-      notify.success('Vídeo removido dos favoritos!');
+      notify.success(i18n.t('interactionFeedback.favoriteRemoved'));
       queryClient.invalidateQueries({ queryKey: favoriteKeys.list(user?.id) });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.status(user?.id, videoId) });
     },
     onError: (error) => {
-      notify.error('Erro ao remover dos favoritos', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.favoriteRemoveError'), { description: error.message });
     },
   });
 }
