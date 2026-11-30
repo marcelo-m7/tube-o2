@@ -45,3 +45,19 @@ export async function listReactionHighlights(reaction: ReactionType, period: Rea
   if (result.error) throw result.error;
   return buildReactionHighlights(validRows, result.data ?? [], 6);
 }
+
+/** Weekly views are a privacy-thresholded, refreshed aggregate, never raw viewer events. */
+export async function listWeeklyViewHighlights(signal?: AbortSignal) {
+  let ranking = supabase.from('video_weekly_view_highlights')
+    .select('video_id,total').gte('total', 3).order('total', {ascending:false}).order('video_id').limit(12);
+  if (signal) ranking = ranking.abortSignal(signal);
+  const {data: rows,error} = await ranking;
+  if (error) throw error;
+  if (!rows?.length) return [];
+  let videos = supabase.from('videos').select('id,slug,title,youtube_id,channel_name,thumbnail_url')
+    .in('id', rows.map(row=>row.video_id));
+  if (signal) videos = videos.abortSignal(signal);
+  const result = await videos;
+  if (result.error) throw result.error;
+  return buildReactionHighlights(rows,result.data ?? [],6);
+}

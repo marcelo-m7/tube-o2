@@ -692,6 +692,9 @@
       "error": "Could not load your picks."
     },
     "communityPicks": {
+      "weeklyViewsTitle": "Most viewed in the last 7 days",
+      "weeklyViewsDescription": "Views recorded today and during the previous six days (UTC). Only videos with activity from at least three distinct accounts or sessions are shown.",
+      "weeklyViewsCount": "{{formatted}} views in this period",
       "popularFallbackTitle": "Most viewed of all time",
       "popularFallbackDescription": "Suggestions based on cumulative views, not weekly trends.",
       "week": "Last 7 days",

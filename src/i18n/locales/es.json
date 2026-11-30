@@ -785,6 +785,9 @@
       "error": "No se pudieron cargar tus sugerencias."
     },
     "communityPicks": {
+      "weeklyViewsTitle": "Más vistos en los últimos 7 días",
+      "weeklyViewsDescription": "Visualizaciones registradas hoy y durante los seis días anteriores (UTC). Solo se muestran videos con actividad de al menos tres cuentas o sesiones distintas.",
+      "weeklyViewsCount": "{{formatted}} visualizaciones en el período",
       "popularFallbackTitle": "Más vistos desde siempre",
       "popularFallbackDescription": "Sugerencias basadas en las visualizaciones acumuladas, no en las tendencias semanales.",
       "week": "Últimos 7 días",

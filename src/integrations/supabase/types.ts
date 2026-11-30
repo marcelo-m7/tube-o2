@@ -2221,6 +2221,35 @@ export type Database = {
           },
         ]
       }
+      video_weekly_view_highlights: {
+        Row: {
+          video_id: string
+          total: number
+          window_end: string
+          refreshed_at: string
+        }
+        Insert: {
+          video_id: string
+          total: number
+          window_end: string
+          refreshed_at?: string
+        }
+        Update: {
+          video_id?: string
+          total?: number
+          window_end?: string
+          refreshed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_weekly_view_highlights_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: true
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       video_view_events: {
         Row: {
           created_at: string
