@@ -10,7 +10,7 @@ import type {
 import type { AiEnrichment } from '@/entities/ai_enrichment/ai_enrichment.types';
 import { extractYouTubeId } from '@/shared/lib/youtube';
 import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
-import { normalizeRelatedTags, rankRelatedVideos } from './relatedVideos';
+import { normalizeRelatedTags, rankRelatedVideos, relatedSearchTags } from './relatedVideos';
 import type { Json } from '@/integrations/supabase/types';
 
 // Helper to extract the latest enrichment from an array
@@ -429,7 +429,7 @@ export async function listRelatedVideos(
 
   const requests = [];
   if (categoryId) requests.push(candidates().eq('category_id', categoryId));
-  if (tags.length) requests.push(candidates().overlaps('enrichment_semantic_tags', tags));
+  if (tags.length) requests.push(candidates().overlaps('enrichment_semantic_tags', relatedSearchTags(tags)));
   const results = await Promise.all(requests);
   const available = results.filter((result) => !result.error);
   if (!available.length) throw results[0].error;
