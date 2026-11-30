@@ -779,6 +779,10 @@
     "chaos": {
       "secret": "Psst…",
       "secretMessage": "Encontraste el secreto. Internet es raro, y esa es la gracia.",
+      "secretNext": "Otro secreto",
+      "secretMessage2": "Que se aguante el algoritmo. Aquí manda la curiosidad.",
+      "secretMessage3": "La cultura de internet brasileña es todo un universo. Bienvenido.",
+      "secretMessage4": "Giro inesperado: viniste por un meme y terminaste aprendiendo algo.",
       "title": "um babado forte ai...",
       "description": "Sin deberes del algoritmo. Salta a un rincón aleatorio del catálogo.",
       "enter": "A ver qué joya aparece",

@@ -779,6 +779,10 @@
     "chaos": {
       "secret": "Psst…",
       "secretMessage": "Tu as trouvé le secret. Internet est étrange, et c’est tout l’intérêt.",
+      "secretNext": "Un autre secret",
+      "secretMessage2": "Tant pis pour l’algorithme. Ici, la curiosité commande.",
+      "secretMessage3": "La culture web brésilienne est tout un univers. Bienvenue.",
+      "secretMessage4": "Rebondissement : tu es venu pour un mème et tu as appris quelque chose.",
       "title": "um babado forte ai...",
       "description": "Pas de devoirs algorithmiques. Explore un coin aléatoire du catalogue.",
       "enter": "À nous les pépites",
