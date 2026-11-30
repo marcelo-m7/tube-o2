@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
-import { categoryRoute, discoverCreators, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+import { categoryRoute, discoverCreators, isDiscoveryVideo, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
 const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
 describe('culture-first discovery', () => {
   it('keeps memes visible even when academic categories have many videos', () => {
@@ -29,6 +29,14 @@ describe('culture-first discovery', () => {
   });
   it('excludes placeholder creators and deduplicates sampled channels', () => {
     expect(discoverCreators([{...video('a','memes'),channel_name:'Lorelay Fox'}, {...video('b','culture'),channel_name:'lorelay fox'}, {...video('c','music'),channel_name:'YouTube'}, {...video('d','music'),channel_name:'Tiny Desk Brasil'}]).map(x => x.name)).toEqual(['Lorelay Fox','Tiny Desk Brasil']);
+  });
+  it('keeps test fixtures and unresolved titles out of discovery rails', () => {
+    expect(isDiscoveryVideo({title:'Real video',youtube_id:'abc',channel_name:'Diva Depressão'})).toBe(true);
+    expect(isDiscoveryVideo({title:'abc',youtube_id:'abc',channel_name:'YouTube'})).toBe(false);
+    expect(isDiscoveryVideo({title:' ',youtube_id:'abc'})).toBe(false);
+    expect(isDiscoveryVideo({title:'Smoke test',youtube_id:'abc',channel_name:' Tube O2 smoke test '})).toBe(false);
+    expect(isDiscoveryVideo({title:'Real title',youtube_id:''})).toBe(false);
+    expect(discoverCreators([{...video('a','cultura'),channel_name:'Canal não confirmado'}, {...video('b','cultura'),channel_name:'Tube O2 smoke test'}])).toEqual([]);
   });
   it('creates real category filter links', () => {
     expect(new URL(categoryRoute(['a','b']), 'https://example.com').searchParams.get('category')).toBe('a,b');
