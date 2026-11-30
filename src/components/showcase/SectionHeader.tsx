@@ -7,22 +7,25 @@ interface SectionHeaderProps {
   action?: ReactNode;
   align?: 'start' | 'split';
   className?: string;
+  id?: string;
+  compact?: boolean;
 }
 
-export function SectionHeader({ title, description, action, align = 'split', className }: SectionHeaderProps) {
+export function SectionHeader({ title, description, action, align = 'split', className, id, compact = false }: SectionHeaderProps) {
   return (
     <div
       className={cn(
-        'mb-8 flex flex-col gap-5',
+        'flex min-w-0 flex-col',
+        compact ? 'mb-4 gap-3' : 'mb-8 gap-5',
         align === 'split' && 'md:flex-row md:items-end md:justify-between',
         className,
       )}
     >
-      <div className="max-w-3xl">
-        <h2 className="text-3xl font-black leading-none md:text-5xl">{title}</h2>
-        {description && <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base md:leading-7">{description}</p>}
+      <div className="min-w-0 max-w-3xl">
+        <h2 id={id} className={cn("break-words font-black leading-tight", compact ? "text-2xl md:text-3xl" : "text-3xl md:text-5xl")}>{title}</h2>
+        {description && <p className={cn("max-w-2xl break-words text-sm leading-6 text-muted-foreground", compact ? "mt-1" : "mt-4 md:text-base md:leading-7")}>{description}</p>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="min-w-0 md:shrink-0 [&_button]:max-w-full [&_button]:whitespace-normal [&_a]:max-w-full [&_a]:whitespace-normal">{action}</div>}
     </div>
   );
 }
