@@ -53,7 +53,10 @@ export function personalPicks(favorites: Favorite[], candidates: VideoWithCatego
 export function favoriteTopicNames(tagSets: readonly (readonly string[])[], limit = 3): string[] {
   const counts = new Map<string, { name: string; count: number }>();
   for (const tags of tagSets) {
-    const perVideo = new Map(normalizeRelatedTags(tags).map(tag => [tag.toLowerCase(), tag]));
+    const perVideo = new Map<string, string>();
+    for (const tag of normalizeRelatedTags(tags)) {
+      if (!perVideo.has(tag.toLowerCase())) perVideo.set(tag.toLowerCase(), tag);
+    }
     for (const [key, name] of perVideo) {
       const previous = counts.get(key);
       counts.set(key, { name: previous?.name ?? name, count: (previous?.count ?? 0) + 1 });
