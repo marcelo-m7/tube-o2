@@ -410,6 +410,17 @@ export async function listRecentVideos(limit = 4) {
   );
 }
 
+/** Bounded public metadata for the viewer's already-selected favorite videos. */
+export async function listVideoTopicTags(videoIds: readonly string[], signal?: AbortSignal): Promise<string[][]> {
+  const ids = [...new Set(videoIds)].slice(0, 24);
+  if (!ids.length) return [];
+  let query = supabase.from('v_video_exhibition').select('id,enrichment_semantic_tags').in('id', ids);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []).map(row => row.enrichment_semantic_tags ?? []);
+}
+
 export async function listRelatedVideos(
   currentVideoId: string,
   categoryId: string | null,
