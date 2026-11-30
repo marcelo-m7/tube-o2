@@ -750,6 +750,7 @@
   },
   "videos": {
     "personalDiscovery": {
+      "fromTopics": "A partir de estos temas:",
       "mix": "Mezclar temas y creadores",
       "creators": "Creadores favoritos",
       "fromCreators": "A partir de:",
