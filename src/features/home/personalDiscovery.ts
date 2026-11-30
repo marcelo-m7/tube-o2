@@ -1,5 +1,6 @@
 import type { Favorite } from '@/entities/favorite/favorite.types';
 import type { VideoWithCategory } from '@/entities/video/video.types';
+import { isDiscoveryVideo } from './discovery';
 import { normalizeRelatedTags, relatedSearchTags } from '@/entities/video/relatedVideos';
 
 export function favoriteCategoryIds(favorites: Favorite[], limit = 3) {
@@ -12,7 +13,7 @@ export function favoriteCategoryIds(favorites: Favorite[], limit = 3) {
 }
 
 const normalizeChannel = (channel?: string | null) => channel?.trim().toLowerCase() ?? '';
-const isNamedCreator = (name: string) => !!name && !/^(youtube|unknown channel|canal desconhecido|unknown|canal não confirmado)$/i.test(name);
+const isNamedCreator = (name: string) => !!name && !/^(youtube|unknown channel|canal desconhecido|unknown|canal não confirmado|tube o2 smoke test)$/i.test(name);
 export function favoriteCreatorNames(favorites: Favorite[], limit = 2) {
   const counts = new Map<string,{name:string;count:number}>();
   for(const favorite of favorites) {
@@ -37,7 +38,7 @@ export function personalPicks(favorites: Favorite[], candidates: VideoWithCatego
       const candidate = pool.shift();
       if (!candidate) continue;
       found = true;
-      if (excluded.has(candidate.id) || !candidate.title?.trim() || candidate.title.trim() === candidate.youtube_id) continue;
+      if (excluded.has(candidate.id) || !isDiscoveryVideo(candidate)) continue;
       if (candidate.youtube_id && seenYouTube.has(candidate.youtube_id)) continue;
       excluded.add(candidate.id);
       if(candidate.youtube_id) seenYouTube.add(candidate.youtube_id);
