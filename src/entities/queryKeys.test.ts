@@ -32,6 +32,11 @@ describe('query key factories', () => {
     expect(videoKeys.related('v', 'c', 4, ['web', 'Monynha', 'curadoria'])).toEqual(videoKeys.related('v', 'c', 4, ['web']));
   });
 
+  it('normalizes favorite topic metadata cache keys', () => {
+    expect(videoKeys.favoriteTopicTags(['b','a','b'])).toEqual(videoKeys.favoriteTopicTags(['a','b']));
+    expect(videoKeys.favoriteTopicTags(['a'])).not.toEqual(videoKeys.favoriteTopicTags(['b']));
+  });
+
   it('separates enriched video results from unenriched results', () => {
     expect(videoKeys.list()).toEqual(videoKeys.list({ includeEnrichment: true }));
     expect(videoKeys.list()).not.toEqual(videoKeys.list({ includeEnrichment: false }));

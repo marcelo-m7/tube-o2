@@ -1,5 +1,6 @@
 import type { Favorite } from '@/entities/favorite/favorite.types';
 import type { VideoWithCategory } from '@/entities/video/video.types';
+import { normalizeRelatedTags, relatedSearchTags } from '@/entities/video/relatedVideos';
 
 export function favoriteCategoryIds(favorites: Favorite[], limit = 3) {
   const counts = new Map<string,number>();
@@ -46,4 +47,23 @@ export function personalPicks(favorites: Favorite[], candidates: VideoWithCatego
     if (!found) break;
   }
   return picks;
+}
+
+/** Count each topic once per favorite; prefer specific editorial labels over generic ones. */
+export function favoriteTopicNames(tagSets: readonly (readonly string[])[], limit = 3): string[] {
+  const counts = new Map<string, { name: string; count: number }>();
+  for (const tags of tagSets) {
+    const perVideo = new Map<string, string>();
+    for (const tag of normalizeRelatedTags(tags)) {
+      if (!perVideo.has(tag.toLowerCase())) perVideo.set(tag.toLowerCase(), tag);
+    }
+    for (const [key, name] of perVideo) {
+      const previous = counts.get(key);
+      counts.set(key, { name: previous?.name ?? name, count: (previous?.count ?? 0) + 1 });
+    }
+  }
+  const searchable = new Set(relatedSearchTags([...counts.values()].map(item => item.name)));
+  return [...counts.values()].filter(item => searchable.has(item.name))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, Math.max(0, limit)).map(item => item.name);
 }
