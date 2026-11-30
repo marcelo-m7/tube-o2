@@ -1,3 +1,4 @@
+import i18n from '@/i18n/config';
 import { useMutation } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
 import { notify } from '@/shared/lib/notify';
@@ -57,7 +58,7 @@ export function useEnrichVideo() {
   return useMutation<EnrichVideoResponse, Error, EnrichVideoRequest>({
     mutationFn: async (request) => {
       if (!session?.access_token) {
-        throw new Error('Authentication required');
+        throw new Error(i18n.t('interactionFeedback.authRequired'));
       }
 
       const { data, error } = await invokeEdgeFunction<EnrichVideoResponse>('enrich-video', {
@@ -71,17 +72,17 @@ export function useEnrichVideo() {
       }
 
       if (!data) {
-        throw new Error('No enrichment response returned');
+        throw new Error(i18n.t('interactionFeedback.enrichmentNoResponse'));
       }
 
       return data;
     },
     onSuccess: (data) => {
-      notify.success(data.status === 'processing' ? 'Video processing started!' : 'Video enriched successfully!');
+      notify.success(data.status === 'processing' ? i18n.t('interactionFeedback.enrichmentStarted') : i18n.t('interactionFeedback.enrichmentSuccess'));
     },
     onError: (error) => {
-      const message = error instanceof Error ? error.message : 'Failed to enrich video';
-      notify.error(message);
+      const message = error instanceof Error ? error.message : i18n.t('interactionFeedback.enrichmentError');
+      notify.error(i18n.t('interactionFeedback.enrichmentError'), { description: message });
     },
   });
 }
