@@ -300,17 +300,23 @@ export function pickCategory(categories: LegacyFastCategory[], params: {
     if (cultureCategory) return cultureCategory;
   }
 
-  let best: { category: LegacyFastCategory | null; score: number } = { category: null, score: 0 };
-  for (const category of categories) {
-    if (category.id === unclassifiedCategory?.id) continue;
-    const score = scoreCategory(category, source, params.semanticTags);
-    if (score > best.score) best = { category, score };
+  // An uncertain subject is not necessarily Education. Require strong, specific
+  // evidence and avoid choosing a broad category from generic words like "aula".
+  const ranked = categories
+    .filter((category) => !genericCategorySlugs.has(normalizeText(category.slug)))
+    .map((category) => ({ category, score: scoreCategory(category, source, params.semanticTags) }))
+    .sort((a, b) => b.score - a.score);
+  const strongest = ranked[0];
+  const runnerUp = ranked[1];
+  if (strongest && strongest.score >= 8 &&
+      (strongest.score - (runnerUp?.score ?? 0) >= 3 || strongest.score >= 15)) {
+    return strongest.category;
   }
 
-  if (best.category && best.score >= 6) return best.category;
+  // Preserve a selected broad category only when explicitly supported by content.
+  if (currentCategory?.slug === 'educacao' &&
+      /\b(educacao|ensino|pedagogia|didatica)\b/.test(source) &&
+      !strongest?.score) return currentCategory;
 
-  return findCategoryBySlug(categories, 'educacao')
-    ?? unclassifiedCategory
-    ?? categories[0]
-    ?? null;
+  return unclassifiedCategory ?? null;
 }

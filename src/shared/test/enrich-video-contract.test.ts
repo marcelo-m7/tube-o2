@@ -15,6 +15,15 @@ describe('enrich-video fast-path contract', () => {
     expect(source).toContain("provider: 'gemini'");
   });
 
+  it('retains production metadata recovery and audiovisual analysis alongside the provisional guard', () => {
+    const source = fs.readFileSync(enrichVideoPath, 'utf8');
+    expect(source).toContain('www.youtube.com/oembed');
+    expect(source).toContain('analyzeYouTubeVideo');
+    expect(source).toContain('VIDEO_METADATA_UNAVAILABLE');
+    expect(source).toContain('previousSummary');
+    expect(source.indexOf('analyzeYouTubeVideo')).toBeLessThan(source.indexOf('openAiClient.enrichVideo'));
+  });
+
   it('queues or reuses pending v2 deep-analysis jobs after fast-path enrichment', () => {
     const source = fs.readFileSync(enrichVideoPath, 'utf8');
 
