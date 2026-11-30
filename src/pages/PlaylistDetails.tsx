@@ -20,6 +20,7 @@ import { PlaylistCollaboratorsDialog } from '@/components/playlist/PlaylistColla
 import { AddVideoDialog } from '@/components/playlist/AddVideoDialog';
 import { CollectionCommunity } from '@/features/playlists/components/CollectionCommunity';
 import { CollectionBrowser } from '@/features/playlists/components/CollectionBrowser';
+import { RelatedCollections } from '@/features/playlists/components/RelatedCollections';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
@@ -225,6 +226,7 @@ const PlaylistDetails = () => {
             <p className="mb-6">{t(isCasual ? 'playlistDetails.emptyCollection' : 'playlistDetails.noVideosDescription')}</p>
           </div>
         )}
+        {isCasual && playlist.is_public && <RelatedCollections playlist={playlist} />}
       </div>
     </MainLayout>
   );
