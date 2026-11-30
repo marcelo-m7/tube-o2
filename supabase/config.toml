@@ -39,6 +39,9 @@ content_path = "supabase/email-templates/email-change.html"
 [functions.enrich-video]
 verify_jwt = true
 
+[functions.process-tube-analysis-job]
+verify_jwt = true
+
 [functions.import-youtube-playlist]
 verify_jwt = true
 
