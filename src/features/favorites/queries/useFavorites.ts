@@ -1,4 +1,4 @@
-import i18n from '@/i18n/config';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { addFavorite, isFavorited, listFavorites, removeFavorite } from '@/entities/favorite/favorite.api';
 import type { Favorite } from '@/entities/favorite/favorite.types';
@@ -39,41 +39,43 @@ export function useIsFavorited(videoId: string | undefined) {
 }
 
 export function useAddFavorite() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<Favorite, Error, string>({
     mutationFn: async (videoId: string) => {
-      if (!user) throw new Error(i18n.t('interactionFeedback.authRequired'));
+      if (!user) throw new Error(t('interactionFeedback.authRequired'));
       return addFavorite(user.id, videoId);
     },
     onSuccess: (newFavorite) => {
-      notify.success(i18n.t('interactionFeedback.favoriteAdded'));
+      notify.success(t('interactionFeedback.favoriteAdded'));
       queryClient.invalidateQueries({ queryKey: favoriteKeys.list(user?.id) });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.status(user?.id, newFavorite.video_id) });
     },
     onError: (error) => {
-      notify.error(i18n.t('interactionFeedback.favoriteAddError'), { description: error.message });
+      notify.error(t('interactionFeedback.favoriteAddError'), { description: error.message });
     },
   });
 }
 
 export function useRemoveFavorite() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, string>({
     mutationFn: async (videoId: string) => {
-      if (!user) throw new Error(i18n.t('interactionFeedback.authRequired'));
+      if (!user) throw new Error(t('interactionFeedback.authRequired'));
       return removeFavorite(user.id, videoId);
     },
     onSuccess: (_, videoId) => {
-      notify.success(i18n.t('interactionFeedback.favoriteRemoved'));
+      notify.success(t('interactionFeedback.favoriteRemoved'));
       queryClient.invalidateQueries({ queryKey: favoriteKeys.list(user?.id) });
       queryClient.invalidateQueries({ queryKey: favoriteKeys.status(user?.id, videoId) });
     },
     onError: (error) => {
-      notify.error(i18n.t('interactionFeedback.favoriteRemoveError'), { description: error.message });
+      notify.error(t('interactionFeedback.favoriteRemoveError'), { description: error.message });
     },
   });
 }
