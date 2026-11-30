@@ -1,3 +1,4 @@
+import i18n from '@/i18n/config';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/lib/notify';
 import { useAuth } from '@/features/auth/useAuth';
@@ -22,7 +23,7 @@ export function useCreateComment() {
 
   return useMutation<Comment, Error, { videoId: string; content: string }>({
     mutationFn: async ({ videoId, content }) => {
-      if (!user?.id) throw new Error('User not authenticated');
+      if (!user?.id) throw new Error(i18n.t('interactionFeedback.authRequired'));
       const payload: CommentInsert = {
         video_id: videoId,
         user_id: user.id,
@@ -32,10 +33,10 @@ export function useCreateComment() {
     },
     onSuccess: (newComment) => {
       queryClient.invalidateQueries({ queryKey: commentKeys.list(newComment.video_id) });
-      notify.success('Comment added successfully!');
+      notify.success(i18n.t('interactionFeedback.commentAdded'));
     },
     onError: (error) => {
-      notify.error('Failed to add comment', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.commentAddError'), { description: error.message });
     },
   });
 }
@@ -49,10 +50,10 @@ export function useDeleteComment() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: commentKeys.list(variables.videoId) });
-      notify.success('Comment deleted successfully!');
+      notify.success(i18n.t('interactionFeedback.commentDeleted'));
     },
     onError: (error) => {
-      notify.error('Failed to delete comment', { description: error.message });
+      notify.error(i18n.t('interactionFeedback.commentDeleteError'), { description: error.message });
     },
   });
 }
