@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
-import { categoryRoute, discoverCreators, chooseSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+import { categoryRoute, discoverCreators, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
 const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
 describe('culture-first discovery', () => {
   it('keeps memes visible even when academic categories have many videos', () => {
@@ -15,6 +15,17 @@ describe('culture-first discovery', () => {
     expect(chooseSurpriseVideo(candidates, ['seen'], 'hero', () => 0)?.id).toBe('fresh');
     expect(chooseSurpriseVideo(candidates, ['seen','fresh'], 'hero', () => 0)?.id).toBe('seen');
     expect(chooseSurpriseVideo([], [], undefined, () => 0)).toBeUndefined();
+  });
+  it('keeps bounded, deduplicated session history and tolerates invalid stored data', () => {
+    sessionStorage.setItem('tube-o2-surprise-history', '{invalid');
+    expect(recentSurpriseIds()).toEqual([]);
+    for (let i=0; i<30; i++) rememberSurpriseVideo(String(i));
+    expect(recentSurpriseIds()).toHaveLength(24);
+    expect(recentSurpriseIds()[0]).toBe('29');
+    rememberSurpriseVideo('12');
+    expect(recentSurpriseIds()[0]).toBe('12');
+    expect(recentSurpriseIds().filter(id=>id==='12')).toHaveLength(1);
+    sessionStorage.removeItem('tube-o2-surprise-history');
   });
   it('excludes placeholder creators and deduplicates sampled channels', () => {
     expect(discoverCreators([{...video('a','memes'),channel_name:'Lorelay Fox'}, {...video('b','culture'),channel_name:'lorelay fox'}, {...video('c','music'),channel_name:'YouTube'}, {...video('d','music'),channel_name:'Tiny Desk Brasil'}]).map(x => x.name)).toEqual(['Lorelay Fox','Tiny Desk Brasil']);
