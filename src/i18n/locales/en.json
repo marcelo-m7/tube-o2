@@ -1,4 +1,25 @@
 {
+  "interactionFeedback": {
+    "favoriteAdded": "Video saved to favorites!",
+    "favoriteAddError": "Could not save the video to favorites.",
+    "favoriteRemoved": "Video removed from favorites!",
+    "favoriteRemoveError": "Could not remove the video from favorites.",
+    "authRequired": "Please sign in.",
+    "commentAdded": "Comment posted!",
+    "commentAddError": "Could not post the comment.",
+    "commentDeleted": "Comment deleted!",
+    "commentDeleteError": "Could not delete the comment.",
+    "followed": "You are now following this profile.",
+    "followError": "Could not follow this profile.",
+    "unfollowed": "You have unfollowed this profile.",
+    "unfollowError": "Could not unfollow this profile.",
+    "profileUpdated": "Profile updated successfully!",
+    "profileUpdateError": "Could not update the profile.",
+    "enrichmentNoResponse": "The enrichment service returned no response.",
+    "enrichmentStarted": "Video processing started!",
+    "enrichmentSuccess": "Video enriched successfully!",
+    "enrichmentError": "Could not enrich the video."
+  },
   "communityCollections": {
     "suggestions": "Suggested collections",
     "automaticHint": "An automatic association from this submission can be removed without affecting other collections.",
