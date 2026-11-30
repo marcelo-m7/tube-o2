@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildVideoSummary,
   deriveTags,
+  isProvisionalSummary,
+  normalizeEditorialTags,
+  hasMeaningfulVideoTitle,
   normalizeLanguage,
   pickCategory,
   type LegacyFastCategory,
@@ -20,7 +23,7 @@ const categories: LegacyFastCategory[] = [
 ];
 
 describe('legacy fast enrichment helpers', () => {
-  it('builds a useful summary when YouTube oEmbed has no description', () => {
+  it('does not invent a summary when YouTube oEmbed has no description', () => {
     expect(
       buildVideoSummary({
         title: 'SQL Tutorial - Full Database Course for Beginners',
@@ -28,7 +31,26 @@ describe('legacy fast enrichment helpers', () => {
         channelName: 'freeCodeCamp.org',
         youtubeId: 'HXV3zeQKqGY',
       }),
-    ).toBe('Video do canal freeCodeCamp.org sobre "SQL Tutorial - Full Database Course for Beginners", enviado para curadoria Tube O2.');
+    ).toBe('');
+  });
+
+  it('recognizes known provisional summaries without rejecting real editorial descriptions', () => {
+    expect(isProvisionalSummary('Um vídeo interessante sobre tecnologia e comunidade.')).toBe(true);
+    expect(isProvisionalSummary('Video do canal YouTube sobre "abc", enviado para curadoria Tube O2.')).toBe(true);
+    expect(isProvisionalSummary('Aula introdutória de SQL.')).toBe(false);
+    expect(buildVideoSummary({ title: 'SQL', description: 'Aula introdutória de SQL.', channelName: 'SQL', youtubeId: 'abc' })).toBe('Aula introdutória de SQL.');
+  });
+
+  it('removes operational tags, preserves legitimate IA and deduplicates topics', () => {
+    expect(normalizeEditorialTags(['monynha', 'fun', 'ia', 'curadoria', 'Python', ' python '])).toEqual(['Python']);
+    expect(normalizeEditorialTags(['IA', 'React', 'react', 'YouTube', 'und'])).toEqual(['IA', 'React']);
+    expect(normalizeEditorialTags(['monynha', 'curadoria'])).toEqual([]);
+  });
+
+  it('identifies unresolved video titles without blocking legitimate titles', () => {
+    expect(hasMeaningfulVideoTitle('HXV3zeQKqGY', 'HXV3zeQKqGY')).toBe(false);
+    expect(hasMeaningfulVideoTitle('Video do YouTube', 'HXV3zeQKqGY')).toBe(false);
+    expect(hasMeaningfulVideoTitle('SQL Tutorial', 'HXV3zeQKqGY')).toBe(true);
   });
 
   it('preserves an explicit non-unclassified category', () => {

@@ -23,20 +23,43 @@ export function summarize(value: string | null | undefined, fallback: string) {
   return normalized.length > 420 ? `${normalized.slice(0, 417).trim()}...` : normalized;
 }
 
+// These are known ingestion placeholders, not evidence of the subject of a video.
+export function isProvisionalSummary(value: string | null | undefined): boolean {
+  const text = normalizeText(value).replace(/\s+/g, ' ');
+  return !text ||
+    text === 'um video interessante sobre tecnologia e comunidade.' ||
+    text === 'um video interessante sobre tecnologia e comunidade' ||
+    /^video (?:do canal .+ sobre |sobre )".+", enviado para curadoria tube o2/.test(text) ||
+    /^video enviado para curadoria tube o2/.test(text);
+}
+
+export function normalizeEditorialTags(values: readonly string[] = []): string[] {
+  const seen = new Set<string>();
+  const keys = new Set(values.filter(v => typeof v === 'string').map(normalizeText));
+  const legacyBundle = ['monynha', 'fun', 'ia', 'curadoria'].every(tag => keys.has(tag));
+  const ignored = new Set(['monynha', 'fun', 'curadoria', 'youtube', 'und']);
+  return values.filter(value => {
+    if (typeof value !== 'string') return false;
+    const key = normalizeText(value);
+    if (!key || ignored.has(key) || (legacyBundle && key === 'ia') || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(value => value.trim()).slice(0, 8);
+}
+
+export function hasMeaningfulVideoTitle(title: string | null | undefined, youtubeId: string): boolean {
+  const value = title?.trim() ?? '';
+  return !!value && value !== youtubeId && !['video do youtube', 'youtube video', 'youtube'].includes(normalizeText(value));
+}
+
 export function buildVideoSummary(params: {
   title: string | null;
   description: string | null;
   channelName: string | null;
   youtubeId: string;
 }) {
-  const description = summarize(params.description, '');
-  if (description) return description;
-
-  const title = params.title?.trim() || 'video do YouTube';
-  const channel = params.channelName?.trim();
-  return channel
-    ? `Video do canal ${channel} sobre "${title}", enviado para curadoria Tube O2.`
-    : `Video sobre "${title}", enviado para curadoria Tube O2 a partir do YouTube (${params.youtubeId}).`;
+  // An absent description is not an editorial summary. Do not manufacture one from a title.
+  return isProvisionalSummary(params.description) ? '' : summarize(params.description, '');
 }
 
 export function deriveTags(params: {

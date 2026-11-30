@@ -3,6 +3,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 import {
   buildVideoSummary,
   deriveTags,
+  isProvisionalSummary,
+  normalizeEditorialTags,
+  hasMeaningfulVideoTitle,
   normalizeLanguage,
   pickCategory,
   type LegacyFastCategory,
@@ -138,6 +141,8 @@ function isGenericYouTubeDescription(value: string | null | undefined): boolean 
 }
 
 async function fetchPublicYouTubeMetadata(youtubeId: string): Promise<{
+  title: string | null;
+  channelName: string | null;
   description: string | null;
   durationSeconds: number | null;
   language: string | null;
@@ -172,6 +177,8 @@ async function fetchPublicYouTubeMetadata(youtubeId: string): Promise<{
         : null;
 
       return {
+        title: decodeHtml(videoDetails.title),
+        channelName: decodeHtml(videoDetails.author),
         description: isGenericYouTubeDescription(description) ? null : description,
         durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null,
         language: detectLanguage(videoDetails.title, videoDetails.author, description),
@@ -187,7 +194,7 @@ async function fetchPublicYouTubeMetadata(youtubeId: string): Promise<{
 
     if (!response.ok) {
       console.warn(`[enrich-video] YouTube public metadata fetch failed for ${youtubeId}: ${response.status}`);
-      return { description: null, durationSeconds: null, language: null };
+      return { title: null, channelName: null, description: null, durationSeconds: null, language: null };
     }
 
     const html = await response.text();
@@ -198,13 +205,15 @@ async function fetchPublicYouTubeMetadata(youtubeId: string): Promise<{
     const language = descriptionIsGeneric ? null : detectLanguage(description);
 
     return {
+      title: extractMetaContent(html, 'og:title'),
+      channelName: null,
       description: descriptionIsGeneric ? null : description,
       durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null,
       language,
     };
   } catch (error) {
     console.warn(`[enrich-video] YouTube public metadata fetch failed for ${youtubeId}: ${error instanceof Error ? error.message : 'unknown error'}`);
-    return { description: null, durationSeconds: null, language: null };
+    return { title: null, channelName: null, description: null, durationSeconds: null, language: null };
   }
 }
 
@@ -253,7 +262,7 @@ type FastEnrichmentResult = {
 
 function normalizeSummary(value: string | null | undefined, fallback: string): string {
   const cleaned = (value ?? '').replace(/\s+/g, ' ').trim();
-  return cleaned ? cleaned.slice(0, 420) : fallback;
+  return !isProvisionalSummary(cleaned) ? cleaned.slice(0, 420) : fallback;
 }
 
 function toFastLegacyResult(params: {
@@ -346,10 +355,12 @@ async function computeFastEnrichment(params: {
       return {
         provider: 'openai',
         providerModel: openAiClient.modelName,
-        optimizedTitle: normalizeSummary(openAiResult.optimized_title, params.title).slice(0, 120),
+        optimizedTitle: hasMeaningfulVideoTitle(openAiResult.optimized_title, params.youtubeId)
+          ? normalizeSummary(openAiResult.optimized_title, params.title).slice(0, 120) : params.title,
         summaryDescription,
         shortSummary,
-        semanticTags: openAiResult.semantic_tags?.slice(0, 8) ?? fallback.semanticTags,
+        semanticTags: normalizeEditorialTags(openAiResult.semantic_tags ?? []).length
+          ? normalizeEditorialTags(openAiResult.semantic_tags ?? []) : fallback.semanticTags,
         suggestedCategoryId: openAiResult.suggested_category_id,
         suggestedCategory: openAiResult.suggested_category,
         suggestedPlaylistId: openAiResult.suggested_playlist_id,
@@ -393,7 +404,8 @@ async function computeFastEnrichment(params: {
         optimizedTitle: params.title,
         summaryDescription,
         shortSummary,
-        semanticTags: geminiResult.semanticTags?.slice(0, 8) ?? fallback.semanticTags,
+        semanticTags: normalizeEditorialTags(geminiResult.semanticTags ?? []).length
+          ? normalizeEditorialTags(geminiResult.semanticTags ?? []) : fallback.semanticTags,
         suggestedCategoryId: null,
         suggestedCategory: null,
         suggestedPlaylistId: null,
@@ -647,10 +659,22 @@ serve(async (req) => {
     const storedDescriptionIsGeneric = isGenericYouTubeDescription(video.description);
     const storedDescription = storedDescriptionIsGeneric ? null : video.description;
     const enrichedDescription = storedDescription || publicMetadata.description;
-    const inferredLanguage = publicMetadata.language ?? detectLanguage(video.title, video.channel_name, enrichedDescription);
+    const recoveredTitle = hasMeaningfulVideoTitle(video.title, requestYoutubeId) ? video.title
+      : hasMeaningfulVideoTitle(publicMetadata.title, requestYoutubeId) ? publicMetadata.title : null;
+    const recoveredChannel = !video.channel_name || video.channel_name.trim().toLowerCase() === 'youtube'
+      ? publicMetadata.channelName || video.channel_name : video.channel_name;
+    if (!recoveredTitle) {
+      throw new HttpError('YouTube title is temporarily unavailable; retry metadata recovery', 503, {
+        code: 'VIDEO_METADATA_UNAVAILABLE',
+        recoverable: true,
+      });
+    }
+    const inferredLanguage = publicMetadata.language ?? detectLanguage(recoveredTitle, recoveredChannel, enrichedDescription);
     const enrichedLanguage = normalizeLanguage(inferredLanguage);
 
     const videoPatch: Record<string, unknown> = {};
+    if (recoveredTitle !== video.title) videoPatch.title = recoveredTitle;
+    if (recoveredChannel && recoveredChannel !== video.channel_name) videoPatch.channel_name = recoveredChannel;
     if (!video.description || storedDescriptionIsGeneric) {
       videoPatch.description = publicMetadata.description ?? null;
     }
@@ -682,7 +706,7 @@ serve(async (req) => {
 
     const categoryRows = (categoriesData ?? []) as LegacyFastCategory[];
     const language = enrichedLanguage;
-    const title = video.title || 'Video do YouTube';
+    const title = recoveredTitle;
     const playlistCandidates = await loadAssociationPlaylists(
       supabaseServiceRole,
       language,
@@ -690,21 +714,46 @@ serve(async (req) => {
     );
     const fastEnrichment = await computeFastEnrichment({
       title,
-      videoTitle: video.title,
+      videoTitle: recoveredTitle,
       description: enrichedDescription,
-      channelName: video.channel_name,
+      channelName: recoveredChannel,
       youtubeUrl,
       youtubeId: requestYoutubeId,
       language,
       categories: categoryRows,
       playlists: playlistCandidates,
     });
-    const semanticTags = fastEnrichment.semanticTags;
+    // A failed provider must not replace previously curated editorial data with a weaker fallback.
+    const { data: previous, error: previousError } = await supabaseServiceRole
+      .from('ai_enrichments')
+      .select('optimized_title, short_summary, summary_description, semantic_tags')
+      .eq('video_id', videoId)
+      .order('created_at', { ascending: false, nullsFirst: false })
+      .order('id', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (previousError) throw new Error(`Failed to load previous enrichment: ${previousError.message}`);
+    const usePrevious = fastEnrichment.provider === 'legacy_fast';
+    const previousSummary = !isProvisionalSummary(previous?.short_summary) ? previous?.short_summary : null;
+    const previousDescription = !isProvisionalSummary(previous?.summary_description) ? previous?.summary_description : null;
+    const previousTags = normalizeEditorialTags(previous?.semantic_tags ?? []);
+    if (previousSummary && (usePrevious || isProvisionalSummary(fastEnrichment.shortSummary))) {
+      fastEnrichment.shortSummary = previousSummary;
+    }
+    if (previousDescription && (usePrevious || isProvisionalSummary(fastEnrichment.summaryDescription))) {
+      fastEnrichment.summaryDescription = previousDescription;
+    }
+    if (usePrevious && previous?.optimized_title && hasMeaningfulVideoTitle(previous.optimized_title, requestYoutubeId)) {
+      fastEnrichment.optimizedTitle = previous.optimized_title;
+    }
+    const candidateTags = normalizeEditorialTags(fastEnrichment.semanticTags);
+    const semanticTags = (usePrevious || !candidateTags.length) && previousTags.length
+      ? previousTags : candidateTags;
     const selectedCategory = pickCategory(categoryRows, {
       currentCategoryId: fastEnrichment.suggestedCategoryId ?? video.category_id ?? null,
-      title: video.title,
+      title: recoveredTitle,
       description: enrichedDescription,
-      channelName: video.channel_name,
+      channelName: recoveredChannel,
       semanticTags,
     });
 
