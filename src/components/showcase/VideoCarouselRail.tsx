@@ -33,9 +33,10 @@ export function VideoCarouselRail({
   const isDark = variant === 'dark';
 
   return (
-    <section className={cn('overflow-x-clip border-y-2 border-border py-6 md:py-10', isDark ? 'bg-secondary text-secondary-foreground' : 'bg-background text-foreground')}>
+    <section className={cn('overflow-x-clip border-b-2 border-border py-6 md:py-8', isDark ? 'bg-secondary text-secondary-foreground' : 'bg-background text-foreground')}>
       <div className="container">
         <SectionHeader
+          compact
           className={cn("mb-4 gap-3", isDark && "[&_p]:text-secondary-foreground/80")}
           title={title}
           description={description}
@@ -48,7 +49,7 @@ export function VideoCarouselRail({
               onClick={onAction}
             >
               {actionLabel}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           }
         />
@@ -81,7 +82,7 @@ export function VideoCarouselRail({
               ))}
           </AutoCarousel>
         ) : (
-          <div className={cn('border-2 p-8', isDark ? 'border-border text-secondary-foreground/80' : 'border-border text-muted-foreground')}>
+          <div role="status" className={cn('border-2 p-6 sm:p-8', isDark ? 'border-border text-secondary-foreground/80' : 'border-border text-muted-foreground')}>
             {emptyMessage}
           </div>
         )}
