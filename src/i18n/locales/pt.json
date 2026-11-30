@@ -940,6 +940,21 @@
     "noContributorsFound": "Nenhum contribuidor em destaque encontrado ainda. Seja o primeiro a enviar um vídeo!"
   },
   "homeExhibition": {
+    "editorial": {
+      "categoryMood": {
+        "humor": "Pérolas que já deviam ser património da internet.",
+        "culture": "Histórias, arte e um pouco de Brasil.",
+        "music": "Dá o play e deixa tocar.",
+        "recipes": "Da cozinha para o grupo da família.",
+        "design": "Ideias bonitas e soluções inesperadas.",
+        "tech": "Do código ao próximo rabbit hole.",
+        "learning": "Aprender sem aquela pressão de prova.",
+        "nostalgia": "Diretamente do baú da internet.",
+        "curiosity": "Coisas que nem sabias que querias saber."
+      },
+      "emptyVideos": "Ainda não apareceu uma pérola por aqui. Explora outros vídeos.",
+      "emptyCollections": "Ainda não há coleções públicas. Enquanto isso, bora explorar os vídeos."
+    },
     "carousel": {
       "pause": "Pausar movimento automático",
       "resume": "Retomar movimento automático",

@@ -949,6 +949,21 @@
     "noContributorsFound": "Aucun contributeur principal trouvé pour l'instant. Soyez le premier à soumettre une vidéo !"
   },
   "homeExhibition": {
+    "editorial": {
+      "categoryMood": {
+        "humor": "Des pépites qui méritent le patrimoine du web.",
+        "culture": "Des histoires, de l’art et un peu de Brésil.",
+        "music": "Lance la lecture et laisse tourner.",
+        "recipes": "De la cuisine au groupe de discussion familial.",
+        "design": "De belles idées et des solutions inattendues.",
+        "tech": "Du code aux prochaines découvertes.",
+        "learning": "Apprends sans la pression des examens.",
+        "nostalgia": "Tout droit sorti des archives du web.",
+        "curiosity": "Des choses que tu ne savais pas vouloir découvrir."
+      },
+      "emptyVideos": "Pas encore de pépite ici. Explore d’autres vidéos.",
+      "emptyCollections": "Pas encore de collections publiques. En attendant, explore les vidéos."
+    },
     "carousel": {
       "pause": "Mettre le défilement automatique en pause",
       "resume": "Reprendre le défilement automatique",

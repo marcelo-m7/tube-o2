@@ -856,6 +856,21 @@
     "noContributorsFound": "No top contributors found yet. Be the first to submit a video!"
   },
   "homeExhibition": {
+    "editorial": {
+      "categoryMood": {
+        "humor": "Gems that deserve internet heritage status.",
+        "culture": "Stories, art and a little bit of Brazil.",
+        "music": "Press play and let it roll.",
+        "recipes": "From the kitchen to the family group chat.",
+        "design": "Beautiful ideas and unexpected solutions.",
+        "tech": "From code to the next rabbit hole.",
+        "learning": "Learn without the exam pressure.",
+        "nostalgia": "Straight from the internet archives.",
+        "curiosity": "Things you didn't know you wanted to know."
+      },
+      "emptyVideos": "No gems here yet. Explore other videos.",
+      "emptyCollections": "No public collections yet. In the meantime, explore the videos."
+    },
     "carousel": {
       "pause": "Pause automatic scrolling",
       "resume": "Resume automatic scrolling",
