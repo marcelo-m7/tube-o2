@@ -14,6 +14,7 @@ import {
   updateVideo,
 } from '@/entities/video/video.api';
 import { videoKeys } from '@/entities/video/video.keys';
+import { normalizeRelatedTags } from '@/entities/video/relatedVideos';
 import type { VideoListParams } from '@/entities/video/video.keys';
 import type { Video, VideoUpdate, VideoWithCategory } from '@/entities/video/video.types';
 import { notify } from '@/shared/lib/notify';
@@ -99,7 +100,7 @@ export function useRelatedVideos(currentVideoId: string, categoryId: string | nu
   return useQuery<VideoWithCategory[], Error>({
     queryKey: videoKeys.related(currentVideoId, categoryId, limit, semanticTags),
     queryFn: () => listRelatedVideos(currentVideoId, categoryId, limit, semanticTags),
-    enabled: !!currentVideoId && (!!categoryId || semanticTags.some((tag) => !!tag.trim())),
+    enabled: !!currentVideoId && (!!categoryId || normalizeRelatedTags(semanticTags).length > 0),
     staleTime: 2 * 60_000,
   });
 }
