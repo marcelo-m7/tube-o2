@@ -147,74 +147,110 @@ async function fetchPublicYouTubeMetadata(youtubeId: string): Promise<{
   durationSeconds: number | null;
   language: string | null;
 }> {
+  const empty = { title: null, channelName: null, description: null, durationSeconds: null, language: null };
+  // oEmbed is the public, keyless metadata source for embeddable YouTube videos.
+  // The player endpoint may reject requests in serverless environments.
+  let title: string | null = null;
+  let author: string | null = null;
   try {
-    const playerResponse = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'user-agent': 'Mozilla/5.0 Tube O2 public metadata fetcher',
-        'x-youtube-client-name': '1',
-        'x-youtube-client-version': '2.20240101.00.00',
-      },
-      body: JSON.stringify({
-        context: { client: { clientName: 'WEB', clientVersion: '2.20240101.00.00' } },
-        videoId: youtubeId,
-      }),
-    });
-    const playerData = await playerResponse.json().catch(() => null) as {
-      videoDetails?: {
-        title?: string;
-        author?: string;
-        shortDescription?: string;
-        lengthSeconds?: string;
-      };
-    } | null;
-    const videoDetails = playerData?.videoDetails;
-    if (videoDetails) {
-      const description = decodeHtml(videoDetails.shortDescription);
-      const durationSeconds = videoDetails.lengthSeconds
-        ? Number.parseInt(videoDetails.lengthSeconds, 10)
-        : null;
-
-      return {
-        title: decodeHtml(videoDetails.title),
-        channelName: decodeHtml(videoDetails.author),
-        description: isGenericYouTubeDescription(description) ? null : description,
-        durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null,
-        language: detectLanguage(videoDetails.title, videoDetails.author, description),
-      };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(
+        `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${youtubeId}`)}&format=json`,
+        { signal: controller.signal, headers: { accept: 'application/json' } },
+      );
+      if (response.ok) {
+        const data = await response.json().catch(() => null) as { title?: string; author_name?: string } | null;
+        title = decodeHtml(data?.title);
+        author = decodeHtml(data?.author_name);
+      } else {
+        console.warn(`[enrich-video] YouTube oEmbed unavailable: ${response.status}`);
+      }
+    } finally {
+      clearTimeout(timer);
     }
-
-    const response = await fetch(`https://www.youtube.com/watch?v=${youtubeId}`, {
-      headers: {
-        accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'user-agent': 'Mozilla/5.0 Tube O2 public metadata fetcher',
-      },
-    });
-
-    if (!response.ok) {
-      console.warn(`[enrich-video] YouTube public metadata fetch failed for ${youtubeId}: ${response.status}`);
-      return { title: null, channelName: null, description: null, durationSeconds: null, language: null };
-    }
-
-    const html = await response.text();
-    const description = extractMetaContent(html, 'description') ?? extractMetaContent(html, 'og:description');
-    const durationRaw = html.match(/"lengthSeconds"\s*:\s*"?(\d+)"?/)?.[1] ?? null;
-    const durationSeconds = durationRaw ? Number.parseInt(durationRaw, 10) : null;
-    const descriptionIsGeneric = isGenericYouTubeDescription(description);
-    const language = descriptionIsGeneric ? null : detectLanguage(description);
-
-    return {
-      title: extractMetaContent(html, 'og:title'),
-      channelName: null,
-      description: descriptionIsGeneric ? null : description,
-      durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : null,
-      language,
-    };
   } catch (error) {
-    console.warn(`[enrich-video] YouTube public metadata fetch failed for ${youtubeId}: ${error instanceof Error ? error.message : 'unknown error'}`);
-    return { title: null, channelName: null, description: null, durationSeconds: null, language: null };
+    console.warn('[enrich-video] YouTube oEmbed lookup failed:', compactErrorMessage(error));
   }
+
+  let description: string | null = null;
+  let durationSeconds: number | null = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const playerResponse = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'content-type': 'application/json',
+          'user-agent': 'Mozilla/5.0 Tube O2 public metadata fetcher',
+          'x-youtube-client-name': '1',
+          'x-youtube-client-version': '2.20240101.00.00',
+        },
+        body: JSON.stringify({
+          context: { client: { clientName: 'WEB', clientVersion: '2.20240101.00.00' } },
+          videoId: youtubeId,
+        }),
+      });
+      if (playerResponse.ok) {
+        const playerData = await playerResponse.json().catch(() => null) as {
+          videoDetails?: {
+            title?: string; author?: string; shortDescription?: string; lengthSeconds?: string;
+          };
+        } | null;
+        const details = playerData?.videoDetails;
+        if (details) {
+          title ||= decodeHtml(details.title);
+          author ||= decodeHtml(details.author);
+          description = decodeHtml(details.shortDescription);
+          const duration = Number.parseInt(details.lengthSeconds ?? '', 10);
+          durationSeconds = Number.isFinite(duration) ? duration : null;
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (error) {
+    console.warn('[enrich-video] YouTube player lookup failed:', compactErrorMessage(error));
+  }
+
+  // As a last resort try HTML OpenGraph metadata, not an invented video title.
+  if (!title || !description) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6000);
+      try {
+        const response = await fetch(`https://www.youtube.com/watch?v=${youtubeId}`, {
+          signal: controller.signal,
+          headers: { accept: 'text/html', 'user-agent': 'Mozilla/5.0' },
+        });
+        if (response.ok) {
+          const html = await response.text();
+          title ||= extractMetaContent(html, 'og:title') ?? extractMetaContent(html, 'title');
+          description ||= extractMetaContent(html, 'description') ?? extractMetaContent(html, 'og:description');
+          const durationRaw = html.match(/"lengthSeconds"\s*:\s*"?(\d+)"?/)?.[1];
+          if (durationSeconds === null && durationRaw) durationSeconds = Number.parseInt(durationRaw, 10);
+        }
+      } finally {
+        clearTimeout(timer);
+      }
+    } catch (error) {
+      console.warn('[enrich-video] YouTube HTML lookup failed:', compactErrorMessage(error));
+    }
+  }
+
+  if (!hasMeaningfulVideoTitle(title, youtubeId)) title = null;
+  if (isGenericYouTubeDescription(description) || isProvisionalSummary(description)) description = null;
+  return {
+    ...empty,
+    title,
+    channelName: author,
+    description,
+    durationSeconds,
+    language: title || description ? detectLanguage(title, author, description) : null,
+  };
 }
 
 async function updateSubmissionStatus(
@@ -327,6 +363,52 @@ async function computeFastEnrichment(params: {
     language: params.language,
   });
 
+  // Prefer actual YouTube audio/video evidence over author-supplied metadata.
+  // Gemini accepts public YouTube URLs without a YouTube Data API key.
+  const videoGeminiKey = Deno.env.get('GEMINI_API_KEY') ?? '';
+  let videoAnalysisFailure: string | null = videoGeminiKey ? null : 'gemini_key_missing';
+  if (videoGeminiKey) {
+    try {
+      const videoClient = new GeminiClient({
+        apiKey: videoGeminiKey,
+        model: Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash',
+        timeout: 45000,
+        maxRetries: 1,
+      });
+      const videoAnalysis = await videoClient.analyzeYouTubeVideo({
+        youtubeUrl: params.youtubeUrl,
+        title: params.title,
+        description: params.description,
+        language: params.language,
+      });
+      const evidenceSummary = (videoAnalysis.summaryDescription ?? videoAnalysis.transcriptSummary ?? '').trim();
+      if (evidenceSummary.length >= 60 && !isProvisionalSummary(evidenceSummary) && videoAnalysis.confidence > 0) {
+        const summaryDescription = normalizeSummary(evidenceSummary, fallback.summaryDescription);
+        return {
+          provider: 'gemini',
+          providerModel: videoClient.modelName,
+          optimizedTitle: params.title,
+          summaryDescription,
+          shortSummary: normalizeSummary(videoAnalysis.shortSummary, summaryDescription),
+          semanticTags: normalizeEditorialTags(videoAnalysis.semanticTags ?? []).length
+            ? normalizeEditorialTags(videoAnalysis.semanticTags ?? []) : fallback.semanticTags,
+          suggestedCategoryId: null,
+          suggestedCategory: null,
+          suggestedPlaylistId: null,
+          suggestedPlaylistQuery: null,
+          classificationConfidence: videoAnalysis.confidence,
+          culturalRelevance: 'Content-based video analysis',
+          fallbackReason: null,
+        };
+      }
+      videoAnalysisFailure = 'video_content_unavailable';
+      console.warn('[enrich-video] Gemini did not provide a verifiable video-content summary');
+    } catch (error) {
+      videoAnalysisFailure = `video_gemini_error:${compactErrorMessage(error)}`;
+      console.warn('[enrich-video] Gemini video analysis unavailable:', compactErrorMessage(error));
+    }
+  }
+
   let openAiFallbackReason: string | null = null;
   let geminiFallbackReason: string | null = null;
 
@@ -367,7 +449,7 @@ async function computeFastEnrichment(params: {
         suggestedPlaylistQuery: openAiResult.suggested_playlist_query,
         classificationConfidence: openAiResult.classification_confidence,
         culturalRelevance: openAiResult.cultural_relevance || 'Medium',
-        fallbackReason: null,
+        fallbackReason: [videoAnalysisFailure, 'metadata_only'].filter(Boolean).join('|'),
       };
     } catch (error) {
       openAiFallbackReason = `openai_error:${compactErrorMessage(error)}`;
@@ -387,8 +469,7 @@ async function computeFastEnrichment(params: {
         maxRetries: 1,
       });
 
-      // Use text-only enrichment in the fast path — avoids video download
-      // latency for long videos. Deep video analysis is handled by v2 pipeline.
+      // Text-only fallback when audiovisual evidence is unavailable.
       const geminiResult = await geminiClient.enrichFromText({
         title: params.title,
         description: params.description,
@@ -412,7 +493,7 @@ async function computeFastEnrichment(params: {
         suggestedPlaylistQuery: null,
         classificationConfidence: geminiResult.confidence,
         culturalRelevance: 'Medium',
-        fallbackReason: 'openai_unavailable',
+        fallbackReason: [videoAnalysisFailure, 'metadata_only', 'openai_unavailable'].filter(Boolean).join('|'),
       };
     } catch (error) {
       geminiFallbackReason = `gemini_error:${compactErrorMessage(error)}`;
@@ -424,7 +505,7 @@ async function computeFastEnrichment(params: {
 
   return {
     ...fallback,
-    fallbackReason: [openAiFallbackReason, geminiFallbackReason].filter(Boolean).join('|') || fallback.fallbackReason,
+    fallbackReason: [videoAnalysisFailure, openAiFallbackReason, geminiFallbackReason].filter(Boolean).join('|') || fallback.fallbackReason,
   };
 }
 
@@ -749,10 +830,15 @@ serve(async (req) => {
     const candidateTags = normalizeEditorialTags(fastEnrichment.semanticTags);
     const semanticTags = (usePrevious || !candidateTags.length) && previousTags.length
       ? previousTags : candidateTags;
-    const selectedCategory = pickCategory(categoryRows, {
-      currentCategoryId: fastEnrichment.suggestedCategoryId ?? video.category_id ?? null,
+    const isVideoGrounded = fastEnrichment.culturalRelevance === 'Content-based video analysis';
+    const verifiedSuggestion = categoryRows.find(category =>
+      category.id === fastEnrichment.suggestedCategoryId &&
+      category.slug !== 'educacao' && category.slug !== 'nao-classificados'
+    );
+    const selectedCategory = verifiedSuggestion ?? pickCategory(categoryRows, {
+      currentCategoryId: video.category_id ?? null,
       title: recoveredTitle,
-      description: enrichedDescription,
+      description: isVideoGrounded ? fastEnrichment.summaryDescription : enrichedDescription,
       channelName: recoveredChannel,
       semanticTags,
     });
