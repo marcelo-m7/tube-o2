@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/useAuth';
-import { listReactionTotals, listOwnReactions, listReactionHighlights, setReaction } from '@/entities/reaction/reaction.api';
+import { listReactionTotals, listOwnReactions, listReactionHighlights, listWeeklyViewHighlights, setReaction } from '@/entities/reaction/reaction.api';
 import { reactionKeys, type ReactionType, type ReactionPeriod } from '@/entities/reaction/reaction.types';
 
 export function useReactionHighlights(reaction: ReactionType, period: ReactionPeriod = 'all') {
@@ -20,4 +20,13 @@ export function useVideoReactions(videoId: string) {
     },
   });
   return {userId,loading,totals,own,mutation};
+}
+
+export function useWeeklyViewHighlights() {
+  return useQuery({
+    queryKey: ['video-weekly-view-highlights'] as const,
+    queryFn: ({signal}) => listWeeklyViewHighlights(signal),
+    staleTime: 300_000,
+    retry: 1,
+  });
 }
