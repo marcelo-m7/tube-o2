@@ -20,8 +20,9 @@ import { languageOptions, primaryNavigationItems, projectNavigationItems } from 
 const MOBILE_MENU_ID = "mobile-navigation-menu";
 
 function BrandLogo({ onClick }: { onClick?: () => void }) {
+  const { t } = useTranslation();
   return (
-    <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 group" onClick={onClick} aria-label="Tube O2 home">
+    <Link to="/" className="flex min-w-0 shrink-0 items-center gap-2 group" onClick={onClick} aria-label={`Tube O2 — ${t('header.home')}`}>
       <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground motion-safe:transition-transform motion-safe:group-hover:scale-105">
         <span className="text-sm font-bold tracking-tighter">O2</span>
       </div>
@@ -338,8 +339,8 @@ export const Header = () => {
         {/* Spacer */}
         <div className="min-w-2 flex-1" />
 
-        <Button variant="ghost" size="icon" asChild className="h-10 w-10 shrink-0"><Link to="/videos" aria-label={t("header.searchPlaceholder")}><Search className="h-5 w-5" aria-hidden="true" /></Link></Button>
-        <Button variant="ghost" size="icon" asChild className="h-10 w-10 shrink-0 xl:hidden"><Link to="/playlists" aria-label={t("header.collections")}><Layers3 className="h-5 w-5" aria-hidden="true" /></Link></Button>
+        <Button variant="ghost" size="icon" asChild className="h-11 w-11 shrink-0"><Link to="/videos" aria-label={t("header.searchPlaceholder")}><Search className="h-5 w-5" aria-hidden="true" /></Link></Button>
+        <Button variant="ghost" size="icon" asChild className="h-11 w-11 shrink-0 xl:hidden"><Link to="/playlists" aria-label={t("header.collections")}><Layers3 className="h-5 w-5" aria-hidden="true" /></Link></Button>
         <NavigationActions
           loading={authLoading}
           user={user}
@@ -355,7 +356,7 @@ export const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted/60 h-10 w-10"
+              className="rounded-full hover:bg-muted/60 h-11 w-11"
               aria-label={t('header.toggleMenu')}
               aria-expanded={isSheetOpen}
               aria-controls={MOBILE_MENU_ID}
