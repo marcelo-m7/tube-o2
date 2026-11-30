@@ -785,6 +785,9 @@
       "error": "Não foi possível carregar as sugestões."
     },
     "communityPicks": {
+      "weeklyViewsTitle": "Mais vistos nos últimos 7 dias",
+      "weeklyViewsDescription": "Visualizações registadas hoje e nos seis dias anteriores (UTC). Só mostramos vídeos com atividade de pelo menos três contas ou sessões distintas.",
+      "weeklyViewsCount": "{{formatted}} visualizações no período",
       "popularFallbackTitle": "Mais vistos desde sempre",
       "popularFallbackDescription": "Sugestões baseadas nas visualizações acumuladas, não nas tendências semanais.",
       "week": "Últimos 7 dias",
