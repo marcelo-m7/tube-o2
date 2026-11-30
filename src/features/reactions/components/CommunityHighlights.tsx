@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Laugh, Sparkles, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SectionHeader } from '@/components/showcase/SectionHeader';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
 import { CarouselItem } from '@/components/ui/carousel';
 import { LazyImage } from '@/shared/components/LazyImage';
@@ -20,10 +21,9 @@ export function CommunityHighlights() {
   const [period,setPeriod] = useState<ReactionPeriod>('week');
   const highlights = useReactionHighlights(reaction, period);
   const Icon = icons[reaction];
-  return <section aria-label={t('videos.communityPicks.title')} className="border-b-2 border-border py-8">
+  return <section aria-label={t('videos.communityPicks.title')} className="border-b-2 border-border py-6 md:py-8">
     <div className="container space-y-4">
-      <h2 className="text-2xl font-bold">{t('videos.communityPicks.title')}</h2>
-      <p className="text-sm text-muted-foreground">{t(period === 'week' ? 'videos.communityPicks.weekDescription' : 'videos.communityPicks.description')}</p>
+      <SectionHeader compact className="mb-0" title={t('videos.communityPicks.title')} description={t(period === 'week' ? 'videos.communityPicks.weekDescription' : 'videos.communityPicks.description')} />
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('videos.communityPicks.period')}>
         {(['week','all'] as const).map(value => <Button type="button" key={value} size="sm" variant={period===value?'default':'outline'} aria-pressed={period===value} onClick={()=>setPeriod(value)}>{t('videos.communityPicks.'+value)}</Button>)}
       </div>
