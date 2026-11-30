@@ -1389,6 +1389,15 @@
       "analysisQueue": "Análisis pendientes"
     },
     "analysisQueue": {
+      "pilotTitle": "Análisis audiovisual piloto — Tube O2",
+      "pilotDescription": "Ejecuta un trabajo cada vez. El resultado se guarda para revisión, sin publicación automática. Los trabajos curriculares no son elegibles.",
+      "jobId": "ID del trabajo",
+      "runPilot": "Analizar video",
+      "processingPilot": "Analizando…",
+      "pilotCompleted": "Análisis completado. Resultado guardado para revisión, sin publicar.",
+      "pilotRetryable": "Evidencia insuficiente o fallo recuperable. El resultado no se publicó.",
+      "pilotError": "No se pudo ejecutar el análisis",
+      "selectPilot": "Seleccionar para análisis",
       "title": "Cola de análisis y revisión",
       "description": "Acompaña videos con curaduría rápida y análisis profundo pendiente.",
       "unknownVideo": "Video sin título",
