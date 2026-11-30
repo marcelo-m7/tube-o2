@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import EditorialPortal from '@/pages/EditorialPortal';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 
@@ -7,6 +7,12 @@ const useIsEditorMock = vi.fn();
 const useAuthMock = vi.fn();
 const usePlaylistsMock = vi.fn();
 const useVideoAnalysisJobsMock = vi.fn();
+const pilotMutate = vi.fn();
+const pilotReset = vi.fn();
+
+vi.mock('@/features/video-analysis/useProcessTubeAnalysisJob', () => ({
+  useProcessTubeAnalysisJob: () => ({ mutate: pilotMutate, reset: pilotReset, isPending: false, isError: false }),
+}));
 
 vi.mock('@/features/auth/useAuth', () => ({
   useAuth: () => useAuthMock(),
@@ -35,6 +41,8 @@ vi.mock('@/features/messages', () => ({
 }));
 
 beforeEach(() => {
+  pilotMutate.mockClear();
+  pilotReset.mockClear();
   useAuthMock.mockReturnValue({ user: { id: 'user-1' }, loading: false });
   usePlaylistsMock.mockReturnValue({ data: [], isLoading: false, isError: false });
   useVideoAnalysisJobsMock.mockReturnValue({ data: [], isLoading: false, isError: false });
@@ -102,6 +110,21 @@ describe('EditorialPortal access control', () => {
     expect(screen.getByText(/Analysis and review queue/i)).toBeInTheDocument();
     expect(screen.getByText('Async analysis video')).toBeInTheDocument();
     expect(screen.getAllByText(/Pending/i).length).toBeGreaterThan(0);
+  });
+
+  it('requires an explicitly selected valid UUID before running the analysis pilot', () => {
+    useIsEditorMock.mockReturnValue({ isEditor: true, isLoading: false, role: 'editor' });
+    renderWithProviders(<EditorialPortal />);
+    const input = screen.getByLabelText(/job id|id do trabalho/i);
+    const run = screen.getByRole('button', { name: /analyze video|analisar vídeo/i });
+    expect(run).toBeDisabled();
+    fireEvent.change(input, { target: { value: 'not-a-uuid' } });
+    expect(run).toBeDisabled();
+    fireEvent.change(input, { target: { value: '9d7dffe8-a2ce-4333-8686-ba360f10b327' } });
+    expect(run).toBeEnabled();
+    expect(pilotMutate).not.toHaveBeenCalled();
+    fireEvent.click(run);
+    expect(pilotMutate).toHaveBeenCalledWith('9d7dffe8-a2ce-4333-8686-ba360f10b327');
   });
 
   it('redirects unauthenticated users to /auth', () => {
