@@ -949,6 +949,21 @@
     "noContributorsFound": "Aún no se encontraron contribuidores destacados. ¡Sé el primero en enviar un video!"
   },
   "homeExhibition": {
+    "editorial": {
+      "categoryMood": {
+        "humor": "Joyas que merecen ser patrimonio de internet.",
+        "culture": "Historias, arte y un poquito de Brasil.",
+        "music": "Dale al play y deja que suene.",
+        "recipes": "De la cocina al chat familiar.",
+        "design": "Ideas bonitas y soluciones inesperadas.",
+        "tech": "Del código al próximo agujero de conejo.",
+        "learning": "Aprende sin la presión de un examen.",
+        "nostalgia": "Directo del baúl de internet.",
+        "curiosity": "Cosas que no sabías que querías saber."
+      },
+      "emptyVideos": "Todavía no hay joyas por aquí. Explora otros vídeos.",
+      "emptyCollections": "Todavía no hay colecciones públicas. Mientras tanto, explora los vídeos."
+    },
     "carousel": {
       "pause": "Pausar desplazamiento automático",
       "resume": "Reanudar desplazamiento automático",
