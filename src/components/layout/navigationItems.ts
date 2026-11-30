@@ -123,8 +123,8 @@ export const footerNavigationSections = [
 ];
 
 export const languageOptions = [
-  { value: "pt", shortLabel: "PT", label: "Portugues (PT)" },
+  { value: "pt", shortLabel: "PT", label: "Português (PT)" },
   { value: "en", shortLabel: "EN", label: "English (EN)" },
-  { value: "es", shortLabel: "ES", label: "Espanol (ES)" },
-  { value: "fr", shortLabel: "FR", label: "Francais (FR)" },
+  { value: "es", shortLabel: "ES", label: "Español (ES)" },
+  { value: "fr", shortLabel: "FR", label: "Français (FR)" },
 ];

@@ -4,6 +4,15 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { Footer } from './Footer';
 
 describe('Footer', () => {
+  it('keeps legal links unique and offers a content shortcut', () => {
+    renderWithProviders(<Footer />);
+    expect(screen.getByRole('navigation', { name: 'Navigation' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Privacy' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Terms' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: 'Cookies' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Back to content' })).toHaveAttribute('href', '#main-content');
+  });
+
   it('renders the global navigation map with the imports route', () => {
     renderWithProviders(<Footer />);
 
