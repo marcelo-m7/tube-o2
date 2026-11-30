@@ -58,7 +58,12 @@ export default function Index() {
   const memeVideos = (memes.data ?? []).map(toShowcase);
   const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).map(toShowcase)));
   const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(home?.hero_videos ?? []), ...(recent.data ?? []).map(toShowcase)], 16);
-  const hero = discoveries[0];
+  // Use curated data first, rather than swapping the visible hero as category samples arrive.
+  const curated = home?.hero_videos ?? [];
+  const hero = curated.find(video => video.category_slug === 'memes-iconicos' || leisureCategorySlugs.includes(video.category_slug ?? ''))
+    ?? curated[0]
+    ?? (!homeLoading ? (recent.data?.[0] ? toShowcase(recent.data[0]) : recent.isLoading ? undefined : discoveries[0]) : undefined);
+  const heroLoading = homeLoading || recent.isLoading || categoryLoading || (memeIds.length > 0 && memes.isLoading) || leisure.some(query => query.isLoading);
   const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, limit: 8 });
   const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
   const surprise = () => {
@@ -72,10 +77,12 @@ export default function Index() {
         <Button size="lg" onClick={() => navigate('/videos')}>{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" /></Button>
         <Button size="lg" variant="outline" disabled={!discoveries.length} onClick={surprise}><Shuffle className="h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>
       </div>}
-      aside={hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : homeLoading || recent.isLoading ? <Skeleton className="aspect-video w-full" /> : undefined}
+      aside={<div data-lab-region="home-feature" className="min-w-0">{hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : <div className="border-2 border-border bg-card">
+        {heroLoading ? <><Skeleton className="aspect-[16/10] w-full" /><div className="min-h-56 space-y-3 p-4" aria-hidden="true"><Skeleton className="h-5 w-1/3" /><Skeleton className="h-12 w-full" /><Skeleton className="h-10 w-5/6" /><Skeleton className="h-5 w-2/3" /></div></> : <><div className="flex aspect-[16/10] items-center justify-center bg-muted p-6 text-center text-sm text-muted-foreground">{t('homeExhibition.empty.hero')}</div><div className="flex min-h-56 items-center justify-center p-4"><Button asChild variant="outline"><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button></div></>}
+      </div>}</div>}
     />
     <div className="container py-4"><ChaosDiscovery /></div>
-    <section className="border-b-2 border-border py-6">
+    <section data-lab-region="home-categories" className="border-b-2 border-border py-6">
       <div className="container">
         <SectionHeader title={t('homeExhibition.casual.categories')} description={t('homeExhibition.casual.categoryDescription')} />
         {categoryLoading && !allCategories.length ? <Skeleton className="h-20 w-full" /> : <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">

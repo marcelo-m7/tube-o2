@@ -67,7 +67,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
         </span>
       </div>
 
-      <div className={cn('min-w-0 space-y-3 p-4', variant === 'row' && 'p-0 pr-2')}>
+      <div className={cn('min-w-0 space-y-3 p-4', variant === 'row' && 'p-0 pr-2', variant === 'feature' && 'min-h-56')}>
         <div className="flex min-w-0 items-center gap-2 overflow-hidden text-[0.65rem] font-black uppercase text-muted-foreground">
           {video.category_name && (
             <span className={cn("inline-flex min-w-0 items-center gap-1 border px-1.5 py-0.5", categoryTone(video.category_slug))}>
@@ -82,7 +82,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
             </span>
           )}
         </div>
-        <h3 className={cn('font-bold leading-tight break-words normal-case tracking-normal', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', variant !== 'feature' && 'line-clamp-2')}>
+        <h3 className={cn('font-bold leading-tight break-words normal-case tracking-normal', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', 'line-clamp-2')}>
           {video.title}
         </h3>
         {canRenderSummary && <p className="line-clamp-2 text-sm leading-6 text-foreground/80">{video.summary}</p>}
