@@ -1372,6 +1372,7 @@
     }
   },
   "playlistDetails": {
+    "relatedCollections": "Collections similaires",
     "manageVideos": "Gérer les vidéos",
     "browseVideos": "Explorer les vidéos",
     "searchCollection": "Rechercher dans cette collection",
