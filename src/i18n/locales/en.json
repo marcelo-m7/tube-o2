@@ -657,6 +657,7 @@
   },
   "videos": {
     "personalDiscovery": {
+      "fromTopics": "Inspired by topics:",
       "mix": "Mix topics and creators",
       "creators": "Favorite creators",
       "fromCreators": "Inspired by:",
