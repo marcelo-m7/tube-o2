@@ -13,7 +13,7 @@ import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoSh
 import { useHomeDiscovery } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
 import { useCategoryVideoSamples, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
-import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo, discoverCreators } from '@/features/home/discovery';
+import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo, discoverCreators, isDiscoveryVideo } from '@/features/home/discovery';
 import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
 import { CarouselItem } from '@/components/ui/carousel';
@@ -55,16 +55,17 @@ export default function Index() {
   const memes = useVideos({ categoryIds: memeIds, limit: 12, projection:'card', enabled: memeIds.length > 0 });
   const leisure = useCategoryVideoSamples(leisureIds, 6);
   const recent = useRecentVideos(16);
-  const memeVideos = (memes.data ?? []).map(toShowcase);
-  const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).map(toShowcase)));
-  const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...(home?.hero_videos ?? []), ...(recent.data ?? []).map(toShowcase)], 16);
+  const memeVideos = (memes.data ?? []).filter(isDiscoveryVideo).map(toShowcase);
+  const leisureVideos = mixDiscoveryVideos(leisure.flatMap((query) => (query.data ?? []).filter(isDiscoveryVideo).map(toShowcase)));
+  const recentVideos = (recent.data ?? []).filter(isDiscoveryVideo).map(toShowcase);
+  const curated = (home?.hero_videos ?? []).filter(isDiscoveryVideo);
+  const discoveries = mixDiscoveryVideos([...memeVideos, ...leisureVideos, ...curated, ...recentVideos], 16);
   // Use curated data first, rather than swapping the visible hero as category samples arrive.
-  const curated = home?.hero_videos ?? [];
   const hero = curated.find(video => video.category_slug === 'memes-iconicos' || leisureCategorySlugs.includes(video.category_slug ?? ''))
     ?? curated[0]
-    ?? (!homeLoading ? (recent.data?.[0] ? toShowcase(recent.data[0]) : recent.isLoading ? undefined : discoveries[0]) : undefined);
+    ?? (!homeLoading ? (recentVideos[0] ?? (recent.isLoading ? undefined : discoveries[0])) : undefined);
   const heroLoading = homeLoading || recent.isLoading || categoryLoading || (memeIds.length > 0 && memes.isLoading) || leisure.some(query => query.isLoading);
-  const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, limit: 8 });
+  const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, onlyWithVideos: true, limit: 8 });
   const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
   const surprise = () => {
     const choice = surpriseVideo(discoveries, hero?.id);
