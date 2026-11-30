@@ -670,6 +670,8 @@
       "error": "Could not load your picks."
     },
     "communityPicks": {
+      "popularFallbackTitle": "Most viewed of all time",
+      "popularFallbackDescription": "Suggestions based on cumulative views, not weekly trends.",
       "week": "Last 7 days",
       "all": "All time",
       "period": "Period",
