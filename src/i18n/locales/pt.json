@@ -1,4 +1,25 @@
 {
+  "interactionFeedback": {
+    "favoriteAdded": "Vídeo guardado nos favoritos!",
+    "favoriteAddError": "Não foi possível guardar o vídeo nos favoritos.",
+    "favoriteRemoved": "Vídeo removido dos favoritos!",
+    "favoriteRemoveError": "Não foi possível remover o vídeo dos favoritos.",
+    "authRequired": "É necessário iniciar sessão.",
+    "commentAdded": "Comentário publicado!",
+    "commentAddError": "Não foi possível publicar o comentário.",
+    "commentDeleted": "Comentário eliminado!",
+    "commentDeleteError": "Não foi possível eliminar o comentário.",
+    "followed": "Agora segues este perfil.",
+    "followError": "Não foi possível seguir este perfil.",
+    "unfollowed": "Deixaste de seguir este perfil.",
+    "unfollowError": "Não foi possível deixar de seguir este perfil.",
+    "profileUpdated": "Perfil atualizado com sucesso!",
+    "profileUpdateError": "Não foi possível atualizar o perfil.",
+    "enrichmentNoResponse": "O serviço de enriquecimento não devolveu uma resposta.",
+    "enrichmentStarted": "O processamento do vídeo foi iniciado!",
+    "enrichmentSuccess": "Vídeo enriquecido com sucesso!",
+    "enrichmentError": "Não foi possível enriquecer o vídeo."
+  },
   "communityCollections": {
     "suggestions": "Coleções sugeridas",
     "automaticHint": "Podes retirar a associação automática deste envio sem afetar outras coleções.",
