@@ -1,4 +1,4 @@
-import i18n from '@/i18n/config';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/lib/notify';
 import { useAuth } from '@/features/auth/useAuth';
@@ -29,23 +29,24 @@ export function useProfileByUsername(username: string | undefined) {
 }
 
 export function useUpdateProfile() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<Profile, Error, Partial<Omit<Profile, 'id' | 'created_at' | 'submissions_count'>>>({
     mutationFn: async (updatedProfileData) => {
-      if (!user) throw new Error(i18n.t('interactionFeedback.authRequired'));
+      if (!user) throw new Error(t('interactionFeedback.authRequired'));
       return updateProfile(user.id, updatedProfileData);
     },
     onSuccess: (updatedProfile) => {
-      notify.success(i18n.t('interactionFeedback.profileUpdated'));
+      notify.success(t('interactionFeedback.profileUpdated'));
       queryClient.invalidateQueries({ queryKey: profileKeys.detail(user?.id ?? '') });
       if (updatedProfile.username) {
         queryClient.invalidateQueries({ queryKey: profileKeys.byUsername(updatedProfile.username) });
       }
     },
     onError: (error) => {
-      notify.error(i18n.t('interactionFeedback.profileUpdateError'), { description: error.message });
+      notify.error(t('interactionFeedback.profileUpdateError'), { description: error.message });
     },
   });
 }
