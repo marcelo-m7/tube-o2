@@ -22,6 +22,26 @@ describe('chaos discovery', () => {
     expect((await discoverChaosVideo(categories,'current','m'))?.id).toBe('next');
     expect(listVideos).toHaveBeenCalledTimes(2);
   });
+  it('checks other categories before repeating a previously suggested video', async () => {
+    sessionStorage.setItem('tube-o2-surprise-history', JSON.stringify(['seen']));
+    vi.mocked(countPlayableCategoryVideos).mockResolvedValue(2);
+    vi.mocked(listVideos).mockResolvedValueOnce([video('seen','Seen')]).mockResolvedValueOnce([video('fresh','Fresh')]);
+    expect((await discoverChaosVideo(categories,'current','m'))?.id).toBe('fresh');
+    expect(listVideos).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(sessionStorage.getItem('tube-o2-surprise-history') ?? '[]')).toEqual(['fresh','seen']);
+  });
+  it('chooses the least recently offered sampled video if all candidates were seen', async () => {
+    sessionStorage.setItem('tube-o2-surprise-history', JSON.stringify(['newest','oldest']));
+    vi.mocked(countPlayableCategoryVideos).mockResolvedValue(2);
+    vi.mocked(listVideos).mockResolvedValueOnce([video('newest','Newest')]).mockResolvedValueOnce([video('oldest','Oldest')]);
+    expect((await discoverChaosVideo(categories,'current','m'))?.id).toBe('oldest');
+    expect(listVideos).toHaveBeenCalledTimes(2);
+  });
+  it('never suggests a historical smoke-test fixture', async () => {
+    vi.mocked(countPlayableCategoryVideos).mockResolvedValue(1);
+    vi.mocked(listVideos).mockResolvedValue([{...video('test','Non educational smoke test'),channel_name:'Tube O2 smoke test'}]);
+    expect(await discoverChaosVideo(categories)).toBeUndefined();
+  });
   it('never falls back to academic categories', async () => {
     expect(await discoverChaosVideo([{id:'a',slug:'matematica'}])).toBeUndefined();
     expect(listVideos).not.toHaveBeenCalled();

@@ -1,6 +1,6 @@
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { countPlayableCategoryVideos, listVideos } from '@/entities/video/video.api';
-import { leisureCategorySlugs, surpriseVideo } from '@/features/home/discovery';
+import { leisureCategorySlugs, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo } from '@/features/home/discovery';
 import type { VideoWithCategory } from '@/entities/video/video.types';
 
 export function chaosCategoryOrder(categories: { id: string; slug: string }[], currentCategoryId?: string | null, random = Math.random) {
@@ -24,6 +24,9 @@ export function chaosRoute(video: Pick<VideoWithCategory, 'id' | 'slug'>) {
 
 export async function discoverChaosVideo(categories: { id: string; slug: string }[], currentVideoId?: string, currentCategoryId?: string | null) {
   const order = chaosCategoryOrder(categories, currentCategoryId);
+  const recent = recentSurpriseIds();
+  const recentSet = new Set(recent);
+  const fallback: VideoWithCategory[] = [];
   let lastError: unknown;
   let successfulRead = false;
   for (const categoryId of order) {
@@ -35,13 +38,22 @@ export async function discoverChaosVideo(categories: { id: string; slug: string 
       let videos = await listVideos({ categoryId, limit, offset, includeEnrichment: false });
       if (!videos.length && offset > 0) videos = await listVideos({ categoryId, limit, includeEnrichment: false });
       successfulRead = true;
-      const valid = videos.filter(video => video.id !== currentVideoId && !!video.youtube_id && !!video.title?.trim() && video.title.trim() !== video.youtube_id);
-      const choice = surpriseVideo(valid);
-      if (choice) return choice;
+      const valid = videos.filter(video => video.id !== currentVideoId && !!video.youtube_id && !!video.title?.trim() && video.title.trim() !== video.youtube_id && video.channel_name !== 'Tube O2 smoke test');
+      const fresh = valid.filter(video => !recentSet.has(video.id));
+      const choice = chooseSurpriseVideo(fresh);
+      if (choice) {
+        rememberSurpriseVideo(choice.id);
+        return choice;
+      }
+      fallback.push(...valid);
     } catch (error) {
       lastError = error;
     }
   }
   if (!successfulRead && lastError) throw lastError;
-  return undefined;
+  // Only repeat a previously suggested video after checking all sampled categories.
+  const oldest = [...new Map(fallback.map(video => [video.id, video])).values()]
+    .sort((a,b) => recent.indexOf(b.id) - recent.indexOf(a.id))[0];
+  if (oldest) rememberSurpriseVideo(oldest.id);
+  return oldest;
 }

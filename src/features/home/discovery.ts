@@ -48,19 +48,29 @@ export function chooseSurpriseVideo<T extends { id: string }>(videos: T[], recen
   return candidates[Math.floor(random() * candidates.length)];
 }
 
+const SURPRISE_HISTORY_KEY = 'tube-o2-surprise-history';
+const SURPRISE_HISTORY_LIMIT = 24;
+
+/** Session-local history shared by surprise and chaos discovery. */
+export function recentSurpriseIds(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(SURPRISE_HISTORY_KEY) ?? '[]');
+    if (Array.isArray(parsed)) return [...new Set(parsed.filter((value): value is string => typeof value === 'string'))].slice(0, SURPRISE_HISTORY_LIMIT);
+  } catch { /* Browsing still works without storage. */ }
+  return [];
+}
+
+export function rememberSurpriseVideo(id: string) {
+  try {
+    const recent = recentSurpriseIds();
+    sessionStorage.setItem(SURPRISE_HISTORY_KEY, JSON.stringify([id, ...recent.filter(value => value !== id)].slice(0, SURPRISE_HISTORY_LIMIT)));
+  } catch { /* Browsing still works without storage. */ }
+}
+
 /** Keep only a short session-local history; storage denial never blocks discovery. */
 export function surpriseVideo<T extends { id: string }>(videos: T[], excludedId?: string): T | undefined {
-  const key = 'tube-o2-surprise-history';
-  let recent: string[] = [];
-  try {
-    const parsed: unknown = JSON.parse(sessionStorage.getItem(key) ?? '[]');
-    if (Array.isArray(parsed)) recent = parsed.filter((value): value is string => typeof value === 'string').slice(0, 24);
-  } catch { /* Browsing still works without storage. */ }
-  const choice = chooseSurpriseVideo(videos, recent, excludedId);
-  if (choice) {
-    try { sessionStorage.setItem(key, JSON.stringify([choice.id, ...recent.filter((id) => id !== choice.id)].slice(0, 24))); }
-    catch { /* Browsing still works without storage. */ }
-  }
+  const choice = chooseSurpriseVideo(videos, recentSurpriseIds(), excludedId);
+  if (choice) rememberSurpriseVideo(choice.id);
   return choice;
 }
 
