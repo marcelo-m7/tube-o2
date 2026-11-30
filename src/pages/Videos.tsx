@@ -94,7 +94,7 @@ const Videos = () => {
   }, [isFeatured, hasNextPage, isFetching, isFetchNextPageError, videosIsError, fetchNextPage]);
 
   const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, error: featuredError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
-  const { data: categories, isLoading: categoriesLoading } = useCategories();
+  const { data: categories = [], isLoading: categoriesLoading } = useCategories();
   const { data: semanticTagStats, isLoading: semanticTagsLoading, isError: semanticTagsError, refetch: refetchTopics } = useVideoSemanticTags(200, !isFeatured);
 
   useEffect(() => {
@@ -172,8 +172,8 @@ const Videos = () => {
 
         <nav data-lab-region="catalog-categories" aria-label={t('videos.categoryQuickFilters')} className="mb-4 flex h-12 max-w-full min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain pb-1">
           <Button size="sm" variant={!selectedCategoryIds.length && !isFeatured ? 'default' : 'outline'} aria-pressed={!selectedCategoryIds.length && !isFeatured} onClick={() => setSearchParams((prev) => { const next = writeCatalogFilter(prev, 'category', []); next.delete('featured'); return next; })}>{t('videos.allCategories')}</Button>
-          {categoriesLoading && !categories?.length && Array.from({length:4},(_,i)=><Skeleton key={i} aria-hidden="true" className="h-9 w-24 shrink-0" />)}
-          {orderDiscoveryCategories(categories ?? []).map((category) => (
+          {categoriesLoading && categories.length === 0 && Array.from({length:4},(_,i)=><Skeleton key={i} aria-hidden="true" className="h-9 w-24 shrink-0" />)}
+          {orderDiscoveryCategories(categories).map((category) => (
             <Button key={category.id} size="sm" className="shrink-0" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
               const current = readCatalogFilters(prev);
               const selected = current.featured ? [] : current.categoryIds;
@@ -434,7 +434,7 @@ const Videos = () => {
             </span>
             {selectedCategoryIds.map((id) => (
               <Button key={id} variant="outline" size="sm" className="h-7 gap-2 px-2" onClick={() => toggleArrayValue(id, setSelectedCategoryIds)}>
-                {categories?.find((category) => category.id === id)?.name ?? id}<X className="h-3 w-3" aria-hidden="true" />
+                {categories.find((category) => category.id === id)?.name ?? id}<X className="h-3 w-3" aria-hidden="true" />
               </Button>
             ))}
             {selectedLanguages.map((language) => (
