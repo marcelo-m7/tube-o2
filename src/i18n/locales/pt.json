@@ -779,6 +779,10 @@
     "chaos": {
       "secret": "Psst…",
       "secretMessage": "Encontraste o segredo. A internet é estranha, e essa é a graça.",
+      "secretNext": "Mais um segredo",
+      "secretMessage2": "O algoritmo que lute. Aqui, a curiosidade manda.",
+      "secretMessage3": "O Brasil não é para amadores. A internet também não.",
+      "secretMessage4": "O plot twist: entraste por um meme e saíste a aprender alguma coisa.",
       "title": "um babado forte ai...",
       "description": "Sem trabalhos de casa do algoritmo. Cai num canto aleatório do catálogo.",
       "enter": "Bora ver o babado",
