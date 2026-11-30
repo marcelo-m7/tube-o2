@@ -99,3 +99,13 @@ Para botões flutuantes (FAB). Nível 2 por padrão, sobe para nível 3 no hover
 - Modais e popovers devem usar `depth-3`.
 
 Se necessário, crie stories (Storybook) ou páginas de referência para validar os estados de hover/focus com designers e QA.
+
+## Padrão editorial da homepage
+
+Use `SectionHeader compact` em secções de descoberta, coleções, categorias e comunidade. O título usa `text-2xl md:text-3xl`, descrição com `text-muted-foreground` e ações com texto que pode quebrar linha. O modo padrão permanece disponível para páginas de destaque. Use `id` quando a secção precisar de `aria-labelledby`.
+
+- Separação das secções: `border-b-2 border-border`; evite acumular bordas superiores e inferiores em secções adjacentes.
+- Superfícies: `bg-background`, `bg-card` e `bg-secondary`, com os respetivos tokens de foreground.
+- Preserve as cores semânticas de categoria e o amarelo da marca; não introduza novas cores globais por secção.
+- Mantenha os controlos de carrossel fora das thumbnails, com navegação manual, pausa e respeito por movimento reduzido.
+- Não mude o comportamento de autenticação, carregamento diferido ou consultas apenas para uniformizar a apresentação.
