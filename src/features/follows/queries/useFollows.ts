@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/lib/notify';
 import {
@@ -61,12 +62,13 @@ export function useFollowing(username: string | undefined) {
 }
 
 export function useFollowByUsername() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation<string, Error, { targetUsername: string; currentUsername?: string }>({
     mutationFn: ({ targetUsername }) => followByUsername(targetUsername),
     onSuccess: (_, variables) => {
-      notify.success('Agora voce esta seguindo este perfil.');
+      notify.success(t('interactionFeedback.followed'));
       queryClient.invalidateQueries({ queryKey: followKeys.status(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.stats(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.followers(variables.targetUsername) });
@@ -76,18 +78,19 @@ export function useFollowByUsername() {
       }
     },
     onError: (error) => {
-      notify.error('Nao foi possivel seguir este perfil.', { description: error.message });
+      notify.error(t('interactionFeedback.followError'), { description: error.message });
     },
   });
 }
 
 export function useUnfollowByUsername() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation<number, Error, { targetUsername: string; currentUsername?: string }>({
     mutationFn: ({ targetUsername }) => unfollowByUsername(targetUsername),
     onSuccess: (_, variables) => {
-      notify.success('Voce deixou de seguir este perfil.');
+      notify.success(t('interactionFeedback.unfollowed'));
       queryClient.invalidateQueries({ queryKey: followKeys.status(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.stats(variables.targetUsername) });
       queryClient.invalidateQueries({ queryKey: followKeys.followers(variables.targetUsername) });
@@ -97,7 +100,7 @@ export function useUnfollowByUsername() {
       }
     },
     onError: (error) => {
-      notify.error('Nao foi possivel deixar de seguir este perfil.', { description: error.message });
+      notify.error(t('interactionFeedback.unfollowError'), { description: error.message });
     },
   });
 }
