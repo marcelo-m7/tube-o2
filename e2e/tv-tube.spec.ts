@@ -50,3 +50,34 @@ test('keeps TV search shareable and opens the program from the mobile shelf', as
   }));
   expect(metrics.renderedWidth).toBeLessThanOrEqual(metrics.width);
 });
+
+test('opens a standalone program directly and restores the picker with browser history', async ({ page }) => {
+  const special = 'Zapping & Companhia';
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng', 'en');
+    sessionStorage.setItem('o2-splash-seen', 'true');
+  });
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({
+    json: [...seasons, {
+      ...seasons[0],
+      id: '00000000-0000-4000-8000-000000000004',
+      name: special,
+      metadata: { section: 'tv-tube', series: special, editorial_priority: 2 },
+    }],
+  }));
+
+  await page.goto('/tv-tube?q=cafe');
+  const picker = page.getByRole('combobox', { name: 'Browse shows' });
+  await picker.selectOption(special);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(special);
+  await expect(picker).toHaveValue(special);
+  expect(new URL(page.url()).searchParams.get('program')).toBe(special);
+  expect(new URL(page.url()).searchParams.has('q')).toBe(false);
+
+  await page.reload();
+  await expect(picker).toHaveValue(special);
+  await page.goBack();
+  await expect(picker).toHaveValue('');
+  await expect(page.getByRole('searchbox')).toHaveValue('cafe');
+});

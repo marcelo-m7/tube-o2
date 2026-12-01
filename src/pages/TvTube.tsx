@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Film, Play, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
@@ -47,8 +47,9 @@ function PosterRail({ title, items, action, onGenerate }: {
 }
 
 export default function TvTube() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const program = params.get('program') ?? '';
   const search = params.get('q') ?? '';
   const hasSearch = Boolean(search.trim());
@@ -59,6 +60,10 @@ export default function TvTube() {
   const { role } = useIsEditor();
   const query = usePlaylists({ tvTube: true, isPublic: true, onlyCollections: true, onlyWithVideos: true });
   const allGroups = useMemo(() => groupTvCollections(query.data ?? []), [query.data]);
+  const programs = useMemo(() => {
+    const collator = new Intl.Collator(i18n.resolvedLanguage, { numeric: true, sensitivity: 'base' });
+    return allGroups.map(group => group.series).sort((a, b) => collator.compare(a, b));
+  }, [allGroups, i18n.resolvedLanguage]);
   const programGroup = allGroups.find(group => group.series === program);
   const featuredGroup = program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
@@ -107,6 +112,7 @@ export default function TvTube() {
           actions={featured && <>
             <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button>
             {!program && featuredGroup && <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={tvProgramRoute(featuredGroup.series)}>{t('tvTube.viewProgram')}</Link></Button>}
+            {!program && <Button asChild variant="ghost" className="text-white hover:bg-white/15 hover:text-white"><a href="#tv-program-picker"><LayoutList className="h-4 w-4" aria-hidden="true" />{t('tvTube.browsePrograms')}</a></Button>}
           </>}
         >
           {featured && <p className="text-xs font-medium text-zinc-200">{t('tvTube.videoCount', { count: featured.video_count ?? 0 })}</p>}
@@ -114,8 +120,25 @@ export default function TvTube() {
 
         <div className="container space-y-9 pb-14 pt-4 sm:pt-6">
           {program && <Link to={tvRoute} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-zinc-200 hover:text-primary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('tvTube.backToTv')}</Link>}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="relative w-full max-w-md">
+          <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            {programs.length > 0 && (
+              <div className="min-w-0">
+                <label htmlFor="tv-program-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.browsePrograms')}</label>
+                <div className="relative">
+                  <select
+                    id="tv-program-picker"
+                    className="h-11 w-full scroll-mt-24 appearance-none rounded-md border border-white/20 bg-zinc-900 px-3 pr-9 text-base text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    value={programGroup?.series ?? ''}
+                    onChange={event => navigate(event.target.value ? tvProgramRoute(event.target.value) : tvRoute)}
+                  >
+                    <option value="">{t('tvTube.allPrograms')}</option>
+                    {programs.map(series => <option key={series} value={series}>{series}</option>)}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-zinc-300" aria-hidden="true" />
+                </div>
+              </div>
+            )}
+            <div className="relative min-w-0">
               <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-zinc-300" aria-hidden="true" />
               <Input ref={searchInput} type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label={t('tvTube.search')} placeholder={t('tvTube.search')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
             </div>

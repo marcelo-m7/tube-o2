@@ -12,6 +12,8 @@
     "coverCheckError": "Não foi possível verificar a configuração. Confirma a sessão e a implantação da função.",
     "coverRateLimit": "Limite de geração atingido. Tenta novamente mais tarde.",
     "coverInProgress": "Já existe uma geração em curso para esta coleção.",
+    "browsePrograms": "Explorar programas",
+    "allPrograms": "Todos os programas",
     "myTv": "A minha TV",
     "signInHint": "Entra para guardar coleções seguidas e acompanhar o teu progresso.",
     "continueWatching": "Continuar a assistir",

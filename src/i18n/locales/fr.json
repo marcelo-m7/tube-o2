@@ -12,6 +12,8 @@
     "coverCheckError": "Impossible de vérifier la configuration. Vérifie la session et le déploiement de la fonction.",
     "coverRateLimit": "Limite de génération atteinte. Réessaie plus tard.",
     "coverInProgress": "Une génération est déjà en cours pour cette collection.",
+    "browsePrograms": "Explorer les émissions",
+    "allPrograms": "Toutes les émissions",
     "myTv": "Ma TV",
     "signInHint": "Connecte-toi pour enregistrer les collections suivies et suivre ta progression.",
     "continueWatching": "Continuer à regarder",
