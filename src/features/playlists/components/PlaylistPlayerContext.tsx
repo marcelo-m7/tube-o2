@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, ListVideo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaylistProgressBar } from '@/components/playlist/PlaylistProgressBar';
+import { isTvCollection } from '@/entities/playlist/tvTube';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePlaylistById } from '../queries/usePlaylists';
 import { usePlaylistVideos } from '../queries/usePlaylistVideos';
@@ -31,6 +32,7 @@ export function PlaylistPlayerContext({ playlistId, videoId }: { playlistId: str
   if (!sequence) return null;
   const summary = summarizePlaylistProgress(videos.data ?? [], progress.data ?? []);
   const isCasual = !playlist.data.is_ordered && !playlist.data.course_code && !playlist.data.unit_code;
+  const tracksProgress = !isCasual || isTvCollection(playlist.data);
   const watched = progress.data?.some((item) => item.video_id === videoId && item.watched) ?? false;
   const previous = sequence.previous?.video;
   const next = sequence.next?.video;
@@ -41,13 +43,13 @@ export function PlaylistPlayerContext({ playlistId, videoId }: { playlistId: str
           <Link to={`/playlists/${playlistId}`} className="inline-flex items-center gap-2 font-semibold hover:underline"><ListVideo className="h-4 w-4 shrink-0" aria-hidden="true" />{playlist.data.name}</Link>
           <p className="text-xs text-muted-foreground">{t('playlistDetails.sequencePosition', {position: sequence.position, total: sequence.total})}</p>
         </div>
-        {user && !isCasual && !progress.isError && !progress.isLoading && (
+        {user && tracksProgress && !progress.isError && !progress.isLoading && (
           <Button size="sm" variant={watched ? 'outline' : 'default'} disabled={mark.isPending || progress.isFetching} aria-pressed={watched} onClick={() => mark.mutate({playlistId, videoId, watched: !watched})}>
             <Check className="mr-2 h-4 w-4" aria-hidden="true" />{t(watched ? 'playlistDetails.sequenceMarkUnwatched' : 'playlistDetails.sequenceMarkWatched')}
           </Button>
         )}
       </div>
-      {user && !isCasual && (progress.isError ? <div role="alert" className="flex flex-wrap gap-2 items-center text-sm">{t('playlistDetails.progressUnavailable')}<Button size="sm" variant="outline" onClick={() => void progress.refetch()}>{t('videos.retry')}</Button></div>
+      {user && tracksProgress && (progress.isError ? <div role="alert" className="flex flex-wrap gap-2 items-center text-sm">{t('playlistDetails.progressUnavailable')}<Button size="sm" variant="outline" onClick={() => void progress.refetch()}>{t('videos.retry')}</Button></div>
         : progress.isLoading ? <Skeleton className="h-8 w-full" /> : <PlaylistProgressBar watched={summary.watched} total={summary.total} />)}
       <nav aria-label={t('playlistDetails.sequenceTitle')} className="flex flex-wrap gap-2 justify-between">
         {previous ? <Button asChild variant="outline" size="sm"><Link to={playlistVideoRoute(previous, playlistId)}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlistDetails.sequencePrevious')}</Link></Button> : <span />}

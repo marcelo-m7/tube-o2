@@ -23,3 +23,7 @@ Dedicated /tv-tube catalog built on existing public, non-academic collections wi
 ## Program navigation
 
 Each exact series name has a shareable `/tv-tube?program=...` view with seasons and specials. The catalog search is stored in the URL (`q`). Collection details link back to the corresponding program. Unknown programs show an empty state without inventing entries.
+
+## Personal shelves
+
+`A minha TV` reuses existing collection follows (including existing notification semantics); follow/unfollow remains on collection details. Continue watching uses manually marked watched videos in the existing player context, with account-scoped cache keys and a bounded recent lookup. Educational progress and public TV progress are separated. The shelf links back to a collection and its next unwatched video; this is not automatic timestamp resume. No new tables or RLS policies.

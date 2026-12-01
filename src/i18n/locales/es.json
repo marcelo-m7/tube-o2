@@ -1,5 +1,17 @@
 {
   "tvTube": {
+    "myTv": "Mi TV",
+    "signInHint": "Inicia sesión para guardar colecciones seguidas y registrar tu progreso.",
+    "continueWatching": "Seguir viendo",
+    "startWatching": "Empezar a ver",
+    "progressHint": "Retoma las colecciones donde marcaste vídeos como vistos.",
+    "progressEmpty": "Marca un vídeo como visto en el reproductor para empezar a registrar tu progreso.",
+    "progressError": "No se pudo cargar tu progreso.",
+    "watchedCount": "{{watched}} de {{total}} vídeos vistos",
+    "rewatch": "Volver a ver",
+    "openProgress": "Retomar colección",
+    "followHint": "Las colecciones que sigues aparecen aquí. Seguir una colección puede activar notificaciones de novedades.",
+    "followEmpty": "Sigue una colección en su página para guardarla aquí.",
     "viewProgram": "Ver programa",
     "backToTv": "Volver a TV Tube",
     "backToProgram": "Volver al programa",

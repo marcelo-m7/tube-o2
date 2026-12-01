@@ -31,6 +31,7 @@ export const playlistKeys = {
   videos: (playlistId: string) => [...playlistKeys.all, 'videos', playlistId] as const,
   collaborators: (playlistId: string) => [...playlistKeys.all, 'collaborators', playlistId] as const,
   social: (playlistId: string, userId: string) => [...playlistKeys.all, 'social', playlistId, userId] as const,
+  recentTv: (userId?: string) => [...playlistKeys.all, 'recent-tv', userId ?? ''] as const,
   recentLearning: (userId?: string) => [...playlistKeys.all, 'recent-learning', userId ?? ''] as const,
   progress: (playlistId: string, userId?: string) => [...playlistKeys.all, 'progress', playlistId, userId ?? ''] as const,
 };

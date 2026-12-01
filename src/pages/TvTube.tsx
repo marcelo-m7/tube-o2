@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { LazyImage } from '@/shared/components/LazyImage';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
+import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { useGenerateTvCover } from '@/features/playlists/queries/useTvCover';
 import { useIsEditor } from '@/features/profile/queries/useProfile';
 import type { Playlist } from '@/entities/playlist/playlist.types';
@@ -96,6 +97,7 @@ export default function TvTube() {
           {query.isLoading && <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-xl bg-zinc-800" />)}</div>}
           {query.isError && <div role="alert" className="space-y-3 rounded-xl border border-white/20 p-5"><p>{t('tvTube.loadError')}</p><Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button></div>}
           {!query.isLoading && !query.isError && !groups.length && <div className="space-y-3 py-12 text-center text-zinc-300"><Film className="mx-auto h-10 w-10" aria-hidden="true" /><p>{t(program && !programGroup ? 'tvTube.programNotFound' : search ? 'tvTube.noResults' : 'tvTube.empty')}</p>{search && <Button variant="secondary" onClick={() => setSearch('')}>{t('tvTube.clearSearch')}</Button>}</div>}
+          {!program && !search.trim() && <TvPersonalShelves />}
           {!program && seriesGroups.map(group => <section key={group.series} className="space-y-4">
             <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold sm:text-2xl">{group.series}</h2><Link to={tvProgramRoute(group.series)} className="shrink-0 inline-flex items-center gap-1 text-sm font-medium text-zinc-300 hover:text-white">{t('tvTube.viewProgram')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></div>
             <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 sm:gap-4" tabIndex={0} role="region" aria-label={group.series}>{group.entries.map(item => renderPoster(item))}</div>
