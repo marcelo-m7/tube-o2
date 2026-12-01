@@ -3,6 +3,8 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "browsePrograms": "Explorar programas",
+    "allPrograms": "Todos os programas",
     "myTv": "A minha TV",
     "signInHint": "Entra para guardar coleções seguidas e acompanhar o teu progresso.",
     "continueWatching": "Continuar a assistir",
