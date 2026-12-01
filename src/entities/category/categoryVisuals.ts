@@ -12,7 +12,7 @@ const tones = {
   neutral: 'bg-muted text-foreground border-border',
 } as const;
 const slugs: Readonly<Record<string,keyof typeof tones>> = {
-  'memes-iconicos':'humor',humor:'humor',cultura:'culture',cinema:'culture',musica:'music',receitas:'recipes','receitas-tradicionais':'recipes',design:'design',tech:'tech',tecnologia:'tech',educacao:'learning',matematica:'learning',tutoriais:'tech','tutoriais-antigos':'nostalgia',nostalgia:'nostalgia',curiosidades:'curiosity',
+  'memes-iconicos':'humor',humor:'humor',cultura:'culture',cinema:'culture','tv-tube':'design',musica:'music',receitas:'recipes','receitas-tradicionais':'recipes',design:'design',tech:'tech',tecnologia:'tech',educacao:'learning',matematica:'learning',tutoriais:'tech','tutoriais-antigos':'nostalgia',nostalgia:'nostalgia',curiosidades:'curiosity',
 };
 export function categoryMood(slug?: string|null): keyof typeof tones {
   const key=slug?.trim().toLowerCase() ?? '';

@@ -8,6 +8,13 @@ describe('collection discovery',()=>{
     expect(matchesCollectionTheme(collection,'music')).toBe(false);
     expect(matchesCollectionTheme({...collection,is_ordered:true},'humor')).toBe(false);
   });
+  it('matches explicitly curated TV Tube collections without including study paths',()=>{
+    const tv={...collection,name:'MasterChef Brasil',tags:['tv-tube']};
+    expect(matchesCollectionTheme(tv,'tvTube')).toBe(true);
+    expect(matchesCollectionTheme(collection,'tvTube')).toBe(false);
+    expect(matchesCollectionTheme({...tv,course_code:'LESTI'},'tvTube')).toBe(false);
+    expect(collectionThemeRoute('tvTube')).toBe('/playlists?theme=tvTube&type=collection');
+  });
   it('reads shareable theme links and excludes conflicting academic filters',()=>{
     const filters=readCollectionFilters(new URLSearchParams('theme=cinema&course=LESTI&semester=1&query=curtas'));
     expect(filters).toMatchObject({theme:'cinema',selectedPlaylistType:'collection',selectedCourseCode:'',selectedSemester:'',searchQuery:'curtas'});
