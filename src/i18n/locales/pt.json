@@ -878,6 +878,22 @@
     "noVideosFound": "Nenhum vídeo encontrado com os critérios de busca."
   },
   "videoDetails": {
+    "player": {
+      "label": "Leitor de vídeo",
+      "theater": "Modo teatro",
+      "shortcuts": "Atalhos de teclado",
+      "enableShortcuts": "Ativar atalhos do Tube O2",
+      "keyboardHint": "Os atalhos funcionam nesta página fora do leitor do YouTube e dos campos de edição. Se o vídeo tiver o foco do teclado, use os atalhos nativos ou clique fora dele.",
+      "playPause": "Reproduzir / pausar",
+      "seek10": "Recuar / avançar 10 segundos",
+      "seek5": "Recuar / avançar 5 segundos",
+      "volume": "Aumentar / reduzir volume",
+      "mute": "Silenciar / ativar som",
+      "jump": "Saltar para uma percentagem",
+      "fullscreen": "Ecrã inteiro",
+      "exitTheater": "Sair do modo teatro",
+      "spaceKey": "K / Espaço"
+    },
     "watchOnYouTube": "Ver no YouTube",
     "backToCatalog": "Voltar aos vídeos",
     "reactions": {

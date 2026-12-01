@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { Route, Routes } from 'react-router-dom';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import VideoDetails from './VideoDetails';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
@@ -134,6 +134,30 @@ beforeEach(() => {
   useUpdateVideoMock.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
   useDeleteVideoMock.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
   useLatestVideoAnalysisJobMock.mockReturnValue({ data: null, isLoading: false });
+});
+
+describe('VideoDetails viewing experience', () => {
+  it('toggles theater mode with T and Escape without recreating the video iframe', () => {
+    renderVideoDetails();
+    const iframe = screen.getByTitle('Learning React');
+    const toggle = screen.getByRole('button', { name: /theater mode/i });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.keyDown(document, { key: 't' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTitle('Learning React')).toBe(iframe);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTitle('Learning React')).toBe(iframe);
+  });
+
+  it('lets viewers disable page keyboard shortcuts', async () => {
+    const user = userEvent.setup();
+    renderVideoDetails();
+    await user.click(screen.getByRole('button', { name: /keyboard shortcuts/i }));
+    await user.click(screen.getByRole('checkbox', { name: /enable tube o2 shortcuts/i }));
+    fireEvent.keyDown(document, { key: 't' });
+    expect(screen.getByRole('button', { name: /theater mode/i })).toHaveAttribute('aria-pressed', 'false');
+  });
 });
 
 describe('VideoDetails owner management', () => {

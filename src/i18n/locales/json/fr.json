@@ -315,6 +315,22 @@
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
   "videoDetails": {
+    "player": {
+      "label": "Lecteur vidéo",
+      "theater": "Mode cinéma",
+      "shortcuts": "Raccourcis clavier",
+      "enableShortcuts": "Activer les raccourcis Tube O2",
+      "keyboardHint": "Les raccourcis fonctionnent sur cette page hors du lecteur YouTube et des champs de saisie. Si la vidéo a le focus clavier, utilisez ses raccourcis natifs ou cliquez en dehors.",
+      "playPause": "Lire / mettre en pause",
+      "seek10": "Reculer / avancer de 10 secondes",
+      "seek5": "Reculer / avancer de 5 secondes",
+      "volume": "Augmenter / réduire le volume",
+      "mute": "Couper / rétablir le son",
+      "jump": "Aller à un pourcentage",
+      "fullscreen": "Plein écran",
+      "exitTheater": "Quitter le mode cinéma",
+      "spaceKey": "K / Espace"
+    },
     "watchOnYouTube": "Voir sur YouTube",
     "backToCatalog": "Retour aux vidéos",
     "videoNotFoundTitle": "Vidéo introuvable",
