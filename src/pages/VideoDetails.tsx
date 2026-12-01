@@ -9,7 +9,7 @@ import { formatDuration, formatViewCount } from '@/shared/lib/format';
 import { useAuth } from '@/features/auth/useAuth';
 import { useIsFavorited, useAddFavorite, useRemoveFavorite } from '@/features/favorites/queries/useFavorites';
 import { useProfileById } from '@/features/profile/queries/useProfile';
-import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '@/shared/lib/youtube';
+import { getYouTubeWatchUrl } from '@/shared/lib/youtube';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -19,7 +19,8 @@ import { readPlaylistContext } from '@/features/playlists/learningProgress';
 import { VideoReactions } from '@/features/reactions/components/VideoReactions';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
-import { AspectRatio } from '@/components/ui/aspect-ratio';
+import { WatchPlayer } from '@/components/video/WatchPlayer';
+import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge'; // Import Badge component
 import { Card } from '@/components/ui/card';
@@ -77,6 +78,7 @@ const VideoDetails = () => {
   const updateVideoMutation = useUpdateVideo();
   const deleteVideoMutation = useDeleteVideo();
 
+  const [theater, setTheater] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
@@ -250,21 +252,18 @@ const VideoDetails = () => {
           <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
 
-        <div className="grid min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 lg:gap-8">
+        <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
+          <div className={cn("min-w-0", theater && "lg:col-span-2")}>
+            <WatchPlayer
+              key={video.youtube_id}
+              videoId={video.youtube_id}
+              title={video.title}
+              theater={theater}
+              onTheaterChange={setTheater}
+            />
+          </div>
           {/* Main Video Content */}
           <div className="min-w-0 space-y-4">
-            {/* Video Player */}
-            <AspectRatio ratio={16 / 9} className="overflow-hidden border border-border bg-black sm:shadow-[4px_4px_0_hsl(var(--border))]">
-              <iframe
-                className="w-full h-full"
-                src={getYouTubeEmbedUrl(video.youtube_id)}
-                title={video.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
-            </AspectRatio>
-
-
             {/* Video Info */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -515,7 +514,7 @@ const VideoDetails = () => {
           </div>
 
           {/* Related Videos Sidebar */}
-          <div className="min-w-0 space-y-4">
+          <div className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2")}>
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">

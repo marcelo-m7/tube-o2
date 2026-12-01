@@ -785,6 +785,22 @@
     "noVideosFound": "No videos found with the search criteria."
   },
   "videoDetails": {
+    "player": {
+      "label": "Video player",
+      "theater": "Theater mode",
+      "shortcuts": "Keyboard shortcuts",
+      "enableShortcuts": "Enable Tube O2 shortcuts",
+      "keyboardHint": "Shortcuts work on this page outside the YouTube player and editing fields. If the video has keyboard focus, use its native shortcuts or click outside it.",
+      "playPause": "Play / pause",
+      "seek10": "Skip back / forward 10 seconds",
+      "seek5": "Skip back / forward 5 seconds",
+      "volume": "Volume up / down",
+      "mute": "Mute / unmute",
+      "jump": "Jump to a percentage",
+      "fullscreen": "Full screen",
+      "exitTheater": "Exit theater mode",
+      "spaceKey": "K / Space"
+    },
     "watchOnYouTube": "Watch on YouTube",
     "backToCatalog": "Back to videos",
     "reactions": {
