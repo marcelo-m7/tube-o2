@@ -44,7 +44,7 @@ export function runPlaybackShortcut(player: PlaybackControls, key: string, repea
     return true;
   }
   const offsets: Record<string, number> = { j: -10, l: 10, arrowleft: -5, arrowright: 5 };
-  if (Object.hasOwn(offsets, lower) || /^[0-9]$/.test(lower)) {
+  if (Object.prototype.hasOwnProperty.call(offsets, lower) || /^[0-9]$/.test(lower)) {
     const duration = player.getDuration();
     if (!Number.isFinite(duration) || duration <= 0) return false;
     const target = /^[0-9]$/.test(lower)
