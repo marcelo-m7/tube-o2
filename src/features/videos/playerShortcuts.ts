@@ -10,14 +10,18 @@ export interface PlaybackControls {
   isMuted(): boolean;
   mute(): void;
   unMute(): void;
+  getPlaybackRate?(): number;
+  getAvailablePlaybackRates?(): number[];
+  setPlaybackRate?(rate: number): void;
 }
 
-export function acceptsPlayerShortcut(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+export function acceptsPlayerShortcut(event: KeyboardEvent, allowButton = false): boolean {
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && !['<', '>'].includes(event.key))) return false;
   const target = event.target;
   if (target instanceof Element && target.closest(
-    'input, textarea, select, button, a[href], summary, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"], [role="button"], [role="menuitem"], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]'
+    'input, textarea, select, a[href], summary, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"], [role="menuitem"], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]'
   )) return false;
+  if (!allowButton && target instanceof Element && target.closest('button, [role="button"]')) return false;
   return !document.querySelector('[aria-modal="true"], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
 }
 
@@ -42,6 +46,14 @@ export function runPlaybackShortcut(player: PlaybackControls, key: string, repea
     player.setVolume(Math.min(100, Math.max(0, player.getVolume() + delta)));
     if (delta > 0 && player.isMuted()) player.unMute();
     return true;
+  }
+  if (lower === '<' || lower === '>') {
+    if (!player.getAvailablePlaybackRates || !player.getPlaybackRate || !player.setPlaybackRate) return false;
+    const rates = [...player.getAvailablePlaybackRates()].filter(Number.isFinite).sort((a, b) => a - b);
+    const current = player.getPlaybackRate();
+    const next = lower === '>' ? rates.find(rate => rate > current) : [...rates].reverse().find(rate => rate < current);
+    if (next !== undefined) player.setPlaybackRate(next);
+    return rates.length > 0;
   }
   const offsets: Record<string, number> = { j: -10, l: 10, arrowleft: -5, arrowright: 5 };
   if (Object.prototype.hasOwnProperty.call(offsets, lower) || /^[0-9]$/.test(lower)) {

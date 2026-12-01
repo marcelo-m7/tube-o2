@@ -786,6 +786,9 @@
   },
   "videoDetails": {
     "player": {
+      "focusMode": "Focus mode",
+      "speed": "Decrease / increase playback speed",
+      "exitViewingMode": "Exit focus or theater mode",
       "label": "Video player",
       "theater": "Theater mode",
       "shortcuts": "Keyboard shortcuts",
