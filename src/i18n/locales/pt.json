@@ -3,6 +3,18 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "myTv": "A minha TV",
+    "signInHint": "Entra para guardar coleções seguidas e acompanhar o teu progresso.",
+    "continueWatching": "Continuar a assistir",
+    "startWatching": "Começar a assistir",
+    "progressHint": "Retoma as coleções onde marcaste vídeos como vistos.",
+    "progressEmpty": "Marca um vídeo como visto no leitor para começar a acompanhar o teu progresso.",
+    "progressError": "Não foi possível carregar o teu progresso.",
+    "watchedCount": "{{watched}} de {{total}} vídeos vistos",
+    "rewatch": "Rever coleção",
+    "openProgress": "Retomar coleção",
+    "followHint": "As coleções que segues aparecem aqui. Seguir uma coleção pode ativar notificações de novidades.",
+    "followEmpty": "Segue uma coleção na respetiva página para a guardar aqui.",
     "searchResults": "Resultados da pesquisa",
     "studioTitle": "Estúdio de capas com IA",
     "viewProgram": "Ver programa",

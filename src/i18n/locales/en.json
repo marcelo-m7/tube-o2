@@ -3,6 +3,18 @@
     "watch": "Watch now"
   },
   "tvTube": {
+    "myTv": "My TV",
+    "signInHint": "Sign in to save followed collections and track your progress.",
+    "continueWatching": "Continue watching",
+    "startWatching": "Start watching",
+    "progressHint": "Resume collections where you marked videos as watched.",
+    "progressEmpty": "Mark a video as watched in the player to start tracking progress.",
+    "progressError": "Could not load your progress.",
+    "watchedCount": "{{watched}} of {{total}} videos watched",
+    "rewatch": "Rewatch collection",
+    "openProgress": "Resume collection",
+    "followHint": "Collections you follow appear here. Following a collection may enable update notifications.",
+    "followEmpty": "Follow a collection on its page to save it here.",
     "searchResults": "Search results",
     "studioTitle": "AI Cover Studio",
     "viewProgram": "View show",

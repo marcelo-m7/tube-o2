@@ -323,10 +323,15 @@ export async function markVideoWatched(payload: {
 }
 
 /** Fetch a bounded set of recently studied playlists with batched, complete counts. */
-export async function listRecentLearningPaths(userId: string, signal?: AbortSignal) {
-  let recentQuery = supabase.from('playlist_progress').select('playlist_id')
+export async function listRecentLearningPaths(userId: string, signal?: AbortSignal, scope: 'learning' | 'tv' = 'learning') {
+  let recentQuery = supabase.from('playlist_progress').select('playlist_id,playlist:playlists!playlist_progress_playlist_id_fkey!inner(id)')
     .eq('user_id', userId).eq('watched', true)
     .order('watched_at', { ascending: false, nullsFirst: false }).order('id').limit(200);
+  if (scope === 'tv') {
+    recentQuery = recentQuery.eq('playlist.metadata->>section', 'tv-tube').eq('playlist.is_public', true).eq('playlist.is_ordered', false).is('playlist.course_code', null).is('playlist.unit_code', null);
+  } else {
+    recentQuery = recentQuery.or('is_ordered.eq.true,course_code.not.is.null,unit_code.not.is.null', { referencedTable: 'playlist' });
+  }
   if (signal) recentQuery = recentQuery.abortSignal(signal);
   const recent = await recentQuery;
   if (recent.error) throw recent.error;
@@ -334,6 +339,7 @@ export async function listRecentLearningPaths(userId: string, signal?: AbortSign
   if (!ids.length) return [];
 
   let playlistQuery = supabase.from('v_playlist_exhibition').select('*').in('id', ids);
+  if (scope === 'tv') playlistQuery = playlistQuery.eq('metadata->>section', 'tv-tube').eq('is_public', true).eq('is_ordered', false).is('course_code', null).is('unit_code', null);
   if (signal) playlistQuery = playlistQuery.abortSignal(signal);
   const result = await playlistQuery;
   if (result.error) throw result.error;

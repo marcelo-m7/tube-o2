@@ -12,6 +12,7 @@ import { CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
+import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { useIsEditor } from '@/features/profile/queries/useProfile';
 import type { Playlist } from '@/entities/playlist/playlist.types';
@@ -130,6 +131,7 @@ export default function TvTube() {
               {hasSearch && <Button variant="secondary" onClick={() => { setSearch(''); searchInput.current?.focus(); }}>{t('tvTube.clearSearch')}</Button>}
             </div>
           )}
+          {!program && !hasSearch && !query.isError && <TvPersonalShelves />}
           {!program && !hasSearch && allGroups.filter(group => group.entries.length > 1).map(group => (
             <PosterRail key={group.series} title={group.series} items={group.entries} onGenerate={openStudio}
               action={<Link to={tvProgramRoute(group.series)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-zinc-200 hover:text-primary">{t('tvTube.viewProgram')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}

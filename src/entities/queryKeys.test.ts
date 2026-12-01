@@ -10,6 +10,10 @@ import { videoAnalysisJobKeys } from './video_analysis_job/video_analysis_job.ke
 import { courseKeys } from './course/course.keys';
 
 describe('query key factories', () => {
+  it('isolates personal TV progress by user and from learning paths', () => {
+    expect(playlistKeys.recentTv('alice')).not.toEqual(playlistKeys.recentTv('bob'));
+    expect(playlistKeys.recentTv('alice')).not.toEqual(playlistKeys.recentLearning('alice'));
+  });
   it('isolates TV Tube catalog queries from other collections', () => {
     expect(playlistKeys.list({isPublic: true, tvTube: true})).not.toEqual(playlistKeys.list({isPublic: true}));
   });

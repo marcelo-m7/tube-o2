@@ -3,6 +3,18 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "myTv": "Ma TV",
+    "signInHint": "Connecte-toi pour enregistrer les collections suivies et suivre ta progression.",
+    "continueWatching": "Continuer à regarder",
+    "startWatching": "Commencer à regarder",
+    "progressHint": "Reprends les collections où tu as marqué des vidéos comme vues.",
+    "progressEmpty": "Marque une vidéo comme vue dans le lecteur pour commencer à suivre ta progression.",
+    "progressError": "Impossible de charger ta progression.",
+    "watchedCount": "{{watched}} vidéos vues sur {{total}}",
+    "rewatch": "Revoir la collection",
+    "openProgress": "Reprendre la collection",
+    "followHint": "Les collections suivies apparaissent ici. Suivre une collection peut activer des notifications de nouveautés.",
+    "followEmpty": "Suis une collection sur sa page pour l’enregistrer ici.",
     "searchResults": "Résultats de recherche",
     "studioTitle": "Studio de pochettes IA",
     "viewProgram": "Voir l’émission",

@@ -29,6 +29,16 @@ export function useRecentLearningPaths() {
   });
 }
 
+export function useRecentTvCollections() {
+  const { user, loading } = useAuth();
+  return useQuery({
+    queryKey: playlistKeys.recentTv(user?.id),
+    queryFn: ({ signal }) => user?.id ? listRecentLearningPaths(user.id, signal, 'tv') : Promise.resolve([]),
+    enabled: !loading && !!user?.id,
+    staleTime: 60_000,
+  });
+}
+
 export function useMarkVideoWatched() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -48,6 +58,7 @@ export function useMarkVideoWatched() {
     onSuccess: (record, variables) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.progress(variables.playlistId, record.user_id) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.recentLearning(record.user_id) });
+      queryClient.invalidateQueries({ queryKey: playlistKeys.recentTv(record.user_id) });
       toast.success(
         variables.watched
           ? t('playlists.feedback.markWatchedSuccess')

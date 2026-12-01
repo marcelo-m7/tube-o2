@@ -124,7 +124,7 @@ const PlaylistDetails = () => {
     '/placeholder.svg',
   );
 
-  const firstVideo = playlistVideos?.find(entry => entry.video)?.video;
+  const firstVideo = (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
 
   return (
     <MainLayout>
@@ -135,7 +135,7 @@ const PlaylistDetails = () => {
         image={tvCoverUrl(playlist) || playlistThumbnail}
         className="[&_p]:line-clamp-4"
         actions={<>
-          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('streaming.watch')}</Link></Button>}
+          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t(isTv && watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
           <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('tvTube.backToProgram')}</Link></Button>
         </>}
       >
@@ -154,7 +154,7 @@ const PlaylistDetails = () => {
         </>}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
-        {!isCasual && totalVideos > 0 && (
+        {(!isCasual || isTv) && totalVideos > 0 && (
           <section className="mb-8 border-2 border-border bg-card p-4 shadow-sm" aria-label={t('playlistDetails.yourProgress')}>
             {user && progressLoading ? <Skeleton className="h-12 w-full" /> : user && progressError ? (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -170,7 +170,7 @@ const PlaylistDetails = () => {
                       <p className="text-xs font-bold uppercase text-muted-foreground">{t('playlistDetails.nextVideo')}</p>
                       <p className="line-clamp-2 font-semibold">{nextVideo.video.title}</p>
                     </div>
-                    <Button asChild><Link to={playlistVideoRoute(nextVideo.video, playlist.id)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning')}</Link></Button>
+                    <Button asChild><Link to={playlistVideoRoute(nextVideo.video, playlist.id)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(isTv ? (watchedVideos > 0 ? 'tvTube.continueWatching' : 'tvTube.startWatching') : (watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning'))}</Link></Button>
                   </div>
                 )}
               </>
