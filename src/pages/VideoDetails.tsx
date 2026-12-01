@@ -1,4 +1,4 @@
-import { SkipToContent } from '@/components/layout/SkipToContent';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { DeferredSection } from '@/components/layout/DeferredSection';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
@@ -11,8 +11,6 @@ import { useIsFavorited, useAddFavorite, useRemoveFavorite } from '@/features/fa
 import { useProfileById } from '@/features/profile/queries/useProfile';
 import { getYouTubeWatchUrl } from '@/shared/lib/youtube';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { VideoCard } from '@/components/video/VideoCard';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { readPlaylistContext } from '@/features/playlists/learningProgress';
@@ -184,10 +182,7 @@ const VideoDetails = () => {
 
   if (isLoading || authLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <SkipToContent />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
+      <MainLayout className="container py-8">
           <Skeleton className="h-10 w-48 mb-6" /> {/* Added skeleton for back button */}
           <div className="grid lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
@@ -211,18 +206,13 @@ const VideoDetails = () => {
               ))}
             </div>
           </div>
-        </main>
-        <Footer />
-      </div>
+      </MainLayout>
     );
   }
 
   if (isError || !video) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <SkipToContent />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-16 text-center">
+      <MainLayout className="container py-16 text-center">
           <h1 className="text-3xl font-bold mb-4">{t('videoDetails.videoNotFoundTitle')}</h1>
           <p className="text-muted-foreground mb-8">
             {t('videoDetails.videoNotFoundDescription')}
@@ -231,9 +221,7 @@ const VideoDetails = () => {
             <ArrowLeft className="w-4 h-4 mr-2" />
             {t('common.backToHome')}
           </Button>
-        </main>
-        <Footer />
-      </div>
+      </MainLayout>
     );
   }
 
@@ -250,15 +238,13 @@ const VideoDetails = () => {
   });
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SkipToContent />
-      <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
-        <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-3">
+    <MainLayout immersive={focusMode}>
+      <div className="container py-4 sm:py-6">
+        <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-2 px-0 sm:mb-3">
           <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
 
-        <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
+        <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
           <div className={cn("min-w-0", (theater || focusMode) && "lg:col-span-2", focusMode && "rounded-lg bg-black p-2 text-white sm:p-4")}>
             <WatchPlayer
               key={video.youtube_id}
@@ -276,7 +262,7 @@ const VideoDetails = () => {
             {/* Video Info */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <h1 className="w-full min-w-0 break-words text-xl md:text-3xl font-bold leading-tight">{video.title}</h1>
+                <h1 className="w-full min-w-0 break-words text-xl md:text-3xl font-bold leading-tight normal-case tracking-tight">{video.title}</h1>
                 <div className="flex flex-wrap items-center gap-1">
                   <Button variant="outline" size="sm" asChild><a href={getYouTubeWatchUrl(video.youtube_id)} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" />{t("videoDetails.watchOnYouTube")}</a></Button>
                   {isOwner && (
@@ -523,7 +509,7 @@ const VideoDetails = () => {
           </div>
 
           {/* Related Videos Sidebar */}
-          <div hidden={focusMode} className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
+          <div hidden={focusMode} className={cn("min-w-0 space-y-4 border-t border-border/15 pt-4 lg:col-start-2 lg:border-t-0 lg:pt-0", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">
@@ -553,7 +539,7 @@ const VideoDetails = () => {
             )}
           </div>
         </div>
-      </main>
+      </div>
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
@@ -632,8 +618,7 @@ const VideoDetails = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Footer />
-    </div>
+    </MainLayout>
   );
 };
 

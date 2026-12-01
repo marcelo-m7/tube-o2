@@ -14,8 +14,8 @@ const viewports = [
 ];
 
 const desktopBreakpoint = 1280;
-const desktopPrimaryLinks = [/^home$/i, /^videos$/i, /^collections$/i, /^community$/i];
-const mobilePrimaryLinks = [/^videos$/i, /^collections$/i, /^imports$/i, /^facodi$/i, /^curation$/i, /^community$/i];
+const desktopPrimaryLinks = [/^home$/i, /^videos$/i, /^collections$/i, /^tv tube$/i, /^community$/i];
+const mobilePrimaryLinks = [/^videos$/i, /^collections$/i, /^tv tube$/i, /^imports$/i, /^facodi$/i, /^curation$/i, /^community$/i];
 
 async function preparePage(page: Page) {
   await page.addInitScript(() => {
@@ -42,7 +42,7 @@ async function assertNoHorizontalOverflow(page: Page) {
 async function assertHeaderItemsFit(page: Page) {
   const result = await page.evaluate(() => {
     const header = document.querySelector('header');
-    const logo = header?.querySelector('a[aria-label="Tube O2 home"]');
+    const logo = header?.querySelector('a[href="/"]');
 
     if (!header || !logo) {
       return { missingHeader: true, cutOff: [], overlapsLogo: [] };
@@ -110,7 +110,7 @@ test.describe('responsive top navigation', () => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await preparePage(page);
 
-      await expect(page.getByRole('link', { name: /tube o2 home/i }).first()).toBeVisible();
+      await expect(page.getByRole('link', { name: /tube o2.*home/i }).first()).toBeVisible();
       await assertNoHorizontalOverflow(page);
       await assertHeaderItemsFit(page);
       const skip = page.getByRole('link', {name:'Skip to content'});
@@ -150,6 +150,10 @@ test.describe('responsive top navigation', () => {
 
       await page.screenshot({ path: `${screenshotDir}/${viewport.name}-closed.png`, fullPage: false });
       await expect(header.getByRole('navigation', { name: /navigation/i })).toBeHidden();
+      const tabBar = page.getByRole('navigation', { name: 'Quick navigation' });
+      await expect(tabBar.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+      await expect(tabBar.getByRole('link', { name: 'Favorites' })).toBeVisible();
+      await expect(tabBar.getByRole('link', { name: 'TV Tube' })).toBeInViewport();
 
       let dialog = await openMobileMenu(page);
       await assertFocusStaysInsideDialog(page, dialog);

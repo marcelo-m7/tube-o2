@@ -11,9 +11,10 @@ interface AutoCarouselProps {
   children: ReactNode;
   intervalMs?: number;
   dark?: boolean;
+  heading?: ReactNode;
 }
 
-export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, dark = false }: AutoCarouselProps) {
+export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, dark = false, heading }: AutoCarouselProps) {
   const { t } = useTranslation();
   const sectionRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<CarouselApi>();
@@ -79,7 +80,7 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
   }, [api, canAutoplay, paused, hovered, focused, dragging, visible, pageVisible, intervalMs]);
 
 
-  const buttonClass = cn('border-2', dark && 'border-border bg-background text-foreground hover:bg-primary hover:text-primary-foreground');
+  const buttonClass = cn('border-border/20', dark && 'border-white/25 bg-zinc-900 text-white hover:bg-primary hover:text-primary-foreground disabled:opacity-50');
 
   return (
     <div ref={sectionRef} className="space-y-2">
@@ -95,15 +96,18 @@ export function AutoCarousel({ title, itemCount, children, intervalMs = 4500, da
         }}
         className="min-w-0 space-y-2"
       >
-        {hasNavigation && (
-          <div className="flex min-h-11 flex-wrap items-center justify-end gap-2">
-            {canAutoplay && (
-              <Button type="button" variant="outline" size="icon" className={cn('h-11 w-11 shrink-0', buttonClass)} aria-label={t(paused ? 'homeExhibition.carousel.resume' : 'homeExhibition.carousel.pause')} onClick={() => setPaused(value => !value)}>
-                {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
-              </Button>
-            )}
-            <CarouselPrevious aria-label={t('homeExhibition.carousel.previous')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
-            <CarouselNext aria-label={t('homeExhibition.carousel.next')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
+        {(heading || hasNavigation) && (
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            {heading}
+            {hasNavigation && <div className="ml-auto flex items-center gap-1">
+              {canAutoplay && (
+                <Button type="button" variant="outline" size="icon" className={cn('h-11 w-11 shrink-0', buttonClass)} aria-label={t(paused ? 'homeExhibition.carousel.resume' : 'homeExhibition.carousel.pause')} onClick={() => setPaused(value => !value)}>
+                  {paused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
+                </Button>
+              )}
+              <CarouselPrevious aria-label={t('homeExhibition.carousel.previous')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
+              <CarouselNext aria-label={t('homeExhibition.carousel.next')} className={cn('static h-11 w-11 shrink-0 translate-y-0 rounded-none', buttonClass)} />
+            </div>}
           </div>
         )}
         <CarouselContent className="pb-1">{children}</CarouselContent>

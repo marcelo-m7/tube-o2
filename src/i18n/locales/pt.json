@@ -1,4 +1,7 @@
 {
+  "streaming": {
+    "watch": "Assistir"
+  },
   "tvTube": {
     "myTv": "A minha TV",
     "signInHint": "Entra para guardar coleções seguidas e acompanhar o teu progresso.",
@@ -12,6 +15,8 @@
     "openProgress": "Retomar coleção",
     "followHint": "As coleções que segues aparecem aqui. Seguir uma coleção pode ativar notificações de novidades.",
     "followEmpty": "Segue uma coleção na respetiva página para a guardar aqui.",
+    "searchResults": "Resultados da pesquisa",
+    "studioTitle": "Estúdio de capas com IA",
     "viewProgram": "Ver programa",
     "backToTv": "Voltar à TV Tube",
     "backToProgram": "Voltar ao programa",
@@ -185,6 +190,7 @@
     "durationLabel": "Duração: {{duration}}"
   },
   "header": {
+    "quickNavigation": "Navegação rápida",
     "tvTube": "TV Tube",
     "skipToContent": "Saltar para o conteúdo",
     "collections": "Coleções",

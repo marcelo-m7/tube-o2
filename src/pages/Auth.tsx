@@ -89,6 +89,11 @@ export default function Auth() {
   useEffect(() => {
     // Only redirect if not in reset password mode
     if (!loading && user && !showResetPassword) {
+      if (location.state?.fromFavorites === true) {
+        navigate('/favorites', { replace: true });
+        return;
+      }
+
       const redirectAfterLogin = localStorage.getItem('redirectAfterLogin');
       const prefillVideoUrl = localStorage.getItem('prefillVideoUrl');
 

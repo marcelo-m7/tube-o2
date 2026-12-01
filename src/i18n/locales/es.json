@@ -1,4 +1,7 @@
 {
+  "streaming": {
+    "watch": "Ver ahora"
+  },
   "tvTube": {
     "myTv": "Mi TV",
     "signInHint": "Inicia sesión para guardar colecciones seguidas y registrar tu progreso.",
@@ -12,6 +15,8 @@
     "openProgress": "Retomar colección",
     "followHint": "Las colecciones que sigues aparecen aquí. Seguir una colección puede activar notificaciones de novedades.",
     "followEmpty": "Sigue una colección en su página para guardarla aquí.",
+    "searchResults": "Resultados de búsqueda",
+    "studioTitle": "Estudio de portadas con IA",
     "viewProgram": "Ver programa",
     "backToTv": "Volver a TV Tube",
     "backToProgram": "Volver al programa",
@@ -185,6 +190,7 @@
     "durationLabel": "Duración: {{duration}}"
   },
   "header": {
+    "quickNavigation": "Navegación rápida",
     "tvTube": "TV Tube",
     "skipToContent": "Saltar al contenido",
     "collections": "Colecciones",

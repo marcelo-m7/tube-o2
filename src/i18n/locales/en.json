@@ -1,4 +1,7 @@
 {
+  "streaming": {
+    "watch": "Watch now"
+  },
   "tvTube": {
     "myTv": "My TV",
     "signInHint": "Sign in to save followed collections and track your progress.",
@@ -12,6 +15,8 @@
     "openProgress": "Resume collection",
     "followHint": "Collections you follow appear here. Following a collection may enable update notifications.",
     "followEmpty": "Follow a collection on its page to save it here.",
+    "searchResults": "Search results",
+    "studioTitle": "AI Cover Studio",
     "viewProgram": "View show",
     "backToTv": "Back to TV Tube",
     "backToProgram": "Back to show",
@@ -185,6 +190,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "header": {
+    "quickNavigation": "Quick navigation",
     "tvTube": "TV Tube",
     "skipToContent": "Skip to content",
     "collections": "Collections",

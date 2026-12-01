@@ -312,3 +312,9 @@
     transition: none !important;
   }
 }
+
+@media (width < 1280px) {
+  html:has(.mobile-tab-bar) {
+    scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}

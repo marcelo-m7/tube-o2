@@ -24,6 +24,9 @@ import { RelatedCollections } from '@/features/playlists/components/RelatedColle
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
 import { isTvCollection, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { tvCoverUrl } from '@/entities/playlist/tvTube.api';
+import { MediaBillboard } from '@/components/showcase/MediaBillboard';
+import { formatDuration } from '@/shared/lib/format';
 
 const PlaylistDetails = () => {
   const { t } = useTranslation();
@@ -121,19 +124,34 @@ const PlaylistDetails = () => {
     '/placeholder.svg',
   );
 
+  const firstVideo = (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
+
   return (
     <MainLayout>
+      {isTv && <MediaBillboard
+        title={playlist.name}
+        kicker="TV Tube"
+        description={playlist.description || undefined}
+        image={tvCoverUrl(playlist) || playlistThumbnail}
+        className="[&_p]:line-clamp-4"
+        actions={<>
+          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t(isTv && watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
+          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('tvTube.backToProgram')}</Link></Button>
+        </>}
+      >
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-200">
+          <span>{playlist.author?.username ? t('playlistDetails.byAuthor', { author: playlist.author.display_name || playlist.author.username }) : t('playlistDetails.anonymousAuthor')}</span>
+          <span>{t('tvTube.videoCount', { count: playlist.video_count ?? totalVideos })}</span>
+          {!!playlist.total_duration_seconds && <span>{formatDuration(playlist.total_duration_seconds)}</span>}
+        </div>
+      </MediaBillboard>}
       <div className="container py-5 md:py-8">
-        <Button
-          variant="ghost"
-          onClick={() => navigate(backRoute)}
-          className="text-muted-foreground hover:text-foreground mb-6"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t(isTv ? 'tvTube.backToProgram' : 'playlistDetails.backToPlaylists')}
-        </Button>
-
-        <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
+        {!isTv && <>
+          <Button asChild variant="ghost" className="mb-6 text-muted-foreground hover:text-foreground">
+            <Link to={backRoute}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlistDetails.backToPlaylists')}</Link>
+          </Button>
+          <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
+        </>}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
         {(!isCasual || isTv) && totalVideos > 0 && (
