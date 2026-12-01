@@ -1,5 +1,12 @@
 {
   "tvTube": {
+    "viewProgram": "View show",
+    "backToTv": "Back to TV Tube",
+    "backToProgram": "Back to show",
+    "programDescription": "Explore the available seasons and specials in this editorial collection.",
+    "programNotFound": "This show is not available on TV Tube.",
+    "seasonsAndSpecials": "Seasons and specials",
+    "firstCollection": "Start here",
     "title": "Your TV, your pace.",
     "description": "Reality shows, series, comedy and television gems. Discover community-curated collections and start your own marathon.",
     "featured": "Featured",

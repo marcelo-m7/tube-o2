@@ -51,3 +51,8 @@ export function groupTvCollections<T extends TvFields>(items: readonly T[], sear
     priority: Math.min(...entries.map(priority)),
   })).sort((a, b) => a.priority - b.priority || a.series.localeCompare(b.series));
 }
+
+/** Preserve the exact catalog series name in shareable links, avoiding slug collisions. */
+export function tvProgramRoute(series: string) {
+  return '/tv-tube?' + new URLSearchParams({ program: series }).toString();
+}

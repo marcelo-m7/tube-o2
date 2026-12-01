@@ -19,3 +19,7 @@ Dedicated /tv-tube catalog built on existing public, non-academic collections wi
 3. Configure the admin allowlist and image API secret in the dashboard.
 4. Sign in as an allowed admin, explicitly generate one cover, check Storage, metadata, fallback, public rendering and rate limits. Test denial for an unauthorized account. A generation test incurs provider cost.
 5. Run Bun typecheck, lint, Vitest and build, then verify desktop/mobile navigation and keyboard focus.
+
+## Program navigation
+
+Each exact series name has a shareable `/tv-tube?program=...` view with seasons and specials. The catalog search is stored in the URL (`q`). Collection details link back to the corresponding program. Unknown programs show an empty state without inventing entries.
