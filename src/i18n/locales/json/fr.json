@@ -1,5 +1,14 @@
 {
   "tvTube": {
+    "coverCheck": "Vérifier la configuration",
+    "coverCheckHint": "Diagnostic gratuit, sans génération d’images ni consommation de crédits.",
+    "coverCheckAuthorization": "Ce compte doit figurer sur la liste des administrateurs autorisés à générer des affiches.",
+    "coverCheckProvider": "La clé de l’API d’images n’est pas configurée sur le serveur.",
+    "coverCheckStorage": "Le stockage des affiches est indisponible ou mal configuré.",
+    "coverCheckReady": "Configuration vérifiée. L’accès au modèle, le solde et la génération réelle n’ont pas encore été testés.",
+    "coverCheckError": "Impossible de vérifier la configuration. Vérifie la session et le déploiement de la fonction.",
+    "coverRateLimit": "Limite de génération atteinte. Réessaie plus tard.",
+    "coverInProgress": "Une génération est déjà en cours pour cette collection.",
     "myTv": "Ma TV",
     "signInHint": "Connecte-toi pour enregistrer les collections suivies et suivre ta progression.",
     "continueWatching": "Continuer à regarder",

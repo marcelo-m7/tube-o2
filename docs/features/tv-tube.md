@@ -27,3 +27,7 @@ Each exact series name has a shareable `/tv-tube?program=...` view with seasons 
 ## Personal shelves
 
 `A minha TV` reuses existing collection follows (including existing notification semantics); follow/unfollow remains on collection details. Continue watching uses manually marked watched videos in the existing player context, with account-scoped cache keys and a bounded recent lookup. Educational progress and public TV progress are separated. The shelf links back to a collection and its next unwatched video; this is not automatic timestamp resume. No new tables or RLS policies.
+
+## Configuration diagnostic
+
+In the AI Cover Studio, use **Check configuration** before generating the first image. The authenticated admin-only `action: check` verifies the explicit server allowlist, presence of the provider secret and public WebP bucket settings. It never calls the image API, consumes generation quotas, writes a playlist or reveals secrets. A successful check is not proof of provider access, account balance or real image generation. If authorization or configuration is missing, set the relevant secret in the Supabase dashboard, then repeat the check. Generation remains an explicit separate action.
