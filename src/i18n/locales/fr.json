@@ -1,4 +1,29 @@
 {
+  "tvTube": {
+    "title": "Ta télévision, à ton rythme.",
+    "description": "Téléréalité, séries, humour et pépites de la télévision. Découvre les collections sélectionnées par la communauté et lance ton propre marathon.",
+    "featured": "À la une",
+    "watchCollection": "Voir la collection",
+    "search": "Rechercher des émissions ou saisons",
+    "allCollections": "Toutes les collections",
+    "moreShows": "Autres émissions et programmes spéciaux",
+    "season": "Saison {{season}}",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "catalogCount_one": "{{count}} collection · {{series}} émissions",
+    "catalogCount_other": "{{count}} collections · {{series}} émissions",
+    "aiArt": "Illustration IA",
+    "generate": "Générer une affiche",
+    "generateConfirm": "Crée une illustration éditoriale avec l’IA. L’API d’images peut entraîner des frais ; la miniature originale est conservée.",
+    "generating": "Génération en cours…",
+    "generateError": "Impossible de générer l’affiche. Vérifie la configuration, les autorisations ou les limites avant de réessayer.",
+    "loadError": "Impossible de charger TV Tube.",
+    "retry": "Réessayer",
+    "noResults": "Aucune émission ne correspond à la recherche.",
+    "empty": "Aucune collection disponible pour le moment.",
+    "clearSearch": "Effacer la recherche",
+    "disclaimer": "Collections de vidéos externes. Les affiches générées par IA sont des illustrations éditoriales et non des affiches officielles. Le nombre de vidéos ne garantit ni l’intégralité des saisons ni la disponibilité de lecture."
+  },
   "interactionFeedback": {
     "favoriteAdded": "Vidéo ajoutée aux favoris !",
     "favoriteAddError": "Impossible d’ajouter la vidéo aux favoris.",
@@ -141,6 +166,7 @@
     "durationLabel": "Durée : {{duration}}"
   },
   "header": {
+    "tvTube": "TV Tube",
     "skipToContent": "Aller au contenu",
     "collections": "Collections",
     "searchPlaceholder": "Rechercher des vidéos, des chaînes...",

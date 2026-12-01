@@ -15,6 +15,7 @@ import {
   Sparkles,
   UploadCloud,
   Users,
+  Tv,
   type LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +29,7 @@ export const primaryNavigationItems: NavigationItem[] = [
   { to: "/", labelKey: "header.home", icon: Home },
   { to: "/videos", labelKey: "header.videos", icon: ListVideo },
   { to: "/playlists", labelKey: "header.collections", icon: Layers3 },
+    { to: "/tv-tube", labelKey: "header.tvTube", icon: Tv },
   { to: "/community", labelKey: "header.community", icon: Users },
 ];
 
@@ -51,6 +53,7 @@ export const mobileNavigationGroups = [
       { to: "/", labelKey: "header.home", icon: Home },
       { to: "/videos", labelKey: "header.videos", icon: ListVideo },
       { to: "/playlists", labelKey: "header.collections", icon: Layers3 },
+    { to: "/tv-tube", labelKey: "header.tvTube", icon: Tv },
     ],
   },
   {
@@ -85,6 +88,7 @@ export const footerNavigationSections = [
       { to: "/", labelKey: "header.home" },
       { to: "/videos", labelKey: "header.videos" },
       { to: "/playlists", labelKey: "header.collections" },
+      { to: "/tv-tube", labelKey: "header.tvTube" },
       { to: "/submissions", labelKey: "header.imports" },
     ],
   },

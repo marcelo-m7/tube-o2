@@ -1,4 +1,29 @@
 {
+  "tvTube": {
+    "title": "Tu televisión, a tu ritmo.",
+    "description": "Realities, series, humor y joyas televisivas. Descubre colecciones seleccionadas por la comunidad y empieza tu propio maratón.",
+    "featured": "Destacado",
+    "watchCollection": "Ver colección",
+    "search": "Buscar programas o temporadas",
+    "allCollections": "Todas las colecciones",
+    "moreShows": "Más programas y especiales",
+    "season": "Temporada {{season}}",
+    "videoCount_one": "{{count}} vídeo",
+    "videoCount_other": "{{count}} vídeos",
+    "catalogCount_one": "{{count}} colección · {{series}} programas",
+    "catalogCount_other": "{{count}} colecciones · {{series}} programas",
+    "aiArt": "Arte IA",
+    "generate": "Generar portada",
+    "generateConfirm": "Crea una ilustración editorial con IA. Utiliza la API de imágenes y puede tener un coste; se conserva la miniatura original.",
+    "generating": "Generando portada…",
+    "generateError": "No se pudo generar la portada. Comprueba la configuración, autorización o los límites antes de reintentar.",
+    "loadError": "No se pudo cargar TV Tube.",
+    "retry": "Reintentar",
+    "noResults": "No encontramos programas con esa búsqueda.",
+    "empty": "Todavía no hay colecciones disponibles.",
+    "clearSearch": "Borrar búsqueda",
+    "disclaimer": "Colecciones de vídeos externos. Las portadas generadas con IA son ilustraciones editoriales, no carteles oficiales. El número de vídeos no garantiza temporadas completas ni disponibilidad de reproducción."
+  },
   "common": {
     "back": "Volver",
     "language": {
@@ -19,6 +44,7 @@
     "none": "Ninguno"
   },
   "header": {
+    "tvTube": "TV Tube",
     "collections": "Colecciones",
     "searchPlaceholder": "Buscar videos, canales...",
     "videos": "Videos",

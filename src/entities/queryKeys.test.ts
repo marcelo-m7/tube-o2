@@ -10,6 +10,9 @@ import { videoAnalysisJobKeys } from './video_analysis_job/video_analysis_job.ke
 import { courseKeys } from './course/course.keys';
 
 describe('query key factories', () => {
+  it('isolates TV Tube catalog queries from other collections', () => {
+    expect(playlistKeys.list({isPublic: true, tvTube: true})).not.toEqual(playlistKeys.list({isPublic: true}));
+  });
   it('isolates private message and notification caches by account', () => {
     expect(directMessageKeys.inbox('alice')).not.toEqual(directMessageKeys.inbox('bob'));
     expect(directMessageKeys.conversation('alice', 'charlie')).not.toEqual(directMessageKeys.conversation('bob', 'charlie'));

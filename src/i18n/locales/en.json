@@ -1,4 +1,29 @@
 {
+  "tvTube": {
+    "title": "Your TV, your pace.",
+    "description": "Reality shows, series, comedy and television gems. Discover community-curated collections and start your own marathon.",
+    "featured": "Featured",
+    "watchCollection": "View collection",
+    "search": "Search shows or seasons",
+    "allCollections": "All collections",
+    "moreShows": "More shows and specials",
+    "season": "Season {{season}}",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} videos",
+    "catalogCount_one": "{{count}} collection · {{series}} shows",
+    "catalogCount_other": "{{count}} collections · {{series}} shows",
+    "aiArt": "AI artwork",
+    "generate": "Generate cover",
+    "generateConfirm": "Create editorial artwork with AI. This uses the image API and may incur costs; the original thumbnail is preserved.",
+    "generating": "Generating cover…",
+    "generateError": "Could not generate the cover. Check configuration, authorization or request limits before retrying.",
+    "loadError": "Could not load TV Tube.",
+    "retry": "Try again",
+    "noResults": "No shows match your search.",
+    "empty": "No collections are available yet.",
+    "clearSearch": "Clear search",
+    "disclaimer": "Collections of external videos. AI-generated covers are editorial illustrations, not official posters. Video counts do not guarantee season completeness or playback availability."
+  },
   "interactionFeedback": {
     "favoriteAdded": "Video saved to favorites!",
     "favoriteAddError": "Could not save the video to favorites.",
@@ -141,6 +166,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "header": {
+    "tvTube": "TV Tube",
     "skipToContent": "Skip to content",
     "collections": "Collections",
     "searchPlaceholder": "Search videos, channels...",

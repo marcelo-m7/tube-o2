@@ -6,6 +6,7 @@ export interface PlaylistListParams {
   userId?: string;
   onlyWithVideos?: boolean;
   onlyCollections?: boolean;
+  tvTube?: boolean;
   limit?: number;
 }
 
@@ -17,6 +18,7 @@ const normalizePlaylistListParams = (params: PlaylistListParams = {}) => ({
   userId: params.userId ?? '',
   onlyWithVideos: params.onlyWithVideos ?? null,
   onlyCollections: params.onlyCollections ?? false,
+  tvTube: params.tvTube ?? false,
   limit: params.limit ?? null,
 });
 

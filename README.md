@@ -635,3 +635,7 @@ We're constantly improving. On the roadmap:
 
 **Visit us at**: https://open2.tech  
 **Made with** ☕ **and** 💡 **by Marcelo Santos**
+
+### TV Tube
+
+The cinematic public collection catalog is available at /tv-tube after deployment. See [TV Tube setup and artwork generation](docs/features/tv-tube.md) for server-only secrets, storage and validation.
