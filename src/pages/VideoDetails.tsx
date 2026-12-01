@@ -20,6 +20,7 @@ import { VideoReactions } from '@/features/reactions/components/VideoReactions';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
 import { WatchPlayer } from '@/components/video/WatchPlayer';
+import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge'; // Import Badge component
@@ -78,7 +79,12 @@ const VideoDetails = () => {
   const updateVideoMutation = useUpdateVideo();
   const deleteVideoMutation = useDeleteVideo();
 
-  const [theater, setTheater] = useState(false);
+  const [theater, setTheater] = useState(() => readWatchPreference('theater', false));
+  const [focusMode, setFocusMode] = useState(false);
+
+  useEffect(() => {
+    saveWatchPreference('theater', theater);
+  }, [theater]);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
@@ -253,17 +259,20 @@ const VideoDetails = () => {
         </Button>
 
         <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
-          <div className={cn("min-w-0", theater && "lg:col-span-2")}>
+          <div className={cn("min-w-0", (theater || focusMode) && "lg:col-span-2", focusMode && "rounded-lg bg-black p-2 text-white sm:p-4")}>
             <WatchPlayer
               key={video.youtube_id}
               videoId={video.youtube_id}
               title={video.title}
               theater={theater}
               onTheaterChange={setTheater}
+              focusMode={focusMode}
+              onFocusModeChange={setFocusMode}
             />
+            {focusMode && <h1 className="mt-4 break-words text-lg font-semibold">{video.title}</h1>}
           </div>
           {/* Main Video Content */}
-          <div className="min-w-0 space-y-4">
+          <div className={cn("min-w-0 space-y-4", focusMode && "hidden")}>
             {/* Video Info */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -514,7 +523,7 @@ const VideoDetails = () => {
           </div>
 
           {/* Related Videos Sidebar */}
-          <div className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2")}>
+          <div className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">

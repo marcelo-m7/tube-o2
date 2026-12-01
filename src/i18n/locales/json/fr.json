@@ -316,6 +316,9 @@
   },
   "videoDetails": {
     "player": {
+      "focusMode": "Mode concentration",
+      "speed": "Réduire / augmenter la vitesse de lecture",
+      "exitViewingMode": "Quitter le mode concentration ou cinéma",
       "label": "Lecteur vidéo",
       "theater": "Mode cinéma",
       "shortcuts": "Raccourcis clavier",

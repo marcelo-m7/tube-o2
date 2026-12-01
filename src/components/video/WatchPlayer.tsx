@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, RectangleHorizontal } from 'lucide-react';
+import { Focus, Keyboard, RectangleHorizontal } from 'lucide-react';
+import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Button } from '@/components/ui/button';
 import { useYouTubePlayer } from '@/features/videos/useYouTubePlayer';
@@ -11,6 +12,8 @@ interface WatchPlayerProps {
   title: string;
   theater: boolean;
   onTheaterChange: (enabled: boolean) => void;
+  focusMode: boolean;
+  onFocusModeChange: (enabled: boolean) => void;
 }
 
 const shortcutRows = [
@@ -21,24 +24,47 @@ const shortcutRows = [
   ['M', 'mute'],
   ['0–9', 'jump'],
   ['T', 'theater'],
+  ['I', 'focusMode'],
+  ['< / >', 'speed'],
   ['F', 'fullscreen'],
-  ['Esc', 'exitTheater'],
+  ['Esc', 'exitViewingMode'],
 ] as const;
 
-export function WatchPlayer({ videoId, title, theater, onTheaterChange }: WatchPlayerProps) {
+export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMode, onFocusModeChange }: WatchPlayerProps) {
   const { t } = useTranslation();
   const { hostRef, playerRef } = useYouTubePlayer(videoId, title);
   const frameRegion = useRef<HTMLDivElement>(null);
-  const [shortcuts, setShortcuts] = useState(true);
+  const [shortcuts, setShortcuts] = useState(() => readWatchPreference('shortcuts', true));
   const [help, setHelp] = useState(false);
 
   useEffect(() => {
+    saveWatchPreference('shortcuts', shortcuts);
+  }, [shortcuts]);
+
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!shortcuts || !acceptsPlayerShortcut(event)) return;
       const key = event.key.toLowerCase();
-      if (key === 't' || (key === 'escape' && theater && !document.fullscreenElement)) {
+      const layoutKey = ['t', 'i', 'escape'].includes(key);
+      if (!shortcuts || !acceptsPlayerShortcut(event, layoutKey)) return;
+      if (key === 'i') {
         event.preventDefault();
-        if (!event.repeat) onTheaterChange(key === 't' ? !theater : false);
+        if (!event.repeat) onFocusModeChange(!focusMode);
+        return;
+      }
+      if (key === 't') {
+        event.preventDefault();
+        if (!event.repeat) {
+          if (focusMode) onFocusModeChange(false);
+          onTheaterChange(focusMode || !theater);
+        }
+        return;
+      }
+      if (key === 'escape' && (focusMode || theater) && !document.fullscreenElement) {
+        event.preventDefault();
+        if (!event.repeat) {
+          if (focusMode) onFocusModeChange(false);
+          else onTheaterChange(false);
+        }
         return;
       }
       if (key === 'f') {
@@ -63,22 +89,32 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange }: WatchP
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [shortcuts, theater, onTheaterChange, playerRef]);
+  }, [shortcuts, theater, onTheaterChange, focusMode, onFocusModeChange, playerRef]);
 
   return (
-    <section aria-label={t('videoDetails.player.label')}>
+    <section aria-label={t('videoDetails.player.label')} className={focusMode ? 'dark text-foreground' : undefined}>
       <div ref={frameRegion} className="bg-black">
         <AspectRatio ratio={16 / 9} className="overflow-hidden border border-border bg-black sm:shadow-[4px_4px_0_hsl(var(--border))]">
           <div ref={hostRef} className="w-full h-full" />
         </AspectRatio>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <Button type="button" variant={theater ? 'secondary' : 'outline'} size="sm"
-          aria-pressed={theater} aria-keyshortcuts={shortcuts ? 'T' : undefined}
-          onClick={() => onTheaterChange(!theater)}>
+        <Button type="button" variant={theater && !focusMode ? 'secondary' : 'outline'} size="sm"
+          aria-pressed={theater && !focusMode} aria-keyshortcuts={shortcuts ? 'T' : undefined}
+          onClick={() => {
+            if (focusMode) onFocusModeChange(false);
+            onTheaterChange(focusMode || !theater);
+          }}>
           <RectangleHorizontal className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('videoDetails.player.theater')}
           <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">T</kbd>
+        </Button>
+        <Button type="button" variant={focusMode ? 'secondary' : 'outline'} size="sm"
+          aria-pressed={focusMode} aria-keyshortcuts={shortcuts ? 'I' : undefined}
+          onClick={() => onFocusModeChange(!focusMode)}>
+          <Focus className="mr-2 h-4 w-4" aria-hidden="true" />
+          {t('videoDetails.player.focusMode')}
+          <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">I</kbd>
         </Button>
         <Button type="button" variant="ghost" size="sm" aria-expanded={help} onClick={() => setHelp(!help)}>
           <Keyboard className="mr-2 h-4 w-4" aria-hidden="true" />

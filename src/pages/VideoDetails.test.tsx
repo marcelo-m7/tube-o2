@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { WATCH_PREFERENCES_KEY } from '@/features/videos/playerPreferences';
 import { Route, Routes } from 'react-router-dom';
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -110,6 +111,7 @@ function renderVideoDetails() {
 }
 
 beforeEach(() => {
+  localStorage.removeItem(WATCH_PREFERENCES_KEY);
   useAuthMock.mockReturnValue({ user: { id: 'owner-1' }, loading: false });
   useVideoByIdMock.mockReturnValue({ data: sampleVideo, isLoading: false, isError: false });
   useRelatedVideosMock.mockReturnValue({ data: [], isLoading: false });
@@ -137,6 +139,30 @@ beforeEach(() => {
 });
 
 describe('VideoDetails viewing experience', () => {
+  it('enters focus mode, hides related content and restores the previous layout without replacing the iframe', () => {
+    renderVideoDetails();
+    const frame = screen.getByTitle('Learning React');
+    const focus = screen.getByRole('button', { name: /focus mode/i });
+    fireEvent.keyDown(document, { key: 't' });
+    fireEvent.keyDown(document, { key: 'i' });
+    expect(focus).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('heading', { name: /related videos/i })).not.toBeInTheDocument();
+    expect(screen.getByTitle('Learning React')).toBe(frame);
+    fireEvent.keyDown(focus, { key: 'Escape' });
+    expect(focus).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: /theater mode/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTitle('Learning React')).toBe(frame);
+  });
+
+  it('restores saved theater and keyboard preferences', () => {
+    localStorage.setItem(WATCH_PREFERENCES_KEY, JSON.stringify({ theater: true, shortcuts: false }));
+    renderVideoDetails();
+    const toggle = screen.getByRole('button', { name: /theater mode/i });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(document, { key: 't' });
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('toggles theater mode with T and Escape without recreating the video iframe', () => {
     renderVideoDetails();
     const iframe = screen.getByTitle('Learning React');

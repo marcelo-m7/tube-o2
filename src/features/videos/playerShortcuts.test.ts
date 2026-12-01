@@ -9,6 +9,15 @@ const makePlayer = (): PlaybackControls => ({
 });
 
 describe('watch player shortcuts', () => {
+  it('uses the available playback speeds without assuming a fixed increment', () => {
+    const player = { ...makePlayer(), getAvailablePlaybackRates: () => [2, 0.5, 1, 1.5], getPlaybackRate: () => 1, setPlaybackRate: vi.fn() };
+    expect(runPlaybackShortcut(player, '>')).toBe(true);
+    expect(player.setPlaybackRate).toHaveBeenLastCalledWith(1.5);
+    expect(runPlaybackShortcut(player, '<')).toBe(true);
+    expect(player.setPlaybackRate).toHaveBeenLastCalledWith(0.5);
+    expect(acceptsPlayerShortcut(new KeyboardEvent('keydown', { key: '>', shiftKey: true }))).toBe(true);
+  });
+
   it('toggles playback without toggling again on key repeat', () => {
     const player = makePlayer();
     expect(runPlaybackShortcut(player, 'K')).toBe(true);
