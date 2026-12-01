@@ -272,7 +272,7 @@ const VideoDetails = () => {
             {focusMode && <h1 className="mt-4 break-words text-lg font-semibold">{video.title}</h1>}
           </div>
           {/* Main Video Content */}
-          <div className={cn("min-w-0 space-y-4", focusMode && "hidden")}>
+          <div hidden={focusMode} className={cn("min-w-0 space-y-4", focusMode && "hidden")}>
             {/* Video Info */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -523,7 +523,7 @@ const VideoDetails = () => {
           </div>
 
           {/* Related Videos Sidebar */}
-          <div className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
+          <div hidden={focusMode} className={cn("min-w-0 space-y-4 lg:col-start-2", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
             {relatedLoading ? (
               <div className="space-y-4">
