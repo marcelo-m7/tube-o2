@@ -1,5 +1,12 @@
 {
   "tvTube": {
+    "viewProgram": "Ver programa",
+    "backToTv": "Voltar à TV Tube",
+    "backToProgram": "Voltar ao programa",
+    "programDescription": "Explora as temporadas e os especiais disponíveis nesta coleção editorial.",
+    "programNotFound": "Este programa não está disponível na TV Tube.",
+    "seasonsAndSpecials": "Temporadas e especiais",
+    "firstCollection": "Começa por aqui",
     "title": "A tua televisão, ao teu ritmo.",
     "description": "Realities, séries, humor e pérolas da televisão. Descobre coleções selecionadas pela comunidade e faz a tua própria maratona.",
     "featured": "Em destaque",

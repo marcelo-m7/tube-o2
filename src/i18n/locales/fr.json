@@ -1,5 +1,12 @@
 {
   "tvTube": {
+    "viewProgram": "Voir l’émission",
+    "backToTv": "Retour à TV Tube",
+    "backToProgram": "Retour à l’émission",
+    "programDescription": "Explore les saisons et les programmes spéciaux disponibles dans cette collection éditoriale.",
+    "programNotFound": "Cette émission n’est pas disponible sur TV Tube.",
+    "seasonsAndSpecials": "Saisons et programmes spéciaux",
+    "firstCollection": "Commence ici",
     "title": "Ta télévision, à ton rythme.",
     "description": "Téléréalité, séries, humour et pépites de la télévision. Découvre les collections sélectionnées par la communauté et lance ton propre marathon.",
     "featured": "À la une",

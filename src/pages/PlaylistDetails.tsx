@@ -22,6 +22,7 @@ import { CollectionCommunity } from '@/features/playlists/components/CollectionC
 import { CollectionBrowser } from '@/features/playlists/components/CollectionBrowser';
 import { RelatedCollections } from '@/features/playlists/components/RelatedCollections';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
+import { isTvCollection, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
 const PlaylistDetails = () => {
@@ -113,7 +114,8 @@ const PlaylistDetails = () => {
 
   const isCasual = !playlist.is_ordered && !playlist.course_code && !playlist.unit_code;
   const manage = canEdit && managePlaylistId === playlist.id;
-  const backRoute = isCasual ? '/playlists?type=collection' : '/playlists';
+  const isTv = isTvCollection(playlist);
+  const backRoute = isTv ? tvProgramRoute(tvSeries(playlist)) : isCasual ? '/playlists?type=collection' : '/playlists';
   const playlistThumbnail = getReliableYouTubeThumbnailUrl(
     playlist.thumbnail_url || playlistVideos?.[0]?.video?.thumbnail_url,
     '/placeholder.svg',
@@ -128,7 +130,7 @@ const PlaylistDetails = () => {
           className="text-muted-foreground hover:text-foreground mb-6"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          {t('playlistDetails.backToPlaylists')}
+          {t(isTv ? 'tvTube.backToProgram' : 'playlistDetails.backToPlaylists')}
         </Button>
 
         <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />

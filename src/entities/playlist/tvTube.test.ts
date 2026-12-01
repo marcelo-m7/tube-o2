@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { groupTvCollections, tvCoverPath } from './tvTube';
+import { groupTvCollections, tvCoverPath, tvProgramRoute } from './tvTube';
 
 const item = (id: string, season: number) => ({
   id, name: 'Série — Temporada ' + season, description: 'Comédia', is_public: true,
   is_ordered: false, course_code: null, unit_code: null, metadata: { section: 'tv-tube', series: 'Série', season },
 });
 describe('TV Tube collection grouping', () => {
+  it('creates a shareable program URL without losing accents or special characters', () => {
+    const series = 'Comédia & TV / Brasil';
+    const path = tvProgramRoute(series);
+    expect(new URL(path, 'https://open2.tech').searchParams.get('program')).toBe(series);
+    expect(tvProgramRoute('Ação')).not.toBe(tvProgramRoute('Acao'));
+  });
   it('only includes explicitly marked public cultural collections and sorts seasons', () => {
     const a = item('a', 2);
     const b = item('b', 1);
