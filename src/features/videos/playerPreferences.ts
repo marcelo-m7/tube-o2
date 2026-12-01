@@ -15,7 +15,8 @@ export function readWatchPreference(key: WatchPreference, fallback: boolean): bo
 
 export function saveWatchPreference(key: WatchPreference, value: boolean): void {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(WATCH_PREFERENCES_KEY) ?? '{}');
+    let saved: unknown;
+    try { saved = JSON.parse(localStorage.getItem(WATCH_PREFERENCES_KEY) ?? '{}'); } catch { saved = {}; }
     const preferences = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
     localStorage.setItem(WATCH_PREFERENCES_KEY, JSON.stringify({ ...preferences, [key]: value }));
   } catch { /* Preference persistence is optional. */ }
