@@ -1,6 +1,6 @@
 import type { Playlist } from '@/entities/playlist/playlist.types';
 
-export const collectionThemes = ['humor','nostalgia','cinema','music','culture','curiosity'] as const;
+export const collectionThemes = ['humor','nostalgia','cinema','tvTube','music','culture','curiosity'] as const;
 export type CollectionTheme = typeof collectionThemes[number];
 type FilterKey = 'query'|'scope'|'course'|'semester'|'language'|'type'|'videos'|'theme';
 export type CollectionFilterPatch = Partial<Record<FilterKey,string>>;
@@ -47,6 +47,7 @@ export function collectionThemeRoute(theme: CollectionTheme) {
 const vocabulary: Record<CollectionTheme,string[]> = {
   humor:['humor','humour','comedia','comedy','comedie','sitcom','memes','improviso','stand up','panico','vai que cola','quinta categoria','lady night','trolala'],
   nostalgia:['nostalgia','nostalgie','retro','classicos','classics','classiques','mtv','anos 90','anos 2000','anos 2010','orkut'],
+  tvTube:['tv-tube'],
   cinema:['cinema','cine','film','filme','filmes','curta','curtas','curta metragem','short film','short films','documentario','documentary','documentaire'],
   music:['musica','music','musique','concert','concerto','musical','musicais','tiny desk','hip hop','rap','rock'],
   culture:['cultura','culture','cinema','arte','art','design','lgbt','lgbtqia','televisao','tv','literatura','pop culture'],
