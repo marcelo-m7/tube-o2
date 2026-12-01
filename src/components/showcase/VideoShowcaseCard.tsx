@@ -15,6 +15,7 @@ interface VideoShowcaseCardProps {
   video: HomeHeroVideo;
   variant?: 'feature' | 'tile' | 'row';
   className?: string;
+  compact?: boolean;
 }
 
 function isDisplayableLanguage(language: string | null | undefined) {
@@ -28,7 +29,7 @@ function hasDisplayableSummary(summary: string | null | undefined) {
   return !!summary && summary.trim().length >= 32;
 }
 
-export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoShowcaseCardProps) {
+export function VideoShowcaseCard({ video, variant = 'tile', className, compact = false }: VideoShowcaseCardProps) {
   const { t } = useTranslation();
   const primaryTag = video.semantic_tags?.[0] ?? video.category_name;
   const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.png');
@@ -53,7 +54,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
           variant === 'row' && 'aspect-video h-full',
         )}
       >
-        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={video.title} className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
+        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={compact ? '' : video.title} className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="font-black" />
         {hasLanguageBadge && (
           <span className="absolute left-2 top-2 border border-white/40 bg-black/85 px-2 py-1 text-[0.62rem] font-bold uppercase text-white">
@@ -67,8 +68,8 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
         </span>
       </div>
 
-      <div className={cn('min-w-0 space-y-3 p-4', variant === 'row' && 'p-0 pr-2', variant === 'feature' && 'min-h-56')}>
-        <div className="flex min-w-0 items-center gap-2 overflow-hidden text-[0.65rem] font-black uppercase text-muted-foreground">
+      <div className={cn('min-w-0 space-y-3 p-4', compact && 'space-y-1.5 p-3', variant === 'row' && 'p-0 pr-2', variant === 'feature' && 'min-h-56')}>
+        {!compact && <div className="flex min-w-0 items-center gap-2 overflow-hidden text-[0.65rem] font-black uppercase text-muted-foreground">
           {video.category_name && (
             <span className={cn("inline-flex min-w-0 items-center gap-1 border px-1.5 py-0.5", categoryTone(video.category_slug))}>
               <DiscoveryCategoryIcon slug={video.category_slug ?? ""} className="h-3 w-3 shrink-0" />
@@ -81,12 +82,12 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
               {primaryTag}
             </span>
           )}
-        </div>
+        </div>}
         <h3 className={cn('font-bold leading-tight break-words normal-case tracking-normal', variant === 'feature' ? 'text-xl md:text-2xl' : 'text-sm', 'line-clamp-2')}>
           {video.title}
         </h3>
         {canRenderSummary && <p className="line-clamp-2 text-sm leading-6 text-foreground/80">{video.summary}</p>}
-        <div className="flex min-w-0 flex-wrap items-center gap-3 text-[0.7rem] font-bold uppercase text-muted-foreground">
+        {compact ? <p className="truncate text-xs text-muted-foreground">{channelName}</p> : <div className="flex min-w-0 flex-wrap items-center gap-3 text-[0.7rem] font-bold uppercase text-muted-foreground">
           <span className="max-w-full truncate">{channelName}</span>
           <span>{formatViewCount(video.view_count)}</span>
           <span className="inline-flex items-center gap-1">
@@ -97,7 +98,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className }: VideoS
             <ListPlus className="h-3 w-3" />
             {video.playlist_add_count}
           </span>
-        </div>
+        </div>}
       </div>
     </Link>
   );

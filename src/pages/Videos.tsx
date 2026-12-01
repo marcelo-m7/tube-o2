@@ -164,17 +164,18 @@ const Videos = () => {
   return (
     <MainLayout>
       <PageHero
-        eyebrow={t('header.videos')}
+        compact
+        className="border-b border-border/15"
         title={t('videos.title')}
         description={t('videos.description')}
       />
-      <div className="container py-8">
+      <div className="container py-5 sm:py-7">
 
         <nav data-lab-region="catalog-categories" aria-label={t('videos.categoryQuickFilters')} className="mb-4 flex h-12 max-w-full min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain pb-1">
-          <Button size="sm" variant={!selectedCategoryIds.length && !isFeatured ? 'default' : 'outline'} aria-pressed={!selectedCategoryIds.length && !isFeatured} onClick={() => setSearchParams((prev) => { const next = writeCatalogFilter(prev, 'category', []); next.delete('featured'); return next; })}>{t('videos.allCategories')}</Button>
+          <Button size="sm" className="min-h-11 shrink-0 rounded-md" variant={!selectedCategoryIds.length && !isFeatured ? 'default' : 'outline'} aria-pressed={!selectedCategoryIds.length && !isFeatured} onClick={() => setSearchParams((prev) => { const next = writeCatalogFilter(prev, 'category', []); next.delete('featured'); return next; })}>{t('videos.allCategories')}</Button>
           {categoriesLoading && categories.length === 0 && Array.from({length:4},(_,i)=><Skeleton key={i} aria-hidden="true" className="h-9 w-24 shrink-0" />)}
           {orderDiscoveryCategories(categories).map((category) => (
-            <Button key={category.id} size="sm" className="shrink-0" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
+            <Button key={category.id} size="sm" className="min-h-11 shrink-0 rounded-md" variant={selectedCategoryIds.includes(category.id) && !isFeatured ? 'default' : 'outline'} aria-pressed={selectedCategoryIds.includes(category.id) && !isFeatured} onClick={() => setSearchParams((prev) => {
               const current = readCatalogFilters(prev);
               const selected = current.featured ? [] : current.categoryIds;
               const next = writeCatalogFilter(prev, 'category', selected.includes(category.id) ? selected.filter((id) => id !== category.id) : [...selected, category.id]);
@@ -187,7 +188,7 @@ const Videos = () => {
         </nav>
         {channelName && !isFeatured && <div className="mb-4 flex flex-wrap items-center gap-3 border border-border bg-card p-3"><span className="font-semibold">{t('videos.channelFilter', { channel: channelName })}</span><Button size="sm" variant="ghost" aria-label={t('videos.clearChannel')} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'channel', ''))}><X className="h-4 w-4" />{t('videos.clearChannel')}</Button></div>}
         {/* Search and Filter Controls */}
-        <div data-lab-region="catalog-filters" className="mb-6 flex flex-wrap items-center gap-3 border-2 border-border bg-card p-4">
+        <div data-lab-region="catalog-filters" className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-border/20 bg-card p-3 [&_button]:min-h-11">
           <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -197,7 +198,7 @@ const Videos = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               disabled={isFeatured}
-              className="w-full pl-10 pr-4 h-10 bg-muted/50 border-0 focus-visible:ring-primary/30"
+              className="h-11 w-full rounded-md border-input bg-muted/50 pl-10 pr-4 text-base focus-visible:ring-ring"
             />
           </div>
 
@@ -466,7 +467,7 @@ const Videos = () => {
         </div>
         {/* Video List */}
         {isVideoListLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="space-y-3">
                   <Skeleton className="aspect-video rounded-2xl" />
@@ -485,7 +486,7 @@ const Videos = () => {
           </div>
         ) : renderedVideos && renderedVideos.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {renderedVideos.map((video) => (
                 <div key={video.id}>
                   <VideoCard video={video} variant="default" showDetails={showDetails} onTagClick={handleSemanticTagClick} />

@@ -27,7 +27,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
             <AuthProvider>
               <TooltipProvider>
-                <Sonner />
+                <Sonner position="top-center" />
                 {children}
               </TooltipProvider>
             </AuthProvider>

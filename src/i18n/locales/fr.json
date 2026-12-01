@@ -1,5 +1,10 @@
 {
+  "streaming": {
+    "watch": "Regarder"
+  },
   "tvTube": {
+    "searchResults": "Résultats de recherche",
+    "studioTitle": "Studio de pochettes IA",
     "viewProgram": "Voir l’émission",
     "backToTv": "Retour à TV Tube",
     "backToProgram": "Retour à l’émission",
@@ -173,6 +178,7 @@
     "durationLabel": "Durée : {{duration}}"
   },
   "header": {
+    "quickNavigation": "Navigation rapide",
     "tvTube": "TV Tube",
     "skipToContent": "Aller au contenu",
     "collections": "Collections",

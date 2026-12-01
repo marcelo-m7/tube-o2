@@ -1,96 +1,50 @@
-import { SkipToContent } from '@/components/layout/SkipToContent';
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { Link, Navigate } from 'react-router-dom';
+import { Heart, HeartCrack } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase/PageHero';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useAuth } from '@/features/auth/useAuth';
 import { useFavorites } from '@/features/favorites/queries/useFavorites';
 import { Skeleton } from '@/components/ui/skeleton';
-import { HeartCrack, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTranslation } from 'react-i18next'; // Import useTranslation
 
-const Favorites = () => {
-  const { t } = useTranslation(); // Initialize useTranslation
-  const { user, loading: authLoading } = useAuth();
-  const { data: favorites, isLoading: favoritesLoading, isError: favoritesError } = useFavorites();
-  const navigate = useNavigate();
+export default function Favorites() {
+  const { t } = useTranslation();
+  const { user, loading } = useAuth();
+  const favorites = useFavorites();
+  const videos = (favorites.data ?? []).flatMap(favorite => favorite.video ? [favorite.video] : []);
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      navigate('/auth');
-    }
-  }, [user, authLoading, navigate]);
-
-  if (authLoading || favoritesLoading) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <SkipToContent />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (favoritesError) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <SkipToContent />
-        <Header />
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('favorites.loadingErrorTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('favorites.loadingErrorDescription')}
-          </p>
-          <Button onClick={() => navigate('/')}>{t('videoDetails.backToHome')}</Button>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  if (!loading && !user) return <Navigate to="/auth" replace state={{ fromFavorites: true }} />;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SkipToContent />
-      <Header />
-      <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold">{t('favorites.title')}</h1>
-          <p className="text-muted-foreground mt-2">
-            {t('favorites.description')}
-          </p>
-        </div>
-
-        {favorites && favorites.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {favorites.map((favorite, index) => (
-              favorite.video && (
-                <div
-                  key={favorite.id}
-                  className="animate-fade-up"
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <VideoCard video={favorite.video} variant="default" />
-                </div>
-              )
-            ))}
+    <MainLayout>
+      <PageHero compact className="border-b border-border/15" title={t('favorites.title')} description={t('favorites.description')} />
+      <div className="container py-5 sm:py-7">
+        {loading || favorites.isLoading ? (
+          <div role="status" aria-label={t('common.loading')} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => <Skeleton key={index} className="aspect-video rounded-lg" />)}
+          </div>
+        ) : favorites.isError && !videos.length ? (
+          <div role="alert" className="space-y-3 rounded-lg border border-border/20 bg-card p-5 text-center sm:p-8">
+            <HeartCrack className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <h2 className="text-xl">{t('favorites.loadingErrorTitle')}</h2>
+            <p className="text-muted-foreground">{t('favorites.loadingErrorDescription')}</p>
+            <Button onClick={() => void favorites.refetch()}>{t('videos.retry')}</Button>
+          </div>
+        ) : videos.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {videos.map(video => <VideoCard key={video.id} video={video} variant="default" />)}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground flex flex-col items-center justify-center">
-            <HeartCrack className="w-16 h-16 mb-4 opacity-50" />
-            <p className="text-lg font-medium mb-2">{t('favorites.noFavoritesTitle')}</p>
-            <p className="mb-6">{t('favorites.noFavoritesDescription')}</p>
-            <Button onClick={() => navigate('/videos')}>{t('favorites.exploreVideos')}</Button>
+          <div className="space-y-3 rounded-lg border border-border/20 bg-card p-5 text-center sm:p-8">
+            <Heart className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <h2 className="text-xl">{t('favorites.noFavoritesTitle')}</h2>
+            <p className="text-muted-foreground">{t('favorites.noFavoritesDescription')}</p>
+            <Button asChild><Link to="/videos">{t('favorites.exploreVideos')}</Link></Button>
           </div>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
-};
-
-export default Favorites;
+}

@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test';
+
+const series = 'Café com histórias';
+const seasons = [1, 2, 3].map(season => ({
+  id: `00000000-0000-4000-8000-00000000000${season}`,
+  name: `${series} — Temporada ${season}`,
+  description: 'Conversas do arquivo da televisão.',
+  metadata: { section: 'tv-tube', series, season, editorial_priority: 1 },
+  is_public: true,
+  is_ordered: false,
+  course_code: null,
+  unit_code: null,
+  video_count: 2,
+}));
+
+test('keeps TV search shareable and opens the program from the mobile shelf', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng', 'en');
+    sessionStorage.setItem('o2-splash-seen', 'true');
+  });
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: seasons }));
+
+  await page.goto('/tv-tube');
+  const tabs = page.getByRole('navigation', { name: 'Quick navigation' });
+  await expect(tabs.getByRole('link', { name: 'TV Tube' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seasons[0].name);
+
+  const search = page.getByRole('searchbox');
+  await search.fill('cafe');
+  await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
+  await expect(page).toHaveURL(/[?&]q=cafe/);
+  await page.reload();
+  await expect(search).toHaveValue('cafe');
+  await search.fill('no matching program');
+  await expect(page.getByText('No shows match your search.')).toBeVisible();
+  await page.getByRole('button', { name: /clear search/i }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('');
+
+  const shelf = page.getByRole('region', { name: series });
+  await shelf.getByRole('link', { name: /view show/i }).click();
+  await expect(page).toHaveURL(/[?&]program=/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(series);
+  await expect(page.getByRole('link', { name: seasons[2].name })).toHaveAttribute('href', `/playlists/${seasons[2].id}`);
+  const metrics = await page.evaluate(() => ({
+    width: document.documentElement.clientWidth,
+    renderedWidth: document.documentElement.scrollWidth,
+  }));
+  expect(metrics.renderedWidth).toBeLessThanOrEqual(metrics.width);
+});

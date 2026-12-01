@@ -26,7 +26,7 @@ function BrandLogo({ onClick }: { onClick?: () => void }) {
       <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-primary text-primary-foreground motion-safe:transition-transform motion-safe:group-hover:scale-105">
         <span className="text-sm font-bold tracking-tighter">O2</span>
       </div>
-      <span className="hidden truncate font-bold text-lg tracking-[0.16em] uppercase sm:inline-block">
+      <span className="truncate text-sm font-bold uppercase tracking-[0.12em] sm:text-lg">
         Tube<span className="font-black">O2</span>
       </span>
     </Link>
@@ -326,7 +326,7 @@ export const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border/15 bg-background/95 backdrop-blur-md">
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <div className="container flex h-14 sm:h-16 items-center gap-2 xl:gap-3">
         <BrandLogo />

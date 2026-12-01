@@ -1,5 +1,10 @@
 {
+  "streaming": {
+    "watch": "Watch now"
+  },
   "tvTube": {
+    "searchResults": "Search results",
+    "studioTitle": "AI Cover Studio",
     "viewProgram": "View show",
     "backToTv": "Back to TV Tube",
     "backToProgram": "Back to show",
@@ -173,6 +178,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "header": {
+    "quickNavigation": "Quick navigation",
     "tvTube": "TV Tube",
     "skipToContent": "Skip to content",
     "collections": "Collections",
