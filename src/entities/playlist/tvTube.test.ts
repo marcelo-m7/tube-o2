@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { groupTvCollections, tvCoverPath, tvProgramRoute } from './tvTube';
+import { availableTvGenres, groupTvCollections, readTvGenre, tvCoverPath, tvProgramRoute } from './tvTube';
 
 const item = (id: string, season: number) => ({
   id, name: 'Série — Temporada ' + season, description: 'Comédia', is_public: true,
   is_ordered: false, course_code: null, unit_code: null, metadata: { section: 'tv-tube', series: 'Série', season },
 });
 describe('TV Tube collection grouping', () => {
+  it('uses overlapping editorial tags and combines genres with search without including private collections', () => {
+    const food = { ...item('food', 1), tags: ['Gastronomia', 'reality'], name: 'Cozinha' };
+    const comedy = { ...item('comedy', 2), tags: ['Comédia', 'webnovela'] };
+    const hidden = { ...food, id: 'hidden', is_public: false };
+    const items = [food, comedy, hidden];
+    expect(availableTvGenres(items)).toEqual([
+      { genre: 'reality', count: 1 }, { genre: 'food', count: 1 },
+      { genre: 'comedy', count: 1 }, { genre: 'fiction', count: 1 },
+    ]);
+    expect(groupTvCollections(items, 'cozinha', 'food')[0].entries.map(x => x.id)).toEqual(['food']);
+    expect(groupTvCollections(items, 'webnovela', 'comedy')[0].entries.map(x => x.id)).toEqual(['comedy']);
+    expect(groupTvCollections(items, 'cozinha', 'comedy')).toEqual([]);
+    expect(readTvGenre('unknown')).toBeUndefined();
+  });
+
   it('creates a shareable program URL without losing accents or special characters', () => {
     const series = 'Comédia & TV / Brasil';
     const path = tvProgramRoute(series);

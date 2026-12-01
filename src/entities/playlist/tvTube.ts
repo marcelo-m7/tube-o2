@@ -1,6 +1,6 @@
 import type { Playlist } from './playlist.types';
 
-type TvFields = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'>;
+type TvFields = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'> & Partial<Pick<Playlist, 'tags'>>;
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -35,11 +35,40 @@ function priority(item: TvFields) {
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-export function groupTvCollections<T extends TvFields>(items: readonly T[], search = '') {
+// Editorial discovery facets reuse existing catalog tags. They are intentionally
+// overlapping: a comedy web series can appear in both comedy and fiction.
+export const TV_GENRES = ['reality', 'food', 'comedy', 'fiction', 'interviews', 'cinema'] as const;
+export type TvGenre = typeof TV_GENRES[number];
+const genreTags: Record<TvGenre, readonly string[]> = {
+  reality: ['reality', 'reality show'],
+  food: ['gastronomia', 'culinaria'],
+  comedy: ['humor', 'comedia', 'esquetes', 'improviso'],
+  fiction: ['webnovela', 'sitcom', 'ficcao', 'serie'],
+  interviews: ['entrevistas', 'entrevista', 'talk show'],
+  cinema: ['cinema', 'curtas', 'curta-metragem', 'documentario', 'cinema brasileiro'],
+};
+
+export function readTvGenre(value: string | null): TvGenre | undefined {
+  return TV_GENRES.find(genre => genre === value);
+}
+
+export function matchesTvGenre(item: TvFields, genre?: TvGenre) {
+  if (!isTvCollection(item)) return false;
+  if (!genre) return true;
+  const tags = Array.isArray(item.tags) ? item.tags.map(normalize) : [];
+  return genreTags[genre].some(tag => tags.includes(tag));
+}
+
+export function availableTvGenres(items: readonly TvFields[]) {
+  return TV_GENRES.map(genre => ({ genre, count: items.filter(item => matchesTvGenre(item, genre)).length }))
+    .filter(facet => facet.count > 0);
+}
+
+export function groupTvCollections<T extends TvFields>(items: readonly T[], search = '', genre?: TvGenre) {
   const query = normalize(search);
   const groups = new Map<string, T[]>();
   for (const item of items) {
-    if (!isTvCollection(item) || !normalize([item.name, tvSeries(item), item.description ?? ''].join(' ')).includes(query)) continue;
+    if (!matchesTvGenre(item, genre) || !normalize([item.name, tvSeries(item), item.description ?? '', ...(item.tags ?? [])].join(' ')).includes(query)) continue;
     const series = tvSeries(item);
     const group = groups.get(series) ?? [];
     group.push(item);

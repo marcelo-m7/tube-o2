@@ -81,3 +81,29 @@ test('opens a standalone program directly and restores the picker with browser h
   await expect(picker).toHaveValue('');
   await expect(page.getByRole('searchbox')).toHaveValue('cafe');
 });
+
+
+test('filters editorial genres with shareable URLs and restores the unfiltered catalog', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng', 'en');
+    sessionStorage.setItem('o2-splash-seen', 'true');
+  });
+  const tagged = seasons.map((item, index) => ({ ...item, tags: index === 0 ? ['gastronomia', 'reality'] : ['comédia'] }));
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: tagged }));
+  await page.goto('/tv-tube');
+  const food = page.getByRole('button', { name: /food & cooking/i });
+  await food.click();
+  await expect(page).toHaveURL(/[?&]genre=food/);
+  await expect(food).toHaveAttribute('aria-pressed', 'true');
+  const results = page.getByRole('heading', { name: 'Search results' });
+  await expect(results).toBeVisible();
+  await expect(page.getByRole('link', { name: seasons[1].name, exact: true })).toHaveCount(0);
+  await page.reload();
+  await expect(food).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('searchbox').fill('no match');
+  await expect(page.getByText('No shows match your search.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page).not.toHaveURL(/[?&](genre|q)=/);
+  await expect(page.getByRole('button', { name: 'All genres' })).toHaveAttribute('aria-pressed', 'true');
+});

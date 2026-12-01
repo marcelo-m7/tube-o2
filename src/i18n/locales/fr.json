@@ -3,6 +3,10 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "genres": "Explorer par genre",
+    "allGenres": "Tous les genres",
+    "clearFilters": "Effacer les filtres",
+    "genre": {"reality":"Téléréalité","food":"Gastronomie","comedy":"Humour et comédie","fiction":"Séries et fiction","interviews":"Entretiens","cinema":"Cinéma et courts-métrages"},
     "coverCheck": "Vérifier la configuration",
     "coverCheckHint": "Diagnostic gratuit, sans génération d’images ni consommation de crédits.",
     "coverCheckAuthorization": "Ce compte doit figurer sur la liste des administrateurs autorisés à générer des affiches.",

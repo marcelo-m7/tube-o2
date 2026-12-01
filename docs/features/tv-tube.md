@@ -31,3 +31,7 @@ Each exact series name has a shareable `/tv-tube?program=...` view with seasons 
 ## Configuration diagnostic
 
 In the AI Cover Studio, use **Check configuration** before generating the first image. The authenticated admin-only `action: check` verifies the explicit server allowlist, presence of the provider secret and public WebP bucket settings. It never calls the image API, consumes generation quotas, writes a playlist or reveals secrets. A successful check is not proof of provider access, account balance or real image generation. If authorization or configuration is missing, set the relevant secret in the Supabase dashboard, then repeat the check. Generation remains an explicit separate action.
+
+## Genre discovery
+
+The TV catalog offers overlapping, localized genre facets derived from existing editorial tags. The URL `genre` filter combines with `q` and `program`. Facet counts reflect visible collections, not unique videos or verified playback. Unknown genre values are ignored, and untagged collections remain in the unfiltered catalog. No database changes or cover generation required.

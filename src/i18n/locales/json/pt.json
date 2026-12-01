@@ -1,5 +1,9 @@
 {
   "tvTube": {
+    "genres": "Explorar por género",
+    "allGenres": "Todos os géneros",
+    "clearFilters": "Limpar filtros",
+    "genre": {"reality":"Realities","food":"Gastronomia","comedy":"Humor e comédia","fiction":"Séries e ficção","interviews":"Entrevistas","cinema":"Cinema e curtas"},
     "coverCheck": "Verificar configuração",
     "coverCheckHint": "Diagnóstico gratuito, sem gerar imagens nem consumir créditos.",
     "coverCheckAuthorization": "Esta conta precisa de estar na lista de administradores autorizados para gerar capas.",
