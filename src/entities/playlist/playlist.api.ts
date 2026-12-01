@@ -18,6 +18,7 @@ export interface ListPlaylistsParams {
   userId?: string;
   onlyWithVideos?: boolean;
   onlyCollections?: boolean;
+  tvTube?: boolean;
   limit?: number;
 }
 
@@ -56,6 +57,7 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
       query = query.eq('is_public', params.isPublic);
     }
 
+    if (params.tvTube) query = query.eq('metadata->>section', 'tv-tube').eq('is_public', true).eq('is_ordered', false).is('course_code', null).is('unit_code', null);
     if (params.onlyCollections) query = query.eq('is_ordered', false).is('course_code', null).is('unit_code', null);
     const textFilter = buildTextSearchFilter(['name', 'description'], params.searchQuery ?? '');
     if (textFilter) query = query.or(textFilter);
