@@ -53,13 +53,25 @@ Deno.serve(async (req: Request) => {
     // The profile role is not the sole spending authorization. The server-only allowlist
     // must explicitly include a trusted administrator; no user-controlled metadata is used.
     const allowed = (Deno.env.get('TV_TUBE_COVER_ADMIN_IDS') ?? '').split(',').map(s => s.trim()).filter(id => UUID.test(id));
-    if (!allowed.includes(user.id)) return err(403, 'COVER_ADMIN_REQUIRED', 'Cover generation is not enabled for this account');
-    if (!env.openaiApiKey) return err(503, 'COVER_NOT_CONFIGURED', 'Image provider is not configured');
     const admin = createClient(env.supabaseUrl, env.supabaseServiceRoleKey, { auth: { persistSession: false } });
     const { data: profile, error: profileError } = await admin.from('profiles').select('role').eq('id', user.id).maybeSingle();
     if (profileError || profile?.role !== 'admin') return err(403, 'COVER_ADMIN_REQUIRED', 'Administrator required');
 
     const body = record(await req.json().catch(() => null));
+    if (body.action === 'check') {
+      // Authenticated administrators only; never return secrets, user IDs, or provider responses.
+      // No rate-limit counters, image API calls, uploads or playlist writes.
+      if (!allowed.includes(user.id)) return jsonResponse(req, { ready: false, reason: 'authorization' }, 200, CORS);
+      if (!env.openaiApiKey?.trim()) return jsonResponse(req, { ready: false, reason: 'provider' }, 200, CORS);
+      const { data: bucket, error: bucketError } = await admin.storage.getBucket(BUCKET);
+      if (bucketError || !bucket || !bucket.public || !bucket.allowed_mime_types?.includes('image/webp') || Number(bucket.file_size_limit) < MAX_BYTES) {
+        return jsonResponse(req, { ready: false, reason: 'storage' }, 200, CORS);
+      }
+      return jsonResponse(req, { ready: true, reason: null }, 200, CORS);
+    }
+    if (body.action !== undefined && body.action !== 'generate') return err(400, 'INVALID_ACTION', 'Unsupported action');
+    if (!allowed.includes(user.id)) return err(403, 'COVER_ADMIN_REQUIRED', 'Cover generation is not enabled for this account');
+    if (!env.openaiApiKey?.trim()) return err(503, 'COVER_NOT_CONFIGURED', 'Image provider is not configured');
     const playlistId = typeof body.playlistId === 'string' ? body.playlistId : '';
     if (!UUID.test(playlistId)) return err(400, 'INVALID_COLLECTION', 'Invalid collection ID');
     const { data: playlist, error: readError } = await admin.from('playlists')

@@ -3,6 +3,15 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "coverCheck": "Verificar configuração",
+    "coverCheckHint": "Diagnóstico gratuito, sem gerar imagens nem consumir créditos.",
+    "coverCheckAuthorization": "Esta conta precisa de estar na lista de administradores autorizados para gerar capas.",
+    "coverCheckProvider": "A chave da API de imagens não está configurada no servidor.",
+    "coverCheckStorage": "O armazenamento de capas não está disponível ou está incorretamente configurado.",
+    "coverCheckReady": "Configuração verificada. O acesso ao modelo, saldo e geração real ainda não foram testados.",
+    "coverCheckError": "Não foi possível verificar a configuração. Confirma a sessão e a implantação da função.",
+    "coverRateLimit": "Limite de geração atingido. Tenta novamente mais tarde.",
+    "coverInProgress": "Já existe uma geração em curso para esta coleção.",
     "myTv": "A minha TV",
     "signInHint": "Entra para guardar coleções seguidas e acompanhar o teu progresso.",
     "continueWatching": "Continuar a assistir",

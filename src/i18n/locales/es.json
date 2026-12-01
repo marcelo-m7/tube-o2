@@ -3,6 +3,15 @@
     "watch": "Ver ahora"
   },
   "tvTube": {
+    "coverCheck": "Verificar configuración",
+    "coverCheckHint": "Diagnóstico gratuito, sin generar imágenes ni consumir créditos.",
+    "coverCheckAuthorization": "Esta cuenta debe estar en la lista de administradores autorizados para generar portadas.",
+    "coverCheckProvider": "La clave de la API de imágenes no está configurada en el servidor.",
+    "coverCheckStorage": "El almacenamiento de portadas no está disponible o está mal configurado.",
+    "coverCheckReady": "Configuración verificada. El acceso al modelo, el saldo y la generación real aún no se han probado.",
+    "coverCheckError": "No se pudo verificar la configuración. Comprueba la sesión y el despliegue de la función.",
+    "coverRateLimit": "Límite de generación alcanzado. Inténtalo más tarde.",
+    "coverInProgress": "Ya hay una generación en curso para esta colección.",
     "myTv": "Mi TV",
     "signInHint": "Inicia sesión para guardar colecciones seguidas y registrar tu progreso.",
     "continueWatching": "Seguir viendo",

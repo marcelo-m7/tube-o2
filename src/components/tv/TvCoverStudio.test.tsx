@@ -20,6 +20,21 @@ function OpenStudio() {
 }
 
 describe('TV cover studio', () => {
+  it('checks readiness without requesting a generated image and blocks known configuration failures', async () => {
+    const requests: unknown[] = [];
+    server.use(http.post('*/functions/v1/generate-tv-cover', async ({ request }) => {
+      requests.push(await request.json());
+      return HttpResponse.json({ ready: false, reason: 'authorization' });
+    }));
+    renderWithProviders(<OpenStudio />);
+    const user = userEvent.setup();
+    const dialog = screen.getByRole('dialog', { name: /ai cover studio/i });
+    await user.click(within(dialog).getByRole('button', { name: /check configuration/i }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/authorized administrator/i);
+    expect(within(dialog).getByRole('button', { name: /generate cover/i })).toBeDisabled();
+    expect(requests).toEqual([{ action: 'check' }]);
+  });
+
   it('lets the editor retry the same collection after a failed generation', async () => {
     const requests: unknown[] = [];
     server.use(http.post('*/functions/v1/generate-tv-cover', async ({ request }) => {

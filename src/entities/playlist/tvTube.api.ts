@@ -17,3 +17,12 @@ export async function generateTvCover(playlistId: string): Promise<{ path: strin
   if (!data?.path) throw new Error('COVER_GENERATION_FAILED');
   return data;
 }
+
+export type TvCoverReadiness = { ready: true; reason: null } | { ready: false; reason: 'authorization' | 'provider' | 'storage' };
+export async function checkTvCoverReadiness(): Promise<TvCoverReadiness> {
+  const { data, error } = await invokeEdgeFunction<TvCoverReadiness>('generate-tv-cover', { body: { action: 'check' } });
+  if (error || !data || !(data.ready === true && data.reason === null || data.ready === false && ['authorization', 'provider', 'storage'].includes(data.reason))) {
+    throw new Error('COVER_CHECK_FAILED');
+  }
+  return data;
+}

@@ -3,6 +3,15 @@
     "watch": "Watch now"
   },
   "tvTube": {
+    "coverCheck": "Check configuration",
+    "coverCheckHint": "Free diagnostic, without generating images or consuming credits.",
+    "coverCheckAuthorization": "This account must be on the authorized administrator list to generate covers.",
+    "coverCheckProvider": "The image API key is not configured on the server.",
+    "coverCheckStorage": "Cover storage is unavailable or incorrectly configured.",
+    "coverCheckReady": "Configuration checked. Model access, balance and actual generation have not been tested.",
+    "coverCheckError": "Could not check configuration. Check your session and function deployment.",
+    "coverRateLimit": "Generation limit reached. Try again later.",
+    "coverInProgress": "A generation is already in progress for this collection.",
     "myTv": "My TV",
     "signInHint": "Sign in to save followed collections and track your progress.",
     "continueWatching": "Continue watching",
