@@ -74,13 +74,20 @@ export function surpriseVideo<T extends { id: string }>(videos: T[], excludedId?
   return choice;
 }
 
+/** Keep incomplete metadata and explicit test fixtures out of public discovery rails. */
+export function isDiscoveryVideo(video: {title?: string | null; youtube_id?: string | null; channel_name?: string | null}) {
+  const title = video.title?.trim();
+  const youtubeId = video.youtube_id?.trim();
+  return !!title && !!youtubeId && title !== youtubeId && video.channel_name?.trim().toLowerCase() !== 'tube o2 smoke test';
+}
+
 /** First real video per distinct creator in the current discovery sample. */
 export function discoverCreators(videos: HomeHeroVideo[], limit = 8) {
   const seen = new Set<string>();
   const result: {name: string; video: HomeHeroVideo}[] = [];
   for (const video of videos) {
     const name = video.channel_name?.trim();
-    if (!name || /^(youtube|unknown channel|canal desconhecido)$/i.test(name) || seen.has(name.toLowerCase())) continue;
+    if (!name || /^(youtube|unknown channel|canal desconhecido|unknown|canal não confirmado|tube o2 smoke test)$/i.test(name) || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
     result.push({name, video});
     if (result.length >= limit) break;

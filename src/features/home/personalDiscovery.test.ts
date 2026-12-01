@@ -14,6 +14,10 @@ describe('personal discovery',()=>{
  it('chooses actual named creators with case-insensitive deduplication and a bounded limit',()=>{
   expect(favoriteCreatorNames([fav('a','m','Creator'),fav('b','m','creator'),fav('c','m','Another'),fav('d','m','Unknown channel'),fav('e','m','Third')])).toEqual(['Creator','Another']);
  });
+ it('excludes test fixtures and candidates without a source identifier',()=>{
+  expect(personalPicks([],[[video('test','Tube O2 smoke test'),{...video('missing','A'),youtube_id:''},video('valid','A')]]).map(v=>v.id)).toEqual(['valid']);
+  expect(favoriteCreatorNames([fav('t','m','Tube O2 smoke test'),fav('a','m','Actual creator')])).toEqual(['Actual creator']);
+ });
  it('excludes duplicate YouTube IDs across recommendation pools',()=>{
   const a=video('a','A'),b={...video('b','B'),youtube_id:a.youtube_id};
   expect(personalPicks([],[[a],[b]]).map(v=>v.id)).toEqual(['a']);
