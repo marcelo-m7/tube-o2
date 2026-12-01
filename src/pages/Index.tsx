@@ -1,4 +1,4 @@
-import { ArrowRight, Send, Shuffle, BookOpen } from 'lucide-react';
+import { ArrowRight, Send, Shuffle, BookOpen, Play, Tv } from 'lucide-react';
 import { lazy, Suspense, useMemo } from 'react';
 import { DeferredSection } from '@/components/layout/DeferredSection';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,10 @@ import type { VideoWithCategory } from '@/entities/video/video.types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { CategorySwatchCard, PageHero, SectionHeader, VideoCarouselRail, VideoShowcaseCard } from '@/components/showcase';
+import { SectionHeader, VideoCarouselRail } from '@/components/showcase';
+import { MediaBillboard } from '@/components/showcase/MediaBillboard';
+import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
+import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnail } from '@/shared/lib/youtube';
 import { useHomeDiscovery } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
 import { useCategoryVideoSamples, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
@@ -73,26 +76,45 @@ export default function Index() {
   };
 
   return <MainLayout>
-    <PageHero compact animateEntrance title={t('homeExhibition.casual.title')} description={t('homeExhibition.casual.description')}
-      actions={<div className="flex flex-wrap gap-2">
-        <Button size="lg" onClick={() => navigate('/videos')}>{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" /></Button>
-        <Button size="lg" variant="outline" disabled={!discoveries.length} onClick={surprise}><Shuffle className="h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>
-      </div>}
-      aside={<div data-lab-region="home-feature" className="min-w-0">{hero ? <VideoShowcaseCard video={hero} variant="feature" className="shadow-[8px_8px_0_hsl(var(--primary))]" /> : <div className="border-2 border-border bg-card">
-        {heroLoading ? <><Skeleton className="aspect-[16/10] w-full" /><div className="min-h-56 space-y-3 p-4" aria-hidden="true"><Skeleton className="h-5 w-1/3" /><Skeleton className="h-12 w-full" /><Skeleton className="h-10 w-5/6" /><Skeleton className="h-5 w-2/3" /></div></> : <><div className="flex aspect-[16/10] items-center justify-center bg-muted p-6 text-center text-sm text-muted-foreground">{t('homeExhibition.editorial.emptyVideos')}</div><div className="flex min-h-56 items-center justify-center p-4"><Button asChild variant="outline"><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button></div></>}
-      </div>}</div>}
-    />
-    <div className="container py-4"><ChaosDiscovery /></div>
-    <section data-lab-region="home-categories" className="border-b-2 border-border py-6">
+    <div data-lab-region="home-feature">
+      <MediaBillboard
+        kicker={hero ? t('labels.featured') : 'Tube O2'}
+        title={hero?.title || t('homeExhibition.casual.title')}
+        description={hero ? hero.summary || hero.channel_name : t('homeExhibition.casual.description')}
+        image={hero ? getReliableYouTubeThumbnailUrl(hero.thumbnail_url, getYouTubeThumbnail(hero.youtube_id)) : undefined}
+        className="min-h-[min(34rem,74svh)] md:min-h-[30rem] xl:min-h-[34rem] [&_p]:line-clamp-3"
+        actions={<>
+          {hero ? <Button asChild><Link to={getVideoRoute(hero)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('streaming.watch')}</Link></Button>
+            : <Button asChild><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
+          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to="/tv-tube"><Tv className="h-4 w-4" aria-hidden="true" />{t('header.tvTube')}</Link></Button>
+          {discoveries.length > 0 && <Button variant="ghost" className="text-white hover:bg-white/15 hover:text-white" onClick={surprise}><Shuffle className="h-4 w-4" aria-hidden="true" />{t('homeExhibition.casual.surprise')}</Button>}
+        </>}
+      >
+        {heroLoading && !hero && <span role="status" className="sr-only">{t('common.loading')}</span>}
+      </MediaBillboard>
+    </div>
+
+    <section data-lab-region="home-categories" className="border-b border-border/15 py-4">
       <div className="container">
-        <SectionHeader compact title={t('homeExhibition.casual.categories')} description={t('homeExhibition.casual.categoryDescription')} />
-        {categoryLoading && !allCategories.length ? <Skeleton className="h-20 w-full" /> : <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-          {allCategories.map((category) => <CategorySwatchCard key={category.id} category={category} editorial className="min-h-32 p-3" />)}
-        </div>}
-        <Link to="/videos" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" /></Link>
+        <h2 className="sr-only">{t('homeExhibition.casual.categories')}</h2>
+        {categoryLoading && !allCategories.length ? <Skeleton className="h-11 w-full" /> : (
+          <ul className="flex snap-x gap-2 overflow-x-auto py-1">
+            <li className="shrink-0 snap-start"><Button asChild size="sm" className="min-h-11 rounded-md"><Link to="/videos">{t('homeExhibition.casual.explore')}</Link></Button></li>
+            {allCategories.map(category => (
+              <li key={category.id} className="shrink-0 snap-start">
+                <Button asChild size="sm" variant="secondary" className="min-h-11 gap-2 rounded-md">
+                  <Link to={categoryRoute([category.id])}><DiscoveryCategoryIcon slug={category.slug} className="h-4 w-4" />{category.name}</Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
-    <section className="border-b-2 border-border py-6" aria-labelledby="home-collections-title">
+    {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} intervalMs={4200} />}
+    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
+    <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} intervalMs={5700} />
+    <section className="border-b border-border/15 py-6" aria-labelledby="home-collections-title">
       <div className="container space-y-4">
         <SectionHeader compact id="home-collections-title" className="mb-0" title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} action={<Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>} />
         <div className="flex flex-wrap gap-2" aria-label={t('homeExhibition.playlists.themes.title')}>{collectionThemes.map(theme=><Button key={theme} asChild size="sm" variant="outline"><Link to={collectionThemeRoute(theme)}>{t('homeExhibition.playlists.themes.'+theme)}</Link></Button>)}</div>
@@ -102,14 +124,12 @@ export default function Index() {
           <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-4"><p role="status" className="text-sm text-muted-foreground">{t('homeExhibition.editorial.emptyCollections')}</p><Button asChild variant="outline" size="sm"><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button></div>}
       </div>
     </section>
-    {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} variant="dark" intervalMs={4200} />}
-    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
-    <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} intervalMs={5700} />
+    <div className="container py-6"><ChaosDiscovery /></div>
     <DeferredSection><Suspense fallback={<Skeleton className="container h-32" />}><PersonalDiscovery /><CommunityHighlights /></Suspense></DeferredSection>
-    {creators.length > 0 && <section className="border-b-2 border-border py-8"><div className="container"><SectionHeader compact title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group border border-border bg-card p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block font-bold break-words group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
+    {creators.length > 0 && <section className="border-b border-border/15 py-8"><div className="container"><SectionHeader compact title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group border border-border bg-card p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block font-bold break-words group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
     <section className="py-8"><div className="container grid gap-4 md:grid-cols-2">
-      <div className="border-2 border-border bg-card p-4 space-y-3 sm:p-5"><BookOpen className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.study')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.studyDescription')}</p><Button variant="outline" asChild><Link to="/playlists">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button> <Button variant="ghost" asChild><Link to="/facodi">FACODI</Link></Button></div>
-      <div className="border-2 border-border bg-card p-4 space-y-3 sm:p-5"><Send className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.submit')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.submitDescription')}</p><Button asChild><Link to="/submit">{t('homeExhibition.hero.secondaryCta')}</Link></Button></div>
+      <div className="rounded-lg border border-border/20 bg-card p-4 space-y-3 sm:p-5"><BookOpen className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.study')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.studyDescription')}</p><Button variant="outline" asChild><Link to="/playlists">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button> <Button variant="ghost" asChild><Link to="/facodi">FACODI</Link></Button></div>
+      <div className="rounded-lg border border-border/20 bg-card p-4 space-y-3 sm:p-5"><Send className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.submit')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.submitDescription')}</p><Button asChild><Link to="/submit">{t('homeExhibition.hero.secondaryCta')}</Link></Button></div>
     </div></section>
   </MainLayout>;
 }

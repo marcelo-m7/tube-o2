@@ -93,12 +93,12 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
 
   return (
     <section aria-label={t('videoDetails.player.label')} className={focusMode ? 'dark text-foreground' : undefined}>
-      <div ref={frameRegion} className="bg-black">
-        <AspectRatio ratio={16 / 9} className="overflow-hidden border border-border bg-black sm:shadow-[4px_4px_0_hsl(var(--border))]">
+      <div ref={frameRegion} className="overflow-hidden rounded-lg bg-black">
+        <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-lg border border-white/15 bg-black">
           <div ref={hostRef} className="w-full h-full" />
         </AspectRatio>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-1 border-b border-border/15 pb-2 [&>button]:min-h-11 [&>button]:rounded-md [&>button]:px-2.5">
         <Button type="button" variant={theater && !focusMode ? 'secondary' : 'outline'} size="sm"
           aria-pressed={theater && !focusMode} aria-keyshortcuts={shortcuts ? 'T' : undefined}
           onClick={() => {

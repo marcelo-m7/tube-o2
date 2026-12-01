@@ -1,5 +1,10 @@
 {
+  "streaming": {
+    "watch": "Ver ahora"
+  },
   "tvTube": {
+    "searchResults": "Resultados de búsqueda",
+    "studioTitle": "Estudio de portadas con IA",
     "viewProgram": "Ver programa",
     "backToTv": "Volver a TV Tube",
     "backToProgram": "Volver al programa",
@@ -173,6 +178,7 @@
     "durationLabel": "Duración: {{duration}}"
   },
   "header": {
+    "quickNavigation": "Navegación rápida",
     "tvTube": "TV Tube",
     "skipToContent": "Saltar al contenido",
     "collections": "Colecciones",
