@@ -26,6 +26,9 @@ import { isTvCollection, isTvFilmCollection, tvArtwork, tvFilmsRoute, tvSeries, 
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { formatDuration } from '@/shared/lib/format';
+import { readWatchHistory, watchHistoryScope } from '@/features/videos/watchHistory';
+import { collectionResumeEntries } from '@/features/playlists/collectionBrowse';
+import { TvSeasonNavigation } from '@/features/playlists/components/TvSeasonNavigation';
 
 const PlaylistDetails = () => {
   const { t } = useTranslation();
@@ -125,7 +128,10 @@ const PlaylistDetails = () => {
   );
 
   const artwork = tvArtwork(playlist, playlistThumbnail);
-  const firstVideo = (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
+  const resumeEntries = isTv ? collectionResumeEntries(playlistVideos ?? [], readWatchHistory(watchHistoryScope(user?.id)), !progressLoading && !progressError ? playlistProgress ?? [] : []) : [];
+  const resume = resumeEntries[0];
+  const firstVideo = resume?.video ?? (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
+  const nextPlayable = resume?.video ?? nextVideo?.video;
 
   return (
     <MainLayout>
@@ -137,7 +143,7 @@ const PlaylistDetails = () => {
         imageFallback={artwork.fallbackSrc}
         className="[&_p]:line-clamp-4"
         actions={<>
-          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t(isTv && watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
+          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
           <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(isFilmCollection ? 'tvTube.backToFilms' : 'tvTube.backToProgram')}</Link></Button>
         </>}
       >
@@ -154,6 +160,7 @@ const PlaylistDetails = () => {
           </Button>
           <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
         </>}
+        {isTv && !isFilmCollection && <TvSeasonNavigation playlist={playlist} />}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
         {(!isCasual || isTv) && totalVideos > 0 && (
@@ -166,13 +173,13 @@ const PlaylistDetails = () => {
             ) : (
               <>
                 {user && <PlaylistProgressBar watched={watchedVideos} total={totalVideos} />}
-                {nextVideo?.video && (
+                {nextPlayable && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase text-muted-foreground">{t('playlistDetails.nextVideo')}</p>
-                      <p className="line-clamp-2 font-semibold">{nextVideo.video.title}</p>
+                      <p className="text-xs font-bold uppercase text-muted-foreground">{t(resume ? 'watchHistory.title' : 'playlistDetails.nextVideo')}</p>
+                      <p className="line-clamp-2 font-semibold">{nextPlayable.title}</p>
                     </div>
-                    <Button asChild><Link to={playlistVideoRoute(nextVideo.video, playlist.id)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{t(isTv ? (watchedVideos > 0 ? 'tvTube.continueWatching' : 'tvTube.startWatching') : (watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning'))}</Link></Button>
+                    <Button asChild><Link to={playlistVideoRoute(nextPlayable, playlist.id, resume?.position)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(isTv ? (watchedVideos > 0 ? 'tvTube.continueWatching' : 'tvTube.startWatching') : (watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning'))}</Link></Button>
                   </div>
                 )}
               </>
@@ -233,7 +240,7 @@ const PlaylistDetails = () => {
             <Button variant="outline" onClick={()=>void refetchVideos()}>{t('videos.retry')}</Button>
           </div>
         ) : playlistVideos && playlistVideos.length > 0 ? (
-          isCasual && !manage ? <CollectionBrowser key={playlist.id} playlistId={playlist.id} videos={playlistVideos} /> : <SortableVideoList
+          isCasual && !manage ? <CollectionBrowser key={playlist.id} playlistId={playlist.id} videos={playlistVideos} resumeEntries={resumeEntries} /> : <SortableVideoList
             playlistId={playlist.id}
             videos={playlistVideos}
             progress={playlistProgress || []}

@@ -28,6 +28,9 @@ describe('playlist video navigation', () => {
     expect(playlistVideoRoute({id:'a', slug:'lesson-a'}, id)).toBe('/videos/lesson-a?playlist=' + id);
     expect(readPlaylistContext('?playlist=' + id)).toBe(id);
     expect(readPlaylistContext('?playlist=invalid')).toBeUndefined();
+    expect(playlistVideoRoute({id:'a', slug:'lesson-a'}, id, 42)).toBe('/videos/lesson-a?playlist=' + id + '&t=42');
+    expect(playlistVideoRoute({id:'a'}, id, -1)).toBe('/videos/a?playlist=' + id);
+    expect(playlistVideoRoute({id:'a'}, id, Infinity)).toBe('/videos/a?playlist=' + id);
   });
   it('skips unavailable and duplicate videos and respects sequence boundaries', () => {
     const videos = [video('a'), video('hidden', false), video('b'), video('b'), video('c')];
