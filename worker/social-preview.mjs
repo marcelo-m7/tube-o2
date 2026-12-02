@@ -11,7 +11,7 @@ const summary = (value, fallback) => {
 };
 function publicImage(...values) {
   for (const value of values) {
-    if (typeof value !== 'string') continue;
+    if (typeof value !== 'string' || !value.trim()) continue;
     try {
       const url = new URL(value, origin);
       if (url.protocol === 'https:' && !url.username && !url.password && !url.pathname.endsWith('.svg')) return url.href;
@@ -44,10 +44,16 @@ async function config(env, request) {
 }
 async function lookup(cfg, table, filters, select) {
   if (!cfg?.url || !cfg?.key || cfg.key.startsWith('sb_secret_')) return null;
+  if (!cfg.key.startsWith('sb_publishable_')) {
+    try {
+      const payload = cfg.key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      if (JSON.parse(atob(payload)).role !== 'anon') return null;
+    } catch { return null; }
+  }
   const url = new URL('/rest/v1/' + table, cfg.url);
   if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) return null;
   url.search = new URLSearchParams({select, limit: '1', ...filters}).toString();
-  const response = await fetch(url, {headers: {apikey: cfg.key}, signal: AbortSignal.timeout(1800)});
+  const response = await fetch(url, {headers: {apikey: cfg.key, ...(!cfg.key.startsWith('sb_publishable_') ? {Authorization: 'Bearer ' + cfg.key} : {})}, signal: AbortSignal.timeout(1800)});
   if (!response.ok) return null;
   const rows = await response.json();
   return Array.isArray(rows) ? rows[0] ?? null : null;
