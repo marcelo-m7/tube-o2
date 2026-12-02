@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
-import { groupFilmEntries, filmShelfLimit, selectFeaturedFilm, type FilmCollection } from './filmCatalog';
+import { groupFilmEntries, filmShelfLimit, selectFeaturedFilm, resumableFilms, type FilmCollection } from './filmCatalog';
 
 const collection=(id:string,name:string,kind='feature_film_collection'): FilmCollection=>({id,name,description:null,metadata:{section:'tv-tube',format:'cinema',collection_kind:kind},is_public:true,is_ordered:false,course_code:null,unit_code:null});
 const row=(playlist_id:string,id:string,title:string,youtube_id=id): Pick<PlaylistVideo,'playlist_id'|'video'>=>({playlist_id,video:{id,title,youtube_id,slug:null,thumbnail_url:null,channel_name:null,duration_seconds:null}});
@@ -36,4 +36,26 @@ it('selects a stable editorial highlight with real artwork and omits tiny catalo
   const illustrated={...b,video:{...b.video!,thumbnail_url:'https://example.com/film.jpg'}};
   expect(selectFeaturedFilm(groupFilmEntries([feature],[a,b]).groups)).toBeUndefined();
   expect(selectFeaturedFilm(groupFilmEntries([feature,short],[a,illustrated,c]).groups)?.video.id).toBe('2');
+});
+
+describe('film playback resume',()=>{
+  const feature=collection('a','Cinema');
+  const short=collection('b','Shorts','short_film_collection');
+  const rows=[row('a','1','First','source1'),row('b','2','Second','source2')];
+  const saved=(id:string,youtubeId:string,position:number,updatedAt:number)=>({id,youtubeId,title:'Stored title',position,duration:200,updatedAt});
+  it('uses current titles and collection context in most-recent-first order',()=>{
+    const result=resumableFilms(groupFilmEntries([feature,short],rows).groups,[saved('1','source1',40,1),saved('2','source2',80,2),saved('removed','missing',50,3)]);
+    expect(result.map(item=>[item.video.title,item.collection.id,item.position])).toEqual([['Second','b',80],['First','a',40]]);
+  });
+  it('ignores mismatched sources, invalid positions and films shorter than the saved timestamp',()=>{
+    const shortened={...rows[1],video:{...rows[1].video!,duration_seconds:60}};
+    const groups=groupFilmEntries([feature,short],[rows[0],shortened]).groups;
+    expect(resumableFilms(groups,[saved('1','oldsource',40,1),saved('2','source2',80,2),saved('1','source1',200,3),saved('1','source1',NaN,4),saved('1','source1',10.5,5)])).toEqual([]);
+  });
+  it('bounds the shelf to six distinct recent entries',()=>{
+    const films=Array.from({length:8},(_,i)=>row('a',String(i),'Film '+i));
+    const history=films.map((film,i)=>saved(film.video!.id,film.video!.youtube_id,40,i));
+    const groups=groupFilmEntries([feature],films).groups;
+    expect(resumableFilms(groups,[...history,history[7]]).map(x=>x.video.id)).toEqual(['7','6','5','4','3','2']);
+  });
 });

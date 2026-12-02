@@ -1,3 +1,4 @@
+import type { WatchEntry } from '@/features/videos/watchHistory';
 import type { Playlist, PlaylistVideo } from '@/entities/playlist/playlist.types';
 import { isTvFilmCollection, matchesTvFilm, tvFilmKind } from '@/entities/playlist/tvTube';
 
@@ -40,4 +41,19 @@ export function selectFeaturedFilm(groups: ReadonlyMap<FilmKind, FilmEntry[]>) {
   const ordered = filmKinds.flatMap(kind => groups.get(kind) ?? []);
   if (ordered.length < 3) return undefined;
   return ordered.find(entry => Boolean(entry.video.thumbnail_url?.trim())) ?? ordered[0];
+}
+
+/** Join only the current public film catalog with valid local playback history. */
+export function resumableFilms(groups: ReadonlyMap<FilmKind, FilmEntry[]>, history: readonly WatchEntry[]) {
+  const available = new Map(filmKinds.flatMap(kind => groups.get(kind) ?? []).map(entry => [entry.video.id, entry]));
+  const seen = new Set<string>();
+  return [...history].sort((a,b)=>b.updatedAt-a.updatedAt).flatMap(saved=>{
+    const entry = available.get(saved.id);
+    if (!entry || seen.has(saved.id) || !entry.video.youtube_id || entry.video.youtube_id !== saved.youtubeId ||
+      !Number.isSafeInteger(saved.position) || saved.position < 10 || saved.position > 9999999 ||
+      !Number.isFinite(saved.duration) || saved.position >= saved.duration ||
+      (entry.video.duration_seconds != null && entry.video.duration_seconds > 0 && saved.position >= entry.video.duration_seconds)) return [];
+    seen.add(saved.id);
+    return [{...entry, position:saved.position, duration:saved.duration}];
+  }).slice(0,6);
 }

@@ -207,3 +207,35 @@ test('film shelves advance automatically, offer a full grid and keep search stil
   await expect(page).toHaveURL(/[?&]q=Archive\+film\+18/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('resumes only current cinema titles from optional local history', async ({page})=>{
+  const collection={...seasons[0],id:'00000000-0000-4000-8000-000000000009',name:'Cinema archive',metadata:{section:'tv-tube',format:'cinema',collection_kind:'feature_film_collection'}};
+  const video={id:'00000000-0000-4000-8000-000000000010',slug:'archive-film',title:'Archive film',youtube_id:'abc123DEF45',duration_seconds:5400,thumbnail_url:'/placeholder.svg'};
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(({video})=>{
+    localStorage.setItem('i18nextLng','en');
+    sessionStorage.setItem('o2-splash-seen','true');
+    if (!localStorage.getItem('film-resume-fixture')) {
+      const entry={id:video.id,youtubeId:video.youtube_id,title:'Old title',position:1122,duration:5400,updatedAt:Date.now()};
+      localStorage.setItem('tube-o2.watch.history.v1:guest',JSON.stringify({enabled:true,entries:[entry,{...entry,id:'00000000-0000-4000-8000-000000000099'}]}));
+      localStorage.setItem('film-resume-fixture','1');
+    }
+  },{video});
+  await page.route('**/rest/v1/v_playlist_exhibition?*',route=>route.fulfill({json:[collection]}));
+  await page.route('**/rest/v1/playlist_videos?*',route=>route.fulfill({json:[{playlist_id:collection.id,position:0,video}]}));
+  await page.goto('/tv-tube?view=films');
+  const resume=page.getByRole('region',{name:'Continue watching',exact:true});
+  await expect(resume.getByRole('link')).toHaveCount(1);
+  await expect(resume.getByRole('link')).toHaveAttribute('href','/videos/archive-film?playlist='+collection.id+'&t=1122');
+  await expect(resume.getByRole('progressbar')).toHaveAttribute('value','1122');
+  await page.getByRole('searchbox',{name:'Search films'}).fill('Archive');
+  await expect(resume).toHaveCount(0);
+  await page.getByRole('searchbox',{name:'Search films'}).fill('');
+  await expect(resume).toBeVisible();
+  await resume.getByRole('button',{name:'Remove from history: Archive film'}).click();
+  await expect(resume).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Feature films'})).toBeVisible();
+  await expect(resume).toHaveCount(0);
+});
