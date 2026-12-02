@@ -30,7 +30,7 @@ const normalizeVideoListParams = (params: VideoListParams = {}) => ({
   offset: params.offset ?? 0,
   searchQuery: params.searchQuery?.trim() ?? '',
   channelName: params.channelName?.trim() ?? '',
-  duration: readVideoDuration(params.duration) ?? null;
+  duration: readVideoDuration(params.duration) ?? null,
   filterMode: params.filterMode ?? 'all',
   categoryIds: normalizeStringArray(params.categoryIds),
   categoryId: params.categoryId ?? '',
