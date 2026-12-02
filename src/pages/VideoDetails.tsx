@@ -19,6 +19,7 @@ import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
 import { WatchPlayer } from '@/components/video/WatchPlayer';
 import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
+import { readWatchStart, watchHistoryScope } from '@/features/videos/watchHistory';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge'; // Import Badge component
@@ -247,7 +248,10 @@ const VideoDetails = () => {
         <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
           <div className={cn("min-w-0", (theater || focusMode) && "lg:col-span-2", focusMode && "rounded-lg bg-black p-2 text-white sm:p-4")}>
             <WatchPlayer
-              key={video.youtube_id}
+              key={video.youtube_id + ':' + watchHistoryScope(user?.id)}
+              historyScope={watchHistoryScope(user?.id)}
+              catalogId={video.id}
+              startAt={readWatchStart(location.search)}
               videoId={video.youtube_id}
               title={video.title}
               theater={theater}

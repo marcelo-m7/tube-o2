@@ -6,10 +6,14 @@ import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Button } from '@/components/ui/button';
 import { useYouTubePlayer } from '@/features/videos/useYouTubePlayer';
 import { acceptsPlayerShortcut, runPlaybackShortcut } from '@/features/videos/playerShortcuts';
+import { isWatchHistoryEnabled, setWatchHistoryEnabled, saveWatchPosition } from '@/features/videos/watchHistory';
 
 interface WatchPlayerProps {
   videoId: string;
   title: string;
+  historyScope?: string;
+  catalogId?: string;
+  startAt?: number;
   theater: boolean;
   onTheaterChange: (enabled: boolean) => void;
   focusMode: boolean;
@@ -31,9 +35,12 @@ const shortcutRows = [
   ['Esc', 'exitViewingMode'],
 ] as const;
 
-export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMode, onFocusModeChange }: WatchPlayerProps) {
+export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt = 0, theater, onTheaterChange, focusMode, onFocusModeChange }: WatchPlayerProps) {
   const { t } = useTranslation();
-  const { hostRef, playerRef } = useYouTubePlayer(videoId, title);
+  const [remember, setRemember] = useState(() => !!historyScope && isWatchHistoryEnabled(historyScope));
+  const { hostRef, playerRef } = useYouTubePlayer(videoId, title, startAt, (position, duration, ended) => {
+    if (historyScope && catalogId) saveWatchPosition(historyScope, { id: catalogId, youtubeId: videoId, title }, position, duration, ended);
+  });
   const frameRegion = useRef<HTMLDivElement>(null);
   const [shortcuts, setShortcuts] = useState(() => readWatchPreference('shortcuts', true));
   const [help, setHelp] = useState(false);
@@ -138,6 +145,15 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
           {shortcuts && <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">?</kbd>}
         </Button>
       </div>
+      {historyScope && catalogId && <div className="mt-3 space-y-1 text-sm">
+        <label className="flex min-h-11 items-center gap-2 font-medium">
+          <input type="checkbox" checked={remember} onChange={event => {
+            setWatchHistoryEnabled(historyScope, event.target.checked);
+            setRemember(isWatchHistoryEnabled(historyScope));
+          }} />{t('watchHistory.enable')}
+        </label>
+        <p className="text-xs text-muted-foreground">{t('watchHistory.description')}</p>
+      </div>}
       {help && (
         <div id={helpId} className="mt-2 space-y-3 rounded-md border border-border bg-card p-4 text-sm">
           <label className="flex items-center gap-2 font-medium">

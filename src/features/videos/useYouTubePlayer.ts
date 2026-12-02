@@ -14,9 +14,11 @@ interface YouTubeAPI {
 const API_SRC = 'https://www.youtube.com/iframe_api';
 const getAPI = () => (window as Window & { YT?: YouTubeAPI }).YT;
 
-export function useYouTubePlayer(videoId: string, title: string) {
+export function useYouTubePlayer(videoId: string, title: string, startAt = 0, onProgress?: (position: number, duration: number, ended: boolean) => void) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
+  const progressRef = useRef(onProgress);
+  useEffect(() => { progressRef.current = onProgress; }, [onProgress]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -24,8 +26,24 @@ export function useYouTubePlayer(videoId: string, title: string) {
     let active = true;
     let instance: YouTubePlayer | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let played = false;
+    const capture = () => {
+      const player = playerRef.current;
+      if (!player) return;
+      try {
+        const state = player.getPlayerState();
+        if (state === 1) played = true;
+        if (played && [0, 1, 2].includes(state)) {
+          progressRef.current?.(player.getCurrentTime(), player.getDuration(), state === 0);
+        }
+      } catch { /* Native playback remains usable. */ }
+    };
+    const interval = window.setInterval(capture, 5000);
+    window.addEventListener('pagehide', capture);
+    document.addEventListener('visibilitychange', capture);
     const frame = document.createElement('iframe');
     const url = new URL(getYouTubeEmbedUrl(videoId));
+    if (startAt > 0) url.searchParams.set('start', String(startAt));
     url.searchParams.set('enablejsapi', '1');
     url.searchParams.set('origin', window.location.origin);
     frame.src = url.href;
@@ -67,13 +85,17 @@ export function useYouTubePlayer(videoId: string, title: string) {
     connect();
 
     return () => {
+      capture();
+      window.clearInterval(interval);
+      window.removeEventListener('pagehide', capture);
+      document.removeEventListener('visibilitychange', capture);
       active = false;
       playerRef.current = null;
       clearTimeout(timer);
       try { instance?.destroy(); } catch { /* The embed may already be detached. */ }
       host.replaceChildren();
     };
-  }, [videoId, title]);
+  }, [videoId, title, startAt]);
 
   return { hostRef, playerRef };
 }

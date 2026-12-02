@@ -965,6 +965,15 @@
     "clearFilters": "Limpar Filtros",
     "noVideosFound": "Nenhum vídeo encontrado com os critérios de busca."
   },
+  "watchHistory": {
+    "title": "Continuar a assistir",
+    "enable": "Guardar a posição neste dispositivo",
+    "description": "Histórico local opcional. Não sincronizado com a tua conta.",
+    "clear": "Limpar histórico de reprodução",
+    "remove": "Remover do histórico",
+    "resume": "Continuar em {{time}}",
+    "progress": "Progresso da reprodução"
+  },
   "videoDetails": {
     "player": {
       "focusMode": "Modo concentração",

@@ -26,6 +26,9 @@ import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { HomeEditorialDiscovery, HomeTimeBudget } from '@/features/home/components/HomeEditorialDiscovery';
 import { selectEditorialVideos } from '@/features/home/discovery';
+import { useAuth } from '@/features/auth/useAuth';
+import { watchHistoryScope } from '@/features/videos/watchHistory';
+import { ContinueWatching } from '@/features/home/components/ContinueWatching';
 
 const PersonalDiscovery = lazy(() => import('@/features/home/components/PersonalDiscovery').then(module => ({default:module.PersonalDiscovery})));
 const CommunityHighlights = lazy(() => import('@/features/reactions/components/CommunityHighlights').then(module => ({default:module.CommunityHighlights})));
@@ -46,6 +49,7 @@ function toShowcase(video: VideoWithCategory): HomeHeroVideo {
 export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const { data: home, isLoading: homeLoading } = useHomeDiscovery();
   const { data: categories, isLoading: categoryLoading } = useCategories();
   const allCategories = useMemo(() => {
@@ -114,6 +118,7 @@ export default function Index() {
         )}
       </div>
     </section>
+    {!authLoading && <ContinueWatching key={watchHistoryScope(user?.id)} scope={watchHistoryScope(user?.id)} />}
     <HomeTimeBudget />
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} intervalMs={4200} />}
     {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
