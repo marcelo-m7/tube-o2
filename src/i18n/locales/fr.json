@@ -1001,6 +1001,9 @@
     "watchOnYouTube": "Voir sur YouTube",
     "backToCatalog": "Retour aux vidéos",
     "reactions": {
+      "saving": "Enregistrement de la réaction…",
+      "added": "Réaction enregistrée : {{reaction}}",
+      "removed": "Réaction retirée : {{reaction}}",
       "title": "Quelle est ton impression ?",
       "description": "Réagis à la vidéo. Choisis autant de réactions que tu veux.",
       "funny": "Drôle",

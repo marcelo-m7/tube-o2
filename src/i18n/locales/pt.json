@@ -1001,6 +1001,9 @@
     "watchOnYouTube": "Ver no YouTube",
     "backToCatalog": "Voltar aos vídeos",
     "reactions": {
+      "saving": "A guardar reação…",
+      "added": "Reação guardada: {{reaction}}",
+      "removed": "Reação removida: {{reaction}}",
       "title": "Qual é a vibe?",
       "description": "Reage ao vídeo. Escolhe quantas quiseres.",
       "funny": "Engraçado",
