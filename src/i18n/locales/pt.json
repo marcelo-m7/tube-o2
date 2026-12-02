@@ -204,6 +204,18 @@
   "video": {
     "durationLabel": "Duração: {{duration}}"
   },
+  "globalSearch": {
+    "title": "Pesquisar no Tube O2",
+    "description": "Encontra vídeos, canais, coleções, programas e filmes.",
+    "placeholder": "O que procuras?",
+    "videos": "Pesquisar vídeos",
+    "channels": "Pesquisar canais",
+    "collections": "Pesquisar coleções",
+    "shows": "Pesquisar programas",
+    "films": "Pesquisar filmes",
+    "browse": "Ir para",
+    "search": "Pesquisar em"
+  },
   "header": {
     "quickNavigation": "Navegação rápida",
     "tvTube": "TV Tube",
