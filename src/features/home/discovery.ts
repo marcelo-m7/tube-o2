@@ -94,3 +94,14 @@ export function discoverCreators(videos: HomeHeroVideo[], limit = 8) {
   }
   return result;
 }
+
+/** A bounded editorial composition from the already fetched sample, excluding the current billboard. */
+export function selectEditorialVideos(videos: HomeHeroVideo[], hero?: HomeHeroVideo): HomeHeroVideo[] {
+  const seen = new Set<string>();
+  const candidates = videos.filter(video => {
+    if (!isDiscoveryVideo(video) || video.id === hero?.id || video.youtube_id === hero?.youtube_id || seen.has(video.youtube_id)) return false;
+    seen.add(video.youtube_id);
+    return true;
+  });
+  return mixDiscoveryVideos(candidates, 4);
+}
