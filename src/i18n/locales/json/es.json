@@ -78,6 +78,18 @@
     "loading": "Loading...",
     "none": "Ninguno"
   },
+  "globalSearch": {
+    "title": "Buscar en Tube O2",
+    "description": "Encuentra vídeos, canales, colecciones, programas y películas.",
+    "placeholder": "¿Qué buscas?",
+    "videos": "Buscar vídeos",
+    "channels": "Buscar canales",
+    "collections": "Buscar colecciones",
+    "shows": "Buscar programas",
+    "films": "Buscar películas",
+    "browse": "Ir a",
+    "search": "Buscar en"
+  },
   "header": {
     "tvTube": "TV Tube",
     "collections": "Colecciones",

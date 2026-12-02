@@ -203,3 +203,25 @@ test.describe('authenticated top navigation', () => {
     await assertNoHorizontalOverflow(page);
   });
 });
+
+test('opens global discovery from the header and keyboard without losing the search term', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparePage(page);
+  const trigger = page.getByRole('button', { name: 'Search Tube O2' });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Search Tube O2' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('combobox')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('combobox').fill('Café & cinema');
+  await dialog.getByRole('option', { name: 'Search films' }).click();
+  await expect(page).toHaveURL(/\/tv-tube\?/);
+  expect(new URL(page.url()).searchParams.get('view')).toBe('films');
+  expect(new URL(page.url()).searchParams.get('q')).toBe('Café & cinema');
+  await expect(dialog).toBeHidden();
+  await assertNoHorizontalOverflow(page);
+});

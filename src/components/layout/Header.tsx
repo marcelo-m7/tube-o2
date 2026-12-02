@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo, Search, Layers3 } from "lucide-react";
+import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo, Layers3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type ReactNode, useState } from "react";
 import { useAuth } from "@/features/auth/useAuth";
@@ -12,6 +12,7 @@ import { useProfileById } from "@/features/profile/queries/useProfile";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { NavLink } from "@/components/NavLink";
 import { MobileNav } from "./MobileNav";
+import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useUnreadMessagesCount } from "@/features/messages";
 import { useUnreadNotificationsCount } from "@/features/notifications";
@@ -339,7 +340,7 @@ export const Header = () => {
         {/* Spacer */}
         <div className="min-w-2 flex-1" />
 
-        <Button variant="ghost" size="icon" asChild className="h-11 w-11 shrink-0"><Link to="/videos" aria-label={t("header.searchPlaceholder")}><Search className="h-5 w-5" aria-hidden="true" /></Link></Button>
+        <GlobalSearch />
         <Button variant="ghost" size="icon" asChild className="h-11 w-11 shrink-0 xl:hidden"><Link to="/playlists" aria-label={t("header.collections")}><Layers3 className="h-5 w-5" aria-hidden="true" /></Link></Button>
         <NavigationActions
           loading={authLoading}
