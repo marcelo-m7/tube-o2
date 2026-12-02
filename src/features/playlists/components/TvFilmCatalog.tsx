@@ -5,7 +5,7 @@ import { TvFilmShelf } from './TvFilmShelf';
 import { TvFilmContinueWatching } from './TvFilmContinueWatching';
 import { useAuth } from '@/features/auth/useAuth';
 import { watchHistoryScope } from '@/features/videos/watchHistory';
-import { groupFilmEntries, filmKinds, selectFeaturedFilm } from '../filmCatalog';
+import { groupFilmEntries, filmKinds, selectFeaturedFilm, availableFilmThemes, type FilmTheme } from '../filmCatalog';
 import { Film, Search, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
@@ -25,9 +25,12 @@ interface TvFilmCatalogProps {
   retryCollections: () => void;
   search: string;
   onSearch: (value: string) => void;
+  theme?: FilmTheme;
+  onTheme: (theme?: FilmTheme) => void;
+  onClear: () => void;
 }
 
-export function TvFilmCatalog({ collections, loading, failed, retryCollections, search, onSearch }: TvFilmCatalogProps) {
+export function TvFilmCatalog({ collections, loading, failed, retryCollections, search, onSearch, theme, onTheme, onClear }: TvFilmCatalogProps) {
   const { t } = useTranslation();
   const { user, loading:authLoading } = useAuth();
   const scope=watchHistoryScope(user?.id);
@@ -37,9 +40,11 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
   const pending = loading || (collections.length > 0 && films.isPending);
   const failure = failed || films.isError;
 
-  const { groups, count } = useMemo(() => groupFilmEntries(collections, films.data ?? [], search), [collections, films.data, search]);
+  const { groups, count } = useMemo(() => groupFilmEntries(collections, films.data ?? [], search, theme), [collections, films.data, search, theme]);
+  const facets = useMemo(() => availableFilmThemes(collections, films.data ?? []), [collections, films.data]);
   const searching = Boolean(search.trim());
-  const featured = !pending && !failure && !searching ? selectFeaturedFilm(groups) : undefined;
+  const filtered = searching || Boolean(theme);
+  const featured = !pending && !failure && !filtered ? selectFeaturedFilm(groups) : undefined;
 
   return (
     <div className="container min-w-0 space-y-8 pb-14 pt-6 sm:pt-10">
@@ -53,25 +58,35 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         <Input ref={searchInput} id={searchId} type="search" value={search} onChange={event => onSearch(event.target.value)}
           placeholder={t('tvTube.searchFilms')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
       </div>
+      {!pending && !failure && (facets.length > 0 || theme) && <section aria-label={t('tvTube.filmThemes')} className="space-y-2">
+        <h2 className="text-sm font-bold">{t('tvTube.filmThemes')}</h2>
+        <p className="text-xs text-zinc-300">{t('tvTube.filmThemeHint')}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant={!theme?'default':'outline'} aria-pressed={!theme} onClick={()=>onTheme()} className={!theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>{t('tvTube.allFilmThemes')}</Button>
+          {(theme && !facets.some(item=>item.theme===theme) ? [...facets,{theme,count:0}] : facets).map(item=><Button key={item.theme} type="button" size="sm" variant={theme===item.theme?'default':'outline'} aria-pressed={theme===item.theme} onClick={()=>onTheme(theme===item.theme?undefined:item.theme)} className={theme===item.theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>
+            {t('tvTube.filmTheme.'+item.theme)} <span className="ml-1 tabular-nums">({item.count})</span>
+          </Button>)}
+        </div>
+      </section>}
       {featured && <MediaBillboard headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
         description={featured.collection.name} image={getReliableYouTubeThumbnailUrl(featured.video.thumbnail_url, '/placeholder.svg')} imageFallback="/placeholder.svg"
         className="rounded-lg [&_h2]:line-clamp-3 [&_p]:line-clamp-2"
         actions={<Button asChild><Link to={playlistVideoRoute(featured.video,featured.collection.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true"/>{t('streaming.watch')}</Link></Button>}>
         {!!featured.video.duration_seconds && featured.video.duration_seconds > 0 && <p className="text-sm font-medium text-zinc-200">{formatDuration(featured.video.duration_seconds)}</p>}
       </MediaBillboard>}
-      {!authLoading && !pending && !failure && !searching && <TvFilmContinueWatching key={scope} scope={scope} groups={groups} />}
+      {!authLoading && !pending && !failure && !filtered && <TvFilmContinueWatching key={scope} scope={scope} groups={groups} />}
       {failure ? (
         <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
           action={<Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>} />
       ) : pending ? (
         <CatalogLoading variant="film" tone="dark" />
       ) : !count ? (
-        <CatalogState tone="dark" kind={search.trim() ? 'filtered' : 'empty'} icon={Film}
-          title={t(search.trim() ? 'tvTube.noFilmsFound' : 'tvTube.emptyFilms')}
-          action={search.trim() ? <Button variant="secondary" onClick={() => { onSearch(''); searchInput.current?.focus(); }}>{t('tvTube.clearSearch')}</Button> : undefined} />
+        <CatalogState tone="dark" kind={filtered ? 'filtered' : 'empty'} icon={Film}
+          title={t(theme ? 'tvTube.noFilmThemeResults' : searching ? 'tvTube.noFilmsFound' : 'tvTube.emptyFilms')}
+          action={filtered ? <Button variant="secondary" onClick={() => { onClear(); searchInput.current?.focus(); }}>{t(theme?'tvTube.clearFilters':'tvTube.clearSearch')}</Button> : undefined} />
       ) : filmKinds.map(kind => {
         const entries = groups.get(kind);
-        return entries?.length ? <TvFilmShelf key={kind} kind={kind} entries={entries} searching={searching} /> : null;
+        return entries?.length ? <TvFilmShelf key={kind} kind={kind} entries={entries} searching={filtered} /> : null;
       })}
       <p className="border-t border-white/15 pt-5 text-xs leading-relaxed text-zinc-300">{t('tvTube.disclaimer')}</p>
     </div>

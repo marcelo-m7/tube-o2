@@ -3,6 +3,11 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "filmThemes": "Explorar cinema por tema",
+    "allFilmThemes": "Todos os filmes",
+    "filmThemeHint": "Os temas seguem as etiquetas editoriais das coleções de origem.",
+    "noFilmThemeResults": "Não encontrámos filmes para estes filtros.",
+    "filmTheme": {"comedy":"Comédia","drama":"Drama","brazilian":"Cinema brasileiro","independent":"Cinema independente","animation":"Animação","horror":"Terror","documentary":"Documentário","romance":"Romance"},
     "filmCount_one": "{{count}} título",
     "filmCount_other": "{{count}} títulos",
     "showAllFilms": "Ver todos",

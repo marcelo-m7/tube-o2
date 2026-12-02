@@ -3,13 +3,40 @@ import type { Playlist, PlaylistVideo } from '@/entities/playlist/playlist.types
 import { isTvFilmCollection, matchesTvFilm, tvFilmKind } from '@/entities/playlist/tvTube';
 
 export type FilmKind = ReturnType<typeof tvFilmKind>;
-export type FilmCollection = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'>;
+export type FilmCollection = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'> & Partial<Pick<Playlist, 'tags'>>;
 export type FilmEntry = { collection: FilmCollection; video: NonNullable<PlaylistVideo['video']> };
 export const filmKinds: FilmKind[] = ['features','shorts','documentaries','otherFilms'];
 export const filmShelfLimit = 16;
 
+export const filmThemes = ['comedy','drama','brazilian','independent','animation','horror','documentary','romance'] as const;
+export type FilmTheme = typeof filmThemes[number];
+const aliases: Record<FilmTheme, readonly string[]> = {
+  comedy:['comedia','comedy','humor'],
+  drama:['drama','drame'],
+  brazilian:['cinema brasileiro','cine brasileno','brazilian cinema','cinema bresilien','filmes brasileiros'],
+  independent:['cinema independente','cine independiente','independent cinema','cinema independant','filmes independentes'],
+  animation:['animacao','animation','animacion'],
+  horror:['terror','horror','horreur'],
+  documentary:['documentario','documentarios','documentary','documental','documentaire'],
+  romance:['romance','romantic','romantico'],
+};
+const normalizeTag=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+export function readFilmTheme(value:string|null|undefined): FilmTheme|undefined {
+  return filmThemes.find(theme=>theme===value);
+}
+export function matchesFilmTheme(collection:FilmCollection,theme?:FilmTheme) {
+  if (!theme) return true;
+  if (theme==='documentary' && tvFilmKind(collection)==='documentaries') return true;
+  return (collection.tags ?? []).some(tag=>aliases[theme].includes(normalizeTag(tag)));
+}
+
+/** Counts unique playable references, not verified playback or individual genre metadata. */
+export function availableFilmThemes(collections:readonly FilmCollection[],rows:readonly Pick<PlaylistVideo,'playlist_id'|'video'>[]) {
+  return filmThemes.map(theme=>({theme,count:groupFilmEntries(collections,rows,'',theme).count})).filter(item=>item.count>0);
+}
+
 /** Keep editorial collection order and one link per title/source, including search aliases. */
-export function groupFilmEntries(collections: readonly FilmCollection[], rows: readonly Pick<PlaylistVideo, 'playlist_id' | 'video'>[], search = '') {
+export function groupFilmEntries(collections: readonly FilmCollection[], rows: readonly Pick<PlaylistVideo, 'playlist_id' | 'video'>[], search = '', theme?: FilmTheme) {
   const videosByCollection = new Map<string, NonNullable<PlaylistVideo['video']>[]>();
   for (const {playlist_id,video} of rows) {
     if (!video || !video.id || !video.title?.trim()) continue;
@@ -21,7 +48,7 @@ export function groupFilmEntries(collections: readonly FilmCollection[], rows: r
   const seen = new Set<string>();
   const sources = new Set<string>();
   for (const collection of collections) {
-    if (!isTvFilmCollection(collection)) continue;
+    if (!isTvFilmCollection(collection) || !matchesFilmTheme(collection,theme)) continue;
     const kind = tvFilmKind(collection);
     for (const video of videosByCollection.get(collection.id) ?? []) {
       if (!matchesTvFilm(search,video.title,collection.name)) continue;

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
+import { readFilmTheme, type FilmTheme } from '@/features/playlists/filmCatalog';
 import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
@@ -52,6 +53,7 @@ export default function TvTube() {
   const program = showFilms ? '' : params.get('program') ?? '';
   const search = params.get('q') ?? '';
   const genre = showFilms ? undefined : readTvGenre(params.get('genre'));
+  const filmTheme = showFilms ? readFilmTheme(params.get('filmTheme')) : undefined;
   const hasSearch = Boolean(search.trim());
   const hasFilter = hasSearch || Boolean(genre);
   const locationKey = showFilms ? tvFilmsRoute : program;
@@ -95,6 +97,22 @@ export default function TvTube() {
     }, { replace: true, preventScrollReset: true });
   }
 
+  function setFilmTheme(value?: FilmTheme) {
+    setParams(previous=>{
+      const next=new URLSearchParams(previous);
+      if(value) next.set('filmTheme',value);
+      else next.delete('filmTheme');
+      return next;
+    },{preventScrollReset:true});
+  }
+  function clearFilmFilters() {
+    setParams(previous=>{
+      const next=new URLSearchParams(previous);
+      next.delete('filmTheme');
+      next.delete('q');
+      return next;
+    },{replace:true,preventScrollReset:true});
+  }
   function setGenre(value?: TvGenre) {
     setParams(previous => {
       const next = new URLSearchParams(previous);
@@ -132,7 +150,7 @@ export default function TvTube() {
         </nav>
         {showFilms ? (
           <TvFilmCatalog collections={filmCollections} loading={query.isLoading} failed={query.isError}
-            retryCollections={() => void query.refetch()} search={search} onSearch={setSearch} />
+            retryCollections={() => void query.refetch()} search={search} onSearch={setSearch} theme={filmTheme} onTheme={setFilmTheme} onClear={clearFilmFilters} />
         ) : <>
         <MediaBillboard
           kicker={featured ? `TV Tube · ${t(program ? 'tvTube.firstCollection' : 'tvTube.featured')}` : 'TV Tube'}
