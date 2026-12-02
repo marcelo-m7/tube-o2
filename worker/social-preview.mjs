@@ -24,7 +24,7 @@ export function identifyRoute(url) {
   if (path === '/tv-tube') {
     const program = url.searchParams.get('program');
     if (url.searchParams.get('view') === 'films') return { meta: page('Cinema e filmes', 'Curtas, longas, documentários e descobertas para a tua próxima sessão.', '/tv-tube?view=films') };
-    if (program) return { meta: page('TV Tube', 'Programas, temporadas e coleções para maratonar.', '/tv-tube?' + new URLSearchParams({program: program.slice(0, 180)})) };
+    if (program) return { kind: 'program', id: program.slice(0, 180), meta: page('TV Tube', 'Programas, temporadas e coleções para maratonar.', '/tv-tube?' + new URLSearchParams({program: program.slice(0, 180)})) };
     return { meta: page('TV Tube', 'Programas, temporadas, filmes e coleções para maratonar.', path) };
   }
   if (path === '/videos') return {meta: page('Descobre vídeos', siteDescription, path)};
@@ -68,6 +68,11 @@ export async function resolveMeta(route, cfg) {
     if (!row && column !== 'slug') row = await lookup(cfg, 'v_video_exhibition', {slug: 'eq.' + id}, columns);
     if (!row?.title) return route.meta;
     return page(row.title, summary(row.enrichment_short_summary || row.description, 'Descobre este vídeo no Tube O2.'), '/videos/' + encodeURIComponent(row.slug || row.id), publicImage(row.thumbnail_url, /^[A-Za-z0-9_-]{11}$/.test(row.youtube_id) ? 'https://i.ytimg.com/vi/' + row.youtube_id + '/hqdefault.jpg' : null), 'video.other');
+  }
+  if (route.kind === 'program') {
+    const row = await lookup(cfg, 'v_playlist_exhibition', {'metadata->>series':'eq.' + id,'metadata->>section':'eq.tv-tube',is_public:'eq.true',is_ordered:'eq.false',course_code:'is.null',unit_code:'is.null'}, 'name,description,is_public,thumbnail_url,preview_video_thumbnail_url,metadata');
+    if (!row?.is_public || row.metadata?.series !== id) return route.meta;
+    return page(id + ' | TV Tube', summary(row.description,'Programas e temporadas para maratonar no TV Tube.'), '/tv-tube?' + new URLSearchParams({program:id}), publicImage(row.metadata.tv_cover_url,row.thumbnail_url,row.preview_video_thumbnail_url));
   }
   const row = await lookup(cfg, 'v_playlist_exhibition', {id: 'eq.' + id, is_public: 'eq.true'}, 'id,name,description,is_public,thumbnail_url,preview_video_thumbnail_url,metadata');
   if (!row?.is_public || !row.name) return route.meta;
