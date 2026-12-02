@@ -2,6 +2,9 @@ import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useId, useMemo, useRef } from 'react';
 import { TvFilmShelf } from './TvFilmShelf';
+import { TvFilmContinueWatching } from './TvFilmContinueWatching';
+import { useAuth } from '@/features/auth/useAuth';
+import { watchHistoryScope } from '@/features/videos/watchHistory';
 import { groupFilmEntries, filmKinds, selectFeaturedFilm } from '../filmCatalog';
 import { Film, Search, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -26,6 +29,8 @@ interface TvFilmCatalogProps {
 
 export function TvFilmCatalog({ collections, loading, failed, retryCollections, search, onSearch }: TvFilmCatalogProps) {
   const { t } = useTranslation();
+  const { user, loading:authLoading } = useAuth();
+  const scope=watchHistoryScope(user?.id);
   const searchId = useId();
   const searchInput = useRef<HTMLInputElement>(null);
   const films = useTvFilmVideos(collections.map(collection => collection.id));
@@ -54,6 +59,7 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         actions={<Button asChild><Link to={playlistVideoRoute(featured.video,featured.collection.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true"/>{t('streaming.watch')}</Link></Button>}>
         {!!featured.video.duration_seconds && featured.video.duration_seconds > 0 && <p className="text-sm font-medium text-zinc-200">{formatDuration(featured.video.duration_seconds)}</p>}
       </MediaBillboard>}
+      {!authLoading && !pending && !failure && !searching && <TvFilmContinueWatching key={scope} scope={scope} groups={groups} />}
       {failure ? (
         <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
           action={<Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>} />
