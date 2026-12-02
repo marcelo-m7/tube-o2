@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Mount below-fold work once the reader approaches it; never unmount on scrolling away. */
-export function DeferredSection({children}:{children:ReactNode}) {
+export function DeferredSection({children,placeholder}:{children:ReactNode;placeholder?:ReactNode}) {
   const target=useRef<HTMLDivElement>(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -13,5 +13,5 @@ export function DeferredSection({children}:{children:ReactNode}) {
     observer.observe(target.current);
     return ()=>observer.disconnect();
   },[ready]);
-  return <div ref={target} className={ready?undefined:'min-h-32'}>{ready?children:null}</div>;
+  return <div ref={target} className={ready || placeholder ? undefined : 'min-h-32'}>{ready?children:placeholder ?? null}</div>;
 }
