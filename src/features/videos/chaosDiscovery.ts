@@ -1,10 +1,17 @@
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { countPlayableCategoryVideos, listVideos } from '@/entities/video/video.api';
-import { leisureCategorySlugs, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo } from '@/features/home/discovery';
+import { leisureCategorySlugs, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, isDiscoveryVideo } from '@/features/home/discovery';
 import type { VideoWithCategory } from '@/entities/video/video.types';
 
-export function chaosCategoryOrder(categories: { id: string; slug: string }[], currentCategoryId?: string | null, random = Math.random) {
-  const ids = [...new Set(categories.filter(c => c.slug === 'memes-iconicos' || leisureCategorySlugs.includes(c.slug)).map(c => c.id))];
+export const chaosLenses = ['memes-iconicos', ...leisureCategorySlugs];
+
+export function readChaosLens(value: string | null | undefined): string | undefined {
+  return value && chaosLenses.includes(value) ? value : undefined;
+}
+
+export function chaosCategoryOrder(categories: { id: string; slug: string }[], currentCategoryId?: string | null, random = Math.random, lens?: string) {
+  const validLens = readChaosLens(lens);
+  const ids = [...new Set(categories.filter(c => chaosLenses.includes(c.slug) && (!validLens || c.slug === validLens)).map(c => c.id))];
   const shuffled = ids.filter(id => id !== currentCategoryId);
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -18,12 +25,15 @@ export function sampleOffset(count: number, size: number, random = Math.random) 
   return Math.floor(random() * Math.max(1, count - size + 1));
 }
 
-export function chaosRoute(video: Pick<VideoWithCategory, 'id' | 'slug'>) {
-  return getVideoRoute(video) + '?mode=chaos';
+export function chaosRoute(video: Pick<VideoWithCategory, 'id' | 'slug'>, lens?: string) {
+  const params = new URLSearchParams({ mode: 'chaos' });
+  const validLens = readChaosLens(lens);
+  if (validLens) params.set('chaosTheme', validLens);
+  return getVideoRoute(video) + '?' + params.toString();
 }
 
-export async function discoverChaosVideo(categories: { id: string; slug: string }[], currentVideoId?: string, currentCategoryId?: string | null) {
-  const order = chaosCategoryOrder(categories, currentCategoryId);
+export async function discoverChaosVideo(categories: { id: string; slug: string }[], currentVideoId?: string, currentCategoryId?: string | null, lens?: string, currentYouTubeId?: string) {
+  const order = chaosCategoryOrder(categories, currentCategoryId, Math.random, lens);
   const recent = recentSurpriseIds();
   const recentSet = new Set(recent);
   const fallback: VideoWithCategory[] = [];
@@ -38,7 +48,7 @@ export async function discoverChaosVideo(categories: { id: string; slug: string 
       let videos = await listVideos({ categoryId, limit, offset, includeEnrichment: false });
       if (!videos.length && offset > 0) videos = await listVideos({ categoryId, limit, includeEnrichment: false });
       successfulRead = true;
-      const valid = videos.filter(video => video.id !== currentVideoId && !!video.youtube_id && !!video.title?.trim() && video.title.trim() !== video.youtube_id && video.channel_name !== 'Tube O2 smoke test');
+      const valid = videos.filter(video => video.id !== currentVideoId && video.youtube_id !== currentYouTubeId && isDiscoveryVideo(video));
       const fresh = valid.filter(video => !recentSet.has(video.id));
       const choice = chooseSurpriseVideo(fresh);
       if (choice) {

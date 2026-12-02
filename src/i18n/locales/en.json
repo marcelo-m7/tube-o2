@@ -803,6 +803,9 @@
       "explore": "Explore videos"
     },
     "chaos": {
+      "lens": "Choose a discovery theme",
+      "allLenses": "Surprise me with anything",
+      "lensEmpty": "No more gems in this theme right now. Choose another theme or explore the catalog.",
       "secret": "Psst…",
       "secretMessage": "You found the secret. The internet is weird, and that's the point.",
       "secretNext": "Another secret",

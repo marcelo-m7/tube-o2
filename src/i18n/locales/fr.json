@@ -896,6 +896,9 @@
       "explore": "Explorer les vidéos"
     },
     "chaos": {
+      "lens": "Choisis un thème de découverte",
+      "allLenses": "Surprends-moi avec tous les thèmes",
+      "lensEmpty": "Plus de pépites dans ce thème pour le moment. Choisis un autre thème ou explore le catalogue.",
       "secret": "Psst…",
       "secretMessage": "Tu as trouvé le secret. Internet est étrange, et c’est tout l’intérêt.",
       "secretNext": "Un autre secret",
