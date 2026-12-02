@@ -255,3 +255,36 @@ test('home time budgets link to the shareable video catalog without mobile overf
   await expect(page).toHaveURL(/[?&]duration=5/);
   await expect(page.getByRole('button', { name: 'Up to 5 min' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+for (const viewport of [{width:320,height:640},{width:1440,height:900}]) {
+  test(`reserves homepage billboard geometry during delayed catalog loading (${viewport.width}px)`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const title = 'A long editorial video title about culture, television and discoveries from the archive';
+    await page.route('**/rest/v1/v_home_exhibition?*', async route => {
+      await pending;
+      await route.fulfill({json:{categories:[],hero_videos:[{
+        id:'00000000-0000-4000-8000-000000000001',slug:'editorial-video',youtube_id:'abc123DEF45',
+        title,summary:'A detailed editorial description of a cultural discovery with enough words to fill several lines on mobile.',
+        channel_name:'Archive',category_slug:'cultura',thumbnail_url:'/placeholder.svg',
+      }]}});
+    });
+    await page.route('**/rest/v1/v_video_exhibition?*', route => route.fulfill({json:[]}));
+    try {
+      await preparePage(page);
+      const feature = page.locator('[data-lab-region="home-feature"]');
+      await expect(feature).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const before = await feature.boundingBox();
+      release();
+      await expect(feature.getByRole('heading',{level:1})).toHaveText(title);
+      const after = await feature.boundingBox();
+      expect(before).not.toBeNull();
+      expect(after).not.toBeNull();
+      expect(Math.abs(after!.height-before!.height)).toBeLessThanOrEqual(2);
+      await assertNoHorizontalOverflow(page);
+    } finally { release(); }
+  });
+}
