@@ -22,8 +22,10 @@ export function readPlaylistContext(search: string): string | undefined {
   return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : undefined;
 }
 
-export function playlistVideoRoute(video: Pick<Video, 'id'> & Partial<Pick<Video, 'slug'>>, playlistId: string): string {
-  return getVideoRoute(video) + '?' + new URLSearchParams({ playlist: playlistId }).toString();
+export function playlistVideoRoute(video: Pick<Video, 'id'> & Partial<Pick<Video, 'slug'>>, playlistId: string, startAt?: number): string {
+  const params = new URLSearchParams({ playlist: playlistId });
+  if (typeof startAt === 'number' && Number.isSafeInteger(startAt) && startAt > 0 && startAt <= 9999999) params.set('t', String(startAt));
+  return getVideoRoute(video) + '?' + params.toString();
 }
 
 export function getPlaylistSequence(videos: PlaylistVideo[], currentId: string) {

@@ -1,4 +1,6 @@
-import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
+import type { PlaylistProgress, PlaylistVideo } from '@/entities/playlist/playlist.types';
+
+import type { WatchEntry } from '@/features/videos/watchHistory';
 
 export type CollectionSort = 'original' | 'short' | 'long' | 'title';
 const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -25,4 +27,16 @@ export function chooseCollectionVideo(items: PlaylistVideo[], previous?: string,
   const alternatives = available.filter(item=>item.video_id!==previous);
   const pool = alternatives.length ? alternatives : available;
   return pool.length ? pool[Math.min(pool.length-1,Math.floor(random()*pool.length))] : undefined;
+}
+
+/** Only resume a current, available, unfinished video with the same source identity. */
+export function collectionResumeEntries(videos: PlaylistVideo[], history: WatchEntry[], progress: PlaylistProgress[] = []) {
+  const watched = new Set(progress.filter(entry => entry.watched).map(entry => entry.video_id));
+  const available = new Map(videos.filter(entry => !!entry.video).map(entry => [entry.video_id, entry]));
+  return [...history].sort((a,b) => b.updatedAt - a.updatedAt).flatMap(entry => {
+    const item = available.get(entry.id);
+    const video = item?.video;
+    if (!video || watched.has(entry.id) || video.youtube_id !== entry.youtubeId || !Number.isSafeInteger(entry.position) || entry.position < 10 || entry.position > 9999999 || entry.position >= entry.duration || (video.duration_seconds && video.duration_seconds > 0 && entry.position >= video.duration_seconds)) return [];
+    return [{ video, position: entry.position, duration: entry.duration }];
+  });
 }
