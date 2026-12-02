@@ -1,3 +1,4 @@
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CarouselItem } from '@/components/ui/carousel';
@@ -58,17 +59,7 @@ export function VideoCarouselRail({
       <div className="container">
         {(isLoading || !videos.length) && <div className="mb-4">{heading}</div>}
         {isLoading ? (
-          <div className="flex gap-4 overflow-hidden">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className={cn(
-                  'aspect-video shrink-0 basis-[78%] border-2 motion-safe:animate-pulse sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.667rem)] 2xl:basis-[calc(25%-0.75rem)]',
-                  isDark ? 'border-border bg-muted/30' : 'border-border bg-muted/60',
-                )}
-              />
-            ))}
-          </div>
+          <CatalogLoading variant="rail" />
         ) : videos.length ? (
           <AutoCarousel title={title} itemCount={videos.length} dark={isDark} intervalMs={intervalMs} heading={heading}>
               {videos.map((video) => (

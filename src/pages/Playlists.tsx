@@ -1,3 +1,4 @@
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
@@ -5,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Plus, Search, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { useMemo } from 'react';
 import { collectionThemes, matchesCollectionTheme, readCollectionFilters, writeCollectionFilters, clearCollectionFilters, type CollectionFilterPatch } from '@/features/playlists/collectionFilters';
@@ -408,7 +408,7 @@ const Playlists = () => {
 
         <div aria-busy={isLoading} aria-live="polite" className="mb-3 text-sm text-muted-foreground">{!isLoading && !isError && t('homeExhibition.playlists.resultCount', {count: filteredPlaylists.length})}</div>
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div>
+          <CatalogLoading variant="collection" />
         ) : isError ? (
           <CatalogState kind="error" title={t('playlists.loadingErrorTitle')} description={t('playlists.loadingErrorDescription')}
             action={<Button onClick={()=>void refetch()}>{t('homeExhibition.playlists.retryCollections')}</Button>} />

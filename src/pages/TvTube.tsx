@@ -1,3 +1,4 @@
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -10,7 +11,6 @@ import { TvPoster } from '@/components/tv/TvPoster';
 import { Button } from '@/components/ui/button';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
 import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
@@ -190,7 +190,7 @@ export default function TvTube() {
               </div>
             </section>
           )}
-          {query.isLoading && <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-lg bg-zinc-800" />)}</div>}
+          {query.isLoading && <CatalogLoading variant="poster" tone="dark" />}
           {query.isError && <CatalogState tone="dark" kind="error" title={t('tvTube.loadError')}
             action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button>} />}
           {showEmpty && (
