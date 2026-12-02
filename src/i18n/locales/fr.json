@@ -965,6 +965,15 @@
     "clearFilters": "Effacer les Filtres",
     "noVideosFound": "Aucune vidéo trouvée avec les critères de recherche."
   },
+  "watchHistory": {
+    "title": "Reprendre la lecture",
+    "enable": "Mémoriser la position sur cet appareil",
+    "description": "Historique local facultatif, non synchronisé avec ton compte.",
+    "clear": "Effacer l’historique de lecture",
+    "remove": "Retirer de l’historique",
+    "resume": "Reprendre à {{time}}",
+    "progress": "Progression de la lecture"
+  },
   "videoDetails": {
     "player": {
       "focusMode": "Mode concentration",

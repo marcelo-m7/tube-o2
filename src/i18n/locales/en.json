@@ -872,6 +872,15 @@
     "clearFilters": "Clear Filters",
     "noVideosFound": "No videos found with the search criteria."
   },
+  "watchHistory": {
+    "title": "Continue watching",
+    "enable": "Remember playback on this device",
+    "description": "Optional local history. Not synced to your account.",
+    "clear": "Clear viewing history",
+    "remove": "Remove from history",
+    "resume": "Resume at {{time}}",
+    "progress": "Playback progress"
+  },
   "videoDetails": {
     "player": {
       "focusMode": "Focus mode",
