@@ -1001,6 +1001,9 @@
     "watchOnYouTube": "Ver en YouTube",
     "backToCatalog": "Volver a los videos",
     "reactions": {
+      "saving": "Guardando reacción…",
+      "added": "Reacción guardada: {{reaction}}",
+      "removed": "Reacción eliminada: {{reaction}}",
       "title": "¿Qué te pareció?",
       "description": "Reacciona al video. Elige todas las que quieras.",
       "funny": "Gracioso",

@@ -908,6 +908,9 @@
     "watchOnYouTube": "Watch on YouTube",
     "backToCatalog": "Back to videos",
     "reactions": {
+      "saving": "Saving reaction…",
+      "added": "Reaction saved: {{reaction}}",
+      "removed": "Reaction removed: {{reaction}}",
       "title": "What's the vibe?",
       "description": "React to the video. Pick as many as you like.",
       "funny": "Funny",
