@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { SectionHeader, VideoCarouselRail } from '@/components/showcase';
+import { ShareLinkButton } from '@/components/showcase/ShareLinkButton';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
 import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnail } from '@/shared/lib/youtube';
@@ -91,6 +92,7 @@ export default function Index() {
           {hero ? <Button asChild><Link to={getVideoRoute(hero)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('streaming.watch')}</Link></Button>
             : <Button asChild><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
           <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to="/tv-tube"><Tv className="h-4 w-4" aria-hidden="true" />{t('header.tvTube')}</Link></Button>
+          <ShareLinkButton title="Tube O2" path="/" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black" />
           <Button variant="ghost" className="text-white hover:bg-white/15 hover:text-white" disabled={!discoveries.length} onClick={surprise}><Shuffle className="h-4 w-4" aria-hidden="true" />{t('homeExhibition.casual.surprise')}</Button>
         </>}
       >
