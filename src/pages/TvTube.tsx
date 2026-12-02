@@ -1,31 +1,28 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search, Tv } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
 import { TvPoster } from '@/components/tv/TvPoster';
-import { TvCoverStudio } from '@/components/tv/TvCoverStudio';
 import { Button } from '@/components/ui/button';
 import { CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
+import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
-import { useIsEditor } from '@/features/profile/queries/useProfile';
 import type { Playlist } from '@/entities/playlist/playlist.types';
-import { availableTvGenres, groupTvCollections, readTvGenre, tvProgramRoute, type TvGenre } from '@/entities/playlist/tvTube';
-import { tvCoverUrl } from '@/entities/playlist/tvTube.api';
+import { availableTvGenres, groupTvCollections, isTvFilmCollection, readTvGenre, tvArtwork, tvFilmsRoute, tvProgramRoute, type TvGenre } from '@/entities/playlist/tvTube';
 
 const tvRoute = '/tv-tube';
 
-function PosterRail({ title, items, action, onGenerate }: {
+function PosterRail({ title, items, action }: {
   title: string;
   items: Playlist[];
   action?: ReactNode;
-  onGenerate?: (item: Playlist) => void;
 }) {
   return (
     <section>
@@ -38,7 +35,7 @@ function PosterRail({ title, items, action, onGenerate }: {
       >
         {items.map(item => (
           <CarouselItem key={item.id} className="basis-[44%] sm:basis-[29%] md:basis-[23%] lg:basis-[19%] xl:basis-[16%]">
-            <TvPoster item={item} onGenerate={onGenerate} />
+            <TvPoster item={item} />
           </CarouselItem>
         ))}
       </AutoCarousel>
@@ -50,41 +47,43 @@ export default function TvTube() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const program = params.get('program') ?? '';
+  const showFilms = params.get('view') === 'films';
+  const program = showFilms ? '' : params.get('program') ?? '';
   const search = params.get('q') ?? '';
-  const genre = readTvGenre(params.get('genre'));
+  const genre = showFilms ? undefined : readTvGenre(params.get('genre'));
   const hasSearch = Boolean(search.trim());
   const hasFilter = hasSearch || Boolean(genre);
-  const previousProgram = useRef(program);
+  const locationKey = showFilms ? tvFilmsRoute : program;
+  const previousLocation = useRef(locationKey);
   const searchInput = useRef<HTMLInputElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
-  const [selected, setSelected] = useState<Playlist | null>(null);
-  const { role } = useIsEditor();
   const query = usePlaylists({ tvTube: true, isPublic: true, onlyCollections: true, onlyWithVideos: true });
-  const allGroups = useMemo(() => groupTvCollections(query.data ?? []), [query.data]);
+  const filmCollections = useMemo(() => groupTvCollections((query.data ?? []).filter(isTvFilmCollection)).flatMap(group => group.entries), [query.data]);
+  // Explicit program links created before the films tab still resolve to their collection.
+  const programmeCollections = useMemo(() => (query.data ?? []).filter(item => program || !isTvFilmCollection(item)), [query.data, program]);
+  const allGroups = useMemo(() => groupTvCollections(programmeCollections), [programmeCollections]);
   const programs = useMemo(() => {
     const collator = new Intl.Collator(i18n.resolvedLanguage, { numeric: true, sensitivity: 'base' });
     return allGroups.map(group => group.series).sort((a, b) => collator.compare(a, b));
   }, [allGroups, i18n.resolvedLanguage]);
   const programGroup = allGroups.find(group => group.series === program);
-  const genreFacets = useMemo(() => availableTvGenres(program ? (programGroup?.entries ?? []) : (query.data ?? [])), [program, programGroup, query.data]);
-  const filteredGroups = useMemo(() => groupTvCollections(query.data ?? [], search, genre).filter(group => !program || group.series === program), [query.data, search, genre, program]);
+  const genreFacets = useMemo(() => availableTvGenres(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
+  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre).filter(group => !program || group.series === program), [programmeCollections, search, genre, program]);
   const featuredGroup = hasFilter ? filteredGroups[0] : program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
   const matches = hasFilter || program ? filteredGroups.flatMap(group => group.entries) : [];
   const standalone = allGroups.filter(group => group.entries.length === 1).flatMap(group => group.entries);
   useMetaTags({
-    title: programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
-    description: t('tvTube.description'),
-    url: `https://open2.tech${programGroup ? tvProgramRoute(programGroup.series) : tvRoute}`,
+    title: showFilms ? `${t('tvTube.films')} | TV Tube | Tube O2` : programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
+    description: t(showFilms ? 'tvTube.filmsDescription' : 'tvTube.description'),
+    url: `https://open2.tech${showFilms ? tvFilmsRoute : programGroup ? tvProgramRoute(programGroup.series) : tvRoute}`,
   });
 
   useEffect(() => {
-    if (previousProgram.current === program) return;
-    previousProgram.current = program;
+    if (previousLocation.current === locationKey) return;
+    previousLocation.current = locationKey;
     window.scrollTo(0, 0);
     document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [program]);
+  }, [locationKey]);
 
   function setSearch(value: string) {
     setParams(previous => {
@@ -114,21 +113,32 @@ export default function TvTube() {
     searchInput.current?.focus();
   }
 
-  const openStudio = role === 'admin' ? (item: Playlist) => {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setSelected(item);
-  } : undefined;
   const showEmpty = !query.isLoading && !query.isError && (hasFilter || program ? !matches.length : !allGroups.length);
-  const heroImage = featured && (tvCoverUrl(featured) || featured.preview_video_thumbnail_url || featured.thumbnail_url || undefined);
+  const hero = featured ? tvArtwork(featured, featured.preview_video_thumbnail_url || featured.thumbnail_url || undefined) : undefined;
 
   return (
     <MainLayout>
       <div className="min-w-0 bg-zinc-950 text-white">
+        <nav aria-label="TV Tube" className="border-b border-white/15 bg-zinc-950">
+          <div className="container flex gap-2 py-2">
+            <Button asChild variant={showFilms ? 'ghost' : 'default'} className={showFilms ? 'min-h-11 text-white hover:bg-white/15 hover:text-white' : 'min-h-11'}>
+              <Link to={tvRoute} aria-current={showFilms ? undefined : 'page'}><Tv className="h-4 w-4" aria-hidden="true" />{t('tvTube.programmes')}</Link>
+            </Button>
+            <Button asChild variant={showFilms ? 'default' : 'ghost'} className={showFilms ? 'min-h-11' : 'min-h-11 text-white hover:bg-white/15 hover:text-white'}>
+              <Link to={tvFilmsRoute} aria-current={showFilms ? 'page' : undefined}><Film className="h-4 w-4" aria-hidden="true" />{t('tvTube.films')}</Link>
+            </Button>
+          </div>
+        </nav>
+        {showFilms ? (
+          <TvFilmCatalog collections={filmCollections} loading={query.isLoading} failed={query.isError}
+            retryCollections={() => void query.refetch()} search={search} onSearch={setSearch} />
+        ) : <>
         <MediaBillboard
           kicker={featured ? `TV Tube · ${t(program ? 'tvTube.firstCollection' : 'tvTube.featured')}` : 'TV Tube'}
           title={programGroup?.series || featured?.name || t('tvTube.title')}
           description={featured?.description || t(programGroup ? 'tvTube.programDescription' : 'tvTube.description')}
-          image={heroImage}
+          image={hero?.src}
+          imageFallback={hero?.fallbackSrc}
           className="[&_p]:line-clamp-3"
           actions={featured && <>
             <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button>
@@ -190,25 +200,22 @@ export default function TvTube() {
           )}
           {!program && !hasFilter && !query.isError && <TvPersonalShelves />}
           {!program && !hasFilter && allGroups.filter(group => group.entries.length > 1).map(group => (
-            <PosterRail key={group.series} title={group.series} items={group.entries} onGenerate={openStudio}
+            <PosterRail key={group.series} title={group.series} items={group.entries}
               action={<Link to={tvProgramRoute(group.series)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-zinc-200 hover:text-primary">{t('tvTube.viewProgram')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             />
           ))}
-          {!program && !hasFilter && standalone.length > 0 && <PosterRail title={t('tvTube.moreShows')} items={standalone} onGenerate={openStudio} />}
+          {!program && !hasFilter && standalone.length > 0 && <PosterRail title={t('tvTube.moreShows')} items={standalone} />}
           {matches.length > 0 && (
             <section className="space-y-4">
               <h2 className="text-xl">{t(hasFilter ? 'tvTube.searchResults' : 'tvTube.seasonsAndSpecials')}</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
-                {matches.map(item => <TvPoster key={item.id} item={item} onGenerate={openStudio} />)}
+                {matches.map(item => <TvPoster key={item.id} item={item} />)}
               </div>
             </section>
           )}
           <p className="border-t border-white/15 pt-5 text-xs leading-relaxed text-zinc-300">{t('tvTube.disclaimer')}</p>
         </div>
-        {role === 'admin' && <TvCoverStudio item={selected} onClose={() => {
-          setSelected(null);
-          requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : searchInput.current)?.focus());
-        }} />}
+        </>}
       </div>
     </MainLayout>
   );

@@ -7,7 +7,7 @@ import { LazyImage } from '@/shared/components/LazyImage';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePlaylists } from '../queries/usePlaylists';
 import { useRecentTvCollections } from '../queries/usePlaylistProgress';
-import { tvCoverUrl } from '@/entities/playlist/tvTube.api';
+import { tvArtwork } from '@/entities/playlist/tvTube';
 
 export function TvPersonalShelves() {
   const { t } = useTranslation();
@@ -36,10 +36,18 @@ export function TvPersonalShelves() {
       <p className="text-sm text-zinc-300">{t('tvTube.followHint')}</p>
       {following.isLoading ? <Skeleton className="h-24 w-full bg-zinc-800" /> : following.isError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-zinc-300">{t('tvTube.loadError')}<Button variant="secondary" size="sm" onClick={() => void following.refetch()}>{t('tvTube.retry')}</Button></div>
         : !following.data?.length ? <p className="text-sm text-zinc-400">{t('tvTube.followEmpty')}</p>
-        : <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2" role="region" aria-label={t('tvTube.myTv')} tabIndex={0}>{following.data.map(item => (
-          <Link key={item.id} to={'/playlists/' + item.id} className="group w-36 shrink-0 snap-start space-y-2 focus-visible:ring-2 focus-visible:ring-white sm:w-44">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-zinc-900"><LazyImage src={tvCoverUrl(item) ?? item.thumbnail_url ?? '/placeholder.png'} fallbackSrc={item.thumbnail_url ?? '/placeholder.png'} alt="" /><div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" /><h3 className="absolute inset-x-0 bottom-0 p-3 text-sm font-bold text-white line-clamp-4">{item.name}</h3></div>
-          </Link>))}</div>}
+        : <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2" role="region" aria-label={t('tvTube.myTv')} tabIndex={0}>{following.data.map(item => {
+          const artwork = tvArtwork(item, item.thumbnail_url || item.preview_video_thumbnail_url || '/placeholder.png');
+          return (
+            <Link key={item.id} to={'/playlists/' + item.id} className="group w-36 shrink-0 snap-start space-y-2 focus-visible:ring-2 focus-visible:ring-white sm:w-44">
+              <div className="relative aspect-[2/3] overflow-hidden rounded-xl border border-white/10 bg-zinc-900">
+                <LazyImage src={artwork.src ?? '/placeholder.png'} fallbackSrc={artwork.fallbackSrc ?? '/placeholder.png'} referrerPolicy="no-referrer" alt="" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent" />
+                <h3 className="absolute inset-x-0 bottom-0 line-clamp-4 p-3 text-sm font-bold text-white">{item.name}</h3>
+              </div>
+            </Link>
+          );
+        })}</div>}
     </section>
   </div>;
 }

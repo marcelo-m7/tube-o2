@@ -100,6 +100,36 @@ describe('CreateEditPlaylist page', () => {
     });
   });
 
+  it.each(['https://images.example/new-cover.webp', ''])('saves or clears a TV cover independently of its thumbnail (%s)', async (cover) => {
+    const thumbnail = 'https://images.example/original.jpg';
+    const metadata = { section: 'tv-tube', series: 'TV Example', season: 2, tv_cover_url: 'https://images.example/old.webp' };
+    usePlaylistByIdMock.mockReturnValue({
+      data: {
+        id: 'playlist-1', name: 'TV Example', slug: 'tv-example', language: 'pt',
+        is_public: true, is_ordered: false, thumbnail_url: thumbnail, metadata,
+      },
+      isLoading: false,
+      isError: false,
+    });
+    renderWithProviders(
+      <Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>,
+      { route: '/playlists/playlist-1/edit' },
+    );
+
+    const user = userEvent.setup();
+    const input = screen.getByLabelText('Cover image URL');
+    expect(input).toHaveValue(metadata.tv_cover_url);
+    await user.clear(input);
+    if (cover) await user.type(input, cover);
+    await user.click(screen.getByRole('button', { name: /save/i }));
+
+    expect(updatePlaylistMutateAsyncMock).toHaveBeenCalledWith(expect.objectContaining({
+      thumbnail_url: thumbnail,
+      expectedMetadata: metadata,
+      metadata: { section: 'tv-tube', series: 'TV Example', season: 2, ...(cover ? { tv_cover_url: cover } : {}) },
+    }));
+  });
+
   it('blocks regular profiles from editing an existing FACODI playlist', () => {
     usePlaylistByIdMock.mockReturnValue({
       data: {
