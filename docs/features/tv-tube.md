@@ -10,6 +10,10 @@ In a TV Tube collection's edit form, enter a direct public HTTPS image URL in **
 
 Each exact series name has a shareable `/tv-tube?program=...` view with seasons and specials. The catalog search is stored in the URL (`q`). Collection details link back to the corresponding program. Unknown programs show an empty state without inventing entries.
 
+## Films
+
+The Films tab at `/tv-tube?view=films` lists individual videos from public TV Tube collections whose `metadata.format` is `cinema`. Headings follow the editorial `collection_kind`. A title opens the player with its collection context. The search matches titles and collection names.
+
 ## Personal shelves
 
 `A minha TV` reuses existing collection follows (including existing notification semantics); follow/unfollow remains on collection details. Continue watching uses manually marked watched videos in the existing player context, with account-scoped cache keys and a bounded recent lookup. Educational progress and public TV progress are separated. The shelf links back to a collection and its next unwatched video; this is not automatic timestamp resume. No new tables or RLS policies.

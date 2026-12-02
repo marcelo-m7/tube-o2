@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search, Tv } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
@@ -11,10 +11,11 @@ import { CarouselItem } from '@/components/ui/carousel';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
+import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import type { Playlist } from '@/entities/playlist/playlist.types';
-import { groupTvCollections, tvArtwork, tvProgramRoute } from '@/entities/playlist/tvTube';
+import { groupTvCollections, isTvFilmCollection, tvArtwork, tvFilmsRoute, tvProgramRoute } from '@/entities/playlist/tvTube';
 
 const tvRoute = '/tv-tube';
 
@@ -46,13 +47,18 @@ export default function TvTube() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  const program = params.get('program') ?? '';
+  const showFilms = params.get('view') === 'films';
+  const program = showFilms ? '' : params.get('program') ?? '';
   const search = params.get('q') ?? '';
   const hasSearch = Boolean(search.trim());
-  const previousProgram = useRef(program);
+  const locationKey = showFilms ? tvFilmsRoute : program;
+  const previousLocation = useRef(locationKey);
   const searchInput = useRef<HTMLInputElement>(null);
   const query = usePlaylists({ tvTube: true, isPublic: true, onlyCollections: true, onlyWithVideos: true });
-  const allGroups = useMemo(() => groupTvCollections(query.data ?? []), [query.data]);
+  const filmCollections = useMemo(() => groupTvCollections((query.data ?? []).filter(isTvFilmCollection)).flatMap(group => group.entries), [query.data]);
+  // Explicit program links created before the films tab still resolve to their collection.
+  const programmeCollections = useMemo(() => (query.data ?? []).filter(item => program || !isTvFilmCollection(item)), [query.data, program]);
+  const allGroups = useMemo(() => groupTvCollections(programmeCollections), [programmeCollections]);
   const programs = useMemo(() => {
     const collator = new Intl.Collator(i18n.resolvedLanguage, { numeric: true, sensitivity: 'base' });
     return allGroups.map(group => group.series).sort((a, b) => collator.compare(a, b));
@@ -61,21 +67,21 @@ export default function TvTube() {
   const featuredGroup = program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
   const matches = useMemo(() => hasSearch
-    ? groupTvCollections(query.data ?? [], search).filter(group => !program || group.series === program).flatMap(group => group.entries)
-    : programGroup?.entries ?? [], [query.data, hasSearch, search, program, programGroup]);
+    ? groupTvCollections(programmeCollections, search).filter(group => !program || group.series === program).flatMap(group => group.entries)
+    : programGroup?.entries ?? [], [programmeCollections, hasSearch, search, program, programGroup]);
   const standalone = allGroups.filter(group => group.entries.length === 1).flatMap(group => group.entries);
   useMetaTags({
-    title: programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
-    description: t('tvTube.description'),
-    url: `https://open2.tech${programGroup ? tvProgramRoute(programGroup.series) : tvRoute}`,
+    title: showFilms ? `${t('tvTube.films')} | TV Tube | Tube O2` : programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
+    description: t(showFilms ? 'tvTube.filmsDescription' : 'tvTube.description'),
+    url: `https://open2.tech${showFilms ? tvFilmsRoute : programGroup ? tvProgramRoute(programGroup.series) : tvRoute}`,
   });
 
   useEffect(() => {
-    if (previousProgram.current === program) return;
-    previousProgram.current = program;
+    if (previousLocation.current === locationKey) return;
+    previousLocation.current = locationKey;
     window.scrollTo(0, 0);
     document.getElementById('main-content')?.focus({ preventScroll: true });
-  }, [program]);
+  }, [locationKey]);
 
   function setSearch(value: string) {
     setParams(previous => {
@@ -92,6 +98,20 @@ export default function TvTube() {
   return (
     <MainLayout>
       <div className="min-w-0 bg-zinc-950 text-white">
+        <nav aria-label="TV Tube" className="border-b border-white/15 bg-zinc-950">
+          <div className="container flex gap-2 py-2">
+            <Button asChild variant={showFilms ? 'ghost' : 'default'} className={showFilms ? 'min-h-11 text-white hover:bg-white/15 hover:text-white' : 'min-h-11'}>
+              <Link to={tvRoute} aria-current={showFilms ? undefined : 'page'}><Tv className="h-4 w-4" aria-hidden="true" />{t('tvTube.programmes')}</Link>
+            </Button>
+            <Button asChild variant={showFilms ? 'default' : 'ghost'} className={showFilms ? 'min-h-11' : 'min-h-11 text-white hover:bg-white/15 hover:text-white'}>
+              <Link to={tvFilmsRoute} aria-current={showFilms ? 'page' : undefined}><Film className="h-4 w-4" aria-hidden="true" />{t('tvTube.films')}</Link>
+            </Button>
+          </div>
+        </nav>
+        {showFilms ? (
+          <TvFilmCatalog collections={filmCollections} loading={query.isLoading} failed={query.isError}
+            retryCollections={() => void query.refetch()} search={search} onSearch={setSearch} />
+        ) : <>
         <MediaBillboard
           kicker={featured ? `TV Tube · ${t(program ? 'tvTube.firstCollection' : 'tvTube.featured')}` : 'TV Tube'}
           title={programGroup?.series || featured?.name || t('tvTube.title')}
@@ -161,6 +181,7 @@ export default function TvTube() {
           )}
           <p className="border-t border-white/15 pt-5 text-xs leading-relaxed text-zinc-300">{t('tvTube.disclaimer')}</p>
         </div>
+        </>}
       </div>
     </MainLayout>
   );

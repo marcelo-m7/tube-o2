@@ -3,6 +3,18 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "programmes": "Émissions",
+    "films": "Films",
+    "filmsDescription": "Choisis un film du catalogue et ouvre-le directement dans le lecteur.",
+    "searchFilms": "Rechercher des films",
+    "features": "Longs métrages",
+    "shorts": "Courts métrages",
+    "documentaries": "Documentaires",
+    "otherFilms": "Plus de cinéma",
+    "noFilmsFound": "Aucun film ne correspond à ta recherche.",
+    "emptyFilms": "Aucun film n’est encore disponible.",
+    "filmsError": "Impossible de charger les films.",
+    "backToFilms": "Retour aux films",
     "coverUrlLabel": "URL de la couverture",
     "coverUrlHint": "Colle l’adresse HTTPS publique de l’image. Si le champ est vide ou si l’image ne se charge pas, la miniature actuelle est utilisée.",
     "coverUrlInvalid": "Utilise une adresse HTTPS sans identifiants de connexion.",

@@ -22,7 +22,7 @@ import { CollectionCommunity } from '@/features/playlists/components/CollectionC
 import { CollectionBrowser } from '@/features/playlists/components/CollectionBrowser';
 import { RelatedCollections } from '@/features/playlists/components/RelatedCollections';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
-import { isTvCollection, tvArtwork, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
+import { isTvCollection, isTvFilmCollection, tvArtwork, tvFilmsRoute, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { formatDuration } from '@/shared/lib/format';
@@ -117,7 +117,8 @@ const PlaylistDetails = () => {
   const isCasual = !playlist.is_ordered && !playlist.course_code && !playlist.unit_code;
   const manage = canEdit && managePlaylistId === playlist.id;
   const isTv = isTvCollection(playlist);
-  const backRoute = isTv ? tvProgramRoute(tvSeries(playlist)) : isCasual ? '/playlists?type=collection' : '/playlists';
+  const isFilmCollection = isTvFilmCollection(playlist);
+  const backRoute = isFilmCollection ? tvFilmsRoute : isTv ? tvProgramRoute(tvSeries(playlist)) : isCasual ? '/playlists?type=collection' : '/playlists';
   const playlistThumbnail = getReliableYouTubeThumbnailUrl(
     playlist.thumbnail_url || playlistVideos?.[0]?.video?.thumbnail_url,
     '/placeholder.svg',
@@ -137,7 +138,7 @@ const PlaylistDetails = () => {
         className="[&_p]:line-clamp-4"
         actions={<>
           {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t(isTv && watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
-          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('tvTube.backToProgram')}</Link></Button>
+          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(isFilmCollection ? 'tvTube.backToFilms' : 'tvTube.backToProgram')}</Link></Button>
         </>}
       >
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-200">

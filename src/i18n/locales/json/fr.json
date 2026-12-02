@@ -1,5 +1,17 @@
 {
   "tvTube": {
+    "programmes": "Émissions",
+    "films": "Films",
+    "filmsDescription": "Choisis un film du catalogue et ouvre-le directement dans le lecteur.",
+    "searchFilms": "Rechercher des films",
+    "features": "Longs métrages",
+    "shorts": "Courts métrages",
+    "documentaries": "Documentaires",
+    "otherFilms": "Plus de cinéma",
+    "noFilmsFound": "Aucun film ne correspond à ta recherche.",
+    "emptyFilms": "Aucun film n’est encore disponible.",
+    "filmsError": "Impossible de charger les films.",
+    "backToFilms": "Retour aux films",
     "allPrograms": "Toutes les émissions",
     "browsePrograms": "Explorer les émissions",
     "coverUrlLabel": "URL de la couverture",

@@ -1,6 +1,8 @@
 import type { Json } from '@/integrations/supabase/types';
 import type { Playlist } from './playlist.types';
 
+export const tvFilmsRoute = '/tv-tube?view=films';
+
 type TvFields = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'>;
 
 function record(value: unknown): Record<string, unknown> {
@@ -9,6 +11,19 @@ function record(value: unknown): Record<string, unknown> {
 
 export function isTvCollection(item: TvFields) {
   return item.is_public && !item.is_ordered && !item.course_code && !item.unit_code && record(item.metadata).section === 'tv-tube';
+}
+
+export function isTvFilmCollection(item: TvFields) {
+  return isTvCollection(item) && record(item.metadata).format === 'cinema';
+}
+
+export function tvFilmKind(item: TvFields) {
+  switch (record(item.metadata).collection_kind) {
+    case 'feature_film_collection': return 'features';
+    case 'short_film_collection': return 'shorts';
+    case 'documentary_collection': return 'documentaries';
+    default: return 'otherFilms';
+  }
 }
 
 export function tvSeries(item: TvFields): string {
@@ -56,6 +71,10 @@ function priority(item: TvFields) {
 }
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+export function matchesTvFilm(query: string, title: string, collectionName: string) {
+  return normalize(title + ' ' + collectionName).includes(normalize(query));
+}
 
 export function groupTvCollections<T extends TvFields>(items: readonly T[], search = '') {
   const query = normalize(search);
