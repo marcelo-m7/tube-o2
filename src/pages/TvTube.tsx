@@ -15,7 +15,7 @@ import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import type { Playlist } from '@/entities/playlist/playlist.types';
-import { groupTvCollections, isTvFilmCollection, tvArtwork, tvFilmsRoute, tvProgramRoute } from '@/entities/playlist/tvTube';
+import { availableTvGenres, groupTvCollections, isTvFilmCollection, readTvGenre, tvArtwork, tvFilmsRoute, tvProgramRoute, type TvGenre } from '@/entities/playlist/tvTube';
 
 const tvRoute = '/tv-tube';
 
@@ -50,7 +50,9 @@ export default function TvTube() {
   const showFilms = params.get('view') === 'films';
   const program = showFilms ? '' : params.get('program') ?? '';
   const search = params.get('q') ?? '';
+  const genre = showFilms ? undefined : readTvGenre(params.get('genre'));
   const hasSearch = Boolean(search.trim());
+  const hasFilter = hasSearch || Boolean(genre);
   const locationKey = showFilms ? tvFilmsRoute : program;
   const previousLocation = useRef(locationKey);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -64,11 +66,11 @@ export default function TvTube() {
     return allGroups.map(group => group.series).sort((a, b) => collator.compare(a, b));
   }, [allGroups, i18n.resolvedLanguage]);
   const programGroup = allGroups.find(group => group.series === program);
-  const featuredGroup = program ? programGroup : allGroups[0];
+  const genreFacets = useMemo(() => availableTvGenres(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
+  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre).filter(group => !program || group.series === program), [programmeCollections, search, genre, program]);
+  const featuredGroup = hasFilter ? filteredGroups[0] : program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
-  const matches = useMemo(() => hasSearch
-    ? groupTvCollections(programmeCollections, search).filter(group => !program || group.series === program).flatMap(group => group.entries)
-    : programGroup?.entries ?? [], [programmeCollections, hasSearch, search, program, programGroup]);
+  const matches = hasFilter || program ? filteredGroups.flatMap(group => group.entries) : [];
   const standalone = allGroups.filter(group => group.entries.length === 1).flatMap(group => group.entries);
   useMetaTags({
     title: showFilms ? `${t('tvTube.films')} | TV Tube | Tube O2` : programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
@@ -92,7 +94,26 @@ export default function TvTube() {
     }, { replace: true, preventScrollReset: true });
   }
 
-  const showEmpty = !query.isLoading && !query.isError && (hasSearch || program ? !matches.length : !allGroups.length);
+  function setGenre(value?: TvGenre) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set('genre', value);
+      else next.delete('genre');
+      return next;
+    }, { preventScrollReset: true });
+  }
+
+  function clearFilters() {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.delete('q');
+      next.delete('genre');
+      return next;
+    }, { replace: true, preventScrollReset: true });
+    searchInput.current?.focus();
+  }
+
+  const showEmpty = !query.isLoading && !query.isError && (hasFilter || program ? !matches.length : !allGroups.length);
   const hero = featured ? tvArtwork(featured, featured.preview_video_thumbnail_url || featured.thumbnail_url || undefined) : undefined;
 
   return (
@@ -155,25 +176,38 @@ export default function TvTube() {
             <Link to="/playlists?type=collection&theme=tvTube" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-zinc-200 hover:text-primary">{t('tvTube.allCollections')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
 
+          {(genreFacets.length > 0 || genre) && (
+            <section aria-label={t('tvTube.genres')} className="space-y-2">
+              <h2 className="text-sm font-bold text-zinc-200">{t('tvTube.genres')}</h2>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" variant={!genre ? 'default' : 'outline'} aria-pressed={!genre} onClick={() => setGenre()} className={genre ? 'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white' : 'min-h-11'}>{t('tvTube.allGenres')}</Button>
+                {genreFacets.map(facet => (
+                  <Button key={facet.genre} type="button" size="sm" variant={genre === facet.genre ? 'default' : 'outline'} aria-pressed={genre === facet.genre} onClick={() => setGenre(genre === facet.genre ? undefined : facet.genre)} className={genre === facet.genre ? 'min-h-11' : 'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white'}>
+                    {t('tvTube.genre.' + facet.genre)} <span className="ml-1 text-xs opacity-80">({facet.count})</span>
+                  </Button>
+                ))}
+              </div>
+            </section>
+          )}
           {query.isLoading && <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-lg bg-zinc-800" />)}</div>}
           {query.isError && <div role="alert" className="space-y-3 rounded-lg border border-white/20 p-5"><p>{t('tvTube.loadError')}</p><Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button></div>}
           {showEmpty && (
             <div className="space-y-3 rounded-lg border border-white/15 py-10 text-center text-zinc-200">
               <Film className="mx-auto h-8 w-8" aria-hidden="true" />
-              <p role="status">{t(program && !programGroup ? 'tvTube.programNotFound' : hasSearch ? 'tvTube.noResults' : 'tvTube.empty')}</p>
-              {hasSearch && <Button variant="secondary" onClick={() => { setSearch(''); searchInput.current?.focus(); }}>{t('tvTube.clearSearch')}</Button>}
+              <p role="status">{t(program && !programGroup ? 'tvTube.programNotFound' : hasFilter ? 'tvTube.noResults' : 'tvTube.empty')}</p>
+              {hasFilter && <Button variant="secondary" onClick={clearFilters}>{t(genre ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button>}
             </div>
           )}
-          {!program && !hasSearch && !query.isError && <TvPersonalShelves />}
-          {!program && !hasSearch && allGroups.filter(group => group.entries.length > 1).map(group => (
+          {!program && !hasFilter && !query.isError && <TvPersonalShelves />}
+          {!program && !hasFilter && allGroups.filter(group => group.entries.length > 1).map(group => (
             <PosterRail key={group.series} title={group.series} items={group.entries}
               action={<Link to={tvProgramRoute(group.series)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-zinc-200 hover:text-primary">{t('tvTube.viewProgram')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}
             />
           ))}
-          {!program && !hasSearch && standalone.length > 0 && <PosterRail title={t('tvTube.moreShows')} items={standalone} />}
+          {!program && !hasFilter && standalone.length > 0 && <PosterRail title={t('tvTube.moreShows')} items={standalone} />}
           {matches.length > 0 && (
             <section className="space-y-4">
-              <h2 className="text-xl">{t(hasSearch ? 'tvTube.searchResults' : 'tvTube.seasonsAndSpecials')}</h2>
+              <h2 className="text-xl">{t(hasFilter ? 'tvTube.searchResults' : 'tvTube.seasonsAndSpecials')}</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5 xl:grid-cols-6">
                 {matches.map(item => <TvPoster key={item.id} item={item} />)}
               </div>

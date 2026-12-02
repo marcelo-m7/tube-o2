@@ -1,5 +1,9 @@
 {
   "tvTube": {
+    "genres": "Explorer par genre",
+    "allGenres": "Tous les genres",
+    "clearFilters": "Effacer les filtres",
+    "genre": {"reality":"Téléréalité","food":"Gastronomie","comedy":"Humour et comédie","fiction":"Séries et fiction","interviews":"Entretiens","cinema":"Cinéma et courts-métrages"},
     "programmes": "Émissions",
     "films": "Films",
     "filmsDescription": "Choisis un film du catalogue et ouvre-le directement dans le lecteur.",

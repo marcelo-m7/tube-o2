@@ -17,3 +17,7 @@ The Films tab at `/tv-tube?view=films` lists individual videos from public TV Tu
 ## Personal shelves
 
 `A minha TV` reuses existing collection follows (including existing notification semantics); follow/unfollow remains on collection details. Continue watching uses manually marked watched videos in the existing player context, with account-scoped cache keys and a bounded recent lookup. Educational progress and public TV progress are separated. The shelf links back to a collection and its next unwatched video; this is not automatic timestamp resume. No new tables or RLS policies.
+
+## Genre discovery
+
+Shows use localized, overlapping genre facets from existing editorial tags. The URL `genre` filter combines with `q` and `program`. Counts represent public show collections in the current program scope, not individual films or verified playback. Unknown values are ignored; untagged shows remain in the unfiltered catalog. The Films tab keeps its independent search and catalog. No database or cover-generation changes.

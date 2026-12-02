@@ -3,6 +3,10 @@
     "watch": "Ver ahora"
   },
   "tvTube": {
+    "genres": "Explorar por género",
+    "allGenres": "Todos los géneros",
+    "clearFilters": "Borrar filtros",
+    "genre": {"reality":"Realities","food":"Gastronomía","comedy":"Humor y comedia","fiction":"Series y ficción","interviews":"Entrevistas","cinema":"Cine y cortos"},
     "programmes": "Programas",
     "films": "Películas",
     "filmsDescription": "Elige una película del catálogo y ábrela directamente en el reproductor.",
