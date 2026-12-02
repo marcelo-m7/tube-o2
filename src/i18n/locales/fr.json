@@ -860,6 +860,9 @@
       "knownOnly": "Seules les vidéos de durée connue sont affichées."
     },
     "personalDiscovery": {
+      "discover": "Découvrir de nouveaux créateurs",
+      "discoverDescription": "Découvre d’autres créateurs à partir de tes thèmes et catégories favoris.",
+      "discoverEmpty": "Pas encore de nouveaux créateurs dans ces suggestions. Explore le catalogue complet.",
       "fromTopics": "À partir de ces thèmes :",
       "mix": "Mélanger thèmes et créateurs",
       "creators": "Créateurs favoris",

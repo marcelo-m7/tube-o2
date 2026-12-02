@@ -26,23 +26,43 @@ export function favoriteCreatorNames(favorites: Favorite[], limit = 2) {
   return [...counts.values()].sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name)).slice(0,limit).map(x=>x.name);
 }
 
-export function personalPicks(favorites: Favorite[], candidates: VideoWithCategory[][], limit = 6) {
-  const excluded = new Set(favorites.map(favorite=>favorite.video_id));
-  const channels = new Set(favoriteCreatorNames(favorites,Number.MAX_SAFE_INTEGER).map(normalizeChannel));
-  const pools = candidates.map(pool => [...pool].sort((a,b)=>Number(channels.has(normalizeChannel(b.channel_name)))-Number(channels.has(normalizeChannel(a.channel_name)))));
-  const seenYouTube = new Set(favorites.map(favorite=>favorite.video?.youtube_id).filter(Boolean));
+export type DiscoveryMode = 'mixed' | 'creators' | 'discover';
+
+/** Interleave sources, prioritizing underrepresented named creators before repeating one. */
+export function personalPicks(favorites: Favorite[], candidates: VideoWithCategory[][], limit = 6, mode: DiscoveryMode = 'mixed') {
+  const excluded = new Set(favorites.map(favorite => favorite.video_id));
+  const channels = new Set(favoriteCreatorNames(favorites, Number.MAX_SAFE_INTEGER).map(normalizeChannel));
+  const seenYouTube = new Set(favorites.map(favorite => favorite.video?.youtube_id).filter(Boolean));
+  const eligible = (candidate: VideoWithCategory) => {
+    if (excluded.has(candidate.id) || !isDiscoveryVideo(candidate) || seenYouTube.has(candidate.youtube_id)) return false;
+    const channel = normalizeChannel(candidate.channel_name);
+    if (mode === 'discover') return isNamedCreator(channel) && !channels.has(channel);
+    if (mode === 'creators') return channels.has(channel);
+    return true;
+  };
+  const pools = candidates.map(pool => pool.filter(eligible).sort((a,b) =>
+    Number(channels.has(normalizeChannel(b.channel_name))) - Number(channels.has(normalizeChannel(a.channel_name)))));
+  const counts = new Map<string, number>();
   const picks: VideoWithCategory[] = [];
   while (picks.length < limit) {
     let found = false;
     for (const pool of pools) {
-      const candidate = pool.shift();
-      if (!candidate) continue;
-      found = true;
-      if (excluded.has(candidate.id) || !isDiscoveryVideo(candidate)) continue;
-      if (candidate.youtube_id && seenYouTube.has(candidate.youtube_id)) continue;
+      // Discard entries invalidated by an earlier selection without losing this pool's turn.
+      for (let i = pool.length - 1; i >= 0; i--) {
+        if (!eligible(pool[i])) pool.splice(i, 1);
+      }
+      if (!pool.length) continue;
+      const named = pool.filter(candidate => isNamedCreator(normalizeChannel(candidate.channel_name)));
+      const choices = named.length ? named : pool;
+      const score = (candidate: VideoWithCategory) => counts.get(normalizeChannel(candidate.channel_name)) ?? 0;
+      const candidate = choices.reduce((best, current) => score(current) < score(best) ? current : best);
+      pool.splice(pool.indexOf(candidate), 1);
       excluded.add(candidate.id);
-      if(candidate.youtube_id) seenYouTube.add(candidate.youtube_id);
+      if (candidate.youtube_id) seenYouTube.add(candidate.youtube_id);
+      const channel = normalizeChannel(candidate.channel_name);
+      counts.set(channel, (counts.get(channel) ?? 0) + 1);
       picks.push(candidate);
+      found = true;
       if (picks.length === limit) break;
     }
     if (!found) break;
