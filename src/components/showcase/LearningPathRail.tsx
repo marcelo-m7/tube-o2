@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { HomeFacodiHighlight, HomeFeaturedPlaylist } from '@/entities/home/home.types';
 import { LazyImage } from '@/shared/components/LazyImage';
+import { getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 import { cn } from '@/lib/utils';
 
 type RailPlaylist = HomeFeaturedPlaylist | HomeFacodiHighlight;
@@ -27,7 +28,7 @@ function getPlaylistTitle(playlist: RailPlaylist) {
 function getPlaylistImage(playlist: RailPlaylist) {
   if (playlist.thumbnail_url) return playlist.thumbnail_url;
   if ('preview_video_thumbnail_url' in playlist && playlist.preview_video_thumbnail_url) return playlist.preview_video_thumbnail_url;
-  return '/placeholder.png';
+  return '/placeholder.svg';
 }
 
 function getPlaylistMeta(playlist: RailPlaylist, videoCountLabel: string) {
@@ -74,7 +75,7 @@ export function LearningPathRail({ title, description, label, accent = 'open', p
               className="group min-w-0 border border-border bg-card text-left transition-transform hover:-translate-y-1"
             >
               <div className="relative aspect-video overflow-hidden bg-muted">
-                <LazyImage src={getPlaylistImage(playlist)} fallbackSrc="/placeholder.png" alt={getPlaylistTitle(playlist)} className="object-cover" />
+                <LazyImage src={getPlaylistImage(playlist)} srcSet={getYouTubeThumbnailSrcSet(getPlaylistImage(playlist))} sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" alt="" className="object-cover" />
                 <span className="absolute bottom-2 right-2 bg-black px-2 py-1 text-[0.62rem] font-black uppercase text-white">
                   {playlist.language}
                 </span>

@@ -89,6 +89,7 @@ export default function Index() {
         title={hero?.title || t('homeExhibition.casual.title')}
         description={hero ? hero.summary || hero.channel_name : t('homeExhibition.casual.description')}
         image={hero ? getReliableYouTubeThumbnailUrl(hero.thumbnail_url, getYouTubeThumbnail(hero.youtube_id)) : undefined}
+        imageFallback={hero ? '/placeholder.svg' : undefined}
         stableHomeLayout
         actions={<>
           {hero ? <Button asChild><Link to={getVideoRoute(hero)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('streaming.watch')}</Link></Button>

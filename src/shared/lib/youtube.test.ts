@@ -47,6 +47,22 @@ describe('youtube helpers', () => {
       'https://img.youtube.com/vi/abc123DEF45/hqdefault.jpg',
     );
     expect(getReliableYouTubeThumbnailUrl(null, '/placeholder.svg')).toBe('/placeholder.svg');
+    expect(getReliableYouTubeThumbnailUrl('   ')).toBe('/placeholder.svg');
+    expect(getReliableYouTubeThumbnailUrl(undefined)).toBe('/placeholder.svg');
+    expect(getReliableYouTubeThumbnailUrl('https://i.ytimg.com/vi/abc123DEF45/maxresdefault.jpg?x=1#preview')).toBe('https://i.ytimg.com/vi/abc123DEF45/hqdefault.jpg?x=1#preview');
+  });
+
+  it('preserves public cover URLs and nonstandard YouTube paths byte-for-byte', () => {
+    for (const src of [
+      'https://covers.example/posters/maxresdefault.jpg?signature=ABC',
+      'https://i.ytimg.com.evil.test/vi/abc123DEF45/maxresdefault.jpg',
+      'https://i.ytimg.com/other/maxresdefault.jpg',
+      'http://img.youtube.com/vi/abc123DEF45/maxresdefault.jpg',
+      'https://user:pass@img.youtube.com/vi/abc123DEF45/maxresdefault.jpg',
+    ]) {
+      expect(getReliableYouTubeThumbnailUrl(src)).toBe(src);
+      expect(getYouTubeThumbnailSrcSet(src)).toBeUndefined();
+    }
   });
 
   it('only offers responsive variants for recognized standard YouTube thumbnails', () => {

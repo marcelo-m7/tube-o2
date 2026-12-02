@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/showcase/SectionHeader';
 import { LazyImage } from '@/shared/components/LazyImage';
-import { getYouTubeThumbnail } from '@/shared/lib/youtube';
+import { getYouTubeThumbnail, getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 import { formatDuration } from '@/shared/lib/format';
 import { clearWatchHistory, readWatchHistory, removeWatchEntry, watchResumeRoute } from '@/features/videos/watchHistory';
 
@@ -22,7 +22,7 @@ export function ContinueWatching({ scope }: { scope: string }) {
           {entries.slice(0, 6).map(entry => (
             <article key={entry.id} className="relative min-w-0 overflow-hidden rounded-lg border border-border/20 bg-card">
               <Link to={watchResumeRoute(entry)} className="grid min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-3 p-3 pr-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
-                <LazyImage src={getYouTubeThumbnail(entry.youtubeId)} fallbackSrc="/placeholder.png" alt="" className="aspect-video w-full rounded object-cover" loading="lazy" />
+                <LazyImage src={getYouTubeThumbnail(entry.youtubeId)} srcSet={getYouTubeThumbnailSrcSet(getYouTubeThumbnail(entry.youtubeId))} sizes="96px" retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" alt="" fallbackClassName="aspect-video rounded" className="object-cover" loading="lazy" />
                 <div className="min-w-0 space-y-2">
                   <h3 className="line-clamp-2 break-words text-sm font-bold">{entry.title}</h3>
                   <progress value={entry.position} max={entry.duration} aria-label={t('watchHistory.progress')} className="block h-1.5 w-full accent-primary" />

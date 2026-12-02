@@ -70,6 +70,15 @@ describe('LazyImage', () => {
     expect(screen.getByRole('img', { name: 'Updated title' })).toHaveAttribute('src', fallback);
   });
 
+  it('loads public artwork without rewriting its filename and retains the original fallback', () => {
+    const cover = 'https://covers.example/posters/maxresdefault.jpg?signature=ABC';
+    render(<LazyImage src={cover} alt="Public poster" fallbackSrc="/original.svg" />);
+    const image = screen.getByRole('img', { name: 'Public poster' });
+    expect(image).toHaveAttribute('src', cover);
+    fireEvent.error(image);
+    expect(screen.getByRole('img', { name: 'Public poster' })).toHaveAttribute('src', '/original.svg');
+  });
+
   it('preserves custom wrapper and image classes', () => {
     const { container } = render(<LazyImage src={src} alt="Test" fallbackClassName="h-64 w-64" className="object-contain" />);
     expect(container.firstChild).toHaveClass('h-64', 'w-64');
