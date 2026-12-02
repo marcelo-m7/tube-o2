@@ -854,7 +854,8 @@
     "player": {
       "focusMode": "Focus mode",
       "speed": "Decrease / increase playback speed",
-      "exitViewingMode": "Exit focus or theater mode",
+      "shortcutHelp": "Show / hide shortcuts",
+      "exitViewingMode": "Close shortcut help or exit focus or theater mode",
       "label": "Video player",
       "theater": "Theater mode",
       "shortcuts": "Keyboard shortcuts",

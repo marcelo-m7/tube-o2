@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Focus, Keyboard, RectangleHorizontal } from 'lucide-react';
 import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
@@ -27,6 +27,7 @@ const shortcutRows = [
   ['I', 'focusMode'],
   ['< / >', 'speed'],
   ['F', 'fullscreen'],
+  ['?', 'shortcutHelp'],
   ['Esc', 'exitViewingMode'],
 ] as const;
 
@@ -36,6 +37,8 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
   const frameRegion = useRef<HTMLDivElement>(null);
   const [shortcuts, setShortcuts] = useState(() => readWatchPreference('shortcuts', true));
   const [help, setHelp] = useState(false);
+  const helpId = useId();
+  const helpButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     saveWatchPreference('shortcuts', shortcuts);
@@ -46,6 +49,19 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
       const key = event.key.toLowerCase();
       const layoutKey = ['t', 'i', 'escape'].includes(key);
       if (!shortcuts || !acceptsPlayerShortcut(event, layoutKey)) return;
+      if (key === '?') {
+        event.preventDefault();
+        if (!event.repeat) setHelp(previous => !previous);
+        return;
+      }
+      if (key === 'escape' && help && !document.fullscreenElement) {
+        event.preventDefault();
+        if (!event.repeat) {
+          setHelp(false);
+          helpButton.current?.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (key === 'i') {
         event.preventDefault();
         if (!event.repeat) onFocusModeChange(!focusMode);
@@ -89,7 +105,7 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [shortcuts, theater, onTheaterChange, focusMode, onFocusModeChange, playerRef]);
+  }, [shortcuts, help, theater, onTheaterChange, focusMode, onFocusModeChange, playerRef]);
 
   return (
     <section aria-label={t('videoDetails.player.label')} className={focusMode ? 'dark text-foreground' : undefined}>
@@ -116,13 +132,14 @@ export function WatchPlayer({ videoId, title, theater, onTheaterChange, focusMod
           {t('videoDetails.player.focusMode')}
           <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">I</kbd>
         </Button>
-        <Button type="button" variant="ghost" size="sm" aria-expanded={help} onClick={() => setHelp(!help)}>
+        <Button ref={helpButton} type="button" variant="ghost" size="sm" aria-expanded={help} aria-controls={helpId} aria-keyshortcuts={shortcuts ? "?" : undefined} onClick={() => setHelp(previous => !previous)}>
           <Keyboard className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('videoDetails.player.shortcuts')}
+          {shortcuts && <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">?</kbd>}
         </Button>
       </div>
       {help && (
-        <div className="mt-2 space-y-3 rounded-md border border-border bg-card p-4 text-sm">
+        <div id={helpId} className="mt-2 space-y-3 rounded-md border border-border bg-card p-4 text-sm">
           <label className="flex items-center gap-2 font-medium">
             <input type="checkbox" checked={shortcuts} onChange={(event) => setShortcuts(event.target.checked)} />
             {t('videoDetails.player.enableShortcuts')}
