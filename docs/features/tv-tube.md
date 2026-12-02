@@ -31,3 +31,7 @@ A stable featured film is displayed above the unfiltered shelves when at least t
 ## Film resume shelf
 
 Films shows up to six recently watched, unfinished titles when optional local playback history is enabled. Match the current public cinema catalog by internal video ID and YouTube source; discard invalid or out-of-range timestamps and unavailable catalog entries. Use current titles, thumbnails and collection-context playback URLs with the saved time. The shelf is static and hidden during search; removing an entry only clears its local history record. Guest and account scopes remain separated, and history is not synchronized to the backend. No extra API queries or autoplay. The player remains responsible for recording and clearing completed playback positions.
+
+## Editorial film themes
+
+Film themes are overlapping facets derived from exact, normalized editorial collection tags (plus the explicit documentary format). Only themes with at least one matching title are displayed; a selected empty theme remains removable. Counts deduplicate video IDs and source IDs, and do not imply individually verified genres or playback. `filmTheme` is a shareable URL filter independent of show `genre`; combine with `q`. Filtering occurs before deduplication and keeps the matching collection context. Filtered results use static grids and hide the featured and resume shelves. Untagged titles remain available under All films. No new query, classification inference or database changes.

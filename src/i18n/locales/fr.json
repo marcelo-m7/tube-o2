@@ -3,6 +3,11 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "filmThemes": "Explorer le cinéma par thème",
+    "allFilmThemes": "Tous les films",
+    "filmThemeHint": "Les thèmes suivent les étiquettes éditoriales des collections d’origine.",
+    "noFilmThemeResults": "Aucun film ne correspond à ces filtres.",
+    "filmTheme": {"comedy":"Comédie","drama":"Drame","brazilian":"Cinéma brésilien","independent":"Cinéma indépendant","animation":"Animation","horror":"Horreur","documentary":"Documentaire","romance":"Romance"},
     "filmCount_one": "{{count}} titre",
     "filmCount_other": "{{count}} titres",
     "showAllFilms": "Tout afficher",
