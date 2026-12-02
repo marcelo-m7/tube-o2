@@ -1,9 +1,10 @@
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, ListVideo, Search, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
+import { Plus, Search, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { useMemo } from 'react';
@@ -409,7 +410,8 @@ const Playlists = () => {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div>
         ) : isError ? (
-          <div role="alert" className="border border-border p-6 text-center space-y-3"><p className="font-semibold">{t('playlists.loadingErrorTitle')}</p><p className="text-sm text-muted-foreground">{t('playlists.loadingErrorDescription')}</p><Button onClick={()=>void refetch()}>{t('homeExhibition.playlists.retryCollections')}</Button></div>
+          <CatalogState kind="error" title={t('playlists.loadingErrorTitle')} description={t('playlists.loadingErrorDescription')}
+            action={<Button onClick={()=>void refetch()}>{t('homeExhibition.playlists.retryCollections')}</Button>} />
         ) : filteredPlaylists.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPlaylists.map((playlist, index) => (
@@ -417,12 +419,10 @@ const Playlists = () => {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-            <p className="text-lg font-medium mb-2">{t('playlists.noPlaylistsTitle')}</p>
-            <p className="mb-6">{t(searchQuery || filter !== 'all' || hasAdvancedFilters ? 'playlists.noFilteredCollections' : 'playlists.noPlaylistsDescription')}</p>
-            {searchQuery || filter !== 'all' || hasAdvancedFilters ? <Button onClick={handleClearFilters}>{t('common.clear')}</Button> : <Button onClick={() => navigate('/playlists/new')}>{t('playlists.createFirstPlaylist')}</Button>}
-          </div>
+          <CatalogState kind={searchQuery || filter !== 'all' || hasAdvancedFilters ? 'filtered' : 'empty'}
+            title={t('playlists.noPlaylistsTitle')}
+            description={t(searchQuery || filter !== 'all' || hasAdvancedFilters ? 'playlists.noFilteredCollections' : 'playlists.noPlaylistsDescription')}
+            action={searchQuery || filter !== 'all' || hasAdvancedFilters ? <Button onClick={handleClearFilters}>{t('common.clear')}</Button> : <Button onClick={() => navigate('/playlists/new')}>{t('playlists.createFirstPlaylist')}</Button>} />
         )}
       </div>
     </MainLayout>

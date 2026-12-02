@@ -1,3 +1,4 @@
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { useId, useRef } from 'react';
 import { Film, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -68,20 +69,16 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
           placeholder={t('tvTube.searchFilms')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
       </div>
       {failure ? (
-        <div role="alert" className="space-y-3 rounded-lg border border-white/20 p-5">
-          <p>{t('tvTube.filmsError')}</p>
-          <Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>
-        </div>
+        <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
+          action={<Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>} />
       ) : pending ? (
         <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map(key => <Skeleton key={key} className="aspect-video rounded-lg bg-zinc-800" />)}
         </div>
       ) : !seen.size ? (
-        <div className="space-y-3 rounded-lg border border-white/15 p-8 text-center text-zinc-200">
-          <Film className="mx-auto h-8 w-8" aria-hidden="true" />
-          <p role="status">{t(search.trim() ? 'tvTube.noFilmsFound' : 'tvTube.emptyFilms')}</p>
-          {search.trim() && <Button variant="secondary" onClick={() => { onSearch(''); searchInput.current?.focus(); }}>{t('tvTube.clearSearch')}</Button>}
-        </div>
+        <CatalogState tone="dark" kind={search.trim() ? 'filtered' : 'empty'} icon={Film}
+          title={t(search.trim() ? 'tvTube.noFilmsFound' : 'tvTube.emptyFilms')}
+          action={search.trim() ? <Button variant="secondary" onClick={() => { onSearch(''); searchInput.current?.focus(); }}>{t('tvTube.clearSearch')}</Button> : undefined} />
       ) : kinds.map(kind => {
         const entries = groups.get(kind);
         if (!entries?.length) return null;
