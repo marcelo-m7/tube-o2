@@ -767,6 +767,9 @@
       "knownOnly": "Only videos with a known duration are shown."
     },
     "personalDiscovery": {
+      "discover": "Discover new creators",
+      "discoverDescription": "Find different creators through your favorite topics and categories.",
+      "discoverEmpty": "No new creators in these samples yet. Explore the full catalog.",
       "fromTopics": "Inspired by topics:",
       "mix": "Mix topics and creators",
       "creators": "Favorite creators",

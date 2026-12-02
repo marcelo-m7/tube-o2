@@ -23,6 +23,26 @@ describe('personal discovery',()=>{
   expect(personalPicks([],[[a],[b]]).map(v=>v.id)).toEqual(['a']);
  });
  it('prefers known channels, mixes categories and excludes favorites and placeholders',()=>{
-  expect(personalPicks([fav('a','m','A')],[[video('a','A'),video('b','B'),video('c','A')],[video('x','X','placeholder'),video('d','X'),video('c','A')]]).map(v=>v.id)).toEqual(['c','b','d']);
+  expect(personalPicks([fav('a','m','A')],[[video('a','A'),video('b','B'),video('c','A')],[video('x','X','placeholder'),video('d','X'),video('c','A')]]).map(v=>v.id)).toEqual(['c','d','b']);
  });
+});
+
+describe('diverse creator discovery', () => {
+  it('uses a fresh creator before repeating a previously picked one', () => {
+    const favorites = [fav('favorite','m','A')];
+    expect(personalPicks(favorites, [[video('a1','A'),video('a2','A'),video('b','B'),video('c','C')]], 4).map(v=>v.id)).toEqual(['a1','b','c','a2']);
+  });
+  it('offers only real, unfamiliar creators in discovery mode, regardless of case', () => {
+    const favorites = [fav('favorite','m','A')];
+    expect(personalPicks(favorites, [[video('known',' a '), video('unknown','Unknown channel'), video('new','B')]], 6, 'discover').map(v=>v.id)).toEqual(['new']);
+    expect(personalPicks(favorites, [[video('known',' a '), video('new','B')]], 6, 'creators').map(v=>v.id)).toEqual(['known']);
+  });
+  it('fills available slots even when one creator dominates the catalog', () => {
+    expect(personalPicks([], [[video('a1','A'), video('a2','A'), video('a3','A')]], 2).map(v=>v.id)).toEqual(['a1','a2']);
+  });
+  it('does not allow duplicate or already-saved video identifiers to consume a turn', () => {
+    const favorite = {...fav('saved','m','A'),video:{...fav('saved','m','A').video!,youtube_id:'saved-youtube'}};
+    const duplicate = {...video('other','A'),youtube_id:'saved-youtube'};
+    expect(personalPicks([favorite as Favorite], [[duplicate,video('b','B')],[video('c','C')]], 2).map(v=>v.id)).toEqual(['b','c']);
+  });
 });
