@@ -1,3 +1,4 @@
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useId, useRef } from 'react';
 import { Film, Search } from 'lucide-react';
@@ -5,7 +6,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import type { Playlist, PlaylistVideo } from '@/entities/playlist/playlist.types';
 import { matchesTvFilm, tvFilmKind } from '@/entities/playlist/tvTube';
@@ -72,9 +72,7 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
           action={<Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>} />
       ) : pending ? (
-        <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map(key => <Skeleton key={key} className="aspect-video rounded-lg bg-zinc-800" />)}
-        </div>
+        <CatalogLoading variant="film" tone="dark" />
       ) : !seen.size ? (
         <CatalogState tone="dark" kind={search.trim() ? 'filtered' : 'empty'} icon={Film}
           title={t(search.trim() ? 'tvTube.noFilmsFound' : 'tvTube.emptyFilms')}

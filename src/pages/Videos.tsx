@@ -1,3 +1,4 @@
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useMemo, useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from '@/features/videos/catalogFilters';
@@ -481,15 +482,7 @@ const Videos = () => {
         </div>
         {/* Video List */}
         {isVideoListLoading ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="space-y-3">
-                  <Skeleton className="aspect-video rounded-2xl" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-              ))}
-            </div>
+          <CatalogLoading variant="video" />
         ) : isVideoListError && !hasResults ? (
           <CatalogState kind="error" title={t('videos.loadingErrorTitle')} description={t('videos.loadingErrorDescription')}
             action={<Button onClick={() => void (isFeatured ? refetchFeatured() : refetchVideos())}>{t('videos.retry')}</Button>} />
