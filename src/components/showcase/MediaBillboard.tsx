@@ -7,16 +7,17 @@ interface MediaBillboardProps {
   kicker?: string;
   description?: string;
   image?: string;
+  imageFallback?: string;
   actions?: ReactNode;
   children?: ReactNode;
   className?: string;
 }
 
-export function MediaBillboard({ title, kicker, description, image, actions, children, className }: MediaBillboardProps) {
+export function MediaBillboard({ title, kicker, description, image, imageFallback, actions, children, className }: MediaBillboardProps) {
   return (
     <section className={cn('relative isolate flex min-w-0 flex-col justify-end overflow-hidden bg-zinc-950 text-white', image && 'min-h-[min(34rem,74svh)] md:min-h-[30rem] xl:min-h-[34rem]', className)}>
       {image && <>
-        <LazyImage src={image} alt="" loading="eager" fetchPriority="high"
+        <LazyImage src={image} fallbackSrc={imageFallback} referrerPolicy="no-referrer" alt="" loading="eager" fetchPriority="high"
           fallbackClassName="absolute inset-0 -z-20 bg-zinc-950"
           className="object-cover object-[center_top] md:object-center" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/75 to-zinc-950/10 md:bg-gradient-to-r md:from-zinc-950 md:via-zinc-950/75 md:to-zinc-950/10" />

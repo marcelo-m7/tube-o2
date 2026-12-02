@@ -18,12 +18,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { isTvCollection, publicCoverUrl, tvCoverUrl, withTvCoverUrl } from '@/entities/playlist/tvTube';
 import { generateSlug } from '@/shared/lib/slug'; // Import generateSlug
 
 const playlistSchema = z.object({
   name: z.string().min(3, 'createEditPlaylist.error.nameMinLength').max(100, 'createEditPlaylist.error.nameMaxLength'),
   slug: z.string().min(3, 'createEditPlaylist.error.slugMinLength').max(100, 'createEditPlaylist.error.slugMaxLength').regex(/^[a-z0-9-]+$/, 'createEditPlaylist.error.slugInvalidFormat'),
   description: z.string().max(500, 'createEditPlaylist.error.descriptionMaxLength').optional().or(z.literal('')),
+  coverUrl: z.string().trim().refine(value => !value || !!publicCoverUrl(value), 'tvTube.coverUrlInvalid').optional(),
   thumbnail_url: z.string().url('createEditPlaylist.error.invalidThumbnailUrl').optional().or(z.literal('')),
   course_code: z.string().max(50, 'createEditPlaylist.error.courseCodeMaxLength').optional().or(z.literal('')),
   unit_code: z.string().max(50, 'createEditPlaylist.error.unitCodeMaxLength').optional().or(z.literal('')),
@@ -54,6 +56,7 @@ export default function CreateEditPlaylist() {
       slug: '',
       description: '',
       thumbnail_url: '',
+      coverUrl: '',
       course_code: '',
       unit_code: '',
       language: 'pt',
@@ -70,6 +73,7 @@ export default function CreateEditPlaylist() {
   const language = watch('language');
   const isPublic = watch('is_public');
   const isOrdered = watch('is_ordered'); // Watch the is_ordered state
+  const isTv = !!existingPlaylist && isTvCollection(existingPlaylist);
   const existingPlaylistIsStudy = !!existingPlaylist?.is_ordered || !!existingPlaylist?.course_code || !!existingPlaylist?.unit_code;
 
   useEffect(() => {
@@ -85,6 +89,7 @@ export default function CreateEditPlaylist() {
         slug: existingPlaylist.slug,
         description: existingPlaylist.description || '',
         thumbnail_url: existingPlaylist.thumbnail_url || '',
+        coverUrl: tvCoverUrl(existingPlaylist) || '',
         course_code: existingPlaylist.course_code || '',
         unit_code: existingPlaylist.unit_code || '',
         language: existingPlaylist.language,
@@ -143,7 +148,10 @@ export default function CreateEditPlaylist() {
       };
 
       if (isEditing) {
-        await updatePlaylistMutation.mutateAsync({ id: playlistId!, ...playlistData });
+        const artworkUpdate = existingPlaylist && isTv && dirtyFields.coverUrl
+          ? { metadata: withTvCoverUrl(existingPlaylist.metadata, values.coverUrl ?? ''), expectedMetadata: existingPlaylist.metadata }
+          : {};
+        await updatePlaylistMutation.mutateAsync({ id: playlistId!, ...playlistData, ...artworkUpdate });
         navigate(`/playlists/${playlistId}`);
       } else {
         const newPlaylist = await createPlaylistMutation.mutateAsync(playlistData);
@@ -305,6 +313,17 @@ export default function CreateEditPlaylist() {
                 )}
                 <p className="text-xs text-muted-foreground">{t('createEditPlaylist.form.thumbnailUrlHint')}</p>
               </div>
+
+              {isTv && (
+                <div className="space-y-2">
+                  <Label htmlFor="tv-cover-url">{t('tvTube.coverUrlLabel')}</Label>
+                  <Input id="tv-cover-url" type="url" maxLength={2048} {...register('coverUrl')}
+                    aria-invalid={!!errors.coverUrl}
+                    aria-describedby={errors.coverUrl ? 'tv-cover-url-hint tv-cover-url-error' : 'tv-cover-url-hint'} />
+                  <p id="tv-cover-url-hint" className="text-xs text-muted-foreground">{t('tvTube.coverUrlHint')}</p>
+                  {errors.coverUrl?.message && <p id="tv-cover-url-error" role="alert" className="text-sm text-destructive">{t(errors.coverUrl.message)}</p>}
+                </div>
+              )}
 
               {/* Language */}
               <div className="space-y-2">

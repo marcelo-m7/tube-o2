@@ -1,14 +1,10 @@
 {
   "tvTube": {
-    "coverCheck": "Vérifier la configuration",
-    "coverCheckHint": "Diagnostic gratuit, sans génération d’images ni consommation de crédits.",
-    "coverCheckAuthorization": "Ce compte doit figurer sur la liste des administrateurs autorisés à générer des affiches.",
-    "coverCheckProvider": "La clé de l’API d’images n’est pas configurée sur le serveur.",
-    "coverCheckStorage": "Le stockage des affiches est indisponible ou mal configuré.",
-    "coverCheckReady": "Configuration vérifiée. L’accès au modèle, le solde et la génération réelle n’ont pas encore été testés.",
-    "coverCheckError": "Impossible de vérifier la configuration. Vérifie la session et le déploiement de la fonction.",
-    "coverRateLimit": "Limite de génération atteinte. Réessaie plus tard.",
-    "coverInProgress": "Une génération est déjà en cours pour cette collection.",
+    "allPrograms": "Toutes les émissions",
+    "browsePrograms": "Explorer les émissions",
+    "coverUrlLabel": "URL de la couverture",
+    "coverUrlHint": "Colle l’adresse HTTPS publique de l’image. Si le champ est vide ou si l’image ne se charge pas, la miniature actuelle est utilisée.",
+    "coverUrlInvalid": "Utilise une adresse HTTPS sans identifiants de connexion.",
     "myTv": "Ma TV",
     "signInHint": "Connecte-toi pour enregistrer les collections suivies et suivre ta progression.",
     "continueWatching": "Continuer à regarder",
@@ -40,17 +36,12 @@
     "videoCount_other": "{{count}} vidéos",
     "catalogCount_one": "{{count}} collection · {{series}} émissions",
     "catalogCount_other": "{{count}} collections · {{series}} émissions",
-    "aiArt": "Illustration IA",
-    "generate": "Générer une affiche",
-    "generateConfirm": "Crée une illustration éditoriale avec l’IA. L’API d’images peut entraîner des frais ; la miniature originale est conservée.",
-    "generating": "Génération en cours…",
-    "generateError": "Impossible de générer l’affiche. Vérifie la configuration, les autorisations ou les limites avant de réessayer.",
     "loadError": "Impossible de charger TV Tube.",
     "retry": "Réessayer",
     "noResults": "Aucune émission ne correspond à la recherche.",
     "empty": "Aucune collection disponible pour le moment.",
     "clearSearch": "Effacer la recherche",
-    "disclaimer": "Collections de vidéos externes. Les affiches générées par IA sont des illustrations éditoriales et non des affiches officielles. Le nombre de vidéos ne garantit ni l’intégralité des saisons ni la disponibilité de lecture."
+    "disclaimer": "Collections de vidéos externes. Le nombre de vidéos ne garantit ni l’intégralité des saisons ni la disponibilité de lecture."
   },
   "common": {
     "back": "Retour",

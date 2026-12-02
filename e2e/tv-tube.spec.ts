@@ -81,3 +81,24 @@ test('opens a standalone program directly and restores the picker with browser h
   await expect(picker).toHaveValue('');
   await expect(page.getByRole('searchbox')).toHaveValue('cafe');
 });
+
+test('uses the original TV thumbnail when a public cover cannot be loaded', async ({ page }) => {
+  const cover = 'https://images.example/broken.webp';
+  const thumbnail = 'https://images.example/original.svg';
+  await page.addInitScript(() => sessionStorage.setItem('o2-splash-seen', 'true'));
+  await page.route(cover, route => route.fulfill({ status: 404 }));
+  await page.route(thumbnail, route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="150"><rect width="100" height="150" fill="navy"/></svg>',
+  }));
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({
+    json: [{ ...seasons[0], thumbnail_url: thumbnail, metadata: { ...seasons[0].metadata, tv_cover_url: cover } }],
+  }));
+
+  const attempt = page.waitForRequest(cover);
+  await page.goto('/tv-tube');
+  await attempt;
+  const hero = page.locator('main img[fetchpriority="high"]');
+  await expect(hero).toHaveAttribute('src', thumbnail);
+  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(100);
+});
