@@ -3,6 +3,10 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "filmCount_one": "{{count}} título",
+    "filmCount_other": "{{count}} títulos",
+    "showAllFilms": "Ver todos",
+    "showFilmShelf": "Voltar ao carrossel",
     "genres": "Explorar por género",
     "allGenres": "Todos os géneros",
     "clearFilters": "Limpar filtros",

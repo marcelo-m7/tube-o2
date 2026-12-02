@@ -11,6 +11,8 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'scripts/browser-performance.mjs'
+      - 'e2e/tv-tube.spec.ts'
+      - 'playwright.config.ts'
       - '.github/workflows/browser-performance.yml'
   workflow_dispatch:
     inputs:
@@ -54,6 +56,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:5177/ -o /dev/null
           bun scripts/browser-performance.mjs
+          bunx playwright test e2e/tv-tube.spec.ts --grep 'film shelves advance automatically' --workers=1
       - name: Measure public production
         if: inputs.production == true
         run: bun scripts/browser-performance.mjs --production
@@ -64,3 +67,13 @@ jobs:
           name: browser-performance
           path: test-results/browser-performance.json
           retention-days: 30
+      - name: Upload film shelf browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film-shelf-browser-diagnostics
+          path: |
+            test-results/playwright/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
