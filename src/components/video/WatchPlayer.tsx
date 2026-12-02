@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Focus, Keyboard, RectangleHorizontal } from 'lucide-react';
+import { Focus, Keyboard, RectangleHorizontal, Maximize, Minimize } from 'lucide-react';
 import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { Button } from '@/components/ui/button';
@@ -46,6 +46,28 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
   const [help, setHelp] = useState(false);
   const helpId = useId();
   const helpButton = useRef<HTMLButtonElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const fullscreenSupported = typeof document.documentElement.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
+
+  useEffect(() => {
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement === frameRegion.current && !!frameRegion.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    const region = frameRegion.current;
+    if (!region) return false;
+    if (document.fullscreenElement === region && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => undefined);
+      return true;
+    }
+    if (!document.fullscreenElement && fullscreenSupported && region.requestFullscreen) {
+      void region.requestFullscreen().catch(() => undefined);
+      return true;
+    }
+    return false;
+  }, [fullscreenSupported]);
 
   useEffect(() => {
     saveWatchPreference('shortcuts', shortcuts);
@@ -92,14 +114,7 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
       }
       if (key === 'f') {
         if (event.repeat) return;
-        const region = frameRegion.current;
-        if (document.fullscreenElement && document.exitFullscreen) {
-          event.preventDefault();
-          void document.exitFullscreen().catch(() => undefined);
-        } else if (region?.requestFullscreen) {
-          event.preventDefault();
-          void region.requestFullscreen().catch(() => undefined);
-        }
+        if (toggleFullscreen()) event.preventDefault();
         return;
       }
       try {
@@ -112,11 +127,11 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [shortcuts, help, theater, onTheaterChange, focusMode, onFocusModeChange, playerRef]);
+  }, [shortcuts, help, theater, onTheaterChange, focusMode, onFocusModeChange, playerRef, toggleFullscreen]);
 
   return (
     <section aria-label={t('videoDetails.player.label')} className={focusMode ? 'dark text-foreground' : undefined}>
-      <div ref={frameRegion} className="overflow-hidden rounded-lg bg-black">
+      <div ref={frameRegion} className="overflow-hidden rounded-lg bg-black [&:fullscreen]:flex [&:fullscreen]:items-center [&:fullscreen]:justify-center [&:fullscreen>div]:max-w-[177.7778dvh]">
         <AspectRatio ratio={16 / 9} className="overflow-hidden rounded-lg border border-white/15 bg-black">
           <div ref={hostRef} className="w-full h-full" />
         </AspectRatio>
@@ -139,6 +154,12 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
           {t('videoDetails.player.focusMode')}
           <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">I</kbd>
         </Button>
+        {fullscreenSupported && <Button type="button" variant="outline" size="sm" aria-pressed={fullscreen}
+          aria-keyshortcuts={shortcuts ? 'F' : undefined} onClick={toggleFullscreen}>
+          {fullscreen ? <Minimize className="h-4 w-4" aria-hidden="true" /> : <Maximize className="h-4 w-4" aria-hidden="true" />}
+          {t('videoDetails.player.fullscreen')}
+          <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">F</kbd>
+        </Button>}
         <Button ref={helpButton} type="button" variant="ghost" size="sm" aria-expanded={help} aria-controls={helpId} aria-keyshortcuts={shortcuts ? "?" : undefined} onClick={() => setHelp(previous => !previous)}>
           <Keyboard className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('videoDetails.player.shortcuts')}

@@ -31,6 +31,10 @@ vi.mock('@/features/reactions/components/VideoReactions', () => ({
   VideoReactions: () => <section data-testid="video-reactions" />,
 }));
 
+vi.mock('@/features/playlists/components/PlaylistPlayerContext', () => ({
+  PlaylistPlayerContext: () => <section aria-label="Playlist sequence"><button type="button">Next video</button></section>,
+}));
+
 vi.mock('@/components/comment/CommentsSection', () => ({
   CommentsSection: () => <section data-testid="comments" />,
 }));
@@ -101,12 +105,12 @@ const sampleVideo: VideoWithCategory = {
   assignedPlaylists: [],
 };
 
-function renderVideoDetails() {
+function renderVideoDetails(route = '/videos/video-1') {
   return renderWithProviders(
     <Routes>
       <Route path="/videos/:videoId" element={<VideoDetails />} />
     </Routes>,
-    { route: '/videos/video-1' },
+    { route },
   );
 }
 
@@ -147,11 +151,27 @@ describe('VideoDetails viewing experience', () => {
     fireEvent.keyDown(document, { key: 'i' });
     expect(focus).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('heading', { name: /related videos/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('header')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('footer')).not.toBeInTheDocument();
     expect(screen.getByTitle('Learning React')).toBe(frame);
     fireEvent.keyDown(focus, { key: 'Escape' });
     expect(focus).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('header')).toBeInTheDocument();
+    expect(screen.getByTestId('footer')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /theater mode/i })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTitle('Learning React')).toBe(frame);
+  });
+
+  it('keeps the existing playlist sequence available in focus mode without replacing the player or sequence', () => {
+    renderVideoDetails('/videos/video-1?playlist=550e8400-e29b-41d4-a716-446655440000');
+    const frame = screen.getByTitle('Learning React');
+    const next = screen.getByRole('button', { name: 'Next video' });
+    fireEvent.click(screen.getByRole('button', { name: /focus mode/i }));
+    expect(next).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next video' })).toBe(next);
+    expect(screen.getByTitle('Learning React')).toBe(frame);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Next video' })).toBe(next);
   });
 
   it('restores saved theater and keyboard preferences', () => {
