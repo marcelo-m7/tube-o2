@@ -24,6 +24,7 @@ import { RelatedCollections } from '@/features/playlists/components/RelatedColle
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
 import { isTvCollection, isTvFilmCollection, tvArtwork, tvFilmsRoute, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { ShareLinkButton } from '@/components/showcase/ShareLinkButton';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { formatDuration } from '@/shared/lib/format';
 import { readWatchHistory, watchHistoryScope } from '@/features/videos/watchHistory';
@@ -48,8 +49,9 @@ const PlaylistDetails = () => {
   const canEdit = useCanEditPlaylist(playlist);
 
   useMetaTags({
-    title: playlist?.name ? `${playlist.name} | Tube O2` : 'Tube O2',
-    description: playlist?.description || t('playlistDetails.metaFallbackDescription'),
+    title: playlist?.is_public && playlist.name ? `${playlist.name} | Tube O2` : 'Tube O2',
+    description: (playlist?.is_public ? playlist.description : undefined) || t('playlistDetails.metaFallbackDescription'),
+    image: playlist?.is_public ? tvArtwork(playlist).src || undefined : undefined,
     type: 'website',
   });
 
@@ -160,6 +162,7 @@ const PlaylistDetails = () => {
           </Button>
           <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
         </>}
+        {playlist.is_public && <div className="mb-4"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} /></div>}
         {isTv && !isFilmCollection && <TvSeasonNavigation playlist={playlist} />}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 

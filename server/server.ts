@@ -220,7 +220,7 @@ const fetchVideoMeta = async (videoIdOrYoutubeId: string): Promise<{
   return {
     title: `${video.title} | Tube O2`,
     description: shortSummary || fallbackDescription || 'Watch this video on Tube O2.',
-    image: video.thumbnail_url || 'https://open2.tech/social-preview-default.png',
+    image: video.thumbnail_url || 'https://open2.tech/social-preview-replay.png',
     youtubeId: video.youtube_id,
   };
 };

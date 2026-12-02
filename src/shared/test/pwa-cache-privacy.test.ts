@@ -16,6 +16,7 @@ describe('PWA API cache privacy', () => {
     expect(config).toContain("'assets/space-grotesk-*.woff'");
     expect(config).toContain("'brand/o2t/**'");
     expect(config).toContain("'social-preview-default.png'");
+    expect(config).toContain("'social-preview-replay.png'");
     expect(config).toContain("'stats.html'");
     expect(config).not.toContain("'assets/space-grotesk-*.woff2'");
     expect(config).not.toContain("'placeholder.png'");

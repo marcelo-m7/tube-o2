@@ -19,7 +19,7 @@ interface LegalPageProps {
   canonicalPath: string;
 }
 
-const metaImage = 'https://open2.tech/social-preview-default.png';
+const metaImage = 'https://open2.tech/social-preview-replay.png';
 
 export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPageProps) => {
   const { t } = useTranslation();

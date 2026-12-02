@@ -63,7 +63,7 @@ There is currently no `backend/` FastAPI service in this tree. Backend work live
 - Frontend dev server runs on port `8080` (see [vite.config.ts](vite.config.ts)).
 - SSR preview server runs on port `3000` by default (see [server/server.ts](server/server.ts)); override with `PORT`.
 - Production preview flow: run `bun run build` then `bun run preview`.
-- Cloudflare static SPA deploys use [wrangler.jsonc](wrangler.jsonc), `dist/`, and SPA fallback. Docker/Bun server deploys are required for dynamic OG/Twitter injection.
+- Cloudflare static SPA deploys use [wrangler.jsonc](wrangler.jsonc), `dist/`, and SPA fallback. The public metadata Worker in `worker/social-preview.mjs` handles shareable routes on Cloudflare. The Bun server is an alternate deployment runtime.
 - Supabase Edge Functions run through the Supabase CLI. Check `supabase functions --help` before assuming command flags.
 
 ## Test Runner Notes
@@ -207,7 +207,7 @@ All global context providers (QueryClient, Auth, i18n, ThemeProvider, Helmet, To
 ## Generated Artifacts
 
 - Do not edit [dist](dist) by hand; it is build output.
-- The default social preview used by metadata is [public/social-preview-default.png](public/social-preview-default.png). Keep [public/placeholder.png](public/placeholder.png) for generic documentation or fallback usage unless you intentionally update the metadata layer too.
+- The default social preview used by metadata is [public/social-preview-replay.png](public/social-preview-replay.png). Keep [public/placeholder.png](public/placeholder.png) for generic documentation or fallback usage unless you intentionally update the metadata layer too.
 
 ## Where To Look First
 

@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, ChevronDown, Film, LayoutList, Play, Search, Tv } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ShareLinkButton } from '@/components/showcase/ShareLinkButton';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { AutoCarousel } from '@/components/showcase/AutoCarousel';
 import { TvPoster } from '@/components/tv/TvPoster';
@@ -139,13 +140,14 @@ export default function TvTube() {
     <MainLayout>
       <div className="min-w-0 bg-zinc-950 text-white">
         <nav aria-label="TV Tube" className="border-b border-white/15 bg-zinc-950">
-          <div className="container flex gap-2 py-2">
+          <div className="container flex flex-wrap items-center gap-2 py-2">
             <Button asChild variant={showFilms ? 'ghost' : 'default'} className={showFilms ? 'min-h-11 text-white hover:bg-white/15 hover:text-white' : 'min-h-11'}>
               <Link to={tvRoute} aria-current={showFilms ? undefined : 'page'}><Tv className="h-4 w-4" aria-hidden="true" />{t('tvTube.programmes')}</Link>
             </Button>
             <Button asChild variant={showFilms ? 'default' : 'ghost'} className={showFilms ? 'min-h-11' : 'min-h-11 text-white hover:bg-white/15 hover:text-white'}>
               <Link to={tvFilmsRoute} aria-current={showFilms ? 'page' : undefined}><Film className="h-4 w-4" aria-hidden="true" />{t('tvTube.films')}</Link>
             </Button>
+            <ShareLinkButton title={showFilms ? t('tvTube.films') : programGroup?.series || 'TV Tube'} path={showFilms ? tvFilmsRoute : programGroup ? tvProgramRoute(programGroup.series) : tvRoute} className="ml-auto min-h-11 border-white/30 bg-black/50 text-white hover:bg-white hover:text-black" />
           </div>
         </nav>
         {showFilms ? (
