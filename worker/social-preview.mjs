@@ -1,6 +1,6 @@
 // Public metadata only. The React SPA remains the source of the interactive UI.
 const origin = 'https://open2.tech';
-const defaultImage = origin + '/social-preview-default.png';
+const defaultImage = origin + '/social-preview-replay.png';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const safeId = /^[\p{L}\p{N}_-]{1,240}$/u;
 const siteDescription = 'Memes, música, filmes, curiosidades e pérolas da internet. Descobre, guarda e partilha os teus favoritos.';

@@ -85,7 +85,7 @@ export default defineConfig(({ mode, command }) => {
             '**/node_modules/**/*',
             'assets/space-grotesk-*.woff',
             'brand/o2t/**',
-            'social-preview-default.png',
+            'social-preview-replay.png',
             'stats.html',
           ],
           // Never persist authenticated API responses in a shared browser cache.

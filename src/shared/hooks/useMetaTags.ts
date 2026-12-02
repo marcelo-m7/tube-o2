@@ -28,7 +28,7 @@ const DEFAULT_HREFLANG_ALTERNATES = [
 export const useMetaTags = ({
   title,
   description,
-  image = 'https://open2.tech/social-preview-default.png',
+  image = 'https://open2.tech/social-preview-replay.png',
   url,
   type = 'website',
   imageAlt = 'Pré-visualização do Tube O2',
