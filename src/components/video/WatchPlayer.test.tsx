@@ -31,6 +31,26 @@ describe('WatchPlayer shortcut help', () => {
     expect(onTheaterChange).toHaveBeenCalledWith(false);
   });
 
+  it('offers an explicit fullscreen control on supported browsers', () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'requestFullscreen');
+    const originalEnabled = Object.getOwnPropertyDescriptor(document, 'fullscreenEnabled');
+    const request = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', { configurable: true, value: request });
+    Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, value: true });
+    try {
+      renderWithProviders(<WatchPlayer videoId="test" title="Video" theater={false} onTheaterChange={vi.fn()} focusMode={false} onFocusModeChange={vi.fn()} />);
+      const button = screen.getByRole('button', { name: 'Full screen' });
+      fireEvent.click(button);
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(button).toHaveAttribute('aria-keyshortcuts', 'F');
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'requestFullscreen', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'requestFullscreen');
+      if (originalEnabled) Object.defineProperty(document, 'fullscreenEnabled', originalEnabled);
+      else Reflect.deleteProperty(document, 'fullscreenEnabled');
+    }
+  });
+
   it('respects disabled shortcuts while leaving the help button available', async () => {
     renderWithProviders(<WatchPlayer videoId="test" title="Video" theater={false} onTheaterChange={vi.fn()} focusMode={false} onFocusModeChange={vi.fn()} />);
     const button = screen.getByRole('button', { name: 'Keyboard shortcuts' });

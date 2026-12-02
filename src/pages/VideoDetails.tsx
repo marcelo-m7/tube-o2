@@ -240,7 +240,7 @@ const VideoDetails = () => {
 
   return (
     <MainLayout immersive={focusMode}>
-      <div className="container py-4 sm:py-6">
+      <div className={cn("container py-4 sm:py-6", focusMode && "max-w-screen-2xl")}>
         <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-2 px-0 sm:mb-3">
           <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
@@ -260,6 +260,7 @@ const VideoDetails = () => {
               onFocusModeChange={setFocusMode}
             />
             {focusMode && <h1 className="mt-4 break-words text-lg font-semibold">{video.title}</h1>}
+            {contextPlaylistId && <div className="mt-4 min-w-0"><PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} /></div>}
           </div>
           {/* Main Video Content */}
           <div hidden={focusMode} className={cn("min-w-0 space-y-4", focusMode && "hidden")}>
@@ -420,7 +421,6 @@ const VideoDetails = () => {
             </div>
 
             <VideoReactions key={video.id} videoId={video.id} />
-            {contextPlaylistId && <PlaylistPlayerContext playlistId={contextPlaylistId} videoId={video.id} />}
             {!contextPlaylistId && <ChaosDiscovery key={video.id} currentVideoId={video.id} currentCategoryId={video.category_id} active={chaosActive} />}
 
             {/* Description */}
