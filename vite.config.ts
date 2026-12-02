@@ -26,6 +26,22 @@ export default defineConfig(({ mode, command }) => {
     },
     plugins: [
       react(),
+      {
+        name: 'public-social-preview-config',
+        apply: 'build',
+        generateBundle() {
+          const url = process.env.VITE_SUPABASE_URL;
+          const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+          // The same public anonymous credential is already bundled into the SPA.
+          if (!url || !key || key.startsWith('sb_secret_')) return;
+          if (!key.startsWith('sb_publishable_')) {
+            try {
+              if (JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8')).role !== 'anon') return;
+            } catch { return; }
+          }
+          this.emitFile({ type: 'asset', fileName: 'social-public-config.json', source: JSON.stringify({ url, key }) });
+        },
+      } as PluginOption,
       command === 'build' && (visualizer({
         open: false,
         brotliSize: true,
