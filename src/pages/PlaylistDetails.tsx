@@ -48,8 +48,9 @@ const PlaylistDetails = () => {
   const canEdit = useCanEditPlaylist(playlist);
 
   useMetaTags({
-    title: playlist?.name ? `${playlist.name} | Tube O2` : 'Tube O2',
-    description: playlist?.description || t('playlistDetails.metaFallbackDescription'),
+    title: playlist?.is_public && playlist.name ? `${playlist.name} | Tube O2` : 'Tube O2',
+    description: (playlist?.is_public ? playlist.description : undefined) || t('playlistDetails.metaFallbackDescription'),
+    image: playlist?.is_public ? tvArtwork(playlist).src || undefined : undefined,
     type: 'website',
   });
 
