@@ -1,3 +1,4 @@
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { useMemo, useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { clearCatalogFilters, readCatalogFilters, uniqueCatalogItems, writeCatalogFilter } from '@/features/videos/catalogFilters';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -63,7 +64,6 @@ const Videos = () => {
     data: videosPages,
     isLoading: videosLoading,
     isError: videosIsError,
-    error: videosError,
     refetch: refetchVideos,
     fetchNextPage,
     hasNextPage,
@@ -95,7 +95,7 @@ const Videos = () => {
     return () => observer.disconnect();
   }, [isFeatured, hasNextPage, isFetching, isFetchNextPageError, videosIsError, fetchNextPage]);
 
-  const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, error: featuredError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
+  const { data: featuredVideos, isLoading: featuredLoading, isError: featuredIsError, refetch: refetchFeatured } = useFeaturedVideos(24, 0, isFeatured);
   const { data: categories = [], isLoading: categoriesLoading } = useCategories();
   const { data: semanticTagStats, isLoading: semanticTagsLoading, isError: semanticTagsError, refetch: refetchTopics } = useVideoSemanticTags(200, !isFeatured);
 
@@ -129,7 +129,6 @@ const Videos = () => {
   const isVideoListLoading = isFeatured ? featuredLoading : videosLoading;
   const isVideoListError = isFeatured ? featuredIsError : videosIsError;
   const hasResults = !!renderedVideos?.length;
-  const videoListError = isFeatured ? featuredError : videosError;
   const hasFilters = !!(
     searchQuery || channelName || duration ||
     selectedCategoryIds.length > 0 ||
@@ -492,13 +491,8 @@ const Videos = () => {
               ))}
             </div>
         ) : isVideoListError && !hasResults ? (
-          <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
-            <p className="text-sm text-foreground">{t('videos.loadingErrorTitle')}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{videoListError?.message || t('videos.loadingErrorDescription')}</p>
-            <Button className="mt-4" onClick={() => void (isFeatured ? refetchFeatured() : refetchVideos())}>
-              {t('videos.retry')}
-            </Button>
-          </div>
+          <CatalogState kind="error" title={t('videos.loadingErrorTitle')} description={t('videos.loadingErrorDescription')}
+            action={<Button onClick={() => void (isFeatured ? refetchFeatured() : refetchVideos())}>{t('videos.retry')}</Button>} />
         ) : renderedVideos && renderedVideos.length > 0 ? (
           <>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -530,10 +524,9 @@ const Videos = () => {
             )}
           </>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            {isFeatured ? t('index.noFeaturedVideos') : t('videos.noVideosFound')}
-            {!isFeatured && hasFilters && <div className="mt-4"><Button variant="outline" onClick={handleClearFilters}>{t('videos.clearFilters')}</Button></div>}
-          </div>
+          <CatalogState kind={!isFeatured && hasFilters ? 'filtered' : 'empty'}
+            title={t(isFeatured ? 'index.noFeaturedVideos' : 'videos.noVideosFound')}
+            action={!isFeatured && hasFilters ? <Button variant="outline" onClick={handleClearFilters}>{t('videos.clearFilters')}</Button> : undefined} />
         )}
       </div>
     </MainLayout>

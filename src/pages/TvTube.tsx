@@ -1,3 +1,4 @@
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -190,13 +191,13 @@ export default function TvTube() {
             </section>
           )}
           {query.isLoading && <div role="status" aria-label={t('common.loading')} className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-lg bg-zinc-800" />)}</div>}
-          {query.isError && <div role="alert" className="space-y-3 rounded-lg border border-white/20 p-5"><p>{t('tvTube.loadError')}</p><Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button></div>}
+          {query.isError && <CatalogState tone="dark" kind="error" title={t('tvTube.loadError')}
+            action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button>} />}
           {showEmpty && (
-            <div className="space-y-3 rounded-lg border border-white/15 py-10 text-center text-zinc-200">
-              <Film className="mx-auto h-8 w-8" aria-hidden="true" />
-              <p role="status">{t(program && !programGroup ? 'tvTube.programNotFound' : hasFilter ? 'tvTube.noResults' : 'tvTube.empty')}</p>
-              {hasFilter && <Button variant="secondary" onClick={clearFilters}>{t(genre ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button>}
-            </div>
+            <CatalogState tone="dark" kind={hasFilter ? 'filtered' : 'empty'} icon={Film}
+              title={t(program && !programGroup ? 'tvTube.programNotFound' : hasFilter ? 'tvTube.noResults' : 'tvTube.empty')}
+              action={program && !programGroup ? <Button asChild variant="secondary"><Link to={tvRoute}>{t('tvTube.backToTv')}</Link></Button>
+                : hasFilter ? <Button variant="secondary" onClick={clearFilters}>{t(genre ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button> : undefined} />
           )}
           {!program && !hasFilter && !query.isError && <TvPersonalShelves />}
           {!program && !hasFilter && allGroups.filter(group => group.entries.length > 1).map(group => (
