@@ -26,3 +26,9 @@ Static entry Brotli 211.5 KiB (-10.2%), gzip 246.5 KiB (-11.7%). Cold homepage s
 ## Thumbnail refinement
 
 The existing neutral `public/placeholder.svg` is 965 bytes; the legacy PNG is 127548 bytes (126583 bytes larger, before HTTP compression). Use SVG for generic fallbacks on updated showcase surfaces, retain the legacy PNG file for compatibility, preserve explicit public artwork URLs, and request smaller responsive YouTube thumbnails where supported. This does not imply a measured reduction in cold-load transfer or precache size: the PNG still exists and external image traffic varies. Validate on populated routes.
+
+## PWA precache budget
+
+PR #173 Browser Lab measured 190 cached responses, 2504785 body bytes, and a working offline shell. Exclude the institutional brand pack (`public/brand/o2t/**`) from installation precache, but keep the files publicly served. All route chunks, locale chunks, modern fonts, favicons, PWA icons and generic fallbacks remain eligible. The legacy PNG remains cached while older surfaces may still use it.
+
+Browser Lab now records a 2.4 MiB decoded-body budget (2516582 bytes rounded down), counts excluded brand assets and unexpected-origin/API cache entries, verifies core assets and legacy-cache removal, and tests fresh offline navigation to four route/language combinations (PT homepage, EN videos, ES collections, FR films). Offline means the application shell and translations load; streaming and live API data still require a network connection. The budget starts just above the previous measured baseline; future tightening must follow measured results. Actual savings must be confirmed by CI.

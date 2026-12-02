@@ -8,8 +8,15 @@ const profiles = [
   { name: 'desktop', options: { ...devices['Desktop Chrome'], viewport: {width:1440,height:900} } },
 ];
 const routes = ['/', '/videos', '/playlists?type=collection'];
+const precacheBudget = 2.4 * 1024 * 1024;
+const offlineRoutes = [
+  {route:'/',language:'pt'},
+  {route:'/videos',language:'en'},
+  {route:'/playlists?type=collection',language:'es'},
+  {route:'/tv-tube?view=films',language:'fr'},
+];
 const report = {
-  schemaVersion: 1, commit: process.env.GITHUB_SHA ?? null, origin,
+  schemaVersion: 2, commit: process.env.GITHUB_SHA ?? null, origin,
   scenario: production ? 'anonymous production' : 'local production build; API availability depends on CI configuration',
   observationWindowAfterMainMs: 2000, samples: [], pwa: null,
 };
@@ -101,21 +108,47 @@ try {
     const cache = await page.evaluate(async()=>{
       const names=(await caches.keys()).filter(name=>name.includes('workbox-precache'));
       let entries=0, bodyBytes=0;
+      const paths=[];
+      let unexpectedOriginEntries=0, apiEntries=0;
       for(const name of names){
         const cache=await caches.open(name);
         for(const request of await cache.keys()){
           const response=await cache.match(request);
+          const url=new URL(request.url);
+          if(url.origin!==location.origin) unexpectedOriginEntries++;
+          else paths.push(url.pathname);
+          if(/\/(?:rest|auth|functions|storage)\/v1(?:\/|$)/.test(url.pathname)) apiEntries++;
           entries++;
           if(response && response.type!=='opaque') bodyBytes+=(await response.arrayBuffer()).byteLength;
         }
       }
-      return {entries,bodyBytes,cacheCount:names.length};
+      return {entries,bodyBytes,cacheCount:names.length,unexpectedOriginEntries,apiEntries,
+        institutionalBrandEntries:paths.filter(path=>path.startsWith('/brand/o2t/')).length,
+        missingCoreAssets:['/index.html','/placeholder.svg','/pwa-192x192.png','/pwa-512x512.png'].filter(path=>!paths.includes(path)),
+        legacyApiCacheCount:(await caches.keys()).filter(name=>name==='supabase-cache'||name==='google-cache').length};
     });
-    report.pwa={...cache,offlineShell:false};
+    report.pwa={...cache,budgetBytes:Math.floor(precacheBudget),budgetPassed:cache.bodyBytes<=precacheBudget,offlineShell:false,offlineRoutes:[]};
+    if (!cache.entries || cache.cacheCount !== 1 || cache.unexpectedOriginEntries || cache.apiEntries || cache.institutionalBrandEntries || cache.missingCoreAssets.length || cache.legacyApiCacheCount || !report.pwa.budgetPassed) {
+      failed=true;
+      report.pwa.cachePolicyError='precache budget, core assets or privacy policy failed';
+    }
     await context.setOffline(true);
-    await page.reload({waitUntil:'domcontentloaded',timeout:30000});
-    await page.locator('main').first().waitFor({state:'visible',timeout:20000});
-    report.pwa.offlineShell=true;
+    // Cold offline navigations exercise precached lazy route and locale chunks.
+    for(const {route,language} of offlineRoutes) {
+      try {
+        await page.evaluate(language=>localStorage.setItem('i18nextLng',language),language);
+        const response=await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
+        if (!response?.ok()) throw new Error('offline navigation failed');
+        await page.locator('main').first().waitFor({state:'visible',timeout:20000});
+        const expectedHeader={pt:'Início',en:'Home',es:'Inicio',fr:'Accueil'}[language];
+        await page.getByRole('link',{name:'Tube O2 — '+expectedHeader,exact:true}).first().waitFor({state:'visible',timeout:10000});
+        report.pwa.offlineRoutes.push({route,language,available:true});
+      } catch {
+        failed=true;
+        report.pwa.offlineRoutes.push({route,language,available:false});
+      }
+    }
+    report.pwa.offlineShell=report.pwa.offlineRoutes.every(sample=>sample.available);
   } catch {
     failed=true;
     report.pwa={...report.pwa,error:'service worker control or offline application shell unavailable'};
