@@ -1,3 +1,4 @@
+import type { Json } from '@/integrations/supabase/types';
 import type { Playlist } from './playlist.types';
 
 type TvFields = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'>;
@@ -20,12 +21,33 @@ export function tvSeason(item: TvFields): number | undefined {
   return typeof season === 'number' && Number.isInteger(season) && season > 0 ? season : undefined;
 }
 
-export function tvCoverPath(item: TvFields): string | undefined {
-  const cover = record(record(item.metadata).tv_cover);
-  const path = cover.path;
-  // Only service-owned object paths belonging to this collection are accepted.
-  return cover.status === 'ready' && typeof path === 'string' && path.startsWith(item.id + '/')
-    && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(path) ? path : undefined;
+export function publicCoverUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length > 2048) return undefined;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol === 'https:' && !url.username && !url.password) return url.href;
+  } catch {
+    // Invalid URLs fall back to the existing thumbnail.
+  }
+  return undefined;
+}
+
+export function tvCoverUrl(item: Pick<Playlist, 'metadata'>): string | undefined {
+  return publicCoverUrl(record(item.metadata).tv_cover_url);
+}
+
+export function tvArtwork(item: Pick<Playlist, 'metadata' | 'thumbnail_url' | 'preview_video_thumbnail_url'>,
+  thumbnail = item.thumbnail_url || item.preview_video_thumbnail_url || undefined) {
+  const cover = tvCoverUrl(item);
+  return { src: cover ?? thumbnail, fallbackSrc: cover ? thumbnail : undefined };
+}
+
+export function withTvCoverUrl(metadata: Json, value: string): Json {
+  const next = metadata && typeof metadata === 'object' && !Array.isArray(metadata) ? { ...metadata } : {};
+  const url = publicCoverUrl(value);
+  if (url) next.tv_cover_url = url;
+  else delete next.tv_cover_url;
+  return next;
 }
 
 function priority(item: TvFields) {

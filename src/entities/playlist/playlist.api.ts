@@ -132,13 +132,15 @@ export async function createPlaylist(payload: PlaylistInsert) {
   return data as Playlist;
 }
 
-export async function updatePlaylist(payload: PlaylistUpdate & { id: string }) {
-  const { data, error } = await supabase
-    .from('playlists')
-    .update(payload)
-    .eq('id', payload.id)
-    .select()
-    .single();
+export async function updatePlaylist(payload: PlaylistUpdate & { id: string }, expectedMetadata?: Playlist['metadata']) {
+  let query = supabase.from('playlists').update(payload).eq('id', payload.id);
+  if (expectedMetadata !== undefined) {
+    // Match the edited version so changes to other metadata aren't overwritten.
+    query = expectedMetadata === null
+      ? query.is('metadata', null)
+      : query.eq('metadata', JSON.stringify(expectedMetadata));
+  }
+  const { data, error } = await query.select().single();
 
   if (error) throw error;
   return data as Playlist;

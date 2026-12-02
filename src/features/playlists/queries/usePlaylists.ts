@@ -79,7 +79,7 @@ export function useUpdatePlaylist() {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
 
-  return useMutation<Playlist, Error, Partial<Omit<Playlist, 'author_id' | 'created_at' | 'author' | 'video_count'>> & { id: string }>({
+  return useMutation<Playlist, Error, Partial<Omit<Playlist, 'author_id' | 'created_at' | 'author' | 'video_count'>> & { id: string; expectedMetadata?: Playlist['metadata'] }>({
     mutationFn: async (playlist) => {
       return updatePlaylist({
         id: playlist.id,
@@ -92,7 +92,8 @@ export function useUpdatePlaylist() {
         language: playlist.language,
         is_public: playlist.is_public,
         is_ordered: playlist.is_ordered,
-      });
+        metadata: playlist.metadata,
+      }, playlist.expectedMetadata);
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ListVideo, BookOpen, Code, Globe, Lock, GraduationCap, Users, Clock3 } from 'lucide-react';
 import type { Playlist } from '@/entities/playlist/playlist.types';
 import { formatDuration } from '@/shared/lib/format';
+import { isTvCollection, tvArtwork } from '@/entities/playlist/tvTube';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { cn } from '@/lib/utils';
 import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
@@ -17,7 +18,9 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
   const { t } = useTranslation();
 
   // Use thumbnail_url from playlist, fallback to placeholder icon
-  const thumbnailUrl = getReliableYouTubeThumbnailUrl(playlist.thumbnail_url, '');
+  const thumbnail = getReliableYouTubeThumbnailUrl(playlist.thumbnail_url, '');
+  const artwork = isTvCollection(playlist) ? tvArtwork(playlist, thumbnail || undefined) : undefined;
+  const thumbnailUrl = artwork?.src || thumbnail;
   const totalVideos = playlist.video_count ?? 0;
   const totalDuration = playlist.total_duration_seconds ?? 0;
   const collaboratorCount = playlist.collaborator_count ?? 0;
@@ -31,7 +34,7 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
       {/* Thumbnail / Header */}
       <div className="relative aspect-video bg-muted/30 overflow-hidden">
         {thumbnailUrl ? (
-          <LazyImage src={thumbnailUrl} srcSet={getYouTubeThumbnailSrcSet(thumbnailUrl)} sizes={compact ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError alt="" fallbackSrc="/placeholder.svg" className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
+          <LazyImage src={thumbnailUrl} srcSet={getYouTubeThumbnailSrcSet(thumbnailUrl)} sizes={compact ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError alt="" fallbackSrc={artwork?.fallbackSrc ?? "/placeholder.svg"} referrerPolicy={artwork ? "no-referrer" : undefined} className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ListVideo className="w-12 h-12 text-muted-foreground/50" />

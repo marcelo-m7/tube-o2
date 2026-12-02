@@ -22,9 +22,8 @@ import { CollectionCommunity } from '@/features/playlists/components/CollectionC
 import { CollectionBrowser } from '@/features/playlists/components/CollectionBrowser';
 import { RelatedCollections } from '@/features/playlists/components/RelatedCollections';
 import { PlaylistDetailsHeader } from '@/features/playlists/components/PlaylistDetailsHeader';
-import { isTvCollection, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
+import { isTvCollection, tvArtwork, tvSeries, tvProgramRoute } from '@/entities/playlist/tvTube';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
-import { tvCoverUrl } from '@/entities/playlist/tvTube.api';
 import { MediaBillboard } from '@/components/showcase/MediaBillboard';
 import { formatDuration } from '@/shared/lib/format';
 
@@ -124,6 +123,7 @@ const PlaylistDetails = () => {
     '/placeholder.svg',
   );
 
+  const artwork = tvArtwork(playlist, playlistThumbnail);
   const firstVideo = (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
 
   return (
@@ -132,7 +132,8 @@ const PlaylistDetails = () => {
         title={playlist.name}
         kicker="TV Tube"
         description={playlist.description || undefined}
-        image={tvCoverUrl(playlist) || playlistThumbnail}
+        image={artwork.src}
+        imageFallback={artwork.fallbackSrc}
         className="[&_p]:line-clamp-4"
         actions={<>
           {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t(isTv && watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}

@@ -56,6 +56,3 @@ verify_jwt = true
 
 [functions.facodi-submit-playlist]
 verify_jwt = true
-
-[functions.generate-tv-cover]
-verify_jwt = true
