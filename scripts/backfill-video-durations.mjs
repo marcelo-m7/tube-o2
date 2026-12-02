@@ -8,13 +8,25 @@ const DEFAULT_CONCURRENCY = 2;
 const DEFAULT_DELAY_MS = 500;
 const WATCH_URL = 'https://www.youtube.com/watch?v=';
 
-function parseArgs(argv) {
+const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const MISSING_DURATION = '(duration_seconds.is.null,duration_seconds.lte.0)';
+
+function integerArgument(value, name, min, max) {
+  const number = Number(value);
+  if (!value || !/^\d+$/.test(value) || !Number.isSafeInteger(number) || number < min || number > max) {
+    throw new Error(`Invalid ${name}: expected an integer from ${min} to ${max}`);
+  }
+  return number;
+}
+
+export function parseArgs(argv) {
   const args = {
     write: false,
     dryRun: false,
     limit: DEFAULT_LIMIT,
     concurrency: DEFAULT_CONCURRENCY,
     delayMs: DEFAULT_DELAY_MS,
+    after: null,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -29,28 +41,57 @@ function parseArgs(argv) {
       args.dryRun = true;
       continue;
     }
-    if (arg === '--limit' && next) {
-      args.limit = Math.max(1, Number.parseInt(next, 10));
+    if (arg === '--limit') {
+      args.limit = integerArgument(next, arg, 1, 1000);
       index += 1;
       continue;
     }
-    if (arg === '--concurrency' && next) {
-      args.concurrency = Math.max(1, Number.parseInt(next, 10));
+    if (arg === '--concurrency') {
+      args.concurrency = integerArgument(next, arg, 1, 5);
       index += 1;
       continue;
     }
-    if (arg === '--delay-ms' && next) {
-      args.delayMs = Math.max(0, Number.parseInt(next, 10));
+    if (arg === '--delay-ms') {
+      args.delayMs = integerArgument(next, arg, 0, 60000);
       index += 1;
       continue;
     }
+    if (arg === '--after') {
+      if (!next || !UUID.test(next)) throw new Error('Invalid --after: expected a video UUID');
+      args.after = next;
+      index += 1;
+      continue;
+    }
+    throw new Error(`Unknown option: ${arg}`);
   }
 
-  if (!args.write) {
-    args.dryRun = true;
-  }
+  // Explicit dry-run always wins, regardless of argument order.
+  if (args.dryRun) args.write = false;
+  args.dryRun = !args.write;
 
   return args;
+}
+
+export function buildCandidateUrl(restUrl, args) {
+  const params = new URLSearchParams({
+    select: 'id,youtube_id,duration_seconds',
+    or: MISSING_DURATION,
+    youtube_id: 'not.is.null',
+    order: 'id.asc',
+    limit: String(args.limit),
+  });
+  if (args.after) params.set('id', 'gt.' + args.after);
+  return restUrl + '/videos?' + params;
+}
+
+export function buildUpdateUrl(restUrl, video) {
+  const params = new URLSearchParams({
+    id: 'eq.' + video.id,
+    youtube_id: 'eq.' + video.youtube_id,
+    or: MISSING_DURATION,
+    select: 'id',
+  });
+  return restUrl + '/videos?' + params;
 }
 
 async function loadDotEnv(cwd = process.cwd()) {
@@ -90,7 +131,7 @@ export function parseIso8601DurationToSeconds(value) {
   const seconds = Number.parseInt(match[4] ?? '0', 10);
   const total = days * 86400 + hours * 3600 + minutes * 60 + seconds;
 
-  return total > 0 ? total : null;
+  return Number.isSafeInteger(total) && total > 0 && total <= 2147483647 ? total : null;
 }
 
 export function extractDurationSecondsFromYoutubeHtml(html) {
@@ -99,7 +140,7 @@ export function extractDurationSecondsFromYoutubeHtml(html) {
   const lengthSecondsMatch = html.match(/"lengthSeconds"\s*:\s*"(\d+)"/);
   if (lengthSecondsMatch?.[1]) {
     const seconds = Number.parseInt(lengthSecondsMatch[1], 10);
-    if (seconds > 0) return seconds;
+    if (Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 2147483647) return seconds;
   }
 
   const isoDurationMatch =
@@ -138,6 +179,7 @@ function getSupabaseAdminKey() {
 
 async function resolveDurationSeconds(youtubeId) {
   const response = await fetch(`${WATCH_URL}${encodeURIComponent(youtubeId)}`, {
+    signal: AbortSignal.timeout(20000),
     headers: {
       accept: 'text/html,application/xhtml+xml',
       'accept-language': 'en-US,en;q=0.9,pt;q=0.8',
@@ -205,8 +247,8 @@ async function main() {
   };
 
   const videosResponse = await fetch(
-    `${restUrl}/videos?select=id,youtube_id,duration_seconds&or=(duration_seconds.is.null,duration_seconds.lte.0)&youtube_id=not.is.null&order=created_at.asc&limit=${args.limit}`,
-    { headers: supabaseHeaders },
+    buildCandidateUrl(restUrl, args),
+    { headers: supabaseHeaders, signal: AbortSignal.timeout(20000) },
   );
 
   if (!videosResponse.ok) {
@@ -221,6 +263,8 @@ async function main() {
     limit: args.limit,
     concurrency: args.concurrency,
     delay_ms: args.delayMs,
+    after: args.after,
+    next_after: rows.length === args.limit ? rows.at(-1).id : null,
     totals: {
       candidates: rows.length,
       resolved: 0,
@@ -253,12 +297,13 @@ async function main() {
       };
 
       if (args.write) {
-        const updateResponse = await fetch(`${restUrl}/videos?id=eq.${encodeURIComponent(video.id)}`, {
+        const updateResponse = await fetch(buildUpdateUrl(restUrl, video), {
           method: 'PATCH',
+          signal: AbortSignal.timeout(20000),
           headers: {
             ...supabaseHeaders,
             'content-type': 'application/json',
-            prefer: 'return=minimal',
+            prefer: 'return=representation',
           },
           body: JSON.stringify({
             duration_seconds: durationSeconds,
@@ -268,6 +313,10 @@ async function main() {
 
         if (!updateResponse.ok) {
           throw new Error(`Failed updating video: HTTP ${updateResponse.status} ${await updateResponse.text()}`);
+        }
+        const changed = await updateResponse.json();
+        if (!Array.isArray(changed) || changed.length !== 1) {
+          return { ...item, status: 'skipped', reason: 'candidate_changed_concurrently' };
         }
       }
 
@@ -300,6 +349,7 @@ async function main() {
   console.log(`Skipped: ${report.totals.skipped}`);
   console.log(`Failed: ${report.totals.failed}`);
   console.log(`Report: ${reportPath}`);
+  console.log(`Next cursor: ${report.next_after ?? 'end of sweep'}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
