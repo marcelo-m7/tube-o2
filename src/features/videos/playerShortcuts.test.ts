@@ -18,6 +18,12 @@ describe('watch player shortcuts', () => {
     expect(acceptsPlayerShortcut(new KeyboardEvent('keydown', { key: '>', shiftKey: true }))).toBe(true);
   });
 
+  it('accepts question mark on shifted keyboards without consuming ordinary shifted letters', () => {
+    expect(acceptsPlayerShortcut(new KeyboardEvent('keydown', { key: '?', shiftKey: true }))).toBe(true);
+    expect(acceptsPlayerShortcut(new KeyboardEvent('keydown', { key: '?', ctrlKey: true }))).toBe(false);
+    expect(acceptsPlayerShortcut(new KeyboardEvent('keydown', { key: 'K', shiftKey: true }))).toBe(false);
+  });
+
   it('toggles playback without toggling again on key repeat', () => {
     const player = makePlayer();
     expect(runPlaybackShortcut(player, 'K')).toBe(true);

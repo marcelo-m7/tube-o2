@@ -379,7 +379,8 @@
     "player": {
       "focusMode": "Modo concentração",
       "speed": "Reduzir / aumentar velocidade de reprodução",
-      "exitViewingMode": "Sair do modo concentração ou teatro",
+      "shortcutHelp": "Mostrar / ocultar atalhos",
+      "exitViewingMode": "Fechar a ajuda ou sair do modo concentração ou teatro",
       "label": "Leitor de vídeo",
       "theater": "Modo teatro",
       "shortcuts": "Atalhos de teclado",

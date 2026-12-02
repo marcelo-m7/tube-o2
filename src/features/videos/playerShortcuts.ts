@@ -16,7 +16,7 @@ export interface PlaybackControls {
 }
 
 export function acceptsPlayerShortcut(event: KeyboardEvent, allowButton = false): boolean {
-  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && !['<', '>'].includes(event.key))) return false;
+  if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && !['<', '>', '?'].includes(event.key))) return false;
   const target = event.target;
   if (target instanceof Element && target.closest(
     'input, textarea, select, a[href], summary, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="combobox"], [role="menuitem"], [role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]'
