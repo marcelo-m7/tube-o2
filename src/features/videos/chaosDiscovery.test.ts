@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { chaosCategoryOrder, sampleOffset, chaosRoute, discoverChaosVideo } from './chaosDiscovery';
+import { chaosCategoryOrder, sampleOffset, chaosRoute, discoverChaosVideo, readChaosLens } from './chaosDiscovery';
 import { countPlayableCategoryVideos, listVideos } from '@/entities/video/video.api';
 import type { VideoWithCategory } from '@/entities/video/video.types';
 
@@ -45,5 +45,31 @@ describe('chaos discovery', () => {
   it('never falls back to academic categories', async () => {
     expect(await discoverChaosVideo([{id:'a',slug:'matematica'}])).toBeUndefined();
     expect(listVideos).not.toHaveBeenCalled();
+  });
+});
+
+describe('cultural discovery themes', () => {
+  it('only accepts supported themes and preserves them in the URL', () => {
+    expect(readChaosLens('cultura')).toBe('cultura');
+    expect(readChaosLens('matematica')).toBeUndefined();
+    expect(chaosRoute(video('a','Title'), 'cultura')).toBe('/videos/a?mode=chaos&chaosTheme=cultura');
+    expect(chaosRoute(video('a','Title'), 'matematica')).toBe('/videos/a?mode=chaos');
+    expect(chaosCategoryOrder(categories, 'm', () => 0, 'cultura')).toEqual(['c']);
+  });
+  it('does not silently switch themes when the selected category is empty', async () => {
+    vi.mocked(countPlayableCategoryVideos).mockResolvedValue(0);
+    expect(await discoverChaosVideo(categories, undefined, undefined, 'cultura')).toBeUndefined();
+    expect(countPlayableCategoryVideos).toHaveBeenCalledTimes(1);
+    expect(countPlayableCategoryVideos).toHaveBeenCalledWith('c');
+    expect(listVideos).not.toHaveBeenCalled();
+  });
+  it('skips source duplicates and case-insensitive smoke-test fixtures', async () => {
+    vi.mocked(countPlayableCategoryVideos).mockResolvedValue(3);
+    vi.mocked(listVideos).mockResolvedValue([
+      video('duplicate','Duplicate'),
+      {...video('test','Test'), youtube_id:'otherid1234', channel_name:' tube o2 SMOKE TEST '},
+      {...video('fresh','Fresh'), youtube_id:'freshid1234'},
+    ]);
+    expect((await discoverChaosVideo(categories,'current','m','cultura','abcdefghijk'))?.id).toBe('fresh');
   });
 });

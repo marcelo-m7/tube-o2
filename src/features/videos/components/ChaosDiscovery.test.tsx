@@ -1,11 +1,11 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { ChaosDiscovery } from './ChaosDiscovery';
 
 const mockDiscover = vi.hoisted(() => vi.fn());
 vi.mock('@/features/categories/queries/useCategories', () => ({
-  useCategories: () => ({ data: [{ id: 'memes', slug: 'memes-iconicos' }], isLoading: false, isError: false, refetch: vi.fn() }),
+  useCategories: () => ({ data: [{ id: 'memes', slug: 'memes-iconicos', name: 'Memes' }, { id: 'culture', slug: 'cultura', name: 'Culture' }], isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 vi.mock('../chaosDiscovery', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../chaosDiscovery')>();
@@ -35,4 +35,16 @@ describe('ChaosDiscovery cultural secrets', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(mockDiscover).not.toHaveBeenCalled();
   });
+});
+
+it('requests only the selected theme when the viewer explicitly asks', async () => {
+  mockDiscover.mockReset();
+  mockDiscover.mockResolvedValue(undefined);
+  renderWithProviders(<ChaosDiscovery />);
+  const select = screen.getByRole('combobox', {name:'Choose a discovery theme'});
+  fireEvent.change(select,{target:{value:'cultura'}});
+  expect(mockDiscover).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'Show me a gem'}));
+  await waitFor(()=>expect(mockDiscover).toHaveBeenCalledWith(expect.any(Array),undefined,undefined,'cultura',undefined));
+  expect(await screen.findByText(/No more gems in this theme/)).toBeVisible();
 });

@@ -60,6 +60,7 @@ const VideoDetails = () => {
   const location = useLocation();
   const contextPlaylistId = readPlaylistContext(location.search);
   const chaosActive = new URLSearchParams(location.search).get('mode') === 'chaos';
+  const chaosLens = chaosActive ? new URLSearchParams(location.search).get('chaosTheme') ?? undefined : undefined;
   const { user, loading: authLoading } = useAuth();
   const { data: video, isLoading, isError } = useVideoById(videoId);
   const { data: analysisJob } = useLatestVideoAnalysisJob({ videoId: video?.id });
@@ -421,7 +422,7 @@ const VideoDetails = () => {
             </div>
 
             <VideoReactions key={video.id} videoId={video.id} />
-            {!contextPlaylistId && <ChaosDiscovery key={video.id} currentVideoId={video.id} currentCategoryId={video.category_id} active={chaosActive} />}
+            {!contextPlaylistId && <ChaosDiscovery key={video.id + ':' + (chaosLens ?? '')} currentVideoId={video.id} currentCategoryId={video.category_id} currentYouTubeId={video.youtube_id} initialLens={chaosLens} active={chaosActive} />}
 
             {/* Description */}
             <div className="border-t border-border/50 pt-6 mt-6">
