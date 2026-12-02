@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "researched_on": "2026-12-02",
+  "publication_status": "pending_database_reconciliation",
+  "notes": "Research queue only; not a seed, not a publication receipt. Source evidence is not an embeddability or availability guarantee. Themes are proposals for collection editorial tags, not automatic per-film metadata writes.",
+  "candidates": [
+    {
+      "title": "Sintel",
+      "year": 2010,
+      "producer": "Blender Foundation",
+      "format": "short_film_collection",
+      "themes": [
+        "animation",
+        "independent"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "youtube_id": "eRsGyueVLvQ",
+      "source_evidence": "Official verified Blender upload; independent open movie.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "CHARGE",
+      "year": 2022,
+      "producer": "Blender Studio",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/projects/charge/?asset=6233",
+      "youtube_id": "UXqq0ZvbOnk",
+      "source_evidence": "Verified Blender Studio upload.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "WING IT!",
+      "year": 2023,
+      "producer": "Blender Studio",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/projects/wing-it/?asset=6463",
+      "youtube_id": "u9lj-c29dxI",
+      "source_evidence": "Verified Blender Studio upload.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Spring",
+      "year": 2019,
+      "producer": "Blender Studio",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/projects/spring/pages/about/",
+      "duration_seconds": 464,
+      "license": "CC BY 4.0",
+      "source_evidence": "Official film page and license; locate producer upload, not third-party repost.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Sprite Fright",
+      "year": 2021,
+      "producer": "Blender Studio",
+      "format": "short_film_collection",
+      "themes": [
+        "animation",
+        "horror",
+        "comedy"
+      ],
+      "source": "https://studio.blender.org/projects/sprite-fright/pages/about/",
+      "license": "CC BY 1.0",
+      "source_evidence": "Official production and licensing page; confirm exact upload.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Coffee Run",
+      "year": 2020,
+      "producer": "Blender Studio",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/projects/coffee-run/?asset=3282",
+      "source_evidence": "Official film project page.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Singularity",
+      "year": 2026,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Hero",
+      "year": 2018,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Big Buck Bunny",
+      "year": 2008,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Elephants Dream",
+      "year": 2006,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Caminandes: Llamigos",
+      "year": 2016,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Glass Half",
+      "year": 2015,
+      "producer": "Blender",
+      "format": "short_film_collection",
+      "themes": [
+        "animation"
+      ],
+      "source": "https://studio.blender.org/films/",
+      "source_evidence": "Listed in official Blender film catalog; verify specific upload and format before admission.",
+      "status": "resolve_official_video",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Eu Não Quero Voltar Sozinho",
+      "year": 2010,
+      "producer": "Lacuna Filmes",
+      "format": "short_film_collection",
+      "themes": [
+        "brazilian",
+        "drama"
+      ],
+      "source": "https://www.lacuna.film/eu-nao-quero-voltar-sozinho",
+      "youtube_id": "1Wav5KjBHbI",
+      "source_evidence": "Official producer page offers the short; title matches referenced YouTube video and Itaú Cultural describes genre. Confirm uploader and embed before admission.",
+      "status": "verify_video_source",
+      "secondary_source": "https://prd.itau-cultural.fundacaoitau.org.br/secoes/noticias/cineaula-ic-play-2026-6-afetos-descobertas",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    }
+  ],
+  "source_backlog": [
+    {
+      "producer": "Lacuna Filmes",
+      "url": "https://www.youtube.com/@HojeEuQueroVoltarSozinhoBR",
+      "goal": "Identify full officially published shorts and features; exclude trailers and excerpts."
+    }
+  ]
+}
