@@ -74,27 +74,35 @@ export function getYouTubeThumbnail(videoId: string, quality: 'default' | 'mediu
   return `https://img.youtube.com/vi/${videoId}/${qualityMap[quality]}.jpg`;
 }
 
-export function getReliableYouTubeThumbnailUrl(src: string | null | undefined, fallbackSrc = '/placeholder.png'): string {
-  if (!src) return fallbackSrc;
-  return src.replace(/\/maxresdefault\.jpg(?=$|[?#])/i, '/hqdefault.jpg');
-}
-
-/** Responsive sources only for standard YouTube thumbnails, never custom artwork. */
-export function getYouTubeThumbnailSrcSet(src: string | null | undefined): string | undefined {
+/** Never rewrite custom public artwork, even if its filename resembles a YouTube thumbnail. */
+function standardYouTubeThumbnail(src: string | null | undefined): URL | undefined {
   if (!src) return undefined;
   try {
     const url = new URL(src);
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !['img.youtube.com','i.ytimg.com'].includes(url.hostname)) return undefined;
     if (!/^\/vi\/[a-zA-Z0-9_-]{11}\/(?:hqdefault|mqdefault|maxresdefault)\.jpg$/i.test(url.pathname)) return undefined;
-    const variant = (quality: string) => {
-      const candidate = new URL(url);
-      candidate.pathname = candidate.pathname.replace(/[^/]+$/, quality + '.jpg');
-      candidate.search = '';
-      candidate.hash = '';
-      return candidate.href;
-    };
-    return variant('mqdefault') + ' 320w, ' + variant('hqdefault') + ' 480w';
+    return url;
   } catch { return undefined; }
+}
+
+export function getReliableYouTubeThumbnailUrl(src: string | null | undefined, fallbackSrc = '/placeholder.svg'): string {
+  if (!src?.trim()) return fallbackSrc;
+  if (!standardYouTubeThumbnail(src)) return src;
+  return src.replace(/\/maxresdefault\.jpg(?=$|[?#])/i, '/hqdefault.jpg');
+}
+
+/** Responsive sources only for standard YouTube thumbnails, never custom artwork. */
+export function getYouTubeThumbnailSrcSet(src: string | null | undefined): string | undefined {
+  const url = standardYouTubeThumbnail(src);
+  if (!url) return undefined;
+  const variant = (quality: string) => {
+    const candidate = new URL(url);
+    candidate.pathname = candidate.pathname.replace(/[^/]+$/, quality + '.jpg');
+    candidate.search = '';
+    candidate.hash = '';
+    return candidate.href;
+  };
+  return variant('mqdefault') + ' 320w, ' + variant('hqdefault') + ' 480w';
 }
 
 export function getYouTubeEmbedUrl(videoId: string): string {

@@ -18,3 +18,11 @@ The report lists the exact entry assets and the union of entry plus each lazy ro
 Retain stable core vendor boundaries (React, router, query, Supabase, i18n and Zod), but allow the bundler to partition Radix primitives and Lucide icons by actual dependency usage. Compare static entry and homepage union, total bundle, request count and offline shell against the baseline. Do not equate moving bytes into lazy chunks with reducing the cost of the landing route. Revert or refine the change if the results show a regression.
 
 No API caching, dependency additions, or design changes are part of this experiment.
+
+## PR #172 — measured outcome
+
+Static entry Brotli 211.5 KiB (-10.2%), gzip 246.5 KiB (-11.7%). Cold homepage same-origin transfer 448245 bytes versus 450537 bytes (-0.5%), requests 59 versus 44. Entry plus homepage route 293.8 KiB Brotli. Offline shell passed; precache 190 entries, 2504358 bytes. The budget passed, but the request-count tradeoff and real landing-route cost remain relevant.
+
+## Thumbnail refinement
+
+The existing neutral `public/placeholder.svg` is 965 bytes; the legacy PNG is 127548 bytes (126583 bytes larger, before HTTP compression). Use SVG for generic fallbacks on updated showcase surfaces, retain the legacy PNG file for compatibility, preserve explicit public artwork URLs, and request smaller responsive YouTube thumbnails where supported. This does not imply a measured reduction in cold-load transfer or precache size: the PNG still exists and external image traffic varies. Validate on populated routes.

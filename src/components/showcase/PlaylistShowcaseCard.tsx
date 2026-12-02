@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { HomeFacodiHighlight, HomeFeaturedPlaylist } from '@/entities/home/home.types';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { formatDuration } from '@/shared/lib/format';
-import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { getReliableYouTubeThumbnailUrl, getYouTubeThumbnailSrcSet } from '@/shared/lib/youtube';
 import { cn } from '@/lib/utils';
 
 type PlaylistLike = HomeFeaturedPlaylist | HomeFacodiHighlight;
@@ -25,7 +25,7 @@ export function PlaylistShowcaseCard({ playlist, className, compact = false }: P
   const description = isFacodiHighlight(playlist) ? playlist.playlist_description : playlist.description;
   const image = getReliableYouTubeThumbnailUrl(
     playlist.thumbnail_url || (!isFacodiHighlight(playlist) ? playlist.preview_video_thumbnail_url : null),
-    '/placeholder.png',
+    '/placeholder.svg',
   );
   const courseCode = playlist.course_code;
   const unitCode = playlist.unit_code;
@@ -43,7 +43,7 @@ export function PlaylistShowcaseCard({ playlist, className, compact = false }: P
       )}
     >
       <div className={cn('relative overflow-hidden bg-muted', compact ? 'h-full min-h-32' : 'aspect-video')}>
-        <LazyImage src={image} fallbackSrc="/placeholder.png" alt={title} className="object-cover" />
+        <LazyImage src={image} srcSet={getYouTubeThumbnailSrcSet(image)} sizes={compact ? '128px' : '(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" alt="" className="object-cover" />
         <span className="absolute left-2 top-2 inline-flex items-center gap-1 border border-black bg-[#efff00] px-2 py-1 text-[0.62rem] font-black uppercase text-black">
           {isFacodiHighlight(playlist) || playlist.is_ordered ? <GraduationCap className="h-3 w-3" /> : <ListVideo className="h-3 w-3" />}
           {videoCount}

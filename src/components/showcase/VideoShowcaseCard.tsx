@@ -32,7 +32,7 @@ function hasDisplayableSummary(summary: string | null | undefined) {
 export function VideoShowcaseCard({ video, variant = 'tile', className, compact = false }: VideoShowcaseCardProps) {
   const { t } = useTranslation();
   const primaryTag = video.semantic_tags?.[0] ?? video.category_name;
-  const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.png');
+  const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg');
   const hasLanguageBadge = isDisplayableLanguage(video.language);
   const channelName = video.channel_name?.trim() || t('labels.unknownChannel');
   const canRenderSummary = variant === 'feature' && hasDisplayableSummary(video.summary);
@@ -54,7 +54,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className, compact 
           variant === 'row' && 'aspect-video h-full',
         )}
       >
-        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.png" alt={compact ? '' : video.title} className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
+        <LazyImage src={image} srcSet={variant === 'feature' ? undefined : getYouTubeThumbnailSrcSet(image)} sizes={variant === 'row' ? '120px' : '(min-width: 1536px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 84vw'} retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" alt={compact ? '' : video.title} className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" loading={variant === 'feature' ? 'eager' : 'lazy'} fetchPriority={variant === 'feature' ? 'high' : 'auto'} />
         <VideoDurationBadge durationSeconds={video.duration_seconds} className="font-black" />
         {hasLanguageBadge && (
           <span className="absolute left-2 top-2 border border-white/40 bg-black/85 px-2 py-1 text-[0.62rem] font-bold uppercase text-white">
