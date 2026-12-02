@@ -23,6 +23,15 @@ describe('catalog navigation', () => {
     expect(readCatalogFilters(url.searchParams).channelName).toBe('Música & Companhia, PT');
     expect(clearCatalogFilters(url.searchParams).has('channel')).toBe(false);
   });
+  it('shares duration filters, rejects unknown values and exits the featured-only view', () => {
+    const next = writeCatalogFilter(new URLSearchParams('query=cafe&featured=true&source=home'), 'duration', '15');
+    expect(readCatalogFilters(next)).toMatchObject({ duration: '15', searchQuery: 'cafe', featured: false });
+    expect(next.has('featured')).toBe(false);
+    expect(readCatalogFilters(new URLSearchParams('duration=invalid')).duration).toBeUndefined();
+    expect(readCatalogFilters(new URLSearchParams('duration=30&featured=true')).featured).toBe(false);
+    expect(clearCatalogFilters(next).toString()).toBe('source=home');
+    expect(writeCatalogFilter(next, 'duration', '').has('duration')).toBe(false);
+  });
   it('deduplicates overlapping pages without changing first-seen ordering', () => {
     expect(uniqueCatalogItems([[{id:'a'}, {id:'b'}], [{id:'b'}, {id:'c'}]]).map((item) => item.id)).toEqual(['a','b','c']);
   });

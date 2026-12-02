@@ -7,6 +7,7 @@ import { orderDiscoveryCategories, surpriseVideo } from '@/features/home/discove
 import { TopicExplorer } from '@/features/videos/components/TopicExplorer';
 import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
 import { getVideoRoute } from '@/entities/video/video.routes';
+import { videoDurations } from '@/entities/video/videoDuration';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -21,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, X, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { Search, X, Shuffle, SlidersHorizontal, Clock } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
@@ -40,7 +41,7 @@ const Videos = () => {
   const filters = readCatalogFilters(searchParams);
   const showDetails = searchParams.get('view') === 'details';
   const { searchQuery, channelName, categoryIds: selectedCategoryIds, languages: selectedLanguages, sortBy: selectedSortBy,
-    filterMode: selectedFilterMode, semanticTags: selectedSemanticTags, featured: isFeatured } = filters;
+    filterMode: selectedFilterMode, semanticTags: selectedSemanticTags, duration, featured: isFeatured } = filters;
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery.trim());
 
   const setSearchQuery = (value: string) => setSearchParams((prev) => writeCatalogFilter(prev, 'query', value), { replace: true });
@@ -72,6 +73,7 @@ const Videos = () => {
   } = useInfiniteVideos({
     searchQuery: debouncedSearchQuery || undefined,
     channelName: channelName || undefined,
+    duration,
     categoryIds: selectedCategoryIds,
     languages: selectedLanguages,
     sortBy: selectedSortBy,
@@ -129,7 +131,7 @@ const Videos = () => {
   const hasResults = !!renderedVideos?.length;
   const videoListError = isFeatured ? featuredError : videosError;
   const hasFilters = !!(
-    searchQuery || channelName ||
+    searchQuery || channelName || duration ||
     selectedCategoryIds.length > 0 ||
     selectedLanguages.length > 0 ||
     selectedSemanticTags.length > 0 ||
@@ -187,6 +189,19 @@ const Videos = () => {
           ))}
         </nav>
         {channelName && !isFeatured && <div className="mb-4 flex flex-wrap items-center gap-3 border border-border bg-card p-3"><span className="font-semibold">{t('videos.channelFilter', { channel: channelName })}</span><Button size="sm" variant="ghost" aria-label={t('videos.clearChannel')} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'channel', ''))}><X className="h-4 w-4" />{t('videos.clearChannel')}</Button></div>}
+        <section className="mb-4 min-w-0" aria-label={t('videos.duration.label')}>
+          <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground"><Clock className="h-4 w-4" aria-hidden="true" />{t('videos.duration.label')}</h2>
+          <div className="flex max-w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain pb-2">
+            {(['all', ...videoDurations] as const).map(value => (
+              <Button key={value} type="button" size="sm" className="min-h-11 shrink-0 rounded-md normal-case tracking-normal"
+                variant={(duration ?? 'all') === value ? 'default' : 'outline'} aria-pressed={(duration ?? 'all') === value}
+                onClick={() => setSearchParams(previous => writeCatalogFilter(previous, 'duration', value === 'all' ? '' : value))}>
+                {t('videos.duration.' + value)}
+              </Button>
+            ))}
+          </div>
+          {duration && <p className="mt-1 text-xs text-muted-foreground">{t('videos.duration.knownOnly')}</p>}
+        </section>
         {/* Search and Filter Controls */}
         <div data-lab-region="catalog-filters" className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-border/20 bg-card p-3 [&_button]:min-h-11">
           <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">

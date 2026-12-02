@@ -378,6 +378,16 @@
     }
   },
   "videos": {
+    "duration": {
+      "5": "Jusqu’à 5 min",
+      "15": "Jusqu’à 15 min",
+      "30": "Jusqu’à 30 min",
+      "60": "Jusqu’à 1 heure",
+      "label": "Combien de temps as-tu ?",
+      "all": "Toute durée",
+      "long": "Plus d’une heure",
+      "knownOnly": "Seules les vidéos de durée connue sont affichées."
+    },
     "title": "Explorer les Vidéos",
     "description": "Trouvez des vidéos par recherche, catégorie ou langue.",
     "searchPlaceholder": "Rechercher des vidéos, des chaînes...",
