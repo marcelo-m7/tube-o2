@@ -17,10 +17,6 @@ import { useHomeDiscovery } from '@/features/home/useHomeExhibition';
 import { useCategories } from '@/features/categories/queries/useCategories';
 import { useCategoryVideoSamples, useRecentVideos, useVideos } from '@/features/videos/queries/useVideos';
 import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscoveryCategories, surpriseVideo, discoverCreators, isDiscoveryVideo } from '@/features/home/discovery';
-import { PlaylistCard } from '@/components/playlist/PlaylistCard';
-import { AutoCarousel } from '@/components/showcase/AutoCarousel';
-import { CarouselItem } from '@/components/ui/carousel';
-import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
@@ -29,6 +25,7 @@ import { selectEditorialVideos } from '@/features/home/discovery';
 import { useAuth } from '@/features/auth/useAuth';
 import { watchHistoryScope } from '@/features/videos/watchHistory';
 import { ContinueWatching } from '@/features/home/components/ContinueWatching';
+import { HomeCollectionsContent, HomeCollectionsPlaceholder } from '@/features/home/components/HomeCollectionsContent';
 
 const PersonalDiscovery = lazy(() => import('@/features/home/components/PersonalDiscovery').then(module => ({default:module.PersonalDiscovery})));
 const CommunityHighlights = lazy(() => import('@/features/reactions/components/CommunityHighlights').then(module => ({default:module.CommunityHighlights})));
@@ -75,7 +72,6 @@ export default function Index() {
     ?? (!homeLoading ? (recentVideos[0] ?? (recent.isLoading ? undefined : discoveries[0])) : undefined);
   const editorialVideos = selectEditorialVideos(discoveries, hero);
   const heroLoading = homeLoading || recent.isLoading || categoryLoading || (memeIds.length > 0 && memes.isLoading) || leisure.some(query => query.isLoading);
-  const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, onlyWithVideos: true, limit: 8 });
   const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
   const surprise = () => {
     const choice = surpriseVideo(discoveries, hero?.id);
@@ -129,10 +125,9 @@ export default function Index() {
       <div className="container space-y-4">
         <SectionHeader compact id="home-collections-title" className="mb-0" title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} action={<Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>} />
         <div className="flex flex-wrap gap-2" aria-label={t('homeExhibition.playlists.themes.title')}>{collectionThemes.map(theme=><Button key={theme} asChild size="sm" variant="outline"><Link to={collectionThemeRoute(theme)}>{t('homeExhibition.playlists.themes.'+theme)}</Link></Button>)}</div>
-        {collectionsLoading ? <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{Array.from({length:4},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div> :
-          collectionsError ? <div role="alert" className="flex flex-wrap items-center gap-3 text-sm"><span>{t('playlists.loadingErrorDescription')}</span><Button variant="outline" size="sm" onClick={()=>void refetchCollections()}>{t('homeExhibition.playlists.retryCollections')}</Button></div> :
-          collections.length ? <AutoCarousel title={t('homeExhibition.casual.collections')} itemCount={collections.length} intervalMs={6500}>{collections.map(playlist=><CarouselItem key={playlist.id} className="basis-[76%] sm:basis-1/2 md:basis-1/3 xl:basis-1/4"><div className="h-full [&>a]:h-full"><PlaylistCard playlist={playlist} compact /></div></CarouselItem>)}</AutoCarousel> :
-          <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-card p-4"><p role="status" className="text-sm text-muted-foreground">{t('homeExhibition.editorial.emptyCollections')}</p><Button asChild variant="outline" size="sm"><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button></div>}
+        <DeferredSection placeholder={<HomeCollectionsPlaceholder />}>
+          <HomeCollectionsContent />
+        </DeferredSection>
       </div>
     </section>
     <div className="container py-6"><ChaosDiscovery /></div>
