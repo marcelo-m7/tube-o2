@@ -2,8 +2,13 @@ import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useId, useMemo, useRef } from 'react';
 import { TvFilmShelf } from './TvFilmShelf';
-import { groupFilmEntries, filmKinds } from '../filmCatalog';
-import { Film, Search } from 'lucide-react';
+import { groupFilmEntries, filmKinds, selectFeaturedFilm } from '../filmCatalog';
+import { Film, Search, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MediaBillboard } from '@/components/showcase/MediaBillboard';
+import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { formatDuration } from '@/shared/lib/format';
+import { playlistVideoRoute } from '../learningProgress';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +34,7 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
 
   const { groups, count } = useMemo(() => groupFilmEntries(collections, films.data ?? [], search), [collections, films.data, search]);
   const searching = Boolean(search.trim());
+  const featured = !pending && !failure && !searching ? selectFeaturedFilm(groups) : undefined;
 
   return (
     <div className="container min-w-0 space-y-8 pb-14 pt-6 sm:pt-10">
@@ -42,6 +48,12 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         <Input ref={searchInput} id={searchId} type="search" value={search} onChange={event => onSearch(event.target.value)}
           placeholder={t('tvTube.searchFilms')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
       </div>
+      {featured && <MediaBillboard headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
+        description={featured.collection.name} image={getReliableYouTubeThumbnailUrl(featured.video.thumbnail_url, '/placeholder.svg')} imageFallback="/placeholder.svg"
+        className="rounded-lg [&_h2]:line-clamp-3 [&_p]:line-clamp-2"
+        actions={<Button asChild><Link to={playlistVideoRoute(featured.video,featured.collection.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true"/>{t('streaming.watch')}</Link></Button>}>
+        {!!featured.video.duration_seconds && featured.video.duration_seconds > 0 && <p className="text-sm font-medium text-zinc-200">{formatDuration(featured.video.duration_seconds)}</p>}
+      </MediaBillboard>}
       {failure ? (
         <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
           action={<Button variant="secondary" onClick={failed ? retryCollections : () => void films.refetch()}>{t('tvTube.retry')}</Button>} />

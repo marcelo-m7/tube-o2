@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Playlist, PlaylistVideo } from '@/entities/playlist/playlist.types';
-import { groupFilmEntries, filmShelfLimit } from './filmCatalog';
+import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
+import { groupFilmEntries, filmShelfLimit, selectFeaturedFilm, type FilmCollection } from './filmCatalog';
 
-const collection=(id:string,name:string,kind='feature_film_collection')=>({id,name,metadata:{section:'tv-tube',format:'cinema',collection_kind:kind},is_public:true,is_ordered:false,course_code:null,unit_code:null} as Playlist);
-const row=(playlist_id:string,id:string,title:string,youtube_id=id)=>({playlist_id,video:{id,title,youtube_id}} as PlaylistVideo);
+const collection=(id:string,name:string,kind='feature_film_collection'): FilmCollection=>({id,name,description:null,metadata:{section:'tv-tube',format:'cinema',collection_kind:kind},is_public:true,is_ordered:false,course_code:null,unit_code:null});
+const row=(playlist_id:string,id:string,title:string,youtube_id=id): Pick<PlaylistVideo,'playlist_id'|'video'>=>({playlist_id,video:{id,title,youtube_id,slug:null,thumbnail_url:null,channel_name:null,duration_seconds:null}});
 describe('film shelves',()=>{
   const feature=collection('a','Café classics');
   const short=collection('b','Short archive','short_film_collection');
@@ -25,4 +25,15 @@ describe('film shelves',()=>{
     const result=groupFilmEntries([feature,privateCollection,series],[...rows,row('private','x','Private'),row('show','y','Show')]);
     expect(result.count).toBe(filmShelfLimit+5);
   });
+});
+
+it('selects a stable editorial highlight with real artwork and omits tiny catalogs',()=>{
+  const feature=collection('a','Cinema');
+  const short=collection('b','Shorts','short_film_collection');
+  const a=row('a','1','First');
+  const b=row('a','2','Second');
+  const c=row('b','3','Third');
+  const illustrated={...b,video:{...b.video!,thumbnail_url:'https://example.com/film.jpg'}};
+  expect(selectFeaturedFilm(groupFilmEntries([feature],[a,b]).groups)).toBeUndefined();
+  expect(selectFeaturedFilm(groupFilmEntries([feature,short],[a,illustrated,c]).groups)?.video.id).toBe('2');
 });

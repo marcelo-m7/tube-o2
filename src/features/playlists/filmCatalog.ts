@@ -2,12 +2,13 @@ import type { Playlist, PlaylistVideo } from '@/entities/playlist/playlist.types
 import { isTvFilmCollection, matchesTvFilm, tvFilmKind } from '@/entities/playlist/tvTube';
 
 export type FilmKind = ReturnType<typeof tvFilmKind>;
-export type FilmEntry = { collection: Playlist; video: NonNullable<PlaylistVideo['video']> };
+export type FilmCollection = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'>;
+export type FilmEntry = { collection: FilmCollection; video: NonNullable<PlaylistVideo['video']> };
 export const filmKinds: FilmKind[] = ['features','shorts','documentaries','otherFilms'];
 export const filmShelfLimit = 16;
 
 /** Keep editorial collection order and one link per title/source, including search aliases. */
-export function groupFilmEntries(collections: readonly Playlist[], rows: readonly PlaylistVideo[], search = '') {
+export function groupFilmEntries(collections: readonly FilmCollection[], rows: readonly Pick<PlaylistVideo, 'playlist_id' | 'video'>[], search = '') {
   const videosByCollection = new Map<string, NonNullable<PlaylistVideo['video']>[]>();
   for (const {playlist_id,video} of rows) {
     if (!video || !video.id || !video.title?.trim()) continue;
@@ -32,4 +33,11 @@ export function groupFilmEntries(collections: readonly Playlist[], rows: readonl
     }
   }
   return {groups,count:seen.size};
+}
+
+/** Deterministic editorial highlight: prefer an actual feature film with artwork. */
+export function selectFeaturedFilm(groups: ReadonlyMap<FilmKind, FilmEntry[]>) {
+  const ordered = filmKinds.flatMap(kind => groups.get(kind) ?? []);
+  if (ordered.length < 3) return undefined;
+  return ordered.find(entry => Boolean(entry.video.thumbnail_url?.trim())) ?? ordered[0];
 }

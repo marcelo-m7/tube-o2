@@ -177,6 +177,8 @@ test('film shelves advance automatically, offer a full grid and keep search stil
   await page.route('**/rest/v1/v_playlist_exhibition?*',route=>route.fulfill({json:[collection]}));
   await page.route('**/rest/v1/playlist_videos?*',route=>route.fulfill({json:videos.map((video,position)=>({playlist_id:collection.id,position,video}))}));
   await page.goto('/tv-tube?view=films');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('Films');
+  await expect(page.getByRole('heading',{name:videos[0].title,level:2})).toBeVisible();
   const shelf=page.getByRole('region',{name:'Feature films',exact:true});
   await expect(shelf).toBeVisible();
   const carousel=shelf.locator('[aria-roledescription="carousel"]');
@@ -190,7 +192,7 @@ test('film shelves advance automatically, offer a full grid and keep search stil
   await expect(carousel.getByRole('button',{name:'Resume automatic scrolling'})).toBeVisible();
   const expand=shelf.getByRole('button',{name:'View all'});
   await expand.click();
-  await expect(expand).toHaveAttribute('aria-expanded','true');
+  await expect(shelf.getByRole('button',{name:'Back to carousel'})).toHaveAttribute('aria-expanded','true');
   await expect(shelf.getByRole('link')).toHaveCount(18);
   await expect(carousel).toHaveCount(0);
   await expect(shelf.getByRole('link',{name:videos[17].title})).toHaveAttribute('href','/videos/film-17?playlist='+collection.id);
@@ -200,6 +202,7 @@ test('film shelves advance automatically, offer a full grid and keep search stil
   await expect(carousel.getByRole('button',{name:'Pause automatic scrolling'})).toHaveCount(0);
   await page.getByRole('searchbox',{name:'Search films'}).fill('Archive film 18');
   await expect(shelf.getByRole('link')).toHaveCount(1);
+  await expect(page.getByRole('heading',{name:videos[0].title,level:2})).toHaveCount(0);
   await expect(carousel).toHaveCount(0);
   await expect(page).toHaveURL(/[?&]q=Archive\+film\+18/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
