@@ -89,12 +89,12 @@ export default function Index() {
         title={hero?.title || t('homeExhibition.casual.title')}
         description={hero ? hero.summary || hero.channel_name : t('homeExhibition.casual.description')}
         image={hero ? getReliableYouTubeThumbnailUrl(hero.thumbnail_url, getYouTubeThumbnail(hero.youtube_id)) : undefined}
-        className="min-h-[min(34rem,74svh)] md:min-h-[30rem] xl:min-h-[34rem] [&_p]:line-clamp-3"
+        stableHomeLayout
         actions={<>
           {hero ? <Button asChild><Link to={getVideoRoute(hero)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('streaming.watch')}</Link></Button>
             : <Button asChild><Link to="/videos">{t('homeExhibition.casual.explore')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>}
           <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to="/tv-tube"><Tv className="h-4 w-4" aria-hidden="true" />{t('header.tvTube')}</Link></Button>
-          {discoveries.length > 0 && <Button variant="ghost" className="text-white hover:bg-white/15 hover:text-white" onClick={surprise}><Shuffle className="h-4 w-4" aria-hidden="true" />{t('homeExhibition.casual.surprise')}</Button>}
+          <Button variant="ghost" className="text-white hover:bg-white/15 hover:text-white" disabled={!discoveries.length} onClick={surprise}><Shuffle className="h-4 w-4" aria-hidden="true" />{t('homeExhibition.casual.surprise')}</Button>
         </>}
       >
         {heroLoading && !hero && <span role="status" className="sr-only">{t('common.loading')}</span>}
@@ -104,9 +104,9 @@ export default function Index() {
     <section data-lab-region="home-categories" className="border-b border-border/15 py-4">
       <div className="container">
         <h2 className="sr-only">{t('homeExhibition.casual.categories')}</h2>
-        {categoryLoading && !allCategories.length ? <Skeleton className="h-11 w-full" /> : (
-          <ul className="flex snap-x gap-2 overflow-x-auto py-1">
+        <ul className="flex h-[3.25rem] snap-x items-center gap-2 overflow-x-auto py-1">
             <li className="shrink-0 snap-start"><Button asChild size="sm" className="min-h-11 rounded-md"><Link to="/videos">{t('homeExhibition.casual.explore')}</Link></Button></li>
+            {categoryLoading && !allCategories.length && [0,1,2].map(key => <li key={key} aria-hidden="true" className="shrink-0"><Skeleton className="h-11 w-24 rounded-md" /></li>)}
             {allCategories.map(category => (
               <li key={category.id} className="shrink-0 snap-start">
                 <Button asChild size="sm" variant="secondary" className="min-h-11 gap-2 rounded-md">
@@ -115,7 +115,6 @@ export default function Index() {
               </li>
             ))}
           </ul>
-        )}
       </div>
     </section>
     {!authLoading && <ContinueWatching key={watchHistoryScope(user?.id)} scope={watchHistoryScope(user?.id)} />}
