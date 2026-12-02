@@ -12,6 +12,7 @@ import { extractYouTubeId } from '@/shared/lib/youtube';
 import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
 import { normalizeRelatedTags, rankRelatedVideos, relatedSearchTags } from './relatedVideos';
 import type { Json } from '@/integrations/supabase/types';
+import { readVideoDuration, durationBounds, type VideoDuration } from './videoDuration';
 
 // Helper to extract the latest enrichment from an array
 function getLatestEnrichment(enrichments: AiEnrichment[] | null | undefined): AiEnrichment | null {
@@ -95,6 +96,7 @@ function isVideoCategory(value: unknown): value is VideoCategory {
 
 export interface ListVideosParams {
   channelName?: string;
+  duration?: VideoDuration;
   featured?: boolean;
   limit?: number;
   offset?: number;
@@ -189,6 +191,13 @@ export async function listVideos(params: ListVideosParams = {}, signal?: AbortSi
 
   // Stable ordering for equal timestamps or popularity scores across pages.
   query = query.order('id', { ascending: true }).range(offset, offset + limit - 1);
+
+  const duration = readVideoDuration(params.duration);
+  if (duration) {
+    const bounds = durationBounds(duration);
+    query = query.gt('duration_seconds', bounds.minExclusive);
+    if (bounds.maxInclusive !== undefined) query = query.lte('duration_seconds', bounds.maxInclusive);
+  }
 
   const channel = params.channelName?.trim();
   if (channel) query = query.eq('channel_name', channel);

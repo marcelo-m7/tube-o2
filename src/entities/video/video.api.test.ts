@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getVideoLookupColumn, videoListProjection } from './video.api';
+import { getVideoLookupColumn, listVideos, videoListProjection } from './video.api';
+import { http, HttpResponse } from 'msw';
+import { server } from '@/shared/test/mswServer';
 
 describe('video API route lookup', () => {
   it('uses the UUID column for legacy id URLs', () => {
@@ -27,5 +29,27 @@ describe('video card projection',()=>{
   it('avoids enrichment transfer when enrichment is disabled',()=>{
     expect(videoListProjection({includeEnrichment:false})).not.toContain('enrichment_');
     expect(videoListProjection({includeEnrichment:false})).not.toContain('transcript_');
+  });
+});
+
+describe('server-side duration filters', () => {
+  it.each([
+    ['5', ['gt.0', 'lte.300']],
+    ['15', ['gt.0', 'lte.900']],
+    ['30', ['gt.0', 'lte.1800']],
+    ['60', ['gt.0', 'lte.3600']],
+    ['long', ['gt.3600']],
+    [undefined, []],
+  ] as const)('sends the %s duration constraints with the paginated request', async (duration, expected) => {
+    let params: URLSearchParams | undefined;
+    server.use(http.get(/\/rest\/v1\/v_video_exhibition$/, ({ request }) => {
+      params = new URL(request.url).searchParams;
+      return HttpResponse.json([]);
+    }));
+    await expect(listVideos({ duration, limit: 24, offset: 24, channelName: 'Canal' })).resolves.toEqual([]);
+    expect(params?.getAll('duration_seconds')).toEqual(expected);
+    expect(params?.get('offset')).toBe('24');
+    expect(params?.get('limit')).toBe('24');
+    expect(params?.get('channel_name')).toBe('eq.Canal');
   });
 });

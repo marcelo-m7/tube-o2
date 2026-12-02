@@ -1,4 +1,5 @@
 import type { VideoListParams } from '@/entities/video/video.keys';
+import { readVideoDuration } from '@/entities/video/videoDuration';
 
 type Sort = NonNullable<VideoListParams['sortBy']>;
 type Match = NonNullable<VideoListParams['filterMode']>;
@@ -6,6 +7,7 @@ const unique = (values: string[]) => [...new Set(values.map((v) => v.trim()).fil
 
 export function readCatalogFilters(params: URLSearchParams) {
   const sort = params.get('sort');
+  const duration = readVideoDuration(params.get('duration'));
   return {
     searchQuery: params.get('query') ?? '',
     channelName: params.get('channel')?.trim() ?? '',
@@ -14,13 +16,22 @@ export function readCatalogFilters(params: URLSearchParams) {
     semanticTags: unique(params.has('topic') ? params.getAll('topic') : (params.get('tag') ?? '').split(',')),
     sortBy: (sort === 'mostViewed' || sort === 'mostFavorited' ? sort : 'recent') as Sort,
     filterMode: (params.get('match') === 'any' ? 'any' : 'all') as Match,
-    featured: params.get('featured') === 'true',
+    duration,
+    featured: !duration && params.get('featured') === 'true',
   };
 }
 
 export function writeCatalogFilter(params: URLSearchParams, key: string, value: string | string[]) {
   const next = new URLSearchParams(params);
   next.delete(key);
+  if (key === 'duration') {
+    const duration = readVideoDuration(value);
+    if (duration) {
+      next.set('duration', duration);
+      next.delete('featured');
+    }
+    return next;
+  }
   if (key === 'topic') next.delete('tag');
   if (Array.isArray(value)) {
     const values = unique(value);
@@ -34,7 +45,7 @@ export function writeCatalogFilter(params: URLSearchParams, key: string, value: 
 
 export function clearCatalogFilters(params: URLSearchParams) {
   const next = new URLSearchParams(params);
-  ['query', 'channel', 'category', 'language', 'tag', 'topic', 'sort', 'match'].forEach((key) => next.delete(key));
+  ['query', 'channel', 'category', 'language', 'tag', 'topic', 'sort', 'match', 'duration'].forEach((key) => next.delete(key));
   return next;
 }
 

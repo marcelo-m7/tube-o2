@@ -849,6 +849,16 @@
     }
   },
   "videos": {
+    "duration": {
+      "5": "Até 5 min",
+      "15": "Até 15 min",
+      "30": "Até meia hora",
+      "60": "Até 1 hora",
+      "label": "Quanto tempo tens?",
+      "all": "Qualquer duração",
+      "long": "Mais de 1 hora",
+      "knownOnly": "São apresentados apenas vídeos com duração conhecida."
+    },
     "personalDiscovery": {
       "fromTopics": "A partir dos temas:",
       "mix": "Misturar temas e criadores",

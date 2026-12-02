@@ -26,6 +26,12 @@ describe('query key factories', () => {
     expect(notificationKeys.list('alice', 100)).toEqual([...notificationKeys.lists('alice'), 100]);
   });
 
+  it('isolates duration-filtered video caches across pages', () => {
+    expect(videoKeys.list({ duration: '5' })).not.toEqual(videoKeys.list({ duration: '15' }));
+    expect(videoKeys.infiniteList({ duration: 'long' })).not.toEqual(videoKeys.infiniteList());
+    expect(videoKeys.infiniteList({ duration: '30', offset: 24 })).toEqual(videoKeys.infiniteList({ duration: '30' }));
+  });
+
   it('creates stable video keys', () => {
     const params = { searchQuery: 'react', limit: 4, categoryId: 'cat-1' };
     expect(videoKeys.list(params)).toEqual(videoKeys.list({ ...params }));

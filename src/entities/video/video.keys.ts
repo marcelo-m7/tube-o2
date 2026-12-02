@@ -1,4 +1,5 @@
 import { normalizeRelatedTags } from './relatedVideos';
+import { readVideoDuration, type VideoDuration } from './videoDuration';
 
 export interface VideoListParams {
   featured?: boolean;
@@ -6,6 +7,7 @@ export interface VideoListParams {
   offset?: number;
   searchQuery?: string;
   channelName?: string;
+  duration?: VideoDuration;
   filterMode?: 'all' | 'any';
   categoryIds?: string[];
   categoryId?: string;
@@ -28,6 +30,7 @@ const normalizeVideoListParams = (params: VideoListParams = {}) => ({
   offset: params.offset ?? 0,
   searchQuery: params.searchQuery?.trim() ?? '',
   channelName: params.channelName?.trim() ?? '',
+  duration: readVideoDuration(params.duration) ?? null;
   filterMode: params.filterMode ?? 'all',
   categoryIds: normalizeStringArray(params.categoryIds),
   categoryId: params.categoryId ?? '',

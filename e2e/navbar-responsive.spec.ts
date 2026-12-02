@@ -225,3 +225,22 @@ test('opens global discovery from the header and keyboard without losing the sea
   await expect(dialog).toBeHidden();
   await assertNoHorizontalOverflow(page);
 });
+
+test('shares time-based discovery filters and sends them to the catalog API', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
+  await page.route('**/rest/v1/v_video_exhibition?*', route => route.fulfill({ json: [] }));
+  await page.goto('/videos');
+  const duration = page.getByRole('region', { name: 'How much time do you have?' });
+  const request = page.waitForRequest(req => new URL(req.url()).searchParams.getAll('duration_seconds').includes('lte.900'));
+  await duration.getByRole('button', { name: 'Up to 15 min' }).click();
+  await request;
+  await expect(page).toHaveURL(/[?&]duration=15/);
+  await expect(duration.getByRole('button', { name: 'Up to 15 min' })).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(duration.getByRole('button', { name: 'Up to 15 min' })).toHaveAttribute('aria-pressed', 'true');
+  await duration.getByRole('button', { name: 'Any duration' }).click();
+  await expect(page).not.toHaveURL(/[?&]duration=/);
+  await expect(duration.getByRole('button', { name: 'Any duration' })).toHaveAttribute('aria-pressed', 'true');
+  await assertNoHorizontalOverflow(page);
+});
