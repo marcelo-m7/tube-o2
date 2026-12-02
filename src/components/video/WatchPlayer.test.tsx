@@ -25,7 +25,7 @@ describe('WatchPlayer shortcut help', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(button).toBeFocused();
+    expect(button).toHaveFocus();
     expect(onTheaterChange).not.toHaveBeenCalled();
     fireEvent.keyDown(button, { key: 'Escape' });
     expect(onTheaterChange).toHaveBeenCalledWith(false);
