@@ -14,10 +14,13 @@ describe('PWA API cache privacy', () => {
     const config = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
     expect(config).toContain("globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}']");
     expect(config).toContain("'assets/space-grotesk-*.woff'");
-    expect(config).toContain("'brand/o2t/concepts/**'");
+    expect(config).toContain("'brand/o2t/**'");
     expect(config).toContain("'social-preview-default.png'");
     expect(config).toContain("'stats.html'");
     expect(config).not.toContain("'assets/space-grotesk-*.woff2'");
+    expect(config).not.toContain("'placeholder.png'");
+    expect(config).not.toContain("'placeholder.svg'");
+    expect(config).not.toContain("'assets/**/*.js'");
     expect(config).toContain("navigateFallback: '/index.html'");
   });
 

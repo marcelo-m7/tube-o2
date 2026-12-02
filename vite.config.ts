@@ -63,11 +63,12 @@ export default defineConfig(({ mode, command }) => {
           navigateFallback: '/index.html',
           globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}'],
           // Keep every application route and WOFF2 font available offline, but
-          // do not pre-download duplicate legacy fonts or non-app artwork.
+          // do not pre-download duplicate legacy fonts or the institutional
+          // downloadable brand pack, which is not the Tube O2 application UI.
           globIgnores: [
             '**/node_modules/**/*',
             'assets/space-grotesk-*.woff',
-            'brand/o2t/concepts/**',
+            'brand/o2t/**',
             'social-preview-default.png',
             'stats.html',
           ],
