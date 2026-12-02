@@ -24,6 +24,8 @@ import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
+import { HomeEditorialDiscovery, HomeTimeBudget } from '@/features/home/components/HomeEditorialDiscovery';
+import { selectEditorialVideos } from '@/features/home/discovery';
 
 const PersonalDiscovery = lazy(() => import('@/features/home/components/PersonalDiscovery').then(module => ({default:module.PersonalDiscovery})));
 const CommunityHighlights = lazy(() => import('@/features/reactions/components/CommunityHighlights').then(module => ({default:module.CommunityHighlights})));
@@ -67,6 +69,7 @@ export default function Index() {
   const hero = curated.find(video => video.category_slug === 'memes-iconicos' || leisureCategorySlugs.includes(video.category_slug ?? ''))
     ?? curated[0]
     ?? (!homeLoading ? (recentVideos[0] ?? (recent.isLoading ? undefined : discoveries[0])) : undefined);
+  const editorialVideos = selectEditorialVideos(discoveries, hero);
   const heroLoading = homeLoading || recent.isLoading || categoryLoading || (memeIds.length > 0 && memes.isLoading) || leisure.some(query => query.isLoading);
   const { data: collections = [], isLoading: collectionsLoading, isError: collectionsError, refetch: refetchCollections } = usePlaylists({ isPublic: true, onlyCollections: true, onlyWithVideos: true, limit: 8 });
   const creators = discoverCreators([...memeVideos, ...leisureVideos, ...discoveries], 8);
@@ -111,9 +114,12 @@ export default function Index() {
         )}
       </div>
     </section>
+    <HomeTimeBudget />
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} intervalMs={4200} />}
     {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
-    <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} intervalMs={5700} />
+    {editorialVideos.length >= 3 ? <HomeEditorialDiscovery videos={editorialVideos} /> : (
+      <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} intervalMs={5700} />
+    )}
     <section className="border-b border-border/15 py-6" aria-labelledby="home-collections-title">
       <div className="container space-y-4">
         <SectionHeader compact id="home-collections-title" className="mb-0" title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} action={<Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>} />

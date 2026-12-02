@@ -244,3 +244,14 @@ test('shares time-based discovery filters and sends them to the catalog API', as
   await expect(duration.getByRole('button', { name: 'Any duration' })).toHaveAttribute('aria-pressed', 'true');
   await assertNoHorizontalOverflow(page);
 });
+
+test('home time budgets link to the shareable video catalog without mobile overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await preparePage(page);
+  const region = page.getByRole('region', { name: 'How much time do you have?' });
+  await expect(region.getByRole('link', { name: 'Up to 5 min' })).toHaveAttribute('href', '/videos?duration=5');
+  await assertNoHorizontalOverflow(page);
+  await region.getByRole('link', { name: 'Up to 5 min' }).click();
+  await expect(page).toHaveURL(/[?&]duration=5/);
+  await expect(page.getByRole('button', { name: 'Up to 5 min' })).toHaveAttribute('aria-pressed', 'true');
+});

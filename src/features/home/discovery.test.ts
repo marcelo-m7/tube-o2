@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeHeroVideo } from '@/entities/home/home.types';
-import { categoryRoute, discoverCreators, isDiscoveryVideo, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories } from './discovery';
+import { categoryRoute, discoverCreators, isDiscoveryVideo, chooseSurpriseVideo, recentSurpriseIds, rememberSurpriseVideo, mixDiscoveryVideos, orderDiscoveryCategories, selectEditorialVideos } from './discovery';
 const video = (id: string, category_slug: string) => ({id, category_slug} as HomeHeroVideo);
 describe('culture-first discovery', () => {
   it('keeps memes visible even when academic categories have many videos', () => {
@@ -40,5 +40,18 @@ describe('culture-first discovery', () => {
   });
   it('creates real category filter links', () => {
     expect(new URL(categoryRoute(['a','b']), 'https://example.com').searchParams.get('category')).toBe('a,b');
+  });
+});
+
+describe('editorial composition', () => {
+  const item = (id: string, category: string, youtube = id) => ({...video(id, category), title: 'Title ' + id, youtube_id: youtube, channel_name: 'Creator'});
+  it('excludes the billboard, duplicate YouTube IDs and unresolved metadata while mixing categories', () => {
+    const hero = item('hero','cultura');
+    const candidates = [hero, item('other-hero','musica','hero'), item('a','cultura'), item('b','cultura'), item('c','musica'), item('duplicate','musica','a'), item('d','design'), {...item('bad','design'), title:'bad'}];
+    expect(selectEditorialVideos(candidates, hero).map(x => x.id)).toEqual(['a','c','d','b']);
+  });
+  it('handles sparse catalogs without inventing items', () => {
+    expect(selectEditorialVideos([])).toEqual([]);
+    expect(selectEditorialVideos([item('a','cultura')])).toHaveLength(1);
   });
 });
