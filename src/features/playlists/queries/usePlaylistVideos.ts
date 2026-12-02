@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
 import type { PlaylistVideo } from '@/entities/playlist/playlist.types';
-import { addVideoToPlaylist, listPlaylistVideos, removeVideoFromPlaylist, reorderPlaylistVideos } from '@/entities/playlist/playlist.api';
+import { addVideoToPlaylist, listPlaylistVideos, listTvFilmVideos, removeVideoFromPlaylist, reorderPlaylistVideos } from '@/entities/playlist/playlist.api';
 
 export function usePlaylistVideos(playlistId: string | undefined) {
   const { user, loading } = useAuth();
@@ -16,6 +16,15 @@ export function usePlaylistVideos(playlistId: string | undefined) {
       return listPlaylistVideos(playlistId);
     },
     enabled: !loading && !!playlistId,
+  });
+}
+
+export function useTvFilmVideos(playlistIds: string[]) {
+  const { user, loading } = useAuth();
+  return useQuery({
+    queryKey: viewerQueryKey(playlistKeys.tvFilmVideos(playlistIds), user?.id),
+    queryFn: () => listTvFilmVideos(playlistIds),
+    enabled: !loading && playlistIds.length > 0,
   });
 }
 

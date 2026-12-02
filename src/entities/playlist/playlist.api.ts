@@ -151,24 +151,25 @@ export async function deletePlaylist(playlistId: string) {
   if (error) throw error;
 }
 
+function playlistVideosQuery() {
+  return supabase.from('playlist_videos').select(
+    '*, video:videos!playlist_videos_video_id_fkey(id, slug, title, youtube_id, thumbnail_url, channel_name, duration_seconds)',
+  );
+}
+
 export async function listPlaylistVideos(playlistId: string) {
-  const { data, error } = await supabase
-    .from('playlist_videos')
-    .select(
-      `
-      *,
-      video:videos!playlist_videos_video_id_fkey(id, slug, title, youtube_id, thumbnail_url, channel_name, duration_seconds)
-    `,
-    )
-    .eq('playlist_id', playlistId)
-    .order('position', { ascending: true });
-
+  const { data, error } = await playlistVideosQuery().eq('playlist_id', playlistId).order('position');
   if (error) throw error;
+  return (data ?? []) as PlaylistVideo[];
+}
 
-  return (data || []).map((pv: PlaylistVideo) => ({
-    ...pv,
-    video: pv.video,
-  })) as PlaylistVideo[];
+export async function listTvFilmVideos(playlistIds: string[]) {
+  const { data, error } = await playlistVideosQuery()
+    .in('playlist_id', playlistIds)
+    .order('playlist_id')
+    .order('position');
+  if (error) throw error;
+  return (data ?? []) as PlaylistVideo[];
 }
 
 export async function addVideoToPlaylist(payload: { playlistId: string; videoId: string; userId?: string | null; notes?: string | null }) {

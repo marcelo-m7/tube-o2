@@ -3,6 +3,18 @@
     "watch": "Watch now"
   },
   "tvTube": {
+    "programmes": "Shows",
+    "films": "Films",
+    "filmsDescription": "Pick a film from the catalog and open it directly in the player.",
+    "searchFilms": "Search films",
+    "features": "Feature films",
+    "shorts": "Short films",
+    "documentaries": "Documentaries",
+    "otherFilms": "More cinema",
+    "noFilmsFound": "No films match your search.",
+    "emptyFilms": "No films are available yet.",
+    "filmsError": "Could not load the films.",
+    "backToFilms": "Back to films",
     "allPrograms": "All shows",
     "browsePrograms": "Browse shows",
     "coverUrlLabel": "Cover image URL",

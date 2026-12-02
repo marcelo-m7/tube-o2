@@ -102,3 +102,43 @@ test('uses the original TV thumbnail when a public cover cannot be loaded', asyn
   await expect(hero).toHaveAttribute('src', thumbnail);
   await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(100);
 });
+
+test('opens the Films section and lists individual titles with their collection context', async ({ page }) => {
+  const filmCollection = {
+    ...seasons[0],
+    id: '00000000-0000-4000-8000-000000000004',
+    name: 'Clássicos do cinema',
+    metadata: { section: 'tv-tube', format: 'cinema', collection_kind: 'feature_film_collection' },
+  };
+  const duplicateCollection = { ...filmCollection, id: '00000000-0000-4000-8000-000000000005' };
+  const video = { id: 'video-1', slug: 'classico-1', title: 'Um Clássico', duration_seconds: 5400 };
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng', 'en');
+    sessionStorage.setItem('o2-splash-seen', 'true');
+  });
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: [...seasons, filmCollection, duplicateCollection] }));
+  await page.route('**/rest/v1/playlist_videos?*', route => route.fulfill({
+    json: [filmCollection, duplicateCollection].map(({ id }) => ({ playlist_id: id, position: 0, video })),
+  }));
+
+  await page.goto('/tv-tube');
+  const catalogue = page.getByRole('navigation', { name: 'TV Tube', exact: true });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seasons[0].name);
+  await catalogue.getByRole('link', { name: 'Films', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]view=films/);
+  await expect(catalogue.getByRole('link', { name: 'Films', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('heading', { name: 'Feature films' })).toBeVisible();
+  const film = page.getByRole('link', { name: video.title });
+  await expect(film).toHaveCount(1);
+  await expect(film).toHaveAttribute('href', `/videos/classico-1?playlist=${filmCollection.id}`);
+  const search = page.getByRole('searchbox', { name: 'Search films' });
+  await search.fill('classico');
+  await expect(film).toBeVisible();
+  await page.reload();
+  await expect(search).toHaveValue('classico');
+  await search.fill('missing');
+  await expect(page.getByText('No films match your search.')).toBeVisible();
+  await catalogue.getByRole('link', { name: 'Shows', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(seasons[0].name);
+});
