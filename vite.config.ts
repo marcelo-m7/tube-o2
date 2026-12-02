@@ -95,8 +95,9 @@ export default defineConfig(({ mode, command }) => {
             if (id.includes('@tanstack/react-query')) return 'query';
             if (id.includes('@supabase/')) return 'supabase';
             if (id.includes('i18next') || id.includes('react-i18next')) return 'i18n';
-            if (id.includes('lucide-react')) return 'icons';
-            if (id.includes('@radix-ui')) return 'radix-ui';
+            // Let the bundler partition UI primitives and icons by actual route usage.
+            // A single package-wide chunk would eagerly pull in lazy-route modules
+            // when the app shell imports even one primitive.
             if (id.includes('zod')) return 'zod';
 
             return undefined;

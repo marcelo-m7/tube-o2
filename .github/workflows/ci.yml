@@ -55,11 +55,11 @@ jobs:
           fi
 
       - name: Check Bundle Size
-        run: bun run build:report
+        run: bun run build:report --check
 
       - name: Upload bundle report
         uses: actions/upload-artifact@v4
-        if: success()
+        if: ${{ always() && hashFiles('test-results/bundle-report.json') != '' }}
         with:
           name: bundle-report
           path: test-results/bundle-report.json
