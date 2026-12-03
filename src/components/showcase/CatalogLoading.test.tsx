@@ -4,7 +4,7 @@ import { renderWithProviders } from '@/shared/test/renderWithProviders';
 import { CatalogLoading } from './CatalogLoading';
 
 describe('catalog loading', () => {
-  it.each([['video',8],['collection',6],['poster',6],['film',4],['rail',4]] as const)(
+  it.each([['video',8],['collection',6],['poster',6],['film',4],['rail',4],['people',6],['list',5]] as const)(
     'renders bounded, noninteractive placeholders for %s', (variant, count) => {
       renderWithProviders(<CatalogLoading variant={variant} />);
       const status = screen.getByRole('status');

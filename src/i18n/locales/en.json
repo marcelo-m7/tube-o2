@@ -1740,6 +1740,7 @@
     "tipLink": "visit community profiles"
   },
   "notifications": {
+    "loadError": "Could not load notifications.",
     "title": "Notifications",
     "description": "Follow updates, new messages, and account activity.",
     "inbox": "Recent notifications",

@@ -1898,6 +1898,7 @@
     "tipLink": "visita perfiles de la comunidad"
   },
   "notifications": {
+    "loadError": "No se pudieron cargar las notificaciones.",
     "title": "Notificaciones",
     "description": "Actualizaciones de seguidores, mensajes nuevos y actividad de la cuenta.",
     "inbox": "Notificaciones recientes",

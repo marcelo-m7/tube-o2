@@ -100,6 +100,15 @@ beforeEach(() => {
 });
 
 describe('Messages page', () => {
+  it('uses the shared main landmark and returns from a selected conversation to the inbox', async () => {
+    renderWithProviders(<Messages />, { route: '/messages?with=alice' });
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    await userEvent.type(screen.getByPlaceholderText('Write a message...'), 'draft for Alice');
+    await userEvent.click(screen.getByRole('button', { name: 'Inbox', exact: true }));
+    expect(useConversationMock).toHaveBeenLastCalledWith(undefined);
+    expect(screen.queryByPlaceholderText('Write a message...')).not.toBeInTheDocument();
+  });
+
   it('shows the empty inbox state', () => {
     useInboxConversationsMock.mockReturnValue({
       data: [],
