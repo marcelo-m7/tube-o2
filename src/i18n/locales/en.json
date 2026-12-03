@@ -243,6 +243,9 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "globalSearch": {
+    "channelMatches": "Matching creators",
+    "previewError": "Preview unavailable. You can still search the catalog.",
+    "previewEmpty": "No preview matches. Try searching a catalog.",
     "title": "Search Tube O2",
     "description": "Find videos, channels, collections, shows and films.",
     "placeholder": "What are you looking for?",
