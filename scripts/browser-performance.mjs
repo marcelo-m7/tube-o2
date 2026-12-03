@@ -62,7 +62,7 @@ async function readSample(page, phase, profile, route) {
     ? await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000})
     : await page.reload({waitUntil:'domcontentloaded',timeout:30000});
   if (!response?.ok()) throw new Error('Navigation did not return a successful response');
-  await page.locator('main').first().waitFor({state:'visible',timeout:20000});
+  await page.locator('main:not([data-route-error])').first().waitFor({state:'visible',timeout:20000});
   const mainReadyMs = await page.evaluate(()=>performance.now());
   // Deliberate bounded observation window, not networkidle (background traffic may continue).
   await page.waitForTimeout(report.observationWindowAfterMainMs);
@@ -103,7 +103,7 @@ try {
   try {
     const page = await context.newPage();
     await page.goto(origin,{waitUntil:'domcontentloaded',timeout:30000});
-    await page.locator('main').first().waitFor({state:'visible',timeout:20000});
+    await page.locator('main:not([data-route-error])').first().waitFor({state:'visible',timeout:20000});
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000});
     const cache = await page.evaluate(async()=>{
       const names=(await caches.keys()).filter(name=>name.includes('workbox-precache'));
@@ -139,7 +139,7 @@ try {
         await page.evaluate(language=>localStorage.setItem('i18nextLng',language),language);
         const response=await page.goto(origin+route,{waitUntil:'domcontentloaded',timeout:30000});
         if (!response?.ok()) throw new Error('offline navigation failed');
-        await page.locator('main').first().waitFor({state:'visible',timeout:20000});
+        await page.locator('main:not([data-route-error])').first().waitFor({state:'visible',timeout:20000});
         const expectedHeader={pt:'Início',en:'Home',es:'Inicio',fr:'Accueil'}[language];
         await page.getByRole('link',{name:'Tube O2 — '+expectedHeader,exact:true}).first().waitFor({state:'visible',timeout:10000});
         report.pwa.offlineRoutes.push({route,language,available:true});

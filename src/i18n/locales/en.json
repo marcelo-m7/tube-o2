@@ -1,4 +1,10 @@
 {
+  "routeRecovery": {
+    "title": "This page couldn't load",
+    "description": "The connection may have dropped or the app may have been updated. Check your connection and reload this page, or return to the homepage.",
+    "reload": "Reload page",
+    "warning": "Reloading may discard unsaved changes."
+  },
   "formExperience": {
     "contactForm": "Send us a message",
     "contactDraft": "Your details were kept. Check your connection and try again.",
