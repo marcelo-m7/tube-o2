@@ -243,6 +243,9 @@
     "durationLabel": "Durée : {{duration}}"
   },
   "globalSearch": {
+    "channelMatches": "Créateurs trouvés",
+    "previewError": "Aperçu indisponible. Tu peux toujours rechercher dans le catalogue.",
+    "previewEmpty": "Aucun résultat dans l’aperçu. Essaie une recherche dans le catalogue.",
     "title": "Rechercher sur Tube O2",
     "description": "Retrouve vidéos, chaînes, collections, émissions et films.",
     "placeholder": "Que recherches-tu ?",
