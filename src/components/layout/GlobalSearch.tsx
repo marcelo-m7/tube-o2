@@ -49,12 +49,12 @@ export function GlobalSearch({ open, onOpenChange: setOpen }: { open: boolean; o
           <Search className="h-5 w-5" aria-hidden="true" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg gap-0 overflow-hidden rounded-lg p-0 elevation-dialog max-sm:top-[min(12dvh,4rem)] max-sm:translate-y-0 max-sm:max-h-[calc(100dvh-min(12dvh,4rem)-1rem)]">
+      <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg gap-0 overflow-y-auto rounded-lg p-0 elevation-dialog max-sm:top-[min(12dvh,4rem)] max-sm:translate-y-0 max-sm:max-h-[calc(100dvh-min(12dvh,4rem)-1rem)]">
         <DialogTitle className="min-h-14 pl-4 pr-16 pb-2 pt-4 break-words text-base font-bold normal-case tracking-normal">{t('globalSearch.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('globalSearch.description')}</DialogDescription>
         <Command shouldFilter={false} label={t('globalSearch.title')}>
           <CommandInput value={query} onValueChange={setQuery} aria-label={t("globalSearch.title")} placeholder={t('globalSearch.placeholder')} className="h-12 text-base" />
-          <CommandList className="max-h-[min(62dvh,440px)] p-2">
+          <CommandList className="max-h-[min(62dvh,440px)] max-sm:max-h-[max(5rem,min(62dvh,calc(100dvh-12rem)))] p-2">
             {term ? (
               <>
               <CommandGroup heading={t('globalSearch.search')}>
