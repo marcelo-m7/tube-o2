@@ -56,7 +56,7 @@ describe('collection ordering controls', () => {
     expect(remove).not.toHaveBeenCalled();
     await user.click(trigger);
     dialog=screen.getByRole('alertdialog');
-    await user.click(within(dialog).getByRole('button',{name:'Remove from collection',exact:true}));
+    await user.click(within(dialog).getByRole('button',{name:'Remove from collection'}));
     await waitFor(()=>expect(remove).toHaveBeenCalledWith({playlistId,videoId:'video-0'}));
   });
 
