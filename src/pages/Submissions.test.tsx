@@ -137,6 +137,21 @@ describe('Submissions page', () => {
     expect(screen.queryByText(/no submissions match your filters/i)).not.toBeInTheDocument();
   });
 
+  it('keeps overview counts stable when filtering the list', async () => {
+    renderWithProviders(<Submissions />, { route: '/submissions' });
+    await userEvent.setup().click(screen.getByRole('button', { name: /playlist imports/i }));
+    expect(screen.getByText('Ready', {selector:'p'}).parentElement).toHaveTextContent(/Ready\s*1/);
+    expect(screen.getByText('Found', {selector:'p'}).parentElement).toHaveTextContent(/Found\s*3/);
+    expect(screen.getAllByText('playlist-video')).toHaveLength(1);
+  });
+
+  it('does not present zero counts when the source query fails', () => {
+    useRecentVideoSubmissionsMock.mockReturnValue({data:[],isLoading:false,isError:true,refetch:vi.fn()});
+    renderWithProviders(<Submissions />, {route:'/submissions'});
+    expect(screen.getByText('Ready',{selector:'p'}).parentElement).toHaveTextContent('—');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
   it('filters by type and status', async () => {
     const user = userEvent.setup();
 

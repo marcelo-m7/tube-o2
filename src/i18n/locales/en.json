@@ -1,4 +1,14 @@
 {
+  "importsCenter": {
+    "description": "Track your videos and imports in one place.",
+    "overview": "Overview",
+    "scope": "Latest 120 submissions and selected imports. Filters affect only the list.",
+    "finished": "Final states, including failures",
+    "partialData": "Incomplete data. Refresh before interpreting the metrics.",
+    "waitingRows": "{{count}} records awaiting confirmation.",
+    "filteredCount": "{{count}} results",
+    "retryError": "Could not start the retry. Check the submission status."
+  },
   "contentCard": { "privateCollection": "Private collection" },
   "socialShare": {
     "share": "Share",

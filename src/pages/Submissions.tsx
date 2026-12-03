@@ -4,10 +4,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
-  ArrowLeft,
+  Plus,
+  ChevronDown,
   ExternalLink,
   RefreshCw,
-  Youtube,
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -15,7 +15,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { PageHero } from '@/components/showcase';
+import { notify } from '@/shared/lib/notify';
 import { Skeleton } from '@/components/ui/skeleton';
 import { videoSubmissionKeys } from '@/entities/video_submission/video_submission.keys';
 import {
@@ -48,8 +50,9 @@ function parseIds(rawIds: string | null) {
 }
 
 function parseCount(value: string | null) {
+  if (value === null || !/^\d+$/.test(value)) return undefined;
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
 }
 
 async function runWithConcurrencyLimit<T>(items: T[], limit: number, worker: (item: T) => Promise<void>) {
@@ -68,7 +71,11 @@ async function runWithConcurrencyLimit<T>(items: T[], limit: number, worker: (it
 }
 
 function canStartProcessing(submission: VideoSubmission) {
-  return (submission.status === 'pending' || submission.status === 'recoverable_error') && !!submission.video_id && !!submission.youtube_url;
+  return submission.status === 'pending' && !!submission.video_id && !!submission.youtube_url;
+}
+
+function canRetrySubmission(submission: VideoSubmission) {
+  return !!submission.video_id && !!submission.youtube_url && (submission.status === 'failed' || submission.status === 'recoverable_error');
 }
 
 function normalizeTypeFilter(value: string | null): SubmissionTypeFilter {
@@ -145,6 +152,7 @@ export default function Submissions() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, loading: authLoading } = useAuth();
   const startedIdsRef = useRef(new Set<string>());
+  const retryingRef = useRef(new Set<string>());
   const [retryingIds, setRetryingIds] = useState<Record<string, boolean>>({});
 
   const focusedIds = useMemo(() => parseIds(searchParams.get('ids')), [searchParams]);
@@ -158,6 +166,7 @@ export default function Submissions() {
     data: focusedSubmissions = [],
     isLoading: focusedLoading,
     isError: focusedError,
+    isFetching: focusedFetching,
     refetch: refetchFocused,
   } = useVideoSubmissions(focusedIds);
 
@@ -165,19 +174,22 @@ export default function Submissions() {
     data: recentSubmissions = [],
     isLoading: recentLoading,
     isError: recentError,
+    isFetching: recentFetching,
     refetch: refetchRecent,
   } = useRecentVideoSubmissions(120, !!user);
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      try { localStorage.setItem('redirectAfterLogin', '/submissions'); } catch { /* Optional storage. */ }
+      navigate('/auth', {replace:true});
     }
   }, [authLoading, navigate, user]);
 
   useEffect(() => {
     // Only auto-start explicit ids passed from batch import to avoid background storms.
+    if (!user || authLoading || focusedError) return;
     const pendingSubmissions = focusedSubmissions.filter(
-      (submission) => canStartProcessing(submission) && !startedIdsRef.current.has(submission.id),
+      (submission) => submission.user_id === user.id && canStartProcessing(submission) && !startedIdsRef.current.has(submission.id),
     );
 
     if (pendingSubmissions.length === 0) {
@@ -207,7 +219,7 @@ export default function Submissions() {
     return () => {
       cancelled = true;
     };
-  }, [focusedIds, focusedSubmissions, queryClient]);
+  }, [focusedIds, focusedSubmissions, queryClient, user, authLoading, focusedError]);
 
   const mergedSubmissions = useMemo(() => {
     const byId = new Map<string, VideoSubmission>();
@@ -234,16 +246,19 @@ export default function Submissions() {
 
   const importGroups = useMemo(() => buildImportGroups(filteredSubmissions), [filteredSubmissions]);
 
-  const totalCount = filteredSubmissions.length;
-  const terminalCount = filteredSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
-  const readyCount = filteredSubmissions.filter((submission) => submission.status === 'success' || submission.status === 'duplicate').length;
-  const failedCount = filteredSubmissions.filter((submission) => submission.status === 'failed' || submission.status === 'recoverable_error').length;
-  const processingCount = filteredSubmissions.filter((submission) => submission.status === 'pending' || submission.status === 'processing').length;
+  const totalCount = mergedSubmissions.length;
+  const incomplete = recentError || focusedError;
+  const allGroups = useMemo(() => buildImportGroups(mergedSubmissions), [mergedSubmissions]);
+  const groupedIds = new Set(importGroups.flatMap(group => group.submissions.map(submission => submission.id)));
+  const terminalCount = mergedSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
+  const readyCount = mergedSubmissions.filter((submission) => submission.status === 'success' || submission.status === 'duplicate').length;
+  const failedCount = mergedSubmissions.filter((submission) => submission.status === 'failed' || submission.status === 'recoverable_error').length;
+  const processingCount = mergedSubmissions.filter((submission) => submission.status === 'pending' || submission.status === 'processing').length;
   const progressValue = totalCount > 0 ? Math.round((terminalCount / totalCount) * 100) : 0;
 
   const focusedTerminalCount = focusedSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
-  const focusedProgressValue = focusedSubmissions.length > 0
-    ? Math.round((focusedTerminalCount / focusedSubmissions.length) * 100)
+  const focusedProgressValue = focusedIds.length > 0
+    ? Math.round((focusedTerminalCount / focusedIds.length) * 100)
     : 0;
 
   const updateFilter = (key: 'type' | 'status', value: string) => {
@@ -257,10 +272,11 @@ export default function Submissions() {
   };
 
   const handleRetry = async (submission: VideoSubmission) => {
-    if (!submission.video_id || !submission.youtube_url) {
+    if (!user || submission.user_id !== user.id || !submission.video_id || !submission.youtube_url || retryingRef.current.has(submission.id)) {
       return;
     }
 
+    retryingRef.current.add(submission.id);
     setRetryingIds((previous) => ({ ...previous, [submission.id]: true }));
 
     try {
@@ -270,10 +286,11 @@ export default function Submissions() {
         youtubeUrl: submission.youtube_url,
       });
     } catch {
-      // Error state is persisted by edge error handling and shown in existing status cards.
+      notify.error(t('importsCenter.retryError'));
     } finally {
+      retryingRef.current.delete(submission.id);
       setRetryingIds((previous) => ({ ...previous, [submission.id]: false }));
-      void refetchFocused();
+      if (focusedIds.length) void refetchFocused();
       void refetchRecent();
       queryClient.invalidateQueries({ queryKey: videoSubmissionKeys.detail(submission.id) });
     }
@@ -281,7 +298,7 @@ export default function Submissions() {
 
   const isLoading = authLoading || focusedLoading || recentLoading;
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
       <MainLayout>
         <div className="container max-w-6xl py-10 space-y-6">
@@ -295,50 +312,31 @@ export default function Submissions() {
 
   return (
     <MainLayout>
-      <div className="container max-w-6xl py-10 space-y-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="ghost" onClick={() => navigate('/submit')} className="text-muted-foreground">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('submitStatus.backToSubmit')}
-          </Button>
-          <Button variant="outline" onClick={() => navigate('/playlists')}>
-            {t('playlists.import.progress.backToPlaylists')}
-          </Button>
-          <Button variant="outline" onClick={() => { void refetchFocused(); void refetchRecent(); }}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {t('playlists.import.progress.refresh')}
+      <PageHero title={t('header.imports')} description={t('importsCenter.description')} actions={<Button onClick={() => navigate('/submit')}><Plus className="mr-2 h-4 w-4" aria-hidden="true" />{t('header.submitVideo')}</Button>} />
+      <div className="container max-w-6xl min-w-0 space-y-5 pb-10">
+        <div className="flex flex-wrap gap-2 [&_button]:min-h-11 [&_button]:whitespace-normal">
+          <Button variant="outline" onClick={() => navigate('/playlists')}>{t('playlists.import.progress.backToPlaylists')}</Button>
+          <Button variant="outline" disabled={recentFetching || focusedFetching} onClick={() => { if (focusedIds.length) void refetchFocused(); void refetchRecent(); }}>
+            <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlists.import.progress.refresh')}
           </Button>
         </div>
-
-        <Card>
-          <CardHeader className="space-y-4">
-            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 text-sm font-medium text-primary">
-                  <Youtube className="h-4 w-4" />
-                  {t('header.imports')}
-                </div>
-                <CardTitle className="text-2xl md:text-3xl">{t('header.imports')}</CardTitle>
-                <CardDescription>{t('playlists.import.progress.description')}</CardDescription>
-              </div>
-              <Badge variant={terminalCount === totalCount && totalCount > 0 ? 'default' : 'outline'} className="w-fit">
-                {t('playlists.import.progress.progressBadge', { done: terminalCount, total: totalCount })}
-              </Badge>
-            </div>
-            <div className="space-y-2">
-              <Progress value={progressValue} className="h-2" />
-              <p className="text-sm text-muted-foreground">
-                {t('playlists.import.progress.progressLabel', { progress: progressValue })}
-              </p>
-            </div>
+        {incomplete && <CatalogState kind="error" title={t('playlists.import.progress.loadErrorTitle')} description={t('importsCenter.partialData')} action={<Button onClick={() => { if (focusedIds.length) void refetchFocused(); void refetchRecent(); }}>{t('common.retry')}</Button>} />}
+        <Card className="rounded-lg border-border/60">
+          <CardHeader className="space-y-3">
+            <CardTitle className="text-xl normal-case tracking-normal">{t('importsCenter.overview')}</CardTitle>
+            <CardDescription>{t('importsCenter.scope')}</CardDescription>
+            {!incomplete && totalCount > 0 && <div className="space-y-2">
+              <Progress value={progressValue} aria-label={t('importsCenter.finished')} className="h-2.5" />
+              <p className="text-sm text-muted-foreground">{t('playlists.import.progress.progressBadge', { done: terminalCount, total: totalCount })} · {t('importsCenter.finished')}</p>
+            </div>}
           </CardHeader>
           <CardContent>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.found')} value={totalCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.ready')} value={readyCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.filters.types.playlist')} value={importGroups.length} />
-              <SubmissionMetricCard label={t('playlists.import.progress.metrics.processing')} value={processingCount} />
-              <SubmissionMetricCard label={t('playlists.import.progress.filters.status.failed')} value={failedCount} tone={failedCount > 0 ? 'warning' : 'default'} />
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
+              <SubmissionMetricCard label={t('playlists.import.progress.metrics.found')} value={incomplete ? null : totalCount} />
+              <SubmissionMetricCard label={t('playlists.import.progress.metrics.ready')} value={incomplete ? null : readyCount} />
+              <SubmissionMetricCard label={t('playlists.import.progress.filters.types.playlist')} value={incomplete ? null : allGroups.length} />
+              <SubmissionMetricCard label={t('playlists.import.progress.metrics.processing')} value={incomplete ? null : processingCount} />
+              <SubmissionMetricCard label={t('playlists.import.progress.filters.status.failed')} value={incomplete ? null : failedCount} tone={!incomplete && failedCount > 0 ? 'warning' : 'default'} />
             </div>
           </CardContent>
         </Card>
@@ -350,27 +348,19 @@ export default function Submissions() {
           onStatusFilterChange={(value) => updateFilter('status', value)}
         />
 
-        {(recentError || focusedError) && (
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t('playlists.import.progress.loadErrorTitle')}</AlertTitle>
-            <AlertDescription>{t('playlists.import.progress.loadErrorDescription')}</AlertDescription>
-          </Alert>
-        )}
-
         {focusedIds.length > 0 && (
           <Card>
             <CardHeader className="space-y-3">
               <CardTitle>{t('playlists.import.progress.title')}</CardTitle>
               <CardDescription>
                 {t('playlists.import.success.summaryDescription', {
-                  found: foundCount || focusedSubmissions.length,
-                  created: createdCount || focusedSubmissions.length,
-                  existing: existingCount,
-                  queued: focusedSubmissions.length,
+                  found: foundCount ?? focusedIds.length,
+                  created: createdCount ?? focusedIds.length,
+                  existing: existingCount ?? 0,
+                  queued: focusedIds.length,
                 })}
               </CardDescription>
-              <Progress value={focusedProgressValue} className="h-2" />
+              {!focusedError && <><Progress value={focusedProgressValue} aria-label={t("importsCenter.finished")} className="h-2" /><p className="text-xs text-muted-foreground">{t("playlists.import.progress.progressBadge",{done:focusedTerminalCount,total:focusedIds.length})}</p>{focusedSubmissions.length < focusedIds.length && <p role="status" className="text-sm text-muted-foreground">{t("importsCenter.waitingRows",{count:focusedIds.length-focusedSubmissions.length})}</p>}</>}
             </CardHeader>
             <CardContent className="space-y-3">
               {!focusedError && focusedSubmissions.length === 0 && (
@@ -385,7 +375,7 @@ export default function Submissions() {
                 <SubmissionRowCard
                   key={submission.id}
                   submission={submission}
-                  canRetry={submission.status === 'failed' || submission.status === 'recoverable_error'}
+                  canRetry={canRetrySubmission(submission)}
                   isRetrying={Boolean(retryingIds[submission.id])}
                   onRetry={() => void handleRetry(submission)}
                 />
@@ -397,7 +387,7 @@ export default function Submissions() {
         <Card>
           <CardHeader>
             <CardTitle>{t('homeExhibition.curation.signals.recent_submissions')}</CardTitle>
-            <CardDescription>{t('home.onboarding.subtitle')}</CardDescription>
+            <CardDescription>{t('importsCenter.filteredCount',{count:filteredSubmissions.length})}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {importGroups.length > 0 && (
@@ -409,17 +399,25 @@ export default function Submissions() {
                     ? Math.round((groupDoneCount / group.submissions.length) * 100)
                     : 0;
                   return (
-                    <details key={group.playlistList} className="rounded-md border border-border p-4">
-                      <summary className="cursor-pointer list-none">
+                    <details key={group.playlistList} className="rounded-lg border border-border/60 p-3 sm:p-4">
+                      <summary className="group cursor-pointer list-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium">{group.playlistList}</p>
+                            <p className="flex items-center gap-2 break-all text-sm font-medium"><ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />{group.playlistList}</p>
                             <p className="text-xs text-muted-foreground">
                               {t('playlists.import.progress.progressBadge', { done: groupDoneCount, total: group.submissions.length })}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            {group.playlistUrl && (
+                            <Badge variant={groupProgress === 100 ? 'default' : 'outline'}>
+                              {groupProgress}%
+                            </Badge>
+                          </div>
+                        </div>
+                        <Progress value={groupProgress} aria-label={t("importsCenter.finished")} className="mt-3 h-2" />
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                            {group.playlistUrl && /^https:\/\/(www\.)?youtube\.com\/playlist\?/.test(group.playlistUrl) && (
                               <Button size="sm" variant="outline" asChild>
                                 <a href={group.playlistUrl} target="_blank" rel="noreferrer">
                                   <ExternalLink className="mr-2 h-3.5 w-3.5" />
@@ -427,22 +425,14 @@ export default function Submissions() {
                                 </a>
                               </Button>
                             )}
-                            <Badge variant={groupProgress === 100 ? 'default' : 'outline'}>
-                              {groupProgress}%
-                            </Badge>
-                          </div>
-                        </div>
-                        <Progress value={groupProgress} className="mt-3 h-2" />
-                      </summary>
-                      <div className="mt-3 space-y-3">
+
                         {group.submissions.map((submission) => (
-                          <SubmissionRowCard key={submission.id} submission={submission} compact />
+                          <SubmissionRowCard key={submission.id} submission={submission} compact showImportBadge={false} canRetry={canRetrySubmission(submission)} isRetrying={Boolean(retryingIds[submission.id])} onRetry={() => void handleRetry(submission)} />
                         ))}
                       </div>
                     </details>
                   );
                 })}
-                <Separator />
               </div>
             )}
 
@@ -455,12 +445,12 @@ export default function Submissions() {
             )}
 
             <div className="space-y-3">
-              {filteredSubmissions.map((submission) => (
+              {filteredSubmissions.filter(submission => !groupedIds.has(submission.id)).map((submission) => (
                 <SubmissionRowCard
                   key={submission.id}
                   submission={submission}
                   showImportBadge={!isPlaylistImportSubmission(submission)}
-                  canRetry={submission.status === 'failed' || submission.status === 'recoverable_error'}
+                  canRetry={canRetrySubmission(submission)}
                   isRetrying={Boolean(retryingIds[submission.id])}
                   onRetry={() => void handleRetry(submission)}
                 />
