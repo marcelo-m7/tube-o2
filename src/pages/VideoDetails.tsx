@@ -1,5 +1,5 @@
 import { MainLayout } from '@/components/layout/MainLayout';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { DeferredSection } from '@/components/layout/DeferredSection';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useDeleteVideo, useUpdateVideo, useVideoById, useRelatedVideos } from '@/features/videos/queries/useVideos';
@@ -17,6 +17,8 @@ import { readPlaylistContext } from '@/features/playlists/learningProgress';
 import { VideoReactions } from '@/features/reactions/components/VideoReactions';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { PlaylistPlayerContext } from '@/features/playlists/components/PlaylistPlayerContext';
+import { ShareLinkButton } from '@/components/showcase/ShareLinkButton';
+import { sharePreviewImage } from '@/shared/lib/socialShare';
 import { WatchPlayer } from '@/components/video/WatchPlayer';
 import { readWatchPreference, saveWatchPreference } from '@/features/videos/playerPreferences';
 import { readWatchStart, watchHistoryScope } from '@/features/videos/watchHistory';
@@ -28,7 +30,7 @@ import { CheckCircle2, Clock3, FileText, Sparkles } from 'lucide-react';
 import { CulturalRelevanceBadge } from '@/components/video/CulturalRelevanceBadge';
 import { catalogTopicRoute, catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { SemanticTagBadge } from '@/components/video/SemanticTagBadge';
-import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo, Share2, Shuffle, ExternalLink } from 'lucide-react';
+import { Eye, Clock, Folder, ArrowLeft, Heart as HeartIcon, Loader2, Edit, Trash2, Languages, ListVideo, Shuffle, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -79,6 +81,7 @@ const VideoDetails = () => {
   const updateVideoMutation = useUpdateVideo();
   const deleteVideoMutation = useDeleteVideo();
 
+  const sharePosition = useRef<{ id: string; seconds: number } | null>(null);
   const [theater, setTheater] = useState(() => readWatchPreference('theater', false));
   const [focusMode, setFocusMode] = useState(false);
 
@@ -117,13 +120,13 @@ const VideoDetails = () => {
   useMetaTags({
     title: metaTitle,
     description: metaDescription,
-    image: video?.thumbnail_url || 'https://open2.tech/opengraph-image-tube-o2.png',
+    image: video?.thumbnail_url || sharePreviewImage,
     type: 'video.other',
     siteName: 'Tube O2',
     twitterImageAlt: video?.title || t('videoDetails.metaImageAlt'),
-    imageWidth: 1280,
-    imageHeight: 720,
-    imageType: 'image/jpeg',
+    imageWidth: video?.thumbnail_url ? undefined : 1200,
+    imageHeight: video?.thumbnail_url ? undefined : 630,
+    imageType: video?.thumbnail_url ? undefined : 'image/png',
   });
 
   const handleFavoriteToggle = async () => {
@@ -253,6 +256,7 @@ const VideoDetails = () => {
               historyScope={watchHistoryScope(user?.id)}
               catalogId={video.id}
               startAt={readWatchStart(location.search)}
+              onPosition={seconds => { sharePosition.current = { id: video.id, seconds }; }}
               videoId={video.youtube_id}
               title={video.title}
               theater={theater}
@@ -313,15 +317,9 @@ const VideoDetails = () => {
                       </AlertDialog>
                     </>
                   )}
-                  <Button variant="ghost" size="icon" aria-label={t('videoDetails.shareVideo')} onClick={async () => {
-                    const url = new URL(getVideoRoute(video), 'https://open2.tech').href;
-                    try {
-                      if (typeof navigator.share === 'function') await navigator.share({title: video.title, url});
-                      else { await navigator.clipboard.writeText(url); notify.success(t('videoDetails.linkCopied')); }
-                    } catch (error) {
-                      if (!(error instanceof DOMException && error.name === 'AbortError')) notify.error(t('videoDetails.shareFailed'));
-                    }
-                  }}><Share2 className="h-5 w-5" aria-hidden="true" /></Button>
+                  <ShareLinkButton iconOnly label={t('videoDetails.shareVideo')} title={video.title} path={getVideoRoute(video)}
+                    image={video.thumbnail_url || undefined} description={metaDescription}
+                    getPosition={() => sharePosition.current?.id === video.id ? sharePosition.current.seconds : readWatchStart(location.search)} />
                   <Button
                     variant="ghost"
                     size="icon"

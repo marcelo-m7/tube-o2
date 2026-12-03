@@ -1,5 +1,13 @@
 {
-  "socialShare": { "share": "Partilhar" },
+  "socialShare": {
+    "share": "Partilhar",
+    "previewHint": "Prévia indicativa do link. A apresentação varia por aplicação.",
+    "startAt": "Começar neste momento do vídeo",
+    "seconds": "Segundos",
+    "link": "Link para partilhar",
+    "copy": "Copiar link",
+    "native": "Mais opções de partilha"
+  },
   "streaming": {
     "watch": "Assistir"
   },
