@@ -44,6 +44,7 @@ function DesktopNavigation() {
       {primaryNavigationItems.map((item) => (
         <NavLink
           key={item.to}
+          preloadOnIntent
           to={item.to}
           end={item.to === '/'}
           className="whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring 2xl:px-3"

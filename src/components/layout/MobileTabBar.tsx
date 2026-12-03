@@ -18,6 +18,7 @@ export function MobileTabBar() {
         {tabs.map(({ to, labelKey, icon: Icon }) => (
           <li key={to} className="min-w-0">
             <NavLink
+              preloadOnIntent
               to={to}
               end={to === '/'}
               className="relative flex min-h-[var(--o2-mobile-tab-height)] flex-col items-center justify-center gap-1 px-1 py-1.5 text-center text-[11px] font-semibold leading-tight text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

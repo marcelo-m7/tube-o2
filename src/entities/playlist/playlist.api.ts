@@ -34,7 +34,7 @@ type PlaylistExhibitionRow = Playlist & {
 const TV_CATALOG_METADATA_KEYS = [
   'section', 'series', 'season', 'year', 'format', 'collection_kind',
   'editorial_priority', 'editorial_theme', 'tv_cover_url',
-  'official_program_url', 'source_evidence_by_video',
+  'official_program_url', 'editorial_people', 'source_evidence_by_video',
 ] as const;
 const TV_CATALOG_COLUMNS = [
   'id', 'name', 'slug', 'description', 'author_id', 'thumbnail_url',

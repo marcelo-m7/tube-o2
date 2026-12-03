@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableTvGenres, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, readTvGenre, groupTvCollections, isDiaTvCollection, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
+import { availableTvGenres, availableTvCredits, tvEditorialCredits, readTvCredit, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, readTvGenre, groupTvCollections, isDiaTvCollection, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
 
 const item = (id: string, season: number) => ({
   id, name: 'Série — Temporada ' + season, description: 'Comédia', is_public: true,
@@ -41,6 +41,25 @@ describe('TV Tube collection grouping', () => {
     expect(groupTvCollections(all,'',undefined,{year:'unknown'}).flatMap(g=>g.entries).map(x=>x.id)).toEqual(['c']);
     expect(readTvYear('2024x')).toBeUndefined();
     expect(readTvCollectionFormat('invented')).toBeUndefined();
+  });
+
+  it('uses explicit programme credits, deduplicates names and ignores tags, guests and private collections', () => {
+    const person = {name:'Lorelay Fox',role:'presenter',scope:'programme'};
+    const a = {...item('a',1),metadata:{...item('a',1).metadata,year:2024,collection_kind:'season',editorial_people:[person,person,{name:'Guest',role:'guest',scope:'programme'},{name:'Episode host',role:'presenter',scope:'episode'}]}};
+    const b = {...item('b',2),metadata:{...item('b',2).metadata,editorial_people:[{name:'Lorelay Fox',role:'panelist',scope:'programme'}]}};
+    const c = {...item('c',3),tags:['Lorelay Fox']};
+    expect(tvEditorialCredits(a)).toEqual(['Lorelay Fox']);
+    expect(availableTvCredits([a,b,c,{...a,id:'hidden',is_public:false}])).toEqual([['Lorelay Fox',2]]);
+    expect(groupTvCollections([a,b,c],'',undefined,{credit:'Lorelay Fox',year:'2024',format:'episodes'}).flatMap(g=>g.entries).map(x=>x.id)).toEqual(['a']);
+    expect(groupTvCollections([a,b,c],'',undefined,{credit:'Guest'})).toEqual([]);
+    expect(readTvCredit('  Nátaly Neri  ')).toBe('Nátaly Neri');
+    expect(readTvCredit('')).toBeUndefined();
+    expect(readTvCredit('x'.repeat(121))).toBeUndefined();
+    expect(readTvCredit('A\u0000B')).toBeUndefined();
+    expect(readTvCredit('A\u001fB')).toBeUndefined();
+    expect(readTvCredit('A\u007fB')).toBeUndefined();
+    expect(readTvCredit('A\nB')).toBeUndefined();
+    expect(readTvCredit('x'.repeat(120))).toBe('x'.repeat(120));
   });
 
   it('creates a shareable program URL without losing accents or special characters', () => {

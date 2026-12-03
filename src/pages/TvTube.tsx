@@ -18,7 +18,7 @@ import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import type { Playlist } from '@/entities/playlist/playlist.types';
-import { availableTvGenres, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, groupTvCollections, isDiaTvCollection, isTvFilmCollection, readTvGenre, tvArtwork, tvDiaTvRoute, tvFilmsRoute, tvProgramRoute, tvShowsDirectoryRoute, TV_GRID_PAGE_SIZE, TV_HOME_RAIL_LIMIT, TV_RAIL_PREVIEW_LIMIT, type TvGenre } from '@/entities/playlist/tvTube';
+import { availableTvGenres, availableTvCredits, readTvCredit, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, groupTvCollections, isDiaTvCollection, isTvFilmCollection, readTvGenre, tvArtwork, tvDiaTvRoute, tvFilmsRoute, tvProgramRoute, tvShowsDirectoryRoute, TV_GRID_PAGE_SIZE, TV_HOME_RAIL_LIMIT, TV_RAIL_PREVIEW_LIMIT, type TvGenre } from '@/entities/playlist/tvTube';
 
 const tvRoute = '/tv-tube';
 
@@ -86,7 +86,8 @@ export default function TvTube() {
   const hasSearch = Boolean(search.trim());
   const year = showFilms ? undefined : readTvYear(params.get('year'));
   const format = showFilms ? undefined : readTvCollectionFormat(params.get('format'));
-  const hasEditorialFilter = Boolean(year || format);
+  const credit = showFilms ? undefined : readTvCredit(params.get('credit'));
+  const hasEditorialFilter = Boolean(year || format || credit);
   const hasFilter = hasSearch || Boolean(genre) || hasEditorialFilter;
   const showGrid = hasFilter || Boolean(program) || directory;
   const home = !showGrid;
@@ -105,7 +106,8 @@ export default function TvTube() {
   const programGroup = allGroups.find(group => group.series === program);
   const genreFacets = useMemo(() => availableTvGenres(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
   const editorialFacets = useMemo(() => availableTvEditorialFacets(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
-  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre, {year, format}).filter(group => !program || group.series === program), [programmeCollections, search, genre, program, year, format]);
+  const credits = useMemo(() => availableTvCredits(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
+  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre, {year, format, credit}).filter(group => !program || group.series === program), [programmeCollections, search, genre, program, year, format, credit]);
   const featuredGroup = hasFilter ? filteredGroups[0] : program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
   const matches = showGrid ? filteredGroups.flatMap(group => group.entries) : [];
@@ -161,7 +163,7 @@ export default function TvTube() {
     }, { preventScrollReset: true });
   }
 
-  function setEditorialFilter(key: 'year' | 'format', value: string) {
+  function setEditorialFilter(key: 'year' | 'format' | 'credit', value: string) {
     setParams(previous => {
       const next = new URLSearchParams(previous);
       if (value) next.set(key, value);
@@ -177,6 +179,7 @@ export default function TvTube() {
       next.delete('genre');
       next.delete('year');
       next.delete('format');
+      next.delete('credit');
       return next;
     }, { replace: true, preventScrollReset: true });
     searchInput.current?.focus();
@@ -215,13 +218,13 @@ export default function TvTube() {
           image={hero?.src}
           imageFallback={hero?.fallbackSrc}
           className="[&_p]:line-clamp-3"
-          actions={featured && <>
-            <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button>
-            {!program && featuredGroup && <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={tvProgramRoute(featuredGroup.series, diaTv ? 'diatv' : undefined)}>{t('tvTube.viewProgram')}</Link></Button>}
+          actions={<>
+            {featured ? <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button> : <Button disabled aria-hidden="true" className="invisible"><Play className="h-4 w-4" aria-hidden="true" />{t('tvTube.watchCollection')}</Button>}
+            {!program && (featuredGroup ? <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={tvProgramRoute(featuredGroup.series, diaTv ? 'diatv' : undefined)}>{t('tvTube.viewProgram')}</Link></Button> : <Button disabled aria-hidden="true" variant="outline" className="invisible">{t('tvTube.viewProgram')}</Button>)}
             {!program && <Button asChild variant="ghost" className="text-white hover:bg-white/15 hover:text-white"><a href="#tv-program-picker"><LayoutList className="h-4 w-4" aria-hidden="true" />{t('tvTube.browsePrograms')}</a></Button>}
           </>}
         >
-          {featured && <p className="text-xs font-medium text-zinc-200">{t('tvTube.videoCount', { count: featured.video_count ?? 0 })}</p>}
+          <p aria-hidden={!featured} className="text-xs font-medium text-zinc-200">{featured ? t('tvTube.videoCount', { count: featured.video_count ?? 0 }) : '\u00a0'}</p>
         </MediaBillboard>
         </div>
 
@@ -264,8 +267,8 @@ export default function TvTube() {
               </div>
             </section>
           )}
-          {!query.isLoading && !query.isError && (editorialFacets.years.length > 0 || editorialFacets.formats.length > 0 || hasEditorialFilter) && (
-            <section aria-label={t('tvTube.editorialFilters')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end">
+          {!query.isLoading && !query.isError && (editorialFacets.years.length > 0 || editorialFacets.formats.length > 0 || credits.length > 0 || hasEditorialFilter) && (
+            <section aria-label={t('tvTube.editorialFilters')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-end">
               <div className="min-w-0">
                 <label htmlFor="tv-year-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.year')}</label>
                 <select id="tv-year-picker" value={year ?? ''} onChange={event => setEditorialFilter('year', event.target.value)}
@@ -284,6 +287,15 @@ export default function TvTube() {
                   {editorialFacets.formats.map(([value,count]) => <option key={value} value={value}>{t('tvTube.collectionFormats.' + value)} ({count})</option>)}
                 </select>
               </div>
+              {(credits.length > 0 || credit) && <div className="min-w-0">
+                <label htmlFor="tv-credit-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.editorialCredit')}</label>
+                <select id="tv-credit-picker" value={credit ?? ''} onChange={event => setEditorialFilter('credit', event.target.value)}
+                  className="h-11 w-full rounded-md border border-white/20 bg-zinc-900 px-3 text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="">{t('tvTube.allEditorialCredits')}</option>
+                  {credit && !credits.some(([name]) => name === credit) && <option value={credit}>{credit} (0)</option>}
+                  {credits.map(([name,count]) => <option key={name} value={name}>{name} ({count})</option>)}
+                </select>
+              </div>}
               {hasEditorialFilter && <Button type="button" variant="outline" onClick={clearFilters} className="min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black">{t('tvTube.clearFilters')}</Button>}
             </section>
           )}
@@ -321,7 +333,7 @@ export default function TvTube() {
             </div>
           )}
           {!query.isError && matches.length > 0 && (
-            <ProgressiveShowGrid key={JSON.stringify([scopeRoute, program, search, genre, year, format])} items={matches} seriesCount={filteredGroups.length}
+            <ProgressiveShowGrid key={JSON.stringify([scopeRoute, program, search, genre, year, format, credit])} items={matches} seriesCount={filteredGroups.length}
               title={t(hasFilter ? 'tvTube.searchResults' : program ? 'tvTube.seasonsAndSpecials' : 'tvTube.allCollections')} />
           )}
           <p className="border-t border-white/15 pt-5 text-xs leading-relaxed text-zinc-300">{t('tvTube.disclaimer')}</p>

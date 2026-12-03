@@ -90,7 +90,7 @@ export function AvatarCropperDialog({ imageSrc, open, onClose, onCropComplete }:
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-xl flex flex-col h-[90vh] max-h-[600px]">
+      <DialogContent className="sm:max-w-xl flex flex-col h-[90dvh] max-h-[min(600px,var(--o2-dialog-safe-height))]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Crop className="w-5 h-5" />
