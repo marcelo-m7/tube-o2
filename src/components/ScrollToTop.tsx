@@ -46,8 +46,9 @@ const ScrollToTop = () => {
       if (SCROLL_KEYS.has(event.key)) interrupt();
     };
 
-    if (prior && prior.pathname !== pathname && !hash) {
-      const saved = navigationType === 'POP' ? positions.current.get(key) : undefined;
+    const saved = navigationType === 'POP' ? positions.current.get(key) : undefined;
+    // Query-only PUSH/REPLACE keeps the current viewport; POP restores its own history entry.
+    if (prior && !hash && (prior.pathname !== pathname || (prior.key !== key && saved !== undefined))) {
       if (saved === undefined || saved <= 0) {
         window.scrollTo(0, 0);
       } else {

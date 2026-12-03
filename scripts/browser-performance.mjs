@@ -7,7 +7,7 @@ const profiles = [
   { name: 'mobile', options: devices['Pixel 7'] },
   { name: 'desktop', options: { ...devices['Desktop Chrome'], viewport: {width:1440,height:900} } },
 ];
-const routes = ['/', '/videos', '/playlists?type=collection'];
+const routes = ['/', '/videos', '/playlists?type=collection', '/tv-tube', '/tv-tube?view=films'];
 const precacheBudget = 2.4 * 1024 * 1024;
 const offlineRoutes = [
   {route:'/',language:'pt'},

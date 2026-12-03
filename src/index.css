@@ -219,7 +219,7 @@
 
   /* --- New Utilities for Animations --- */
   .animate-page-enter {
-    animation: pageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: pageEnter 180ms ease-out;
   }
 
   /* Splash Screen */
@@ -241,8 +241,8 @@
 }
 
 @keyframes pageEnter {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.94; }
+  to   { opacity: 1; }
 }
 
 @keyframes splashDraw {
