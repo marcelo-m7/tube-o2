@@ -94,6 +94,20 @@ describe('Submissions page', () => {
     });
   });
 
+  it('offers a first contribution when the loaded history is empty', () => {
+    useRecentVideoSubmissionsMock.mockReturnValue({data:[],isLoading:false,isError:false,refetch:vi.fn()});
+    renderWithProviders(<Submissions />, {route:'/submissions'});
+    expect(screen.getByText('No submissions yet')).toBeInTheDocument();
+    expect(screen.queryByText(/no submissions match your filters/i)).not.toBeInTheDocument();
+  });
+
+  it('clears both filters without creating a false empty history', async () => {
+    renderWithProviders(<Submissions />, {route:'/submissions?type=playlist&status=failed'});
+    expect(screen.getByText(/no submissions match your filters/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button',{name:'Clear'}));
+    await waitFor(()=>expect(screen.getByText('single-video')).toBeInTheDocument());
+  });
+
   it('renders submissions and filter controls', () => {
     renderWithProviders(<Submissions />, { route: '/submissions' });
 

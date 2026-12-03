@@ -3,14 +3,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
-  AlertCircle,
   Plus,
   ChevronDown,
   ExternalLink,
   RefreshCw,
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +16,7 @@ import { Progress } from '@/components/ui/progress';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { PageHero } from '@/components/showcase';
 import { notify } from '@/shared/lib/notify';
-import { Skeleton } from '@/components/ui/skeleton';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { videoSubmissionKeys } from '@/entities/video_submission/video_submission.keys';
 import {
   getVideoSubmissionMetadata,
@@ -303,9 +301,7 @@ export default function Submissions() {
     return (
       <MainLayout>
         <div className="container max-w-6xl py-10 space-y-6">
-          <Skeleton className="h-9 w-56" />
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-72 w-full" />
+          <CatalogLoading variant="detail" count={2} />
         </div>
       </MainLayout>
     );
@@ -425,12 +421,10 @@ export default function Submissions() {
               </div>
             )}
 
-            {!recentError && !focusedError && filteredSubmissions.length === 0 && (
-              <Alert>
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>{t('playlists.import.progress.filters.emptyFilteredTitle')}</AlertTitle>
-                <AlertDescription>{t('playlists.import.progress.filters.emptyFilteredDescription')}</AlertDescription>
-              </Alert>
+            {!incomplete && filteredSubmissions.length === 0 && (
+              totalCount === 0
+                ? <CatalogState compact kind="empty" title={t('statesExperience.noSubmissions')} description={t('statesExperience.firstSubmissionHint')} action={<Button onClick={() => navigate('/submit')}>{t('header.submitVideo')}</Button>} />
+                : <CatalogState compact kind="filtered" title={t('playlists.import.progress.filters.emptyFilteredTitle')} description={t('playlists.import.progress.filters.emptyFilteredDescription')} action={<Button variant="outline" onClick={() => setSearchParams(previous => { const next = new URLSearchParams(previous); next.delete('type'); next.delete('status'); return next; }, { replace: true })}>{t('common.clear')}</Button>} />
             )}
 
             <div className="space-y-3">
