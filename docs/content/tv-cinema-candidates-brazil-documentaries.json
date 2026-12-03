@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "researched_on": "2026-12-02",
+  "publication_status": "pending_database_reconciliation",
+  "notes": "Independent second research batch. Producer-linked or verified official channel sources are evidence of attribution, not proof of current territorial availability, embedding, or local catalog absence. Film runtimes are source-reported approximate work lengths, not measured YouTube durations. Never import these as duration_seconds. Proposed themes require editorial collection compatibility. No automatic import or rights transfer.",
+  "candidates": [
+    {
+      "title": "O Homem Que Copiava",
+      "year": 2003,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "feature_film_collection",
+      "themes": [
+        "brazilian",
+        "comedy",
+        "romance"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/homem-que-copiava/",
+      "youtube_id": "fjT-CtR4AWs",
+      "source_evidence": "Producer's Onde Assistir link resolves to wocomoMOVIES full-film upload. Channel description credits the producer.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 124,
+      "uploader": "wocomoMOVIES"
+    },
+    {
+      "title": "Saneamento Básico, o Filme",
+      "year": 2007,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "feature_film_collection",
+      "themes": [
+        "brazilian",
+        "comedy"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/saneamento-b%C3%A1sico-o-filme/",
+      "youtube_id": "CuPjODnuQ7Y",
+      "source_evidence": "Producer directly links to YouTube full-movie listing, separately from trailer.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 112,
+      "uploader": "wocomo"
+    },
+    {
+      "title": "Houve Uma Vez Dois Verões",
+      "year": 2002,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "feature_film_collection",
+      "themes": [
+        "brazilian",
+        "romance"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/houve-uma-vez-dois-ver%C3%B5es/",
+      "youtube_id": "0d6DNej5804",
+      "source_evidence": "Producer directly links to YouTube full-film listing, separately from trailer.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 75,
+      "uploader": "wocomo"
+    },
+    {
+      "title": "Real Beleza",
+      "year": 2015,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "feature_film_collection",
+      "themes": [
+        "brazilian",
+        "drama"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/real-beleza/",
+      "youtube_id": "iKpL7DsoQ0g",
+      "source_evidence": "Producer identifies wocomo link in Onde Assistir. Destination unavailable to research tool; verify full upload.",
+      "status": "verify_video_source",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Ilha das Flores",
+      "year": 1989,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "documentary_collection",
+      "themes": [
+        "brazilian",
+        "documentary"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/ilha-das-flores/",
+      "youtube_id": "h30BO_6kFNM",
+      "source_evidence": "Producer identifies Kis Kis YouTube link. Destination unavailable to research tool; verify full upload.",
+      "status": "verify_video_source",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 12
+    },
+    {
+      "title": "Esta Não É a Sua Vida",
+      "year": 1991,
+      "producer": "Casa de Cinema de Porto Alegre",
+      "format": "documentary_collection",
+      "themes": [
+        "brazilian",
+        "documentary"
+      ],
+      "source": "https://www.casacinepoa.com.br/filmes/esta-n%C3%A3o-%C3%A9-a-sua-vida/",
+      "youtube_id": "0Wb7HztiKdc",
+      "source_evidence": "Producer identifies wocomo YouTube link and describes documentary. Destination unavailable to research tool; verify full upload.",
+      "status": "verify_video_source",
+      "embedding": "unverified",
+      "catalog_match": "unverified"
+    },
+    {
+      "title": "Where Our Flowers Grow",
+      "year": 2026,
+      "producer": "National Film Board of Canada",
+      "format": "documentary_collection",
+      "themes": [
+        "documentary",
+        "animation"
+      ],
+      "source": "https://www.youtube.com/watch?v=VESqFXmjS30",
+      "youtube_id": "VESqFXmjS30",
+      "source_evidence": "Verified NFB channel explicitly identifies full documentary and NFB/TIFF production.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 11,
+      "uploader": "NFB"
+    },
+    {
+      "title": "Passage",
+      "year": 2008,
+      "producer": "National Film Board of Canada",
+      "format": "documentary_collection",
+      "themes": [
+        "documentary"
+      ],
+      "source": "https://www.youtube.com/watch?v=GsfsVrocUJo",
+      "youtube_id": "GsfsVrocUJo",
+      "source_evidence": "Verified NFB channel explicitly identifies full documentary by John Walker.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 108,
+      "uploader": "NFB"
+    },
+    {
+      "title": "The Muse",
+      "year": 2025,
+      "producer": "National Film Board of Canada",
+      "format": "documentary_collection",
+      "themes": [
+        "documentary"
+      ],
+      "source": "https://www.youtube.com/watch?v=qkZnjL-6oFU",
+      "youtube_id": "qkZnjL-6oFU",
+      "source_evidence": "Verified NFB channel explicitly identifies full documentary by Wanda Nolan.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 18,
+      "uploader": "NFB"
+    },
+    {
+      "title": "The Nest",
+      "year": 2025,
+      "producer": "National Film Board of Canada",
+      "format": "documentary_collection",
+      "themes": [
+        "documentary"
+      ],
+      "source": "https://www.youtube.com/watch?v=cIzV6b2yf2w",
+      "youtube_id": "cIzV6b2yf2w",
+      "source_evidence": "Verified NFB channel explicitly identifies full documentary by Chase Joynt and Julietta Singh.",
+      "status": "source_verified",
+      "embedding": "unverified",
+      "catalog_match": "unverified",
+      "film_runtime_minutes": 89,
+      "uploader": "NFB"
+    }
+  ],
+  "source_backlog": []
+}
