@@ -360,3 +360,34 @@ test('network loss and recovery preserve the contact draft without reloading', a
     await context.setOffline(false);
   }
 });
+
+test('keyboard focus and deliberate pointer intent load only the chosen public route', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','en');
+    sessionStorage.setItem('o2-splash-seen','true');
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false,effectiveType:'4g'}});
+  });
+  const requests: string[] = [];
+  const isVideoPage = /(?:\/assets\/Videos-[^/]+\.js|\/src\/pages\/Videos\.tsx)(?:\?.*)?$/;
+  const isTvPage = /(?:\/assets\/TvTube-[^/]+\.js|\/src\/pages\/TvTube\.tsx)(?:\?.*)?$/;
+  page.on('request', request => {
+    if(isVideoPage.test(request.url())) requests.push('videos');
+    if(isTvPage.test(request.url())) requests.push('tv');
+  });
+  await page.goto('/contact');
+  const nav = page.locator('header').getByRole('navigation', {name:'Navigation'});
+  const videos = nav.getByRole('link',{name:'Videos',exact:true});
+  await expect(videos).toBeVisible();
+  expect(requests).toEqual([]);
+  await videos.hover();
+  await expect.poll(() => requests).toEqual(['videos']);
+  await expect(page).toHaveURL(/\/contact$/);
+  await page.mouse.move(0,0);
+  await videos.hover();
+  await videos.click();
+  await expect(page).toHaveURL(/\/videos$/);
+  await expect(page.getByRole('main')).toBeVisible();
+  expect(requests.filter(value=>value==='videos')).toHaveLength(1);
+  expect(requests).not.toContain('tv');
+});
