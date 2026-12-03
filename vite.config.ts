@@ -92,6 +92,8 @@ export default defineConfig(({ mode, command }) => {
             'social-preview-default.png',
             'social-preview-replay.png',
             'stats.html',
+            // Legacy PNG remains available online; the SVG is the offline fallback.
+            'placeholder.png',
           ],
           // Never persist authenticated API responses in a shared browser cache.
           importScripts: ['purge-legacy-api-cache.js'],

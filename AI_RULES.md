@@ -28,7 +28,7 @@
 | **State Management** | React built‑in (`useState`, `useReducer`, `useContext`) for local/UI state; React Query for server state | Avoid external state libraries (Redux, MobX, etc.) unless explicitly approved |
 | **Data Fetching** | TanStack Query (`useQuery`, `useMutation`) plus entity API modules | Handles caching, deduplication, background updates; do not fetch server data directly in components |
 | **Forms** | React Hook Form + Zod schema validation | Centralizes validation logic; avoid uncontrolled form inputs or manual state for form fields |
-| **Icons & Images** | lucide-react for icons; public static assets in `public/`; imported code assets may live under `src/assets/` if introduced | Keep the generic social preview at `public/placeholder.png` |
+| **Icons & Images** | lucide-react for icons; public static assets in `public/`; imported code assets may live under `src/assets/` if introduced | Use `public/placeholder.svg` for application fallbacks; keep the legacy PNG deployed and social preview at `public/social-preview-replay.png` |
 | **Utilities / Helpers** | Keep `src/lib/utils.ts` for `cn()` only; place business/shared utilities in `src/shared/lib/` | Matches project architecture conventions |
 | **Testing** | Vitest + React Testing Library + user-event | Follow React Testing Library guidelines; avoid testing implementation details |
 | **Package Manager** | Bun only (`bun install`, `bun run`, `bunx`) | Keep `bun.lock` as the only lockfile; do not add pnpm, npm, or Yarn lockfiles |

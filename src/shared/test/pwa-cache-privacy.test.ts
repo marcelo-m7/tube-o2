@@ -10,7 +10,7 @@ describe('PWA API cache privacy', () => {
     expect(config).toContain("importScripts: ['purge-legacy-api-cache.js']");
   });
 
-  it('keeps route bundles and modern fonts in precache while excluding duplicate and non-app assets', () => {
+  it('keeps route bundles, SVG fallback and modern fonts in precache while excluding duplicate assets', () => {
     const config = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
     expect(config).toContain("globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}']");
     expect(config).toContain("'assets/space-grotesk-*.woff'");
@@ -19,7 +19,7 @@ describe('PWA API cache privacy', () => {
     expect(config).toContain("'social-preview-replay.png'");
     expect(config).toContain("'stats.html'");
     expect(config).not.toContain("'assets/space-grotesk-*.woff2'");
-    expect(config).not.toContain("'placeholder.png'");
+    expect(config).toContain("'placeholder.png'");
     expect(config).not.toContain("'placeholder.svg'");
     expect(config).not.toContain("'assets/**/*.js'");
     expect(config).toContain("navigateFallback: '/index.html'");

@@ -17,7 +17,7 @@ export function WeeklyViewHighlights() {
     <p className="text-sm text-muted-foreground">{t('videos.communityPicks.weeklyViewsDescription')}</p>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {query.data.map(({video,total}) => <Link key={video.id} to={getVideoRoute(video)} className="group block border border-border bg-card hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-        <div className="aspect-video overflow-hidden"><LazyImage src={video.thumbnail_url} fallbackSrc="/placeholder.png" alt="" className="motion-safe:transition-transform motion-safe:group-hover:scale-[1.03]" /></div>
+        <div className="aspect-video overflow-hidden"><LazyImage src={video.thumbnail_url} fallbackSrc="/placeholder.svg" alt="" className="motion-safe:transition-transform motion-safe:group-hover:scale-[1.03]" /></div>
         <div className="p-3 space-y-2"><h4 className="font-semibold line-clamp-2 group-hover:underline">{video.title}</h4>
           <p className="text-sm text-muted-foreground truncate">{video.channel_name}</p>
           <span className="inline-flex items-center gap-2 text-sm"><Eye className="h-4 w-4" aria-hidden="true" />{t('videos.communityPicks.weeklyViewsCount',{count:total,formatted:total.toLocaleString(i18n.resolvedLanguage)})}</span>
