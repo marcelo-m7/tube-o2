@@ -147,7 +147,7 @@ export default function TvTube() {
             <Button asChild variant={showFilms ? 'default' : 'ghost'} className={showFilms ? 'min-h-11' : 'min-h-11 text-white hover:bg-white/15 hover:text-white'}>
               <Link to={tvFilmsRoute} aria-current={showFilms ? 'page' : undefined}><Film className="h-4 w-4" aria-hidden="true" />{t('tvTube.films')}</Link>
             </Button>
-            <ShareLinkButton title={showFilms ? t('tvTube.films') : programGroup?.series || 'TV Tube'} path={showFilms ? tvFilmsRoute : programGroup ? tvProgramRoute(programGroup.series) : tvRoute} className="ml-auto min-h-11 border-white/30 bg-black/50 text-white hover:bg-white hover:text-black" />
+            <ShareLinkButton title={showFilms ? t('tvTube.films') : programGroup?.series || 'TV Tube'} image={programGroup ? hero?.src : undefined} description={programGroup ? featured?.description || undefined : t(showFilms ? 'tvTube.filmsDescription' : 'tvTube.description')} path={showFilms ? tvFilmsRoute : programGroup ? tvProgramRoute(programGroup.series) : tvRoute} className="ml-auto min-h-11 border-white/30 bg-black/50 text-white hover:bg-white hover:text-black" />
           </div>
         </nav>
         {showFilms ? (
