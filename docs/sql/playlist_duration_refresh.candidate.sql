@@ -48,3 +48,46 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
+
+-- The existing INSERT/DELETE counter triggers lock the video row first.
+-- For identity-changing UPDATEs acquire equivalent video locks before
+-- playlist locks. A position-only edit need not lock a video.
+CREATE OR REPLACE FUNCTION public._playlist_videos_after_change_refresh_playlist()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  old_playlist public.playlists.id%TYPE;
+  new_playlist public.playlists.id%TYPE;
+  affected_playlist public.playlists.id%TYPE;
+BEGIN
+  IF TG_OP <> 'INSERT' THEN old_playlist := OLD.playlist_id; END IF;
+  IF TG_OP <> 'DELETE' THEN new_playlist := NEW.playlist_id; END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.playlist_id IS DISTINCT FROM NEW.playlist_id
+      OR OLD.video_id IS DISTINCT FROM NEW.video_id THEN
+      PERFORM v.id FROM public.videos v
+      WHERE v.id IN (OLD.video_id, NEW.video_id)
+      ORDER BY v.id FOR NO KEY UPDATE OF v;
+    END IF;
+  END IF;
+
+  -- Lock before invoking the existing aggregation helper, so the helper's
+  -- snapshot at READ COMMITTED includes the preceding committed writer.
+  PERFORM p.id FROM public.playlists p
+  WHERE p.id IN (old_playlist, new_playlist)
+  ORDER BY p.id FOR NO KEY UPDATE OF p;
+
+  FOR affected_playlist IN
+    SELECT p.id FROM public.playlists p
+    WHERE p.id IN (old_playlist, new_playlist)
+    ORDER BY p.id
+  LOOP
+    PERFORM public.update_playlist_derived_fields(affected_playlist);
+  END LOOP;
+  RETURN COALESCE(NEW, OLD);
+END;
+$function$;
