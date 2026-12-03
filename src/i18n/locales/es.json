@@ -1,4 +1,13 @@
 {
+  "messageExperience": {
+    "loadHint": "Actualiza la conversación antes de continuar.",
+    "history": "Historial de conversación",
+    "you": "Tú",
+    "sending": "Enviando…",
+    "sendError": "No se pudo enviar el mensaje.",
+    "sendHint": "Se conservó el borrador. Comprueba el historial antes de intentarlo de nuevo.",
+    "readError": "No se pudo marcar la conversación como leída."
+  },
   "statesExperience": {
     "submissionLoadError": "No se pudo cargar el envío",
     "submissionLoadHint": "Actualiza su estado antes de volver a enviar el vídeo.",

@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, Loader2, MessageCircle, RefreshCw, Send } from 'lucide-react';
+import { ArrowLeft, Loader2, MessageCircle, RefreshCw, Send } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase/PageHero';
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -40,24 +41,72 @@ const Messages = () => {
     data: conversations = [],
     isLoading: conversationsLoading,
     isError: conversationsError,
-    error: conversationsErrorDetails,
+    isFetching: conversationsFetching,
     refetch: refetchConversations,
   } = useInboxConversations();
   const {
     data: messages = [],
     isLoading: messagesLoading,
     isError: messagesError,
-    error: messagesErrorDetails,
+    isFetching: messagesFetching,
     refetch: refetchMessages,
   } = useConversation(selectedUsername);
   const { data: currentProfile } = useCurrentUserProfile();
   const sendMessage = useSendDirectMessage();
   const markConversationAsRead = useMarkConversationAsRead();
 
-  const [draft, setDraft] = useState<{ recipient: string | undefined; text: string }>({ recipient: undefined, text: '' });
-  const content = draft.recipient === selectedUsername ? draft.text : '';
-  const setContent = (text: string) => setDraft({ recipient: selectedUsername, text });
+  const [draft, setDraft] = useState<{ account: string | undefined; recipient: string | undefined; text: string }>({ account: undefined, recipient: undefined, text: '' });
+  const accountId = user?.id;
+  const content = draft.account === accountId && draft.recipient === selectedUsername ? draft.text : '';
+  const setContent = (text: string) => setDraft({ account: accountId, recipient: selectedUsername, text });
   const inputRef = useRef<HTMLInputElement>(null);
+  const restoreInput = useRef<{ account: string; recipient: string } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const inboxHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusNext = useRef<'inbox' | 'conversation' | null>(null);
+  const sendLock = useRef(false);
+  const [sending, setSending] = useState(false);
+  const lastReadAttempt = useRef<string | null>(null);
+  const { mutate: markRead } = markConversationAsRead;
+  const unreadKey = useMemo(() => {
+    if (!accountId || !selectedUsername || authLoading || messagesError || messagesLoading) return null;
+    const unread = messages.filter(message => !message.isMine && !message.isRead).map(message => message.id).sort();
+    return unread.length ? JSON.stringify([accountId, selectedUsername, unread]) : null;
+  }, [accountId, selectedUsername, authLoading, messagesError, messagesLoading, messages]);
+  const [failedReadKey, setFailedReadKey] = useState<string | null>(null);
+  const readLock = useRef(false);
+  const retryRead = failedReadKey !== null && failedReadKey === unreadKey;
+  const busy = sending || sendMessage.isPending;
+
+  useEffect(() => {
+    if (busy) return;
+    const target = restoreInput.current;
+    restoreInput.current = null;
+    if (target && target.account === accountId && target.recipient === selectedUsername && document.activeElement === document.body) inputRef.current?.focus();
+  }, [busy, accountId, selectedUsername]);
+
+  useEffect(() => { lastReadAttempt.current = null; }, [accountId, selectedUsername]);
+
+  useEffect(() => {
+    if (focusNext.current === 'conversation' && selectedUsername) {
+      headingRef.current?.focus();
+      focusNext.current = null;
+    } else if (focusNext.current === 'inbox' && !selectedUsername) {
+      inboxHeadingRef.current?.focus();
+      focusNext.current = null;
+    }
+  }, [selectedUsername]);
+
+  function selectConversation(username?: string) {
+    if (username === selectedUsername) return;
+    focusNext.current = username ? 'conversation' : 'inbox';
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (username) next.set('with', username);
+      else next.delete('with');
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -66,13 +115,28 @@ const Messages = () => {
   }, [authLoading, navigate, user]);
 
   useEffect(() => {
-    if (!selectedUsername || messages.length === 0) return;
-
-    const hasUnreadFromPartner = messages.some((message) => !message.isMine && !message.isRead);
-    if (hasUnreadFromPartner) {
-      markConversationAsRead.mutate({ otherUsername: selectedUsername });
+    if (!unreadKey || !selectedUsername) {
+      lastReadAttempt.current = null;
+      return;
     }
-  }, [markConversationAsRead, messages, selectedUsername]);
+    if (lastReadAttempt.current === unreadKey || markConversationAsRead.isPending || readLock.current) return;
+    lastReadAttempt.current = unreadKey;
+    markRead({ otherUsername: selectedUsername }, {
+      onError: () => setFailedReadKey(unreadKey),
+      onSuccess: () => setFailedReadKey(previous => previous === unreadKey ? null : previous),
+    });
+  }, [unreadKey, selectedUsername, markRead, markConversationAsRead.isPending]);
+
+  function retryMarkRead() {
+    if (!retryRead || !unreadKey || !selectedUsername || markConversationAsRead.isPending || readLock.current) return;
+    readLock.current = true;
+    setFailedReadKey(null);
+    lastReadAttempt.current = unreadKey;
+    markRead({ otherUsername: selectedUsername }, {
+      onError: () => setFailedReadKey(unreadKey),
+      onSettled: () => { readLock.current = false; },
+    });
+  }
 
   const selectedConversation = useMemo(
     () => conversations.find((conversation) => conversation.partnerUsername === selectedUsername),
@@ -88,7 +152,10 @@ const Messages = () => {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!selectedUsername || !content.trim() || isSelfConversation) return;
+    if (!accountId || !selectedUsername || !content.trim() || isSelfConversation || messagesError || messagesLoading || busy || sendLock.current) return;
+    sendLock.current = true;
+    restoreInput.current = { account: accountId, recipient: selectedUsername };
+    setSending(true);
 
     try {
       await sendMessage.mutateAsync({
@@ -96,14 +163,16 @@ const Messages = () => {
         content: content.trim(),
       });
 
-      setDraft(previous => previous.recipient === selectedUsername ? { recipient: selectedUsername, text: '' } : previous);
-      inputRef.current?.focus();
+      setDraft(previous => previous.account === accountId && previous.recipient === selectedUsername ? { account: accountId, recipient: selectedUsername, text: '' } : previous);
     } catch {
-      inputRef.current?.focus();
+      // Preserve the draft; the mutation hook reports the failure.
+    } finally {
+      sendLock.current = false;
+      setSending(false);
     }
   };
 
-  if (authLoading) {
+  if (authLoading || !user) {
     return (
       <MainLayout>
         <PageHero compact title={t('messages.title')} description={t('messages.description')} className="border-b border-border/15" />
@@ -119,31 +188,17 @@ const Messages = () => {
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <Card className={`min-w-0 overflow-hidden rounded-lg border-border/30 lg:flex lg:h-[70vh] lg:flex-col ${selectedUsername ? 'hidden' : ''}`}>
             <CardHeader>
-              <CardTitle className="text-lg">{t('messages.inbox')}</CardTitle>
+              <CardTitle ref={inboxHeadingRef} tabIndex={-1} className="text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">{t('messages.inbox')}</CardTitle>
             </CardHeader>
             <Separator />
             <CardContent className="min-h-0 p-0 lg:flex-1">
               <ScrollArea className="h-[min(60dvh,480px)] lg:h-full">
                 {conversationsLoading ? (
-                  <div className="p-6 text-muted-foreground text-sm">{t('common.loading')}</div>
+                  <div className="p-3"><CatalogLoading variant="people" count={3} /></div>
                 ) : conversationsError ? (
-                  <div className="space-y-4 p-6 text-sm">
-                    <div className="flex items-start gap-3 text-destructive">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                      <div>
-                        <p className="font-medium">{t('messages.errorInbox')}</p>
-                        {conversationsErrorDetails?.message && (
-                          <p className="mt-1 text-muted-foreground">{conversationsErrorDetails.message}</p>
-                        )}
-                      </div>
-                    </div>
-                    <Button type="button" variant="outline" size="sm" onClick={() => refetchConversations()}>
-                      <RefreshCw className="h-4 w-4" />
-                      {t('common.retry')}
-                    </Button>
-                  </div>
+                  <div className="p-3"><CatalogState compact kind="error" title={t('messages.errorInbox')} description={t('messageExperience.loadHint')} action={<Button type="button" variant="outline" disabled={conversationsFetching} onClick={() => void refetchConversations()}><RefreshCw className="h-4 w-4" aria-hidden="true" />{t('common.retry')}</Button>} /></div>
                 ) : conversations.length === 0 ? (
-                  <div className="p-6 text-muted-foreground text-sm">{t('messages.emptyInbox')}</div>
+                  <div className="p-3"><CatalogState compact kind="empty" title={t('messages.emptyInbox')} action={<Button asChild variant="outline"><Link to="/community">{t('messages.tipLink')}</Link></Button>} /></div>
                 ) : (
                   <div className="divide-y divide-border">
                     {conversations.map((conversation) => {
@@ -156,7 +211,7 @@ const Messages = () => {
                           className={`w-full min-h-14 text-left p-4 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
                             isSelected ? 'bg-primary/10' : 'hover:bg-muted/50'
                           }`}
-                          onClick={() => setSearchParams({ with: conversation.partnerUsername })}
+                          onClick={() => selectConversation(conversation.partnerUsername)}
                         >
                           <div className="flex gap-3 items-start">
                             <Avatar className="h-10 w-10">
@@ -187,8 +242,8 @@ const Messages = () => {
 
           <Card className={`min-w-0 flex-col overflow-hidden rounded-lg border-border/30 lg:flex lg:h-[70vh] ${selectedUsername ? 'flex h-[min(70dvh,720px)] min-h-[360px]' : 'hidden'}`}>
             <CardHeader className="gap-2 p-4">
-              {selectedUsername && <Button type="button" variant="ghost" className="min-h-11 w-fit px-2 lg:hidden" onClick={() => setSearchParams(previous => { const next = new URLSearchParams(previous); next.delete('with'); return next; })}><ArrowLeft aria-hidden="true" />{t('messages.inbox')}</Button>}
-              <CardTitle className="break-words text-lg normal-case tracking-normal">
+              {selectedUsername && <Button type="button" variant="ghost" className="min-h-11 w-fit px-2 lg:hidden" onClick={() => selectConversation()}><ArrowLeft aria-hidden="true" />{t('messages.inbox')}</Button>}
+              <CardTitle ref={headingRef} tabIndex={-1} className="break-words text-lg normal-case tracking-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
                 {selectedUsername ? (
                   <span>
                     {selectedLabel}
@@ -212,29 +267,15 @@ const Messages = () => {
                 <>
                   <ScrollArea className="min-h-0 flex-1 px-3 py-4 sm:px-4">
                     {messagesLoading ? (
-                      <div className="text-sm text-muted-foreground">{t('common.loading')}</div>
+                      <CatalogLoading variant="list" count={3} />
                     ) : messagesError ? (
-                      <div className="space-y-4 text-sm">
-                        <div className="flex items-start gap-3 text-destructive">
-                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                          <div>
-                            <p className="font-medium">{t('messages.errorConversation')}</p>
-                            {messagesErrorDetails?.message && (
-                              <p className="mt-1 text-muted-foreground">{messagesErrorDetails.message}</p>
-                            )}
-                          </div>
-                        </div>
-                        <Button type="button" variant="outline" size="sm" onClick={() => refetchMessages()}>
-                          <RefreshCw className="h-4 w-4" />
-                          {t('common.retry')}
-                        </Button>
-                      </div>
+                      <CatalogState compact kind="error" title={t('messages.errorConversation')} description={t('messageExperience.loadHint')} action={<Button type="button" variant="outline" disabled={messagesFetching} onClick={() => void refetchMessages()}><RefreshCw className="h-4 w-4" aria-hidden="true" />{t('common.retry')}</Button>} />
                     ) : isSelfConversation ? (
-                      <div className="text-sm text-muted-foreground">{t('messages.selfConversation')}</div>
+                      <CatalogState compact kind="empty" title={t('messages.selfConversation')} icon={MessageCircle} />
                     ) : messages.length === 0 ? (
-                      <div className="text-sm text-muted-foreground">{t('messages.emptyConversation')}</div>
+                      <CatalogState compact kind="empty" title={t('messages.emptyConversation')} icon={MessageCircle} />
                     ) : (
-                      <div className="space-y-3">
+                      <div role="log" aria-label={t("messageExperience.history")} aria-live="polite" aria-relevant="additions" className="space-y-3">
                         {messages.map((message) => (
                           <div
                             key={message.id}
@@ -247,6 +288,7 @@ const Messages = () => {
                                   : 'bg-muted rounded-bl-md'
                               }`}
                             >
+                              <p className="sr-only">{message.isMine ? t("messageExperience.you") : message.senderDisplayName || message.senderUsername || t("common.anonymous")}</p>
                               <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.content}</p>
                             </div>
                           </div>
@@ -254,9 +296,10 @@ const Messages = () => {
                       </div>
                     )}
                   </ScrollArea>
+                  {retryRead && <div className="flex flex-wrap items-center gap-2 border-t border-border/30 px-3 py-2 text-sm"><p role="status" className="flex-1 text-muted-foreground">{t("messageExperience.readError")}</p><Button variant="outline" type="button" className="min-h-11" disabled={markConversationAsRead.isPending} onClick={retryMarkRead}>{t("common.retry")}</Button></div>}
                   <Separator />
                   <div className="shrink-0 p-3 sm:p-4">
-                    <form onSubmit={onSubmit} className="flex min-w-0 gap-2">
+                    <form onSubmit={onSubmit} aria-busy={busy} className="flex min-w-0 gap-2">
                       <Input
                         ref={inputRef}
                         className="min-h-11 min-w-0 flex-1 text-base"
@@ -265,18 +308,19 @@ const Messages = () => {
                         onChange={(event) => setContent(event.target.value.slice(0, MAX_MESSAGE_LENGTH))}
                         placeholder={isSelfConversation ? t('messages.selfConversation') : t('messages.inputPlaceholder')}
                         maxLength={MAX_MESSAGE_LENGTH}
-                        disabled={sendMessage.isPending || isSelfConversation}
+                        disabled={busy || isSelfConversation || messagesError || messagesLoading}
                         aria-describedby="message-character-count"
                       />
                       <Button
                         type="submit"
                         className="min-h-11 shrink-0"
                         aria-label={t('messages.send')}
-                        disabled={!content.trim() || sendMessage.isPending || isSelfConversation}
+                        disabled={!content.trim() || busy || isSelfConversation || messagesError || messagesLoading}
                       >
-                        {sendMessage.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                        {busy ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
                       </Button>
                     </form>
+                    {busy && <p role="status" className="mt-2 text-xs text-muted-foreground">{t("messageExperience.sending")}</p>}
                     <p id="message-character-count" className="mt-2 text-right text-xs text-muted-foreground">
                       {t('messages.charactersRemaining', { count: remainingCharacters })}
                     </p>

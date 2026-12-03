@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
+import { useTranslation } from 'react-i18next';
 import {
   getConversationByUsername,
   getUnreadMessagesCount,
@@ -111,6 +112,7 @@ export function useUnreadMessagesCount() {
 }
 
 export function useSendDirectMessage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -121,8 +123,8 @@ export function useSendDirectMessage() {
       queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, variables.receiverUsername) });
     },
-    onError: (error) => {
-      toast.error('Nao foi possivel enviar a mensagem.', { description: error.message });
+    onError: () => {
+      notify.error(t('messageExperience.sendError'), { description: t('messageExperience.sendHint') });
     },
   });
 }
@@ -133,13 +135,13 @@ export function useMarkConversationAsRead() {
 
   return useMutation<number, Error, { otherUsername: string }>({
     mutationFn: ({ otherUsername }) => markConversationAsReadByUsername(otherUsername),
+    retry: 2,
+    retryDelay: attempt => Math.min(1000 * 2 ** attempt, 4000),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, variables.otherUsername) });
     },
-    onError: (error) => {
-      toast.error('Nao foi possivel marcar a conversa como lida.', { description: error.message });
-    },
+    // The conversation renders an explicit retry after bounded retries fail.
   });
 }
