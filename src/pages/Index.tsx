@@ -21,7 +21,7 @@ import { categoryRoute, leisureCategorySlugs, mixDiscoveryVideos, orderDiscovery
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
 import { getVideoRoute } from '@/entities/video/video.routes';
-import { HomeEditorialDiscovery, HomeTimeBudget } from '@/features/home/components/HomeEditorialDiscovery';
+import { HomeEditorialDiscovery, HomeDiscoveryNavigator } from '@/features/home/components/HomeEditorialDiscovery';
 import { selectEditorialVideos } from '@/features/home/discovery';
 import { useAuth } from '@/features/auth/useAuth';
 import { watchHistoryScope } from '@/features/videos/watchHistory';
@@ -117,12 +117,12 @@ export default function Index() {
       </div>
     </section>
     {!authLoading && <ContinueWatching key={watchHistoryScope(user?.id)} scope={watchHistoryScope(user?.id)} />}
-    <HomeTimeBudget />
+    <HomeDiscoveryNavigator />
     {memeIds.length > 0 && (memeVideos.length > 0 || memes.isLoading || memes.isError) && <VideoCarouselRail title={t('homeExhibition.casual.memes')} description={t('homeExhibition.casual.memesDescription')} videos={memeVideos} isLoading={memes.isLoading} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(memeIds))} intervalMs={4200} />}
-    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
     {editorialVideos.length >= 3 ? <HomeEditorialDiscovery videos={editorialVideos} /> : (
       <VideoCarouselRail title={t('homeExhibition.casual.discover')} description={t('homeExhibition.casual.discoverDescription')} videos={discoveries} isLoading={!discoveries.length && (recent.isLoading || homeLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.casual.explore')} onAction={() => navigate('/videos')} intervalMs={5700} />
     )}
+    {leisureIds.length > 0 && (leisureVideos.length > 0 || leisure.some((query) => query.isLoading || query.isError)) && <VideoCarouselRail title={t('homeExhibition.casual.leisure')} description={t('homeExhibition.casual.leisureDescription')} videos={leisureVideos} isLoading={!leisureVideos.length && leisure.some((query) => query.isLoading)} emptyMessage={t('homeExhibition.editorial.emptyVideos')} actionLabel={t('homeExhibition.actions.viewAllVideos')} onAction={() => navigate(categoryRoute(leisureIds))} intervalMs={5200} />}
     <section className="border-b border-border/15 py-6" aria-labelledby="home-collections-title">
       <div className="container space-y-4">
         <SectionHeader compact id="home-collections-title" className="mb-0" title={t('homeExhibition.casual.collections')} description={t('homeExhibition.casual.collectionsDescription')} action={<Button asChild variant="outline"><Link to="/playlists?type=collection">{t('homeExhibition.playlists.browseCollections')}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></Button>} />
@@ -134,7 +134,7 @@ export default function Index() {
     </section>
     <div className="container py-6"><ChaosDiscovery /></div>
     <DeferredSection><Suspense fallback={<Skeleton className="container h-32" />}><PersonalDiscovery /><CommunityHighlights /></Suspense></DeferredSection>
-    {creators.length > 0 && <section className="border-b border-border/15 py-8"><div className="container"><SectionHeader compact title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group border border-border bg-card p-3 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block font-bold break-words group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
+    {creators.length > 0 && <section className="border-b border-border/15 py-8"><div className="container"><SectionHeader compact title={t('homeExhibition.casual.creators')} description={t('homeExhibition.casual.creatorsDescription')} /><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{creators.map(({ name, video }) => <Link key={name} to={catalogChannelRoute(name)} className="group min-w-0 rounded-lg border border-border/60 bg-card p-3 transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"><span className="block break-words font-bold normal-case tracking-normal group-hover:underline">{name}</span><span className="mt-1 block text-xs text-muted-foreground line-clamp-2">{video.title}</span></Link>)}</div></div></section>}
     <section className="py-8"><div className="container grid gap-4 md:grid-cols-2">
       <div className="rounded-lg border border-border/20 bg-card p-4 space-y-3 sm:p-5"><BookOpen className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.study')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.studyDescription')}</p><Button variant="outline" asChild><Link to="/playlists">{t('homeExhibition.actions.viewAllPlaylists')}</Link></Button> <Button variant="ghost" asChild><Link to="/facodi">FACODI</Link></Button></div>
       <div className="rounded-lg border border-border/20 bg-card p-4 space-y-3 sm:p-5"><Send className="h-6 w-6" /><h2 className="text-xl font-bold">{t('homeExhibition.casual.submit')}</h2><p className="text-sm text-muted-foreground">{t('homeExhibition.casual.submitDescription')}</p><Button asChild><Link to="/submit">{t('homeExhibition.hero.secondaryCta')}</Link></Button></div>
