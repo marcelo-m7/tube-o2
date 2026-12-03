@@ -24,6 +24,28 @@ describe('collection browsing experience', () => {
     fireEvent.click(screen.getByRole('button', {name:'Grid view'}));
     expect(search).toHaveValue('comedy');
   });
+  it('renders 24 cards at a time but searches and resumes across the full collection', () => {
+    const videos = Array.from({length: 60}, (_, index) => {
+      const id = 'episode-' + (index + 1);
+      return {...items[0], video_id:id, video:{...items[0].video!,id,slug:id,title:'Episode ' + (index + 1)}};
+    });
+    renderWithProviders(<CollectionBrowser playlistId="collection" videos={videos} resumeEntries={[{video:videos[59].video!,position:40,duration:200}]} />);
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(24);
+    expect(screen.queryByRole('heading',{name:'Episode 25',exact:true})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button',{name:'Load more'}));
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(48);
+    fireEvent.click(screen.getByRole('button',{name:'List view'}));
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(48);
+    fireEvent.click(screen.getByRole('button',{name:'Load more'}));
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(60);
+    expect(screen.getByRole('button',{name:'Load more'})).toBeDisabled();
+    const search=screen.getByRole('searchbox',{name:'Search this collection'});
+    fireEvent.change(search,{target:{value:'Episode 60'}});
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(1);
+    expect(screen.getByRole('link',{name:/Episode 60/})).toHaveAttribute('href','/videos/episode-60?playlist=collection&t=40');
+    fireEvent.change(search,{target:{value:''}});
+    expect(screen.getAllByRole('heading', {level:3})).toHaveLength(24);
+  });
   it('exposes actual progress to assistive technology', () => {
     renderWithProviders(<PlaylistProgressBar watched={1} total={4}/>);
     expect(screen.getByRole('progressbar', {name:'Your Progress'})).toHaveAttribute('aria-valuenow','25');
