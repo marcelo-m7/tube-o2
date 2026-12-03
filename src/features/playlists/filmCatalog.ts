@@ -34,6 +34,11 @@ function explicitFilmKind(evidence: Record<string, unknown>): FilmKind | undefin
     case 'feature': return 'features';
     case 'short': return 'shorts';
     case 'documentary': return 'documentaries';
+    // Explicit alternative formats must not inherit a short or feature collection's classification.
+    case 'medium':
+    case 'pilot':
+    case 'animation_test':
+    case 'stage_fiction': return 'otherFilms';
     default: return undefined;
   }
 }
