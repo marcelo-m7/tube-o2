@@ -50,7 +50,7 @@ async function config(env, request) {
   const res = await env.ASSETS.fetch(new Request(new URL('/social-public-config.json', request.url)));
   return res.ok && res.headers.get('content-type')?.includes('json') ? res.json() : null;
 }
-async function lookup(cfg, table, filters, select) {
+async function lookup(cfg, table, filters, select, cache) {
   if (!cfg?.url || !cfg?.key || cfg.key.startsWith('sb_secret_')) return null;
   if (!cfg.key.startsWith('sb_publishable_')) {
     try {
@@ -61,19 +61,38 @@ async function lookup(cfg, table, filters, select) {
   const url = new URL('/rest/v1/' + table, cfg.url);
   if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co')) return null;
   url.search = new URLSearchParams({select, limit: '1', ...filters}).toString();
+  // Only anonymous video metadata is eligible. Playlist/program visibility
+  // is checked live; session headers and full HTML never enter this cache.
+  const key = table === 'v_video_exhibition' && cache
+    ? new Request(origin + '/__edge-cache/video-metadata-v1?' + new URLSearchParams({ upstream: url.href }))
+    : null;
+  if (key) {
+    try {
+      const hit = await cache.match(key);
+      if (hit) return await hit.json();
+    } catch { /* cache failure must not block origin reads */ }
+  }
   const response = await fetch(url, {headers: {apikey: cfg.key, ...(!cfg.key.startsWith('sb_publishable_') ? {Authorization: 'Bearer ' + cfg.key} : {})}, signal: AbortSignal.timeout(1800)});
   if (!response.ok) return null;
   const rows = await response.json();
-  return Array.isArray(rows) ? rows[0] ?? null : null;
+  const row = Array.isArray(rows) ? rows[0] ?? null : null;
+  if (key && row?.title) {
+    try {
+      await cache.put(key, new Response(JSON.stringify(row), {
+        headers: {'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60'},
+      }));
+    } catch { /* an unavailable cache is non-fatal */ }
+  }
+  return row;
 }
-export async function resolveMeta(route, cfg) {
+export async function resolveMeta(route, cfg, cache) {
   if (!route.kind) return route.meta;
   const id = route.id;
   if (route.kind === 'videos') {
     const columns = 'id,slug,youtube_id,title,description,thumbnail_url,enrichment_short_summary';
     const column = uuid.test(id) ? 'id' : /^[A-Za-z0-9_-]{11}$/.test(id) ? 'youtube_id' : 'slug';
-    let row = await lookup(cfg, 'v_video_exhibition', {[column]: 'eq.' + id}, columns);
-    if (!row && column !== 'slug') row = await lookup(cfg, 'v_video_exhibition', {slug: 'eq.' + id}, columns);
+    let row = await lookup(cfg, 'v_video_exhibition', {[column]: 'eq.' + id}, columns, cache);
+    if (!row && column !== 'slug') row = await lookup(cfg, 'v_video_exhibition', {slug: 'eq.' + id}, columns, cache);
     if (!row?.title) return route.meta;
     return page(row.title, summary(row.enrichment_short_summary || row.description, 'Descobre este vídeo no Tube O2.'), '/videos/' + encodeURIComponent(row.slug || row.id), publicImage(row.thumbnail_url, /^[A-Za-z0-9_-]{11}$/.test(row.youtube_id) ? 'https://i.ytimg.com/vi/' + row.youtube_id + '/hqdefault.jpg' : null), 'video.other');
   }
@@ -116,7 +135,7 @@ export default {
     const shell = await env.ASSETS.fetch(new Request(new URL('/',request.url)));
     if (!shell.ok || !shell.headers.get('content-type')?.includes('text/html')) return shell;
     let meta = route.meta;
-    try { if (route.kind) meta = await resolveMeta(route, await config(env, request)); } catch { /* fail open to SPA */ }
+    try { if (route.kind) meta = await resolveMeta(route, await config(env, request), globalThis.caches?.default); } catch { /* fail open to SPA */ }
     const headers = new Headers(shell.headers);
     for (const key of ['content-length','content-encoding','etag','last-modified']) headers.delete(key);
     headers.set('cache-control','no-store');
