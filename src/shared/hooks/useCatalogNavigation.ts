@@ -6,7 +6,8 @@ const PLAYLIST_PATH = /^\/playlists\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}
 type Origin = { path: string; index?: number };
 
 function allowedPath(path: unknown): URL | undefined {
-  if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || /[\\\u0000-\u001f\u007f]/.test(path)) return;
+  if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return;
+  if (Array.from(path).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) return;
   try {
     const url = new URL(path, 'https://open2.tech');
     if (url.origin !== 'https://open2.tech' || (!CATALOG_PATHS.has(url.pathname) && !PLAYLIST_PATH.test(url.pathname))) return;
