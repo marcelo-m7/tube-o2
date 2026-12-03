@@ -1,3 +1,5 @@
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { DeferredSection } from '@/components/layout/DeferredSection';
@@ -64,11 +66,11 @@ const VideoDetails = () => {
   const chaosActive = new URLSearchParams(location.search).get('mode') === 'chaos';
   const chaosLens = chaosActive ? new URLSearchParams(location.search).get('chaosTheme') ?? undefined : undefined;
   const { user, loading: authLoading } = useAuth();
-  const { data: video, isLoading, isError } = useVideoById(videoId);
+  const { data: video, isLoading, isError, refetch: refetchVideo } = useVideoById(videoId);
   const { data: analysisJob } = useLatestVideoAnalysisJob({ videoId: video?.id });
   const { data: categories } = useCategories();
   const { data: profile } = useProfileById(video?.submitted_by);
-  const { data: relatedVideos, isLoading: relatedLoading } = useRelatedVideos(
+  const { data: relatedVideos, isLoading: relatedLoading, isError: relatedError, refetch: refetchRelated } = useRelatedVideos(
     video?.id || '', 
     video?.category_id || null,
     4,
@@ -217,15 +219,10 @@ const VideoDetails = () => {
 
   if (isError || !video) {
     return (
-      <MainLayout className="container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('videoDetails.videoNotFoundTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('videoDetails.videoNotFoundDescription')}
-          </p>
-          <Button onClick={() => navigate('/')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.backToHome')}
-          </Button>
+      <MainLayout className="container py-8">
+        <CatalogState kind={isError ? 'error' : 'empty'} title={t(isError ? 'videoDetails.loadError' : 'videoDetails.videoNotFoundTitle')}
+          description={!isError ? t('videoDetails.videoNotFoundDescription') : undefined}
+          action={isError ? <Button onClick={() => void refetchVideo()}>{t('common.retry')}</Button> : <Button asChild><Link to="/videos">{t('videoDetails.backToCatalog')}</Link></Button>} />
       </MainLayout>
     );
   }
@@ -245,11 +242,11 @@ const VideoDetails = () => {
   return (
     <MainLayout immersive={focusMode}>
       <div className={cn("container py-4 sm:py-6", focusMode && "max-w-screen-2xl")}>
-        <Button asChild variant="ghost" className="text-muted-foreground hover:text-foreground mb-2 px-0 sm:mb-3">
+        <Button asChild variant="ghost" className="min-h-11 text-muted-foreground hover:text-foreground mb-2 px-0 sm:mb-3">
           <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
         </Button>
 
-        <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)] lg:grid-rows-[auto_1fr] gap-5 lg:gap-8">
+        <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)] lg:grid-rows-[auto_auto_1fr] gap-5 lg:gap-8">
           <div className={cn("min-w-0", (theater || focusMode) && "lg:col-span-2", focusMode && "rounded-lg bg-black p-2 text-white sm:p-4")}>
             <WatchPlayer
               key={video.youtube_id + ':' + watchHistoryScope(user?.id)}
@@ -273,7 +270,7 @@ const VideoDetails = () => {
             <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <h1 className="w-full min-w-0 break-words text-xl md:text-3xl font-bold leading-tight normal-case tracking-tight">{video.title}</h1>
-                <div className="flex flex-wrap items-center gap-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-2 [&_button]:min-h-11 [&_a]:min-h-11 [&_button]:whitespace-normal [&_a]:whitespace-normal">
                   <Button variant="outline" size="sm" asChild><a href={getYouTubeWatchUrl(video.youtube_id)} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1.5 h-4 w-4" aria-hidden="true" />{t("videoDetails.watchOnYouTube")}</a></Button>
                   {isOwner && (
                     <>
@@ -337,7 +334,7 @@ const VideoDetails = () => {
                   </Button>
                 </div>
               </div>
-              <Link to={catalogChannelRoute(video.channel_name)} className="inline-block text-lg font-semibold text-foreground hover:underline">{video.channel_name}</Link>
+              {video.channel_name?.trim() ? <Link to={catalogChannelRoute(video.channel_name)} className="inline-block break-words text-base font-semibold text-foreground hover:underline">{video.channel_name}</Link> : <p className="text-sm text-muted-foreground">{t("labels.unknownChannel")}</p>}
               <p className="text-sm text-muted-foreground">
                 {t('videoDetails.addedBy')}{' '}
                 {profile?.username ? (
@@ -385,7 +382,7 @@ const VideoDetails = () => {
                 )}
               </div>
               {assignedPlaylists.length > 0 && (
-                <section aria-labelledby="assigned-playlists-heading" className="border-2 border-border bg-muted/20 p-4">
+                <section aria-labelledby="assigned-playlists-heading" className="rounded-lg border border-border/60 bg-card p-3 sm:p-4">
                   <div className="flex items-start gap-3">
                     <ListVideo className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                     <div>
@@ -420,21 +417,47 @@ const VideoDetails = () => {
             </div>
 
             <VideoReactions key={video.id} videoId={video.id} />
+
+          </div>
+
+          {/* Related Videos Sidebar */}
+          <div hidden={focusMode} className={cn("min-w-0 space-y-4 border-t border-border/15 pt-4 lg:col-start-2 lg:border-t-0 lg:pt-0 self-start", theater ? "lg:row-start-2 lg:row-span-2" : "lg:row-start-1 lg:row-span-3", focusMode && "hidden")}>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold normal-case tracking-normal">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" className="min-h-11" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
+            {relatedLoading ? (
+              <CatalogLoading variant="list" />
+            ) : relatedError && !relatedVideos?.length ? (
+              <CatalogState kind="error" title={t('videoDetails.relatedLoadError')} action={<Button onClick={() => void refetchRelated()}>{t('common.retry')}</Button>} />
+            ) : relatedVideos && relatedVideos.length > 0 ? (
+              <div className="space-y-4">
+                {relatedVideos.map((relatedVideo) => (
+                  <VideoCard 
+                    key={relatedVideo.id} 
+                    video={relatedVideo} 
+                    variant="compact"
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-sm">{t('videoDetails.noRelatedVideos')}</p>
+            )}
+          </div>
+
+          <div hidden={focusMode} className={cn("min-w-0 space-y-4 lg:col-start-1", focusMode && "hidden")}>
             {!contextPlaylistId && <ChaosDiscovery key={video.id + ':' + (chaosLens ?? '')} currentVideoId={video.id} currentCategoryId={video.category_id} currentYouTubeId={video.youtube_id} initialLens={chaosLens} active={chaosActive} />}
 
             {/* Description */}
-            <div className="border-t border-border/50 pt-6 mt-6">
+            <div className="border-t border-border/30 pt-4">
               <h2 className="text-xl font-bold mb-3">{t('videoDetails.descriptionTitle')}</h2>
-              <p className="text-muted-foreground whitespace-pre-wrap break-words">
+              <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {video.description || t('videoDetails.noDescription')}
               </p>
             </div>
 
               {/* AI-generated summary */}
               {video.enrichment && (
-                <Card className="border-2 border-primary/30 bg-card p-6">
+                <Card className="rounded-lg border border-border/60 bg-card p-4 sm:p-5">
                   <div className="flex items-start gap-3">
-                    <div className="bg-primary p-2 flex-shrink-0">
+                    <div className="rounded-md bg-primary p-2 shrink-0">
                       <Sparkles className="w-5 h-5 text-primary-foreground" />
                     </div>
                     <div className="flex-1 min-w-0 space-y-3">
@@ -488,7 +511,7 @@ const VideoDetails = () => {
               )}
 
               {video.transcriptStatus === 'completed' && video.transcriptSummary && (
-                <Card className="border-2 border-border bg-card p-6">
+                <Card className="rounded-lg border border-border/60 bg-card p-4 sm:p-5">
                   <div className="flex items-start gap-3">
                     <div className="bg-muted p-2 flex-shrink-0">
                       <FileText className="w-5 h-5 text-primary" />
@@ -511,36 +534,7 @@ const VideoDetails = () => {
             )}
           </div>
 
-          {/* Related Videos Sidebar */}
-          <div hidden={focusMode} className={cn("min-w-0 space-y-4 border-t border-border/15 pt-4 lg:col-start-2 lg:border-t-0 lg:pt-0", !theater && "lg:row-start-1 lg:row-span-2", focusMode && "hidden")}>
-            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-bold">{t('videoDetails.relatedVideosTitle')}</h2>{!!relatedVideos?.length && <Button variant="outline" size="sm" onClick={() => { const next = surpriseVideo(relatedVideos, video.id); if (next) navigate(getVideoRoute(next)); }}><Shuffle className="mr-2 h-4 w-4" />{t('homeExhibition.casual.surprise')}</Button>}</div>
-            {relatedLoading ? (
-              <div className="space-y-4">
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="flex items-center space-x-4">
-                    <Skeleton className="w-24 h-16 rounded-md" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-3 w-3/4" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : relatedVideos && relatedVideos.length > 0 ? (
-              <div className="space-y-4">
-                {relatedVideos.map((relatedVideo) => (
-                  <VideoCard 
-                    key={relatedVideo.id} 
-                    video={relatedVideo} 
-                    variant="compact" 
-                    onClick={() => navigate(getVideoRoute(relatedVideo))}
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-sm">{t('videoDetails.noRelatedVideos')}</p>
-            )}
-          </div>
+
         </div>
       </div>
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>

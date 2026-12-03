@@ -51,6 +51,16 @@ describe('WatchPlayer shortcut help', () => {
     }
   });
 
+  it('keeps viewing mode actions explicit and independently named', () => {
+    const onTheaterChange = vi.fn();
+    const onFocusModeChange = vi.fn();
+    renderWithProviders(<WatchPlayer videoId="test" title="Video" theater={false} onTheaterChange={onTheaterChange} focusMode={false} onFocusModeChange={onFocusModeChange} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Theater mode' }));
+    expect(onTheaterChange).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Focus mode' }));
+    expect(onFocusModeChange).toHaveBeenCalledWith(true);
+  });
+
   it('respects disabled shortcuts while leaving the help button available', async () => {
     renderWithProviders(<WatchPlayer videoId="test" title="Video" theater={false} onTheaterChange={vi.fn()} focusMode={false} onFocusModeChange={vi.fn()} />);
     const button = screen.getByRole('button', { name: 'Keyboard shortcuts' });
