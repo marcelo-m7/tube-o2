@@ -13,7 +13,7 @@ import { directMessageKeys } from '@/entities/direct_message/direct_message.keys
 import type { ConversationSummary, DirectMessage } from '@/entities/direct_message/direct_message.types';
 import { useAuth } from '@/features/auth/useAuth';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
-import { unreadCountPollingInterval } from '@/shared/lib/unreadCountPolling';
+import { unreadCountPollingInterval, conversationPollingInterval } from '@/shared/lib/unreadCountPolling';
 
 let directMessagesRealtimeInstance = 0;
 
@@ -96,7 +96,7 @@ export function useInboxConversations() {
 
 export function useConversation(otherUsername: string | undefined) {
   const { user } = useAuth();
-  useDirectMessagesRealtime(otherUsername);
+  const realtimeConnected = useDirectMessagesRealtime(otherUsername);
 
   return useQuery<DirectMessage[], Error>({
     queryKey: directMessageKeys.conversation(user?.id ?? null, otherUsername || ''),
@@ -106,7 +106,9 @@ export function useConversation(otherUsername: string | undefined) {
     },
     enabled: !!user && !!otherUsername,
     staleTime: 5000,
-    refetchInterval: user && otherUsername ? 15000 : false,
+    refetchInterval: conversationPollingInterval(!!user && !!otherUsername, realtimeConnected),
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
   });
 }
 
