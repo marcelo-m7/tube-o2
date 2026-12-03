@@ -1576,6 +1576,9 @@
     }
   },
   "playlistDetails": {
+    "loadError": "Impossible de charger la collection.",
+    "gridView": "Vue en grille",
+    "listView": "Vue en liste",
     "relatedCollections": "Collections similaires",
     "manageVideos": "Gérer les vidéos",
     "browseVideos": "Explorer les vidéos",

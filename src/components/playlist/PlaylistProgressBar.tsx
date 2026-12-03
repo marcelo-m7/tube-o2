@@ -10,27 +10,28 @@ interface PlaylistProgressBarProps {
 
 export function PlaylistProgressBar({ watched, total, className }: PlaylistProgressBarProps) {
   const { t } = useTranslation();
-  const percent = total > 0 ? (watched / total) * 100 : 0;
+  const percent = total > 0 ? Math.min(100, Math.max(0, watched / total * 100)) : 0;
   const isComplete = watched === total && total > 0;
 
   return (
     <div className={className}>
-      <div className="flex items-center justify-between text-sm mb-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-muted-foreground">
           {t('playlistDetails.yourProgress')}
         </span>
-        <span className="font-medium flex items-center gap-1">
-          {isComplete && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+        <span className="flex items-center gap-1 font-medium tabular-nums">
+          {isComplete && <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-primary" />}
           {watched}/{total} {t('playlistDetails.videosWatched')}
         </span>
       </div>
       <Progress 
-        value={percent} 
-        className={`h-3 ${isComplete ? '[&>div]:bg-green-500' : ''}`}
+        value={percent}
+        aria-label={t("playlistDetails.yourProgress")} 
+        className="h-2.5"
       />
       {isComplete && (
-        <p className="text-sm text-green-600 mt-2 font-medium">
-          🎉 {t('playlistDetails.playlistComplete')}
+        <p className="mt-2 text-sm font-medium text-foreground">
+          {t('playlistDetails.playlistComplete')}
         </p>
       )}
     </div>

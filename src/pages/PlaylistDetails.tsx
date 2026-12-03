@@ -7,6 +7,8 @@ import { summarizePlaylistProgress, canViewPlaylist, playlistVideoRoute } from '
 import { usePlaylistProgress } from '@/features/playlists/queries/usePlaylistProgress';
 import { useCanEditPlaylist, useIsPlaylistAuthor } from '@/features/playlists/usePlaylistUtils';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -37,7 +39,7 @@ const PlaylistDetails = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
 
-  const { data: playlist, isLoading: playlistLoading, isError: playlistError } = usePlaylistById(playlistId);
+  const { data: playlist, isLoading: playlistLoading, isError: playlistError, refetch: refetchPlaylist } = usePlaylistById(playlistId);
   const { data: playlistVideos, isLoading: videosLoading, isError: videosError, refetch: refetchVideos } = usePlaylistVideos(playlistId);
   const { data: playlistProgress, isLoading: progressLoading, isError: progressError, refetch: refetchProgress } = usePlaylistProgress(playlistId);
   const { data: collaborators, isLoading: collaboratorsLoading } = usePlaylistCollaborators(playlist?.id);
@@ -89,13 +91,8 @@ const PlaylistDetails = () => {
   if (playlistError || !playlist) {
     return (
       <MainLayout>
-        <div className="container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('playlistDetails.notFoundTitle')}</h1>
-          <p className="text-muted-foreground mb-8">{t('playlistDetails.notFoundDescription')}</p>
-          <Button onClick={() => navigate('/playlists')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('playlistDetails.backToPlaylists')}
-          </Button>
+        <div className="container py-8">
+          <CatalogState kind={playlistError ? 'error' : 'empty'} title={t(playlistError ? 'playlistDetails.loadError' : 'playlistDetails.notFoundTitle')} description={playlistError ? undefined : t('playlistDetails.notFoundDescription')} action={playlistError ? <Button onClick={() => void refetchPlaylist()}>{t('common.retry')}</Button> : <Button asChild><Link to="/playlists">{t('playlistDetails.backToPlaylists')}</Link></Button>} />
         </div>
       </MainLayout>
     );
@@ -106,14 +103,8 @@ const PlaylistDetails = () => {
   if (!canView) {
     return (
       <MainLayout>
-        <div className="container py-16 text-center">
-          <Lock className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-          <h1 className="text-3xl font-bold mb-4">{t('playlistDetails.privateTitle')}</h1>
-          <p className="text-muted-foreground mb-8">{t('playlistDetails.privateDescription')}</p>
-          <Button onClick={() => navigate('/playlists')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('playlistDetails.backToPlaylists')}
-          </Button>
+        <div className="container py-8">
+          <CatalogState kind="empty" icon={Lock} title={t('playlistDetails.privateTitle')} description={t('playlistDetails.privateDescription')} action={<Button asChild><Link to="/playlists">{t('playlistDetails.backToPlaylists')}</Link></Button>} />
         </div>
       </MainLayout>
     );
@@ -130,7 +121,7 @@ const PlaylistDetails = () => {
   );
 
   const artwork = tvArtwork(playlist, playlistThumbnail);
-  const resumeEntries = isTv ? collectionResumeEntries(playlistVideos ?? [], readWatchHistory(watchHistoryScope(user?.id)), !progressLoading && !progressError ? playlistProgress ?? [] : []) : [];
+  const resumeEntries = isCasual || isTv ? collectionResumeEntries(playlistVideos ?? [], readWatchHistory(watchHistoryScope(user?.id)), !progressLoading && !progressError ? playlistProgress ?? [] : []) : [];
   const resume = resumeEntries[0];
   const firstVideo = resume?.video ?? (isTv && !progressLoading && !progressError ? nextVideo?.video : undefined) ?? playlistVideos?.find(entry => entry.video)?.video;
   const nextPlayable = resume?.video ?? nextVideo?.video;
@@ -155,19 +146,19 @@ const PlaylistDetails = () => {
           {!!playlist.total_duration_seconds && <span>{formatDuration(playlist.total_duration_seconds)}</span>}
         </div>
       </MediaBillboard>}
-      <div className="container py-5 md:py-8">
+      <div className="container min-w-0 space-y-5 py-5 md:py-8">
         {!isTv && <>
-          <Button asChild variant="ghost" className="mb-6 text-muted-foreground hover:text-foreground">
+          <Button asChild variant="ghost" className="min-h-11 px-0 text-muted-foreground hover:text-foreground">
             <Link to={backRoute}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlistDetails.backToPlaylists')}</Link>
           </Button>
-          <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
+          <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} actions={isCasual && firstVideo ? <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t('playlistDetails.watchCollection')}</Link></Button> : undefined} />
         </>}
-        {playlist.is_public && <div className="mb-4"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} image={artwork.src} description={playlist.description || undefined} /></div>}
+        {playlist.is_public && <div className="flex flex-wrap gap-2"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} image={artwork.src} description={playlist.description || undefined} /></div>}
         {isTv && !isFilmCollection && <TvSeasonNavigation playlist={playlist} />}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
         {(!isCasual || isTv) && totalVideos > 0 && (
-          <section className="mb-8 border-2 border-border bg-card p-4 shadow-sm" aria-label={t('playlistDetails.yourProgress')}>
+          <section className="rounded-lg border border-border/60 bg-card p-4 sm:p-5" aria-label={t('playlistDetails.yourProgress')}>
             {user && progressLoading ? <Skeleton className="h-12 w-full" /> : user && progressError ? (
               <div role="alert" className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <span>{t('playlistDetails.progressUnavailable')}</span>
@@ -190,7 +181,7 @@ const PlaylistDetails = () => {
           </section>
         )}
 
-        {canEdit && <div className="flex flex-wrap gap-2 mb-5">
+        {canEdit && <div className="flex flex-wrap gap-2 rounded-lg border border-border/30 bg-card p-3 [&_button]:min-h-11 [&_button]:whitespace-normal">
           {canEdit && (
             <>
               <Button variant="outline" size="sm" className="gap-2" onClick={() => navigate(`/playlists/${playlist.id}/edit`)}>
@@ -231,17 +222,12 @@ const PlaylistDetails = () => {
           )}
         </div>}
 
-        <div className="mb-4 border-t-2 border-border pt-5">
-          <h2 className="text-2xl font-black">{t('playlistDetails.videosInPlaylist')}</h2>
+        <div className="border-t border-border/30 pt-5">
+          <h2 className="text-2xl font-black normal-case tracking-normal">{t('playlistDetails.videosInPlaylist')}</h2>
         </div>
 
-        {videosLoading ? <div aria-busy="true" className="grid grid-cols-2 gap-3 md:grid-cols-3">{Array.from({length:6},(_,i)=><Skeleton key={i} className="aspect-[4/3] w-full" />)}</div> : videosError ? (
-          <div className="text-center py-12 text-muted-foreground">
-            <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-            <p className="text-lg font-medium mb-2">{t('playlistDetails.videosLoadErrorTitle')}</p>
-            <p className="mb-6">{t('playlistDetails.videosLoadErrorDescription')}</p>
-            <Button variant="outline" onClick={()=>void refetchVideos()}>{t('videos.retry')}</Button>
-          </div>
+        {videosLoading ? <CatalogLoading variant="video" /> : videosError ? (
+          <CatalogState kind="error" title={t('playlistDetails.videosLoadErrorTitle')} description={t('playlistDetails.videosLoadErrorDescription')} action={<Button onClick={() => void refetchVideos()}>{t('videos.retry')}</Button>} />
         ) : playlistVideos && playlistVideos.length > 0 ? (
           isCasual && !manage ? <CollectionBrowser key={playlist.id} playlistId={playlist.id} videos={playlistVideos} resumeEntries={resumeEntries} /> : <SortableVideoList
             playlistId={playlist.id}
@@ -252,11 +238,7 @@ const PlaylistDetails = () => {
             isOrdered={playlist.is_ordered}
           />
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-            <p className="text-lg font-medium mb-2">{t('playlistDetails.noVideosTitle')}</p>
-            <p className="mb-6">{t(isCasual ? 'playlistDetails.emptyCollection' : 'playlistDetails.noVideosDescription')}</p>
-          </div>
+          <CatalogState kind="empty" icon={ListVideo} title={t('playlistDetails.noVideosTitle')} description={t(isCasual ? 'playlistDetails.emptyCollection' : 'playlistDetails.noVideosDescription')} />
         )}
         {isCasual && playlist.is_public && <RelatedCollections playlist={playlist} />}
       </div>
