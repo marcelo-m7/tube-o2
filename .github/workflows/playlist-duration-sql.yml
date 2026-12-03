@@ -47,3 +47,48 @@ jobs:
           wait "$second"
           test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "260"
           test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "110"
+      - name: Test mixed membership and duration transactions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          # Duration writer first: inserting a different video must use the committed total.
+          sql -c "BEGIN; UPDATE public.videos SET duration_seconds=120 WHERE id=1; SELECT pg_sleep(2); COMMIT;" &
+          first=$!
+          sleep 0.3
+          sql -c "INSERT INTO public.playlist_videos VALUES (1,4,3);" &
+          second=$!
+          wait "$first"
+          wait "$second"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "312"
+          # Membership writer first: duration writer must observe the deletion.
+          sql -c "BEGIN; DELETE FROM public.playlist_videos WHERE playlist_id=1 AND video_id=4; SELECT pg_sleep(2); COMMIT;" &
+          first=$!
+          sleep 0.3
+          sql -c "UPDATE public.videos SET duration_seconds=160 WHERE id=2;" &
+          second=$!
+          wait "$first"
+          wait "$second"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "280"
+          # Move between playlists while the video is being updated.
+          sql -c "BEGIN; UPDATE public.videos SET duration_seconds=170 WHERE id=2; SELECT pg_sleep(2); COMMIT;" &
+          first=$!
+          sleep 0.3
+          sql -c "UPDATE public.playlist_videos SET playlist_id=3 WHERE playlist_id=1 AND video_id=2;" &
+          second=$!
+          wait "$first"
+          wait "$second"
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count FROM public.playlists WHERE id=1')" = "120|1"
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count FROM public.playlists WHERE id=3')" = "170|2"
+          # Adding the first membership of a concurrently updated orphan video.
+          sql -c "BEGIN; UPDATE public.videos SET duration_seconds=80 WHERE id=4; SELECT pg_sleep(2); COMMIT;" &
+          first=$!
+          sleep 0.3
+          sql -c "INSERT INTO public.playlist_videos VALUES (2,4,3);" &
+          second=$!
+          wait "$first"
+          wait "$second"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "200"
+          test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = "0"
+          test "$(sql -Atc "SELECT has_function_privilege('authenticated','public._playlist_videos_after_change_refresh_playlist()','EXECUTE')")" = "f"
