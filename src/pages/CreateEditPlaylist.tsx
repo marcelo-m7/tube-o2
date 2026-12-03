@@ -40,9 +40,13 @@ const playlistSchema = z.object({
 type PlaylistFormValues = z.infer<typeof playlistSchema>;
 
 export default function CreateEditPlaylist() {
+  const { playlistId } = useParams<{ playlistId: string }>();
+  return <CollectionStudio key={playlistId ?? 'new'} playlistId={playlistId} />;
+}
+
+function CollectionStudio({ playlistId }: { playlistId?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { playlistId } = useParams<{ playlistId: string }>();
   const isEditing = !!playlistId;
 
   const { user, loading: authLoading } = useAuth();
@@ -64,7 +68,7 @@ export default function CreateEditPlaylist() {
       unit_code: '',
       language: 'pt',
       is_public: true,
-      is_ordered: false, // Set default to false for 'Collection'
+      is_ordered: false,
     },
   });
 
@@ -78,7 +82,7 @@ export default function CreateEditPlaylist() {
   const submittingRef = useRef(false);
   const language = watch('language');
   const isPublic = watch('is_public');
-  const isOrdered = watch('is_ordered'); // Watch the is_ordered state
+  const isOrdered = watch('is_ordered');
   const isTv = !!existingPlaylist && isTvCollection(existingPlaylist);
   const existingPlaylistIsStudy = !!existingPlaylist?.is_ordered || !!existingPlaylist?.course_code || !!existingPlaylist?.unit_code;
 
@@ -108,10 +112,8 @@ export default function CreateEditPlaylist() {
     }
   }, [isEditing, existingPlaylist, playlistId, reset]);
 
-  // Real-time slug generation
+  // Existing identifiers must remain stable when renaming a collection.
   useEffect(() => {
-    // Only auto-generate if the slug field hasn't been manually edited by the user
-    // and if the name field has a value.
     if (!isEditing && !dirtyFields.slug) {
       setValue('slug', name.trim() ? generateSlug(name) : '', { shouldValidate: !!name.trim() });
     }

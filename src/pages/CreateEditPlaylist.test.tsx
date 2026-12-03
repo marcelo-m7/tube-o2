@@ -147,13 +147,13 @@ describe('CreateEditPlaylist page', () => {
     const original = {id:'playlist-1',name:'Original title',slug:'established-slug',language:'pt',is_public:true,is_ordered:false};
     usePlaylistByIdMock.mockReturnValue({data:original,isLoading:false,isError:false});
     const editor = <Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>;
-    const {rerender}=renderWithProviders(editor,{route:'/playlists/playlist-1/edit'});
+    renderWithProviders(editor,{route:'/playlists/playlist-1/edit'});
     const user = userEvent.setup();
     const name=screen.getByLabelText(/playlist name/i);
     await user.clear(name);
     await user.type(name,'Unsaved title');
     usePlaylistByIdMock.mockReturnValue({data:{...original,name:'Updated from server'},isLoading:false,isError:false});
-    rerender(<Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>);
+    await user.type(screen.getByLabelText(/^description$/i), "x");
     expect(screen.getByLabelText(/playlist name/i)).toHaveValue('Unsaved title');
   });
 
