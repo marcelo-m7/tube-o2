@@ -1,0 +1,73 @@
+name: Bounded playlist reconciliation lab
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/playlist_totals_periodic.lab.sql'
+      - '.github/workflows/playlist-totals-periodic-lab.yml'
+      - 'docs/sql/playlist_duration_refresh.fixture.sql'
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: duration_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d duration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load original writer behavior and repair function
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for script in docs/sql/playlist_duration_refresh.fixture.sql docs/sql/playlist_totals_periodic.lab.sql; do
+            docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test < "$script"
+          done
+      - name: Bounded repair, null duration, empty collection and rollback
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "UPDATE public.videos SET duration_seconds=90 WHERE id=1; INSERT INTO public.playlists VALUES(4,100,5,'empty-cover',true);"
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(1)')" = 1
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 2
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 0
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count,thumbnail_url FROM public.playlists WHERE id=1')" = '210|2|editorial-cover'
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count,thumbnail_url FROM public.playlists WHERE id=4')" = '0|0|empty-cover'
+          sql -c "UPDATE public.videos SET duration_seconds=NULL WHERE id=1;"
+          sql -c "BEGIN; SELECT lab_repair.reconcile_playlist_totals(100); ROLLBACK;"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = 210
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 2
+          test "$(sql -Atc "SELECT has_function_privilege('authenticated','lab_repair.reconcile_playlist_totals(integer)','EXECUTE')")" = f
+      - name: Skip a locked playlist and converge after concurrent writes
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "UPDATE public.videos SET duration_seconds=100 WHERE id=1;"
+          sql -c "BEGIN; SELECT id FROM public.playlists WHERE id=1 FOR NO KEY UPDATE; SET LOCAL application_name='periodic_lab_locked'; SELECT pg_sleep(3); COMMIT;" &
+          first=$!
+          ready=0
+          for i in $(seq 1 50); do
+            if [ "$(sql -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name='periodic_lab_locked'")" = 1 ]; then ready=1; break; fi
+            sleep 0.1
+          done
+          test "$ready" = 1
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 1
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = 160
+          wait "$first"
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 1
+          sql -c "UPDATE public.videos SET duration_seconds=110 WHERE id=1; UPDATE public.playlist_videos SET playlist_id=3 WHERE playlist_id=1 AND video_id=2;"
+          sql -c "SELECT lab_repair.reconcile_playlist_totals(100);"
+          test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = 0
