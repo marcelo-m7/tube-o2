@@ -115,6 +115,14 @@
     @apply border-border;
   }
 
+  /* Preserve visible keyboard focus in high-contrast system themes. */
+  @media (forced-colors: active) {
+    :where(a, button, input, textarea, select, [role='button'], [role='tab'], [role='combobox']):focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 3px !important;
+    }
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased min-h-screen;
     @apply selection:bg-primary selection:text-primary-foreground;
@@ -315,6 +323,11 @@
 
 :root {
   --o2-mobile-tab-height: 3.75rem;
+}
+
+/* Keep keyboard-focused controls clear of the sticky header. */
+html:has(header.sticky) {
+  scroll-padding-top: 4.5rem;
 }
 
 @media (width < 1280px) {
