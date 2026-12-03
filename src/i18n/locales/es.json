@@ -1,4 +1,14 @@
 {
+  "importsCenter": {
+    "description": "Sigue tus vídeos e importaciones en un solo lugar.",
+    "overview": "Resumen",
+    "scope": "Últimos 120 envíos e importaciones seleccionadas. Los filtros solo afectan a la lista.",
+    "finished": "Estados finales, incluidos errores",
+    "partialData": "Datos incompletos. Actualiza antes de interpretar las métricas.",
+    "waitingRows": "{{count}} registros pendientes de confirmación.",
+    "filteredCount": "{{count}} resultados",
+    "retryError": "No se pudo iniciar el reintento. Consulta el estado."
+  },
   "contentCard": { "privateCollection": "Colección privada" },
   "socialShare": {
     "share": "Compartir",

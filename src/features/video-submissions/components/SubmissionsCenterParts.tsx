@@ -8,13 +8,14 @@ import {
   ExternalLink,
   Loader2,
 } from 'lucide-react';
+import { CatalogFilterPanel } from '@/components/showcase/CatalogFilters';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   getVideoSubmissionMetadata,
   type VideoSubmission,
 } from '@/entities/video_submission/video_submission.types';
-import { isTerminalSubmissionStatus } from '@/features/video-submissions/submissionStatus';
+import { isPlaylistImportSubmission } from '@/features/video-submissions/submissionStatus';
 
 function getStatusIcon(status: string) {
   if (status === 'success') return <CheckCircle2 className="h-4 w-4 text-primary" />;
@@ -32,13 +33,13 @@ export function SubmissionMetricCard({
   tone = 'default',
 }: {
   label: string;
-  value: number;
+  value: number | null;
   tone?: 'default' | 'warning';
 }) {
   return (
-    <div className="rounded-md border border-border bg-muted/20 p-4">
-      <p className="text-xs font-medium uppercase text-muted-foreground">{label}</p>
-      <p className={tone === 'warning' ? 'mt-1 text-2xl font-semibold text-destructive' : 'mt-1 text-2xl font-semibold'}>{value}</p>
+    <div className="min-w-0 rounded-lg border border-border/30 bg-muted/20 p-3">
+      <p className="break-words text-xs font-medium text-muted-foreground">{label}</p>
+      <p className={tone === 'warning' ? 'mt-1 text-2xl font-semibold tabular-nums text-destructive' : 'mt-1 text-2xl font-semibold tabular-nums'}>{value ?? '—'}</p>
     </div>
   );
 }
@@ -63,17 +64,18 @@ export function SubmissionRowCard({
   const metadata = getVideoSubmissionMetadata(submission.metadata);
   const processingStage = metadata.processing?.stage ?? metadata.error?.stage ?? metadata.clientError?.stage ?? null;
   const linkedVideoId = submission.video_id ?? submission.duplicate_video_id;
-  const isPlaylistImport = metadata.source === 'youtube_playlist_import';
+  const isPlaylistImport = isPlaylistImportSubmission(submission);
+  const title = metadata.analysis?.optimizedTitle?.trim() || metadata.enrichment?.optimizedTitle?.trim() || submission.youtube_id;
 
   return (
-    <div className="rounded-md border border-border p-4">
+    <div className="min-w-0 rounded-lg border border-border/60 bg-card p-3 sm:p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
             {getStatusIcon(submission.status)}
-            <p className="truncate text-sm font-medium">{submission.youtube_id}</p>
+            <p className="min-w-0 break-words text-sm font-semibold">{title}</p>
             {showImportBadge && (
-              <Badge variant={isPlaylistImport ? 'default' : 'outline'} className="h-5 text-[10px] uppercase">
+              <Badge variant={isPlaylistImport ? 'default' : 'outline'} className="max-w-full whitespace-normal text-xs normal-case tracking-normal">
                 {isPlaylistImport ? t('playlists.import.progress.kicker') : t('header.submitVideo')}
               </Badge>
             )}
@@ -84,12 +86,12 @@ export function SubmissionRowCard({
             </p>
           )}
           {submission.error_message && (
-            <p className="line-clamp-2 text-xs text-destructive">{submission.error_message}</p>
+            <p className="break-words text-xs text-destructive [overflow-wrap:anywhere]">{submission.error_message}</p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={isTerminalSubmissionStatus(submission.status) ? 'default' : 'outline'}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 [&_button]:min-h-11 [&_a]:min-h-11 [&_button]:whitespace-normal [&_a]:whitespace-normal">
+          <Badge variant={submission.status === 'failed' || submission.status === 'recoverable_error' ? 'destructive' : submission.status === 'success' || submission.status === 'duplicate' ? 'default' : 'outline'}>
             {t(`submitStatus.statusLabels.${submission.status}`)}
           </Badge>
           <Button variant="outline" size="sm" asChild>
@@ -147,7 +149,7 @@ export function SubmissionsFilterBar({
   ];
 
   return (
-    <div className="rounded-md border border-border p-4 space-y-4">
+    <CatalogFilterPanel className="mb-0 space-y-4">
       <div className="space-y-2">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {t('playlists.import.progress.filters.typeLabel')}
@@ -187,6 +189,6 @@ export function SubmissionsFilterBar({
           ))}
         </div>
       </div>
-    </div>
+    </CatalogFilterPanel>
   );
 }
