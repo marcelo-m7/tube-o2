@@ -12,6 +12,7 @@ on:
       - 'bun.lock'
       - 'scripts/browser-performance.mjs'
       - 'e2e/tv-tube.spec.ts'
+      - 'e2e/share-cards.spec.ts'
       - 'playwright.config.ts'
       - '.github/workflows/browser-performance.yml'
   workflow_dispatch:
@@ -57,6 +58,7 @@ jobs:
           curl -fsS http://127.0.0.1:5177/ -o /dev/null
           bun scripts/browser-performance.mjs
           bunx playwright test e2e/tv-tube.spec.ts --grep 'film shelves advance automatically|resumes only current cinema titles' --workers=1
+          bunx playwright test e2e/share-cards.spec.ts --workers=1
       - name: Measure public production
         if: inputs.production == true
         run: bun scripts/browser-performance.mjs --production

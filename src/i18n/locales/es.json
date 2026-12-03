@@ -6,7 +6,24 @@
     "seconds": "Segundos",
     "link": "Enlace para compartir",
     "copy": "Copiar enlace",
-    "native": "Más opciones para compartir"
+    "native": "Más opciones para compartir",
+    "cardTitle": "Tarjeta para compartir",
+    "cardHint": "Exporta un PNG. Si la imagen externa no permite exportación, usamos una tarjeta con la marca O2.",
+    "cardFormat": "Formato de tarjeta",
+    "format": {
+      "square": "Cuadrado",
+      "story": "Historia",
+      "landscape": "Horizontal"
+    },
+    "cardExport": "Exportar PNG",
+    "cardExporting": "Preparando…",
+    "cardSaved": "Exportación iniciada",
+    "cardError": "No se pudo exportar la tarjeta.",
+    "showCardPreview": "Previsualizar tarjeta",
+    "hideCardPreview": "Ocultar vista previa",
+    "cardPreviewAlt": "Tarjeta de {{title}}",
+    "exactPreview": "Esta es la imagen que se exportará.",
+    "previewRetry": "Volver a intentar"
   },
   "streaming": {
     "watch": "Ver ahora"

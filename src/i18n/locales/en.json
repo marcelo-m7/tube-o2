@@ -6,7 +6,24 @@
     "seconds": "Seconds",
     "link": "Share link",
     "copy": "Copy link",
-    "native": "More sharing options"
+    "native": "More sharing options",
+    "cardTitle": "Share card",
+    "cardHint": "Export a PNG. If external artwork cannot be exported, we use an O2 branded card.",
+    "cardFormat": "Card format",
+    "format": {
+      "square": "Square",
+      "story": "Story",
+      "landscape": "Landscape"
+    },
+    "cardExport": "Export PNG",
+    "cardExporting": "Preparing…",
+    "cardSaved": "Export started",
+    "cardError": "Could not export the card.",
+    "showCardPreview": "Preview card",
+    "hideCardPreview": "Hide preview",
+    "cardPreviewAlt": "Share card for {{title}}",
+    "exactPreview": "This is the image that will be exported.",
+    "previewRetry": "Try again"
   },
   "streaming": {
     "watch": "Watch now"
