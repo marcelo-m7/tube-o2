@@ -1,35 +1,17 @@
-import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHero } from '@/components/showcase';
+import { InstitutionalLayout } from '@/components/layout/InstitutionalLayout';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Sparkles, User, Heart, Lightbulb, ShieldCheck, Handshake, Scale } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
+import { Sparkles, User, Heart, Lightbulb, ShieldCheck, Handshake, Scale } from 'lucide-react';
 
 const About = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
 
   return (
-    <MainLayout>
-      <PageHero
-        title={t('about.title')}
-        description={t('about.description')}
-        actions={
-          <Button
-            variant="ghost" 
-            onClick={() => navigate('/')}
-            className="justify-start px-0 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.back')}
-          </Button>
-        }
-      />
+    <InstitutionalLayout title={t('about.title')} description={t('about.description')}>
 
-      <div className="container py-12">
-        <section className="space-y-12">
+      <div className="container min-w-0 max-w-4xl py-6 sm:py-10">
+        <section className="space-y-5">
           {/* Our Mission */}
-          <div className="bg-card border-2 border-border p-6 shadow-sm">
+          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-primary" />
               {t('aboutPage.missionTitle')}
@@ -40,7 +22,7 @@ const About = () => {
           </div>
 
           {/* About the Founder */}
-          <div className="bg-card border-2 border-border p-6 shadow-sm">
+          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
               <User className="w-6 h-6 text-accent" />
               {t('aboutPage.founderTitle')}
@@ -48,8 +30,12 @@ const About = () => {
             <div className="flex items-center gap-4 mb-4">
               <img 
                 src="https://github.com/marcelo-m7.png" 
-                alt="Marcelo Santos" 
-                className="w-20 h-20 rounded-full border-2 border-primary" 
+                alt=""
+                width={80}
+                height={80}
+                loading="lazy"
+                decoding="async" 
+                className="h-20 w-20 shrink-0 rounded-full border-2 border-primary" 
               />
               <div>
                 <h3 className="text-xl font-semibold">{t('aboutPage.founderName')}</h3>
@@ -59,7 +45,7 @@ const About = () => {
             <p className="text-muted-foreground leading-relaxed">
               {t('aboutPage.founderDescription')}
             </p>
-            <div className="mt-4 flex gap-4">
+            <div className="mt-4 flex flex-wrap gap-4">
               <a 
                 href="https://github.com/marcelo-m7" 
                 target="_blank" 
@@ -80,7 +66,7 @@ const About = () => {
           </div>
 
           {/* Values */}
-          <div className="bg-card border-2 border-border p-6 shadow-sm">
+          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
               <Heart className="w-6 h-6 text-destructive" />
               {t('aboutPage.valuesTitle')}
@@ -95,7 +81,7 @@ const About = () => {
           </div>
 
           {/* Philosophy */}
-          <div className="bg-card border-2 border-border p-6 shadow-sm">
+          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
               <Lightbulb className="w-6 h-6 text-primary" />
               {t('aboutPage.philosophyTitle')}
@@ -106,7 +92,7 @@ const About = () => {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </InstitutionalLayout>
   );
 };
 

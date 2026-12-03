@@ -1,77 +1,36 @@
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, HelpCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { InstitutionalLayout } from '@/components/layout/InstitutionalLayout';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
-const FAQ = () => {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
+const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5'] as const;
 
-  const faqs = [
-    {
-      question: t('faqPage.q1.question'),
-      answer: t('faqPage.q1.answer'),
-    },
-    {
-      question: t('faqPage.q2.question'),
-      answer: t('faqPage.q2.answer'),
-    },
-    {
-      question: t('faqPage.q3.question'),
-      answer: t('faqPage.q3.answer'),
-    },
-    {
-      question: t('faqPage.q4.question'),
-      answer: t('faqPage.q4.answer'),
-    },
-    {
-      question: t('faqPage.q5.question'),
-      answer: t('faqPage.q5.answer'),
-    },
-  ];
+export default function FAQ() {
+  const { t } = useTranslation();
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 container py-8">
-        <div className="mb-8">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/')}
-            className="text-muted-foreground hover:text-foreground mb-4"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.back')}
-          </Button>
-          <h1 className="text-3xl font-bold">{t('faq.title')}</h1>
-          <p className="text-muted-foreground mt-2">{t('faq.description')}</p>
-        </div>
-
-        <section className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-6">
-            <HelpCircle className="w-6 h-6 text-primary" aria-hidden="true" />
-            <span className="text-2xl font-bold">{t('faq.title')}</span>
-          </div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((faq, index) => (
-              <AccordionItem key={index} value={`item-${index}`}>
-                <AccordionTrigger className="text-lg font-semibold text-foreground hover:no-underline">
-                  {faq.question}
+    <InstitutionalLayout title={t('faq.title')} description={t('faq.description')}>
+      <div className="container min-w-0 max-w-4xl space-y-5 py-6 sm:py-10">
+        <div className="min-w-0 rounded-lg border border-border/60 bg-card px-4 sm:px-6">
+          <Accordion type="single" collapsible className="w-full min-w-0">
+            {faqKeys.map((key) => (
+              <AccordionItem key={key} value={key} className="last:border-b-0">
+                <AccordionTrigger className="min-h-12 min-w-0 gap-3 break-words text-left text-base font-semibold text-foreground hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring sm:text-lg">
+                  <span className="min-w-0 break-words">{t(`faqPage.${key}.question`)}</span>
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
-                  {faq.answer}
+                <AccordionContent className="break-words text-base leading-relaxed text-muted-foreground">
+                  {t(`faqPage.${key}.answer`)}
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" className="min-h-11 whitespace-normal"><Link to="/contact">{t('contact.title')}</Link></Button>
+          <Button asChild variant="ghost" className="min-h-11 whitespace-normal"><Link to="/rules">{t('rules.title')}</Link></Button>
+        </div>
+      </div>
+    </InstitutionalLayout>
   );
-};
-
-export default FAQ;
+}
