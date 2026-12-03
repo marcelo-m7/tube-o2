@@ -62,6 +62,18 @@ describe('TV Tube collection grouping', () => {
     expect(readTvCredit('x'.repeat(120))).toBe('x'.repeat(120));
   });
 
+  it('discovers regular judges without treating guest judges or film credits as programme contributors', () => {
+    const judge = {name:'Paola Carosella',role:'judge',scope:'programme'};
+    const season = {...item('masterchef',1),metadata:{...item('masterchef',1).metadata,series:'MasterChef Brasil',year:2014,collection_kind:'season',editorial_people:[judge,judge,{name:'Guest judge',role:'judge',scope:'episode'},{name:'Guest',role:'guest',scope:'programme'},{name:'Producer',role:'producer',scope:'programme'}]}};
+    const film = {...season,id:'film',metadata:{...season.metadata,format:'cinema'}};
+    const privateSeason = {...season,id:'private',is_public:false};
+    const curricular = {...season,id:'curricular',course_code:'TEST'};
+    expect(tvEditorialCredits(season)).toEqual(['Paola Carosella']);
+    expect(availableTvCredits([season,film,privateSeason,curricular])).toEqual([['Paola Carosella',1]]);
+    expect(groupTvCollections([season,privateSeason,curricular],'',undefined,{credit:'Paola Carosella',year:'2014',format:'episodes'}).flatMap(g=>g.entries).map(x=>x.id)).toEqual(['masterchef']);
+    expect(groupTvCollections([season],'',undefined,{credit:'Guest judge'})).toEqual([]);
+  });
+
   it('creates a shareable program URL without losing accents or special characters', () => {
     const series = 'Comédia & TV / Brasil';
     const path = tvProgramRoute(series);
