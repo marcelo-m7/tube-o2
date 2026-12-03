@@ -13,7 +13,7 @@ export function MobileTabBar() {
   const { t } = useTranslation();
 
   return createPortal(
-    <nav aria-label={t('header.quickNavigation')} className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border/15 bg-background/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md xl:hidden">
+    <nav aria-label={t('header.quickNavigation')} className="mobile-tab-bar fixed inset-x-0 bottom-0 z-40 border-t border-border/15 bg-background/95 pb-[var(--o2-safe-bottom)] pl-[var(--o2-safe-left)] pr-[var(--o2-safe-right)] backdrop-blur-md xl:hidden">
       <ul className="mx-auto grid max-w-2xl grid-cols-5">
         {tabs.map(({ to, labelKey, icon: Icon }) => (
           <li key={to} className="min-w-0">

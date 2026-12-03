@@ -408,3 +408,46 @@ test('network loss and recovery preserve the contact draft without reloading', a
     await context.setOffline(false);
   }
 });
+
+for (const viewport of [{width:390,height:844},{width:844,height:390}]) {
+  test(`keyboard focus and reduced motion: navigation respects simulated safe areas (${viewport.width}px)`, async ({page}) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.addInitScript(() => {
+      localStorage.setItem('i18nextLng','en');
+      sessionStorage.setItem('o2-splash-seen','true');
+    });
+    await page.goto('/contact');
+    await expect(page.getByRole('main')).toBeVisible();
+    await page.addStyleTag({content:':root { --o2-safe-top: 32px; --o2-safe-right: 28px; --o2-safe-bottom: 20px; --o2-safe-left: 24px; }'});
+    const header = page.locator('header');
+    const trigger = header.getByRole('button',{name:'Toggle menu'});
+    const bounds = await trigger.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.y).toBeGreaterThanOrEqual(32);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width - 28);
+    const main = await page.getByRole('main').boundingBox();
+    expect(main!.x).toBeGreaterThanOrEqual(24);
+    expect(main!.x + main!.width).toBeLessThanOrEqual(viewport.width - 28);
+    const tabs = page.getByRole('navigation',{name:'Quick navigation'});
+    await expect(tabs).toHaveCSS('padding-bottom','20px');
+    await expect(tabs).toHaveCSS('padding-left','24px');
+    await expect(tabs).toHaveCSS('padding-right','28px');
+    const menu = await openMobileMenu(page);
+    const drawer = await menu.boundingBox();
+    expect(drawer!.y).toBeGreaterThanOrEqual(31);
+    expect(drawer!.x + drawer!.width).toBeLessThanOrEqual(viewport.width - 27);
+    expect(drawer!.y + drawer!.height).toBeLessThanOrEqual(viewport.height - 19);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await header.getByRole('button',{name:'Search Tube O2'}).click();
+    const search = page.getByRole('dialog',{name:'Search Tube O2'});
+    await expect(search.getByRole('combobox')).toBeFocused();
+    const dialog = await search.boundingBox();
+    expect(dialog!.x).toBeGreaterThanOrEqual(24);
+    expect(dialog!.x + dialog!.width).toBeLessThanOrEqual(viewport.width - 28);
+    expect(dialog!.y).toBeGreaterThanOrEqual(32);
+    expect(dialog!.y + dialog!.height).toBeLessThanOrEqual(viewport.height - 20);
+    await assertNoHorizontalOverflow(page);
+  });
+}
