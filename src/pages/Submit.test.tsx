@@ -231,6 +231,19 @@ describe('Submit page', () => {
     await waitFor(()=>expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1'));
   });
 
+  it('opens the successful submission status even if collection association fails', async () => {
+    useYouTubeMetadataMock.mockReturnValue({ metadata:null, isLoading:false, error:null });
+    useEditablePlaylistsMock.mockReturnValue({ data:[{id:'collection-1',name:'My collection'}], isLoading:false, isError:false });
+    addToPlaylistMock.mockRejectedValue(new Error('Collection unavailable'));
+    renderWithProviders(<Submit />);
+    fireEvent.change(screen.getByLabelText(/youtube url/i),{target:{value:'https://youtu.be/fe7J3lW3B2Q'}});
+    fireEvent.change(screen.getByLabelText('Collection (optional)'),{target:{value:'collection-1'}});
+    fireEvent.submit(screen.getByLabelText(/youtube url/i).closest('form')!);
+    await waitFor(()=>expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1',{state:{collectionDeferred:true}}));
+    expect(addToPlaylistMock).toHaveBeenCalledWith({playlistId:'collection-1',videoId:'video-1'});
+    expect(mutateAsyncMock).toHaveBeenCalledTimes(1);
+  });
+
   it('redirects to auth when user is not authenticated', async () => {
     useAuthMock.mockReturnValue({ user: null, loading: false });
     useYouTubeMetadataMock.mockReturnValue({ metadata: null, isLoading: false, error: null });
@@ -239,6 +252,7 @@ describe('Submit page', () => {
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/auth');
+      expect(localStorage.getItem('redirectAfterLogin')).toBe('/submit');
     });
   });
 });

@@ -7,7 +7,6 @@ import { useEditablePlaylists, useAddVideoToPlaylist } from '@/features/playlist
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { notify } from '@/shared/lib/notify';
 import { Link as LinkIcon, Loader2, ListVideo, Wand2 } from 'lucide-react';
 import { submitVideoSchema, SubmitVideoFormValues } from '@/features/submit/submitVideoSchema';
@@ -58,6 +57,7 @@ export default function Submit() {
   }, [user, authLoading, navigate]);
 
   useEffect(() => {
+    if (authLoading || !user) return;
     let prefillUrl: unknown = location.state?.prefillVideoUrl;
     try {
       prefillUrl ||= localStorage.getItem('prefillVideoUrl');
@@ -67,7 +67,7 @@ export default function Submit() {
       setValue('youtubeUrl', prefillUrl);
       navigate(location.pathname, { replace: true, state: {} });
     }
-  }, [location.state, location.pathname, setValue, navigate]);
+  }, [location.state, location.pathname, setValue, navigate, authLoading, user]);
 
   const busy = isSubmitting || submitVideoMutation.isPending || addVideoToPlaylistMutation.isPending;
   const onSubmit = async (values: SubmitVideoFormValues) => {
@@ -157,7 +157,6 @@ export default function Submit() {
                 </div>
                 {errors.youtubeUrl && <p id="youtube-url-error" role="alert" className="text-sm text-destructive">{t(errors.youtubeUrl.message as string)}</p>}
                 <p id="youtube-url-hint" className="text-xs text-muted-foreground">{t("submit.urlHint")}</p>
-                {metadataError && !errors.youtubeUrl && <p role="status" className="text-sm text-muted-foreground">{t('submit.previewUnavailable')}</p>}
               </div>
 
           </div>
@@ -175,20 +174,13 @@ export default function Submit() {
 
               <div className="space-y-2">
                 <Label htmlFor="playlist">{t("submit.optionalCollection")}</Label>
-                <Select value={playlistId} disabled={busy || playlistsLoading || playlistsError} onValueChange={(value) => setValue('playlistId', value)}>
-                  <SelectTrigger id="playlist" className="h-12 min-w-0" aria-describedby={playlistsError ? "playlist-error" : undefined}>
-                    <div className="flex min-w-0 items-center gap-2">
-                      <ListVideo className="w-4 h-4 shrink-0 text-muted-foreground" />
-                      <SelectValue />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">{t('common.none')}</SelectItem>
-                    {editablePlaylists?.map((pl) => (
-                      <SelectItem key={pl.id} value={pl.id}>{pl.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="relative min-w-0">
+                  <ListVideo className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <select id="playlist" className="h-12 w-full min-w-0 rounded-md border border-input bg-background pl-10 pr-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50" value={playlistId ?? 'none'} disabled={busy || playlistsLoading || playlistsError} onChange={event => setValue('playlistId', event.target.value)} aria-describedby={playlistsError ? "playlist-error" : undefined}>
+                    <option value="none">{t('common.none')}</option>
+                    {editablePlaylists?.map(pl => <option key={pl.id} value={pl.id}>{pl.name}</option>)}
+                  </select>
+                </div>
                 {playlistsError && <p id="playlist-error" role="status" className="text-xs text-muted-foreground">{t("submit.collectionsUnavailable")} <Button type="button" variant="link" className="min-h-11 px-1" onClick={() => void refetchPlaylists()}>{t("common.retry")}</Button></p>}
               </div>
 
@@ -202,7 +194,7 @@ export default function Submit() {
                 {t(busy ? 'submit.form.submittingButton' : 'submit.form.submitButton')}
               </Button>
           </div>
-          <div className="space-y-2 rounded-lg border border-border/30 bg-muted/30 p-4 lg:col-start-2">
+          <div className="space-y-2 rounded-lg border border-border/30 bg-muted/30 p-4 lg:col-start-2 lg:row-start-3">
             <h3 className="text-sm font-semibold normal-case tracking-normal">{t('submit.tipsTitle')}</h3>
             <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
               <li>{t('submit.tip1')}</li>
