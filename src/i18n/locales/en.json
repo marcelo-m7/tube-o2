@@ -1,5 +1,13 @@
 {
-  "socialShare": { "share": "Share" },
+  "socialShare": {
+    "share": "Share",
+    "previewHint": "Link preview. The final appearance varies by app.",
+    "startAt": "Start at this point in the video",
+    "seconds": "Seconds",
+    "link": "Share link",
+    "copy": "Copy link",
+    "native": "More sharing options"
+  },
   "streaming": {
     "watch": "Watch now"
   },
