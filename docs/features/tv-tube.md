@@ -10,6 +10,12 @@ In a TV Tube collection's edit form, enter a direct public HTTPS image URL in **
 
 Each exact series name has a shareable `/tv-tube?program=...` view with seasons and specials. The catalog search is stored in the URL (`q`). Collection details link back to the corresponding program. Unknown programs show an empty state without inventing entries.
 
+## Progressive show discovery and DiaTV
+
+The unfiltered home renders at most six multi-collection show rails with eight posters each, plus bounded nostalgia, DiaTV and standalone previews. The complete show directory is available at `/tv-tube?browse=all`; the DiaTV universe is available at `/tv-tube?universe=diatv`. DiaTV membership requires the explicit DiaTV tag or a public HTTPS official programme URL on diatv.live, in addition to the existing public, non-academic TV Tube admission rules. Search, genre and program navigation operate on the full loaded catalog in the current universe. Directory, search and program grids initially render 24 posters, with an explicit load-more control; changing the scope or filters resets the visible window. The Films tab is unaffected. This bounds DOM rendering, not the size of the catalog metadata response; server-side projection and pagination remain a separate optimization.
+
+For editorial imports, TV Tube collections must have `is_public=true`, `is_ordered=false`, null course/unit codes and `metadata.section="tv-tube"`. The ordered flag denotes an educational path in the current UI; episode playback sequence remains in `playlist_videos.position`. Do not change that sequence just to make a collection discoverable. Keep private duplicates archived.
+
 ## Films
 
 The Films tab at `/tv-tube?view=films` lists individual videos from public TV Tube collections whose `metadata.format` is `cinema`. Headings follow the editorial `collection_kind`. A title opens the player with its collection context. The search matches titles and collection names.
