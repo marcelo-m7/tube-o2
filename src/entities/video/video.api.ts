@@ -173,8 +173,11 @@ export async function listVideos(params: ListVideosParams = {}, signal?: AbortSi
     ]),
   ];
   
+  // Text and semantic searches still need the enrichment view, even when
+  // the response itself omits enrichment fields.
+  const useLightCatalog = !includeEnrichment && !params.searchQuery?.trim() && semanticTags.length === 0;
   let query = supabase
-    .from('v_video_exhibition')
+    .from(useLightCatalog ? 'v_video_catalog_light' : 'v_video_exhibition')
     .select(videoListProjection(params));
 
   if (sortBy === 'mostViewed') {
@@ -689,7 +692,7 @@ export async function getVideoCount() {
 
 /** On-demand count of a public category for bounded random sampling. */
 export async function countPlayableCategoryVideos(categoryId: string) {
-  const { count, error } = await supabase.from('v_video_exhibition')
+  const { count, error } = await supabase.from('v_video_catalog_light')
     .select('id', { count: 'exact', head: true }).eq('category_id', categoryId);
   if (error) throw error;
   return count ?? 0;
