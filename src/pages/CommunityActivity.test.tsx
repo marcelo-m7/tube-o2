@@ -36,7 +36,7 @@ describe('unified community and activity pages', () => {
   it('keeps notification actions accessible on loaded data', () => {
     mocks.notifications.mockReturnValue({ data: [{ id:'n1', type:'new_follower', title:'Follower', message:null, isRead:false }], isLoading:false, isError:false, refetch:mocks.retry });
     renderWithProviders(<Notifications />, { route: '/notifications' });
-    fireEvent.click(screen.getByRole('button', { name: /mark as read/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Mark read$/i }));
     expect(mocks.mark).toHaveBeenCalledWith({notificationId:'n1',limit:100});
   });
   it('uses the shared navigation and a recoverable community error', () => {
