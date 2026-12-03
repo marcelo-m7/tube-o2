@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Search, Check, Loader2 } from 'lucide-react';
 import {
@@ -15,7 +15,6 @@ import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import { useAddVideoToPlaylist, PlaylistVideo } from '@/features/playlists';
 import { useVideos } from '@/features/videos/queries/useVideos';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
-import { toast } from 'sonner';
 
 interface AddVideoDialogProps {
   playlistId: string;
@@ -26,27 +25,47 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [addedIds, setAddedIds] = useState<string[]>([]);
+  const addingRef = useRef(false);
   const addVideoMutation = useAddVideoToPlaylist();
 
-  const existingVideoIds = existingVideos.map(v => v.video_id);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedSearch(searchQuery.trim()), 250);
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery]);
 
-  const { data: videos, isLoading } = useVideos({
-    searchQuery,
+  const existingVideoIds = new Set([...existingVideos.map(v => v.video_id), ...addedIds]);
+
+  const { data: videos, isLoading, isError, refetch } = useVideos({
+    searchQuery: debouncedSearch,
     limit: 20,
+    projection: 'card',
     enabled: open,
   });
 
   const handleAddVideo = async (videoId: string) => {
+    if (addingRef.current || addVideoMutation.isPending || existingVideoIds.has(videoId)) return;
+    addingRef.current = true;
     try {
       await addVideoMutation.mutateAsync({ playlistId, videoId });
-      toast.success(t('playlistDetails.videoAdded'));
-    } catch (error) {
-      toast.error(t('playlistDetails.addVideoError'));
+      setAddedIds(ids => [...ids, videoId]);
+    } catch {
+      // The mutation hook reports errors; keep the video available for retry.
+    } finally {
+      addingRef.current = false;
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next => {
+      if (next && !open) {
+        setSearchQuery('');
+        setDebouncedSearch('');
+        setAddedIds([]);
+      }
+      setOpen(next);
+    }}>
       <DialogTrigger asChild>
         <Button className="gap-2">
           <Plus className="w-4 h-4" />
@@ -64,6 +83,7 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
+            aria-label={t('playlistDetails.searchVideosPlaceholder')}
             placeholder={t('playlistDetails.searchVideosPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -72,13 +92,18 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
         </div>
 
         <div className="max-h-80 overflow-y-auto space-y-2 mt-2">
-          {isLoading ? (
-            <div className="flex justify-center py-8">
+          {isLoading || debouncedSearch !== searchQuery.trim() ? (
+            <div role="status" aria-label={t('common.loading')} className="flex justify-center py-8">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : isError ? (
+            <div role="alert" className="space-y-3 py-6 text-center">
+              <p className="text-sm text-muted-foreground">{t('playlistDetails.videosLoadErrorTitle')}</p>
+              <Button variant="outline" onClick={() => void refetch()}>{t('common.retry')}</Button>
             </div>
           ) : videos && videos.length > 0 ? (
             videos.map((video) => {
-              const isAdded = existingVideoIds.includes(video.id);
+              const isAdded = existingVideoIds.has(video.id);
               return (
                 <div
                   key={video.id}
@@ -103,7 +128,8 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
                     variant={isAdded ? 'secondary' : 'default'}
                     disabled={isAdded || addVideoMutation.isPending}
                     onClick={() => handleAddVideo(video.id)}
-                    className="gap-1"
+                    aria-label={`${t(isAdded ? 'playlistDetails.added' : 'playlistDetails.add')}: ${video.title}`}
+                    className="min-h-11 gap-1"
                   >
                     {isAdded ? (
                       <>
