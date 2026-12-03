@@ -31,7 +31,7 @@ describe('collection browsing experience', () => {
     });
     renderWithProviders(<CollectionBrowser playlistId="collection" videos={videos} resumeEntries={[{video:videos[59].video!,position:40,duration:200}]} />);
     expect(screen.getAllByRole('heading', {level:3})).toHaveLength(24);
-    expect(screen.queryByRole('heading',{name:'Episode 25',exact:true})).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading',{name:/^Episode 25$/})).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Load more'}));
     expect(screen.getAllByRole('heading', {level:3})).toHaveLength(48);
     fireEvent.click(screen.getByRole('button',{name:'List view'}));
