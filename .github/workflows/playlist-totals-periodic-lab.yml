@@ -2,7 +2,7 @@ name: Bounded playlist reconciliation lab
 on:
   pull_request:
     paths:
-      - 'docs/sql/playlist_totals_periodic.lab.sql'
+      - 'docs/sql/playlist_totals_periodic*.sql'
       - '.github/workflows/playlist-totals-periodic-lab.yml'
       - 'docs/sql/playlist_duration_refresh.fixture.sql'
 permissions:
@@ -71,3 +71,26 @@ jobs:
           sql -c "UPDATE public.videos SET duration_seconds=110 WHERE id=1; UPDATE public.playlist_videos SET playlist_id=3 WHERE playlist_id=1 AND video_id=2;"
           sql -c "SELECT lab_repair.reconcile_playlist_totals(100);"
           test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = 0
+      - name: UUID contract and protected FACODI collections
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" createdb -U postgres periodic_uuid_test
+          sql() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d periodic_uuid_test "$@"; }
+          sql < docs/sql/playlist_totals_periodic.uuid.fixture.sql
+          sql < docs/sql/playlist_totals_periodic.lab.sql
+          sql -c "UPDATE public.videos SET duration_seconds=90 WHERE id='00000000-0000-0000-0000-000000000001';"
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(1)')" = 1
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 1
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 0
+          test "$(sql -Atc "SELECT total_duration_seconds,video_count,thumbnail_url FROM public.playlists WHERE id='10000000-0000-0000-0000-000000000001'")" = '210|2|editorial-cover'
+          test "$(sql -Atc "SELECT total_duration_seconds,video_count,thumbnail_url FROM public.playlists WHERE id='10000000-0000-0000-0000-000000000002'")" = '90|1|editorial-cover'
+          test "$(sql -Atc "SELECT has_schema_privilege('authenticated','lab_repair','USAGE')")" = f
+          test "$(sql -Atc "SELECT has_function_privilege('anon','lab_repair.reconcile_playlist_totals(integer)','EXECUTE')")" = f
+          test "$(sql -Atc "SELECT has_function_privilege('service_role','lab_repair.reconcile_playlist_totals(integer)','EXECUTE')")" = f
+          sql -c "UPDATE public.playlist_videos SET playlist_id='10000000-0000-0000-0000-000000000002' WHERE playlist_id='10000000-0000-0000-0000-000000000001' AND video_id='00000000-0000-0000-0000-000000000002';"
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 1
+          test "$(sql -Atc "SELECT total_duration_seconds,video_count FROM public.playlists WHERE id='10000000-0000-0000-0000-000000000001'")" = '90|1'
+          test "$(sql -Atc "SELECT total_duration_seconds,video_count FROM public.playlists WHERE id='10000000-0000-0000-0000-000000000002'")" = '210|2'
+          test "$(sql -Atc 'SELECT lab_repair.reconcile_playlist_totals(100)')" = 0
