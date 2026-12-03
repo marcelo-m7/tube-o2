@@ -5,6 +5,7 @@
     "noSubmissions": "Aún no tienes envíos",
     "firstSubmissionHint": "Comparte tu primer vídeo y sigue aquí su procesamiento."
   },
+  "feedback": { "retryHint": "Actualiza la página y comprueba tus permisos y el estado actual antes de volver a intentarlo." },
   "curationControls": {
     "hint": "Arrastra en el ordenador o usa las flechas para ordenar los vídeos.",
     "saving": "Guardando cambios…",

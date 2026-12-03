@@ -4,6 +4,7 @@ import { toast } from 'sonner';
  * Notification options that can be passed to notify functions
  */
 export interface NotifyOptions {
+  id?: string | number;
   description?: string;
   duration?: number;
   action?: {
@@ -40,67 +41,61 @@ export interface NotifyOptions {
  *   }
  * });
  */
+function notificationOptions(options: NotifyOptions | undefined, defaultDuration: number) {
+  return {
+    id: options?.id,
+    description: options?.description,
+    duration: options?.duration ?? (options?.action ? Math.max(defaultDuration, 8000) : defaultDuration),
+    action: options?.action,
+  };
+}
+
 export const notify = {
   /**
    * Show a success notification
-   * @param message The notification message (supports i18n keys)
+   * @param message The notification message (pass translated text)
    * @param options Additional notification options
    */
   success: (message: string, options?: NotifyOptions) => {
-    toast.success(message, {
-      description: options?.description,
-      duration: options?.duration ?? 3000,
-      action: options?.action,
-    });
+    toast.success(message, notificationOptions(options, 4000));
   },
 
   /**
    * Show an error notification
-   * @param message The notification message (supports i18n keys)
+   * @param message The notification message (pass translated text)
    * @param options Additional notification options
    */
   error: (message: string, options?: NotifyOptions) => {
-    toast.error(message, {
-      description: options?.description,
-      duration: options?.duration ?? 4000,
-      action: options?.action,
-    });
+    toast.error(message, notificationOptions(options, 7000));
   },
 
   /**
    * Show an info notification
-   * @param message The notification message (supports i18n keys)
+   * @param message The notification message (pass translated text)
    * @param options Additional notification options
    */
   info: (message: string, options?: NotifyOptions) => {
-    toast.info(message, {
-      description: options?.description,
-      duration: options?.duration ?? 3000,
-      action: options?.action,
-    });
+    toast.info(message, notificationOptions(options, 5000));
   },
 
   /**
    * Show a warning notification
-   * @param message The notification message (supports i18n keys)
+   * @param message The notification message (pass translated text)
    * @param options Additional notification options
    */
   warning: (message: string, options?: NotifyOptions) => {
-    toast.warning(message, {
-      description: options?.description,
-      duration: options?.duration ?? 3500,
-      action: options?.action,
-    });
+    toast.warning(message, notificationOptions(options, 7000));
   },
 
   /**
    * Show a loading notification
-   * @param message The notification message (supports i18n keys)
+   * @param message The notification message (pass translated text)
    * @param options Additional notification options
    * @returns Function to dismiss the notification
    */
   loading: (message: string, options?: NotifyOptions) => {
     const id = toast.loading(message, {
+      id: options?.id,
       description: options?.description,
       duration: options?.duration,
     });
@@ -114,7 +109,7 @@ export const notify = {
    * @param id Optional notification ID to dismiss. If not provided, dismisses all.
    */
   dismiss: (id?: string | number) => {
-    if (id) {
+    if (id !== undefined) {
       toast.dismiss(id);
     } else {
       toast.dismiss();
