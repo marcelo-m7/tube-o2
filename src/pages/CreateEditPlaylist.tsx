@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCreatePlaylist, usePlaylistById, useUpdatePlaylist } from '@/features/playlists/queries/usePlaylists';
 import { useCurrentUserProfile } from '@/features/profile/queries/useProfile';
@@ -10,19 +10,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { notify } from '@/shared/lib/notify';
-import { ArrowLeft, ListVideo, Loader2, Save, BookOpen, Code, Globe, Image, GraduationCap } from 'lucide-react';
+import { ArrowLeft, ListVideo, Loader2, Save, BookOpen, Code, Image, GraduationCap, Lock, Globe } from 'lucide-react';
 import { z } from 'zod';
 import { useTranslation, Trans } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { LazyImage } from '@/shared/components/LazyImage';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { isTvCollection, publicCoverUrl, tvCoverUrl, withTvCoverUrl } from '@/entities/playlist/tvTube';
 import { generateSlug } from '@/shared/lib/slug'; // Import generateSlug
 
 const playlistSchema = z.object({
-  name: z.string().min(3, 'createEditPlaylist.error.nameMinLength').max(100, 'createEditPlaylist.error.nameMaxLength'),
+  name: z.string().trim().min(3, 'createEditPlaylist.error.nameMinLength').max(100, 'createEditPlaylist.error.nameMaxLength'),
   slug: z.string().min(3, 'createEditPlaylist.error.slugMinLength').max(100, 'createEditPlaylist.error.slugMaxLength').regex(/^[a-z0-9-]+$/, 'createEditPlaylist.error.slugInvalidFormat'),
   description: z.string().max(500, 'createEditPlaylist.error.descriptionMaxLength').optional().or(z.literal('')),
   coverUrl: z.string().trim().refine(value => !value || !!publicCoverUrl(value), 'tvTube.coverUrlInvalid').optional(),
@@ -44,12 +46,12 @@ export default function CreateEditPlaylist() {
 
   const { user, loading: authLoading } = useAuth();
   const { data: currentProfile, isLoading: profileLoading } = useCurrentUserProfile();
-  const { data: existingPlaylist, isLoading: playlistLoading, isError: playlistLoadError } = usePlaylistById(playlistId);
+  const { data: existingPlaylist, isLoading: playlistLoading, isError: playlistLoadError, refetch: refetchPlaylist } = usePlaylistById(playlistId);
   const createPlaylistMutation = useCreatePlaylist();
   const updatePlaylistMutation = useUpdatePlaylist();
   const canManageStudyPlaylists = currentProfile?.role === 'editor' || currentProfile?.role === 'admin';
 
-  const { register, handleSubmit, watch, setValue, formState: { errors, dirtyFields }, reset } = useForm<PlaylistFormValues>({
+  const { register, handleSubmit, watch, setValue, formState: { errors, dirtyFields, isSubmitting }, reset } = useForm<PlaylistFormValues>({
     resolver: zodResolver(playlistSchema),
     defaultValues: {
       name: '',
@@ -68,8 +70,9 @@ export default function CreateEditPlaylist() {
   const name = watch('name');
   const description = watch('description');
   const thumbnailUrl = watch('thumbnail_url');
-  const courseCode = watch('course_code');
-  const unitCode = watch('unit_code');
+  const coverUrl = watch('coverUrl');
+  const initializedId = useRef<string | null>(null);
+  const submittingRef = useRef(false);
   const language = watch('language');
   const isPublic = watch('is_public');
   const isOrdered = watch('is_ordered'); // Watch the is_ordered state
@@ -78,12 +81,14 @@ export default function CreateEditPlaylist() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      try { localStorage.setItem('redirectAfterLogin', playlistId ? `/playlists/${encodeURIComponent(playlistId)}/edit` : '/playlists/new'); } catch { /* Optional storage. */ }
+      navigate('/auth', { replace: true });
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, playlistId]);
 
   useEffect(() => {
-    if (isEditing && existingPlaylist) {
+    if (isEditing && existingPlaylist && existingPlaylist.id === playlistId && initializedId.current !== playlistId) {
+      initializedId.current = playlistId;
       reset({
         name: existingPlaylist.name,
         slug: existingPlaylist.slug,
@@ -97,30 +102,23 @@ export default function CreateEditPlaylist() {
         is_ordered: existingPlaylist.is_ordered,
       });
     }
-  }, [isEditing, existingPlaylist, reset]);
+  }, [isEditing, existingPlaylist, playlistId, reset]);
 
   // Real-time slug generation
   useEffect(() => {
     // Only auto-generate if the slug field hasn't been manually edited by the user
     // and if the name field has a value.
-    if (name && !dirtyFields.slug) {
-      setValue('slug', generateSlug(name), { shouldValidate: true });
+    if (!isEditing && !dirtyFields.slug) {
+      setValue('slug', generateSlug(name), { shouldValidate: !!name });
     }
-  }, [name, dirtyFields.slug, setValue]);
+  }, [isEditing, name, dirtyFields.slug, setValue]);
 
-  // Clear FACODI fields if playlist type changes to 'Collection' or the profile is not eligible.
-  useEffect(() => {
-    const shouldForceCollection = !profileLoading && !canManageStudyPlaylists;
-    if (!isOrdered || shouldForceCollection) {
-      if (shouldForceCollection && isOrdered) {
-        setValue('is_ordered', false);
-      }
-      setValue('course_code', '');
-      setValue('unit_code', '');
-    }
-  }, [canManageStudyPlaylists, isOrdered, profileLoading, setValue]);
+  const busy = isSubmitting || createPlaylistMutation.isPending || updatePlaylistMutation.isPending;
+  const returnPath = isEditing ? `/playlists/${playlistId}` : '/playlists';
+  const previewUrl = (isTv ? publicCoverUrl(coverUrl) : undefined) || publicCoverUrl(thumbnailUrl);
 
   const onSubmit = async (values: PlaylistFormValues) => {
+    if (submittingRef.current || busy && (createPlaylistMutation.isPending || updatePlaylistMutation.isPending)) return;
     if (!user) {
       notify.error(t('createEditPlaylist.error.notLoggedInTitle'), {
         description: t('createEditPlaylist.error.notLoggedInDescription'),
@@ -128,13 +126,15 @@ export default function CreateEditPlaylist() {
       return;
     }
 
+    if (isEditing && (!existingPlaylist || existingPlaylist.id !== playlistId || (existingPlaylistIsStudy && !canManageStudyPlaylists))) return;
     if (values.is_ordered && !canManageStudyPlaylists) {
       notify.error(t('createEditPlaylist.error.facodiRoleRequired'));
       return;
     }
 
+    submittingRef.current = true;
     try {
-      const isStudyPlaylist = canManageStudyPlaylists && values.is_ordered;
+      const isStudyPlaylist = canManageStudyPlaylists && (values.is_ordered || (existingPlaylistIsStudy && !dirtyFields.is_ordered));
       const playlistData = {
         name: values.name,
         slug: values.slug,
@@ -144,7 +144,7 @@ export default function CreateEditPlaylist() {
         unit_code: isStudyPlaylist ? (values.unit_code || null) : null,
         language: values.language,
         is_public: values.is_public,
-        is_ordered: isStudyPlaylist,
+        is_ordered: isStudyPlaylist && values.is_ordered,
       };
 
       if (isEditing) {
@@ -157,93 +157,32 @@ export default function CreateEditPlaylist() {
         const newPlaylist = await createPlaylistMutation.mutateAsync(playlistData);
         navigate(`/playlists/${newPlaylist.id}`);
       }
-    } catch (error) {
+    } catch {
       // Error handled by mutation hooks' onError
+    } finally {
+      submittingRef.current = false;
     }
   };
 
-  if (authLoading || playlistLoading || profileLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
+  if (authLoading || playlistLoading || profileLoading || !user) {
+    return <MainLayout><div role="status" aria-label={t('common.loading')} className="container flex min-h-48 items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" /></div></MainLayout>;
+  }
+
+  if (isEditing && (playlistLoadError || !existingPlaylist || existingPlaylist.id !== playlistId)) {
+    return <MainLayout><div className="container py-10"><CatalogState kind={playlistLoadError ? 'error' : 'empty'} title={t('createEditPlaylist.loadErrorTitle')} description={t('createEditPlaylist.loadErrorDescription')} action={<div className="flex flex-wrap justify-center gap-2"><Button onClick={() => void refetchPlaylist()}>{t('common.retry')}</Button><Button asChild variant="outline"><Link to="/playlists">{t('createEditPlaylist.backToPlaylists')}</Link></Button></div>} /></div></MainLayout>;
   }
 
   if (isEditing && existingPlaylistIsStudy && !canManageStudyPlaylists) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('createEditPlaylist.facodiRestrictedTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('createEditPlaylist.facodiRestrictedDescription')}
-          </p>
-          <Button onClick={() => navigate(`/playlists/${playlistId}`)}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('createEditPlaylist.backToPlaylists')}
-          </Button>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (isEditing && playlistLoadError) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('createEditPlaylist.loadErrorTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('createEditPlaylist.loadErrorDescription')}
-          </p>
-          <Button onClick={() => navigate('/playlists')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('createEditPlaylist.backToPlaylists')}
-          </Button>
-        </main>
-        <Footer />
-      </div>
-    );
+    return <MainLayout><div className="container py-10"><CatalogState kind="empty" icon={Lock} title={t('createEditPlaylist.facodiRestrictedTitle')} description={t('createEditPlaylist.facodiRestrictedDescription')} action={<Button asChild><Link to={returnPath}>{t('createEditPlaylist.backToPlaylists')}</Link></Button>} /></div></MainLayout>;
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="p-4 border-b border-border/50">
-        <div className="container flex items-center gap-4">
-          <Button
-            variant="ghost"
-            onClick={() => navigate(isEditing ? `/playlists/${playlistId}` : '/playlists')}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            <span className="hidden sm:inline">{t('common.back')}</span>
-          </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <ListVideo className="w-4 h-4 text-primary-foreground fill-current" />
-            </div>
-            <span className="font-bold text-lg">
-              Tube<span className="text-primary">O2</span>
-            </span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 py-8">
-        <div className="container max-w-4xl">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold">{isEditing ? t('createEditPlaylist.editTitle') : t('createEditPlaylist.createTitle')}</h1>
-            <p className="text-muted-foreground mt-2">
-              {isEditing ? t('createEditPlaylist.editDescription') : t('createEditPlaylist.createDescription')}
-            </p>
-          </div>
-
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <MainLayout>
+      <PageHero compact className="mb-5" title={t(isEditing ? 'createEditPlaylist.editTitle' : 'createEditPlaylist.createTitle')} description={t(isEditing ? 'createEditPlaylist.editDescription' : 'createEditPlaylist.createDescription')} actions={<Button variant="outline" asChild><Link to={returnPath}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('common.back')}</Link></Button>} />
+      <div className="container max-w-5xl min-w-0 pb-10">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={busy} className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-5">
+            <fieldset disabled={busy} className="min-w-0 space-y-5 [&_input]:min-h-11 [&_input]:text-base [&_textarea]:text-base">
               {/* Name */}
               <div className="space-y-2">
                 <Label htmlFor="name">{t('createEditPlaylist.form.nameLabel')} *</Label>
@@ -252,10 +191,11 @@ export default function CreateEditPlaylist() {
                   type="text"
                   placeholder={t('createEditPlaylist.form.namePlaceholder')}
                   {...register('name')}
-                  aria-invalid={errors.name ? "true" : "false"}
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? "playlist-name-error" : undefined}
                 />
                 {errors.name && (
-                  <p role="alert" className="text-sm text-destructive">{t(errors.name.message as string)}</p>
+                  <p id="playlist-name-error" role="alert" className="text-sm text-destructive">{t(errors.name.message as string)}</p>
                 )}
               </div>
 
@@ -267,12 +207,13 @@ export default function CreateEditPlaylist() {
                   type="text"
                   placeholder={t('createEditPlaylist.form.slugPlaceholder')}
                   {...register('slug')}
-                  aria-invalid={errors.slug ? "true" : "false"}
+                  aria-invalid={!!errors.slug}
+                  aria-describedby={errors.slug ? "playlist-slug-error playlist-slug-hint" : "playlist-slug-hint"}
                 />
                 {errors.slug && (
-                  <p role="alert" className="text-sm text-destructive">{t(errors.slug.message as string)}</p>
+                  <p id="playlist-slug-error" role="alert" className="text-sm text-destructive">{t(errors.slug.message as string)}</p>
                 )}
-                <p className="text-xs text-muted-foreground">{t('createEditPlaylist.form.slugHint')}</p>
+                <p id="playlist-slug-hint" className="text-xs text-muted-foreground">{t('createEditPlaylist.form.slugHint')}</p>
               </div>
 
               {/* Description */}
@@ -284,13 +225,14 @@ export default function CreateEditPlaylist() {
                   {...register('description')}
                   rows={3}
                   maxLength={500}
-                  aria-invalid={errors.description ? "true" : "false"}
+                  aria-invalid={!!errors.description}
+                  aria-describedby={errors.description ? "playlist-description-count playlist-description-error" : "playlist-description-count"}
                 />
-                <p className="text-xs text-muted-foreground text-right">
+                <p id="playlist-description-count" className="text-xs text-muted-foreground text-right tabular-nums">
                   {(description ?? '').length}/500
                 </p>
                 {errors.description && (
-                  <p role="alert" className="text-sm text-destructive">{t(errors.description.message as string)}</p>
+                  <p id="playlist-description-error" role="alert" className="text-sm text-destructive">{t(errors.description.message as string)}</p>
                 )}
               </div>
 
@@ -328,8 +270,8 @@ export default function CreateEditPlaylist() {
               {/* Language */}
               <div className="space-y-2">
                 <Label htmlFor="language">{t('createEditPlaylist.form.languageLabel')} *</Label>
-                <Select value={language} onValueChange={(value) => setValue('language', value)}>
-                  <SelectTrigger>
+                <Select value={language} disabled={busy} onValueChange={(value) => setValue('language', value, {shouldDirty:true})}>
+                  <SelectTrigger id="language" className="min-h-11" aria-invalid={!!errors.language}>
                     <SelectValue placeholder={t('createEditPlaylist.form.languagePlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -350,11 +292,13 @@ export default function CreateEditPlaylist() {
                 <Label>{t('createEditPlaylist.form.playlistTypeLabel')}</Label>
                 <RadioGroup
                   value={isOrdered ? 'ordered' : 'unordered'}
-                  onValueChange={(value) => setValue('is_ordered', value === 'ordered')}
-                  className="flex flex-col space-y-1"
+                  disabled={busy || isTv}
+                  onValueChange={(value) => setValue('is_ordered', value === 'ordered', {shouldDirty:true})}
+                  aria-label={t("createEditPlaylist.form.playlistTypeLabel")}
+                  className="flex flex-col gap-2 rounded-lg border border-border/30 p-3"
                 >
                   {/* Collection (unordered) as the first option */}
-                  <div className="flex items-center space-x-2">
+                  <div className="flex min-h-11 items-center gap-3">
                     <RadioGroupItem value="unordered" id="unordered" />
                     <Label htmlFor="unordered">{t('createEditPlaylist.form.collection')}</Label>
                   </div>
@@ -381,8 +325,8 @@ export default function CreateEditPlaylist() {
               </div>
 
               {/* FACODI Fields - Conditionally rendered */}
-              {isOrdered && canManageStudyPlaylists && (
-                <div className="space-y-6 border-t border-border/50 pt-6 animate-fade-in">
+              {(isOrdered || (existingPlaylistIsStudy && !dirtyFields.is_ordered)) && canManageStudyPlaylists && (
+                <div className="space-y-4 rounded-lg border border-border/30 p-3 motion-safe:animate-fade-in">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 text-primary" />
                     {t('createEditPlaylist.form.facodiFieldsTitle')}
@@ -431,7 +375,7 @@ export default function CreateEditPlaylist() {
               )}
 
               {/* Is Public Switch */}
-              <div className="flex items-center justify-between space-x-2">
+              <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border/30 p-3">
                 <Label htmlFor="is-public" className="flex flex-col">
                   <span>{t('createEditPlaylist.form.isPublicLabel')}</span>
                   <span className="text-xs text-muted-foreground">{t('createEditPlaylist.form.isPublicHint')}</span>
@@ -439,18 +383,19 @@ export default function CreateEditPlaylist() {
                 <Switch
                   id="is-public"
                   checked={isPublic}
-                  onCheckedChange={(checked) => setValue('is_public', checked)}
+                  disabled={busy}
+                  onCheckedChange={(checked) => setValue('is_public', checked, {shouldDirty:true})}
                 />
               </div>
 
               {/* Submit Button */}
               <Button
                 type="submit"
-                className="w-full"
+                className="min-h-12 w-full rounded-md"
                 size="lg"
-                disabled={createPlaylistMutation.isPending || updatePlaylistMutation.isPending}
+                disabled={busy}
               >
-                {createPlaylistMutation.isPending || updatePlaylistMutation.isPending ? (
+                {busy ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     {t('createEditPlaylist.form.submittingButton')}
@@ -462,11 +407,27 @@ export default function CreateEditPlaylist() {
                   </>
                 )}
               </Button>
-            </form>
-          </div>
+            </fieldset>
+          </form>
+          <aside className="min-w-0 space-y-3 lg:sticky lg:top-20">
+            <h2 className="text-lg font-semibold normal-case tracking-normal">{t('collectionStudio.preview')}</h2>
+            <div className="overflow-hidden rounded-lg border border-border/60 bg-card">
+              <div className="aspect-video bg-muted/50">
+                {previewUrl ? <LazyImage src={previewUrl} alt="" fallbackSrc="/placeholder.svg" referrerPolicy="no-referrer" /> : <div className="flex h-full items-center justify-center"><ListVideo className="h-12 w-12 text-muted-foreground/50" aria-hidden="true" /></div>}
+              </div>
+              <div className="min-w-0 space-y-2 p-4">
+                <h3 className="break-words text-base font-semibold normal-case tracking-normal">{name.trim() || t('collectionStudio.untitled')}</h3>
+                <p className="line-clamp-4 break-words text-sm text-muted-foreground">{description || t('playlists.noDescription')}</p>
+                <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">{isPublic ? <Globe className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}{t(isPublic ? 'collectionStudio.public' : 'collectionStudio.private')}</span>
+                  <span>{t('common.language.' + language, {defaultValue: language})}</span>
+                </div>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground">{t('collectionStudio.previewHint')}</p>
+          </aside>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 }

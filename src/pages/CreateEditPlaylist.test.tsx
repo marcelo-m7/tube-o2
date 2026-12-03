@@ -130,6 +130,25 @@ describe('CreateEditPlaylist page', () => {
     }));
   });
 
+  it('preserves the original slug when editing the collection name', async () => {
+    usePlaylistByIdMock.mockReturnValue({ data:{id:'playlist-1',name:'Original title',slug:'established-slug',language:'pt',is_public:true,is_ordered:false},isLoading:false,isError:false });
+    renderWithProviders(<Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>,{route:'/playlists/playlist-1/edit'});
+    const user = userEvent.setup();
+    const name=screen.getByLabelText(/playlist name/i);
+    await user.clear(name);
+    await user.type(name,'Updated collection');
+    expect(screen.getByLabelText(/playlist slug/i)).toHaveValue('established-slug');
+    expect(screen.getByRole('heading',{name:'Updated collection'})).toBeInTheDocument();
+    await user.click(screen.getByRole('button',{name:/save playlist/i}));
+    await waitFor(()=>expect(updatePlaylistMutateAsyncMock).toHaveBeenCalledWith(expect.objectContaining({name:'Updated collection',slug:'established-slug'})));
+  });
+
+  it('does not open a blank edit form when the collection is missing', () => {
+    renderWithProviders(<Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>,{route:'/playlists/playlist-1/edit'});
+    expect(screen.getByText('Error loading playlist')).toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/save playlist/i})).not.toBeInTheDocument();
+  });
+
   it('blocks regular profiles from editing an existing FACODI playlist', () => {
     usePlaylistByIdMock.mockReturnValue({
       data: {
