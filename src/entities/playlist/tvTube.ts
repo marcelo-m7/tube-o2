@@ -126,11 +126,59 @@ export function availableTvGenres(items: readonly TvFields[]) {
     .filter(facet => facet.count > 0);
 }
 
-export function groupTvCollections<T extends TvFields>(items: readonly T[], search = '', genre?: TvGenre) {
+export const TV_COLLECTION_FORMATS = ['episodes', 'archive', 'special', 'extras', 'clips', 'music', 'other'] as const;
+export type TvCollectionFormat = typeof TV_COLLECTION_FORMATS[number];
+export type TvEditorialFilters = { year?: string; format?: TvCollectionFormat };
+
+export function readTvYear(value: unknown): string | undefined {
+  if (value === 'unknown') return 'unknown';
+  const text = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  return /^(18|19|20)\d{2}$/.test(text) ? text : undefined;
+}
+
+export function tvCollectionYear(item: TvFields): string {
+  return readTvYear(record(item.metadata).year) ?? 'unknown';
+}
+
+export function readTvCollectionFormat(value: unknown): TvCollectionFormat | undefined {
+  return TV_COLLECTION_FORMATS.find(format => format === value);
+}
+
+export function tvCollectionFormat(item: TvFields): TvCollectionFormat {
+  switch (record(item.metadata).collection_kind) {
+    case 'season': case 'series': case 'episodes': case 'full_episode_collection': return 'episodes';
+    case 'archive': return 'archive';
+    case 'special': case 'special_collection': return 'special';
+    case 'extras': return 'extras';
+    case 'clips': case 'clips_and_compilations': case 'episode_compilation': case 'compilation': case 'segments': case 'shorts': return 'clips';
+    case 'music': case 'soundtrack': return 'music';
+    default: return 'other';
+  }
+}
+
+export function availableTvEditorialFacets(items: readonly TvFields[]) {
+  const years = new Map<string, number>();
+  const formats = new Map<TvCollectionFormat, number>();
+  for (const item of items) {
+    if (!isTvCollection(item) || isTvFilmCollection(item)) continue;
+    const year = tvCollectionYear(item);
+    const format = tvCollectionFormat(item);
+    years.set(year, (years.get(year) ?? 0) + 1);
+    formats.set(format, (formats.get(format) ?? 0) + 1);
+  }
+  return {
+    years: [...years].sort(([a],[b]) => a === 'unknown' ? 1 : b === 'unknown' ? -1 : Number(b) - Number(a)),
+    formats: TV_COLLECTION_FORMATS.flatMap(format => formats.has(format) ? [[format, formats.get(format)!] as const] : []),
+  };
+}
+
+export function groupTvCollections<T extends TvFields>(items: readonly T[], search = '', genre?: TvGenre, filters: TvEditorialFilters = {}) {
   const query = normalize(search);
   const groups = new Map<string, T[]>();
   for (const item of items) {
     if (!matchesTvGenre(item, genre) || !normalize([item.name, tvSeries(item), item.description ?? '', ...(item.tags ?? [])].join(' ')).includes(query)) continue;
+    if (filters.year && tvCollectionYear(item) !== filters.year) continue;
+    if (filters.format && tvCollectionFormat(item) !== filters.format) continue;
     const series = tvSeries(item);
     const group = groups.get(series) ?? [];
     group.push(item);

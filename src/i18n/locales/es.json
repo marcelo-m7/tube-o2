@@ -86,6 +86,13 @@
     "watch": "Ver ahora"
   },
   "tvTube": {
+    "editorialFilters": "Filtros editoriales",
+    "year": "Año",
+    "allYears": "Todos los años",
+    "unknownYear": "Año desconocido",
+    "collectionFormat": "Formato de colección",
+    "allFormats": "Todos los formatos",
+    "collectionFormats": {"episodes":"Episodios y temporadas","archive":"Archivos","special":"Especiales","extras":"Extras","clips":"Clips y recopilaciones","music":"Música","other":"Otros / sin clasificar"},
     "nostalgiaShelf": "Sesión Nostalgia",
     "showAllNostalgia": "Ver toda la nostalgia",
     "filmThemes": "Explorar cine por tema",

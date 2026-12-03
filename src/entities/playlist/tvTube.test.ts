@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableTvGenres, readTvGenre, groupTvCollections, isDiaTvCollection, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
+import { availableTvGenres, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, readTvGenre, groupTvCollections, isDiaTvCollection, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
 
 const item = (id: string, season: number) => ({
   id, name: 'Série — Temporada ' + season, description: 'Comédia', is_public: true,
@@ -28,6 +28,19 @@ describe('TV Tube collection grouping', () => {
     expect(availableTvGenres(items)).toContainEqual({ genre: 'nostalgia', count: 1 });
     expect(groupTvCollections(items, '', 'nostalgia').flatMap(group => group.entries).map(x => x.id)).toEqual(['nostalgic']);
     expect(groupTvCollections(items, 'inexistente', 'nostalgia')).toEqual([]);
+  });
+
+  it('combines explicit year, editorial format and genre without guessing missing dates', () => {
+    const a = {...item('a',1),tags:['humor'],metadata:{...item('a',1).metadata,year:2024,collection_kind:'season'}};
+    const b = {...item('b',2),tags:['humor'],metadata:{...item('b',2).metadata,year:'2024',collection_kind:'extras'}};
+    const c = {...item('c',3),name:'Série 2024',metadata:{...item('c',3).metadata,collection_kind:'clips_and_compilations'}};
+    const hidden = {...a,id:'hidden',is_public:false};
+    const all = [a,b,c,hidden];
+    expect(availableTvEditorialFacets(all)).toEqual({years:[['2024',2],['unknown',1]],formats:[['episodes',1],['extras',1],['clips',1]]});
+    expect(groupTvCollections(all,'','comedy',{year:'2024',format:'extras'}).flatMap(g=>g.entries).map(x=>x.id)).toEqual(['b']);
+    expect(groupTvCollections(all,'',undefined,{year:'unknown'}).flatMap(g=>g.entries).map(x=>x.id)).toEqual(['c']);
+    expect(readTvYear('2024x')).toBeUndefined();
+    expect(readTvCollectionFormat('invented')).toBeUndefined();
   });
 
   it('creates a shareable program URL without losing accents or special characters', () => {

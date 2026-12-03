@@ -28,6 +28,10 @@ The Films tab at `/tv-tube?view=films` lists individual videos from public TV Tu
 
 Shows use localized, overlapping genre facets from existing editorial tags. The URL `genre` filter combines with `q` and `program`. Counts represent public show collections in the current program scope, not individual films or verified playback. Unknown values are ignored; untagged shows remain in the unfiltered catalog. The Films tab keeps its independent search and catalog. No database or cover-generation changes.
 
+## Year and format discovery
+
+The `year` and `format` URL parameters combine with existing genre, program, universe and search filters. Year is read only from explicit editorial metadata; unknown dates are separately selectable, never inferred from titles or import dates. Formats group existing `collection_kind` values into episodes, archives, specials, extras, clips, music and other. Counts reflect the current program/universe before filters. The Films tab remains independent. No extra API request is needed; the TV summary projection includes the small year field.
+
 ## Film shelves
 
 Unfiltered Films displays horizontal editorial shelves by actual collection format (features, shorts, documentaries, other cinema). Each previews up to 16 distinct films, with the total number of matching titles and a persistent View all / Back to carousel control. Full grids and search results are static and contain all matching titles; searching can find a title via an alternative collection even if its canonical shelf used another collection. Films retain their original collection-context links and thumbnails. Automatic advancement uses the shared carousel at a seven-second interval, paused when out of view, hidden, focused, hovered, dragged, manually paused or reduced motion is requested. It does not autoplay video. No new queries, covers or schema changes.
