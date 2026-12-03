@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Messages from './Messages';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
@@ -214,8 +214,21 @@ describe('Messages page', () => {
     renderWithProviders(<Messages />, { route: '/messages?with=alice' });
 
     await waitFor(() => {
-      expect(markAsReadMutateMock).toHaveBeenCalledWith({ otherUsername: 'alice' });
+      expect(markAsReadMutateMock).toHaveBeenCalledWith({ otherUsername: 'alice' }, expect.objectContaining({onError:expect.any(Function)}));
     });
+  });
+
+  it('lets the user retry a failed read acknowledgement without repeating it automatically', async () => {
+    useConversationMock.mockReturnValue({data:[{id:'unread-1',content:'Hi',isMine:false,isRead:false,senderUsername:'alice'}],isLoading:false,isError:false,refetch:refetchConversationMock});
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    await waitFor(()=>expect(markAsReadMutateMock).toHaveBeenCalledTimes(1));
+    act(()=>markAsReadMutateMock.mock.calls[0][1].onError());
+    expect(screen.getByText('Could not mark the conversation as read.')).toBeInTheDocument();
+    expect(markAsReadMutateMock).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(markAsReadMutateMock).toHaveBeenCalledTimes(2);
+    act(()=>markAsReadMutateMock.mock.calls[1][1].onSettled());
+    expect(screen.queryByText('Could not mark the conversation as read.')).not.toBeInTheDocument();
   });
 
   it('blocks self conversations in the UI', async () => {

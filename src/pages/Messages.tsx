@@ -68,6 +68,14 @@ const Messages = () => {
   const [sending, setSending] = useState(false);
   const lastReadAttempt = useRef<string | null>(null);
   const { mutate: markRead } = markConversationAsRead;
+  const unreadKey = useMemo(() => {
+    if (!accountId || !selectedUsername || authLoading || messagesError || messagesLoading) return null;
+    const unread = messages.filter(message => !message.isMine && !message.isRead).map(message => message.id).sort();
+    return unread.length ? JSON.stringify([accountId, selectedUsername, unread]) : null;
+  }, [accountId, selectedUsername, authLoading, messagesError, messagesLoading, messages]);
+  const [failedReadKey, setFailedReadKey] = useState<string | null>(null);
+  const readLock = useRef(false);
+  const retryRead = failedReadKey !== null && failedReadKey === unreadKey;
   const busy = sending || sendMessage.isPending;
 
   useEffect(() => {
@@ -107,18 +115,28 @@ const Messages = () => {
   }, [authLoading, navigate, user]);
 
   useEffect(() => {
-    if (authLoading || !accountId || !selectedUsername || messagesError || messagesLoading) return;
-    const unread = messages.filter(message => !message.isMine && !message.isRead).map(message => message.id).sort();
-    if (!unread.length) {
+    if (!unreadKey || !selectedUsername) {
       lastReadAttempt.current = null;
       return;
     }
-    const key = JSON.stringify([accountId, selectedUsername, unread]);
-    if (lastReadAttempt.current === key || markConversationAsRead.isPending) return;
-    // Do not retry the same unread snapshot on every render or polling response.
-    lastReadAttempt.current = key;
-    markRead({ otherUsername: selectedUsername });
-  }, [authLoading, accountId, selectedUsername, messages, messagesError, messagesLoading, markRead, markConversationAsRead.isPending]);
+    if (lastReadAttempt.current === unreadKey || markConversationAsRead.isPending || readLock.current) return;
+    lastReadAttempt.current = unreadKey;
+    markRead({ otherUsername: selectedUsername }, {
+      onError: () => setFailedReadKey(unreadKey),
+      onSuccess: () => setFailedReadKey(previous => previous === unreadKey ? null : previous),
+    });
+  }, [unreadKey, selectedUsername, markRead, markConversationAsRead.isPending]);
+
+  function retryMarkRead() {
+    if (!retryRead || !unreadKey || !selectedUsername || markConversationAsRead.isPending || readLock.current) return;
+    readLock.current = true;
+    setFailedReadKey(null);
+    lastReadAttempt.current = unreadKey;
+    markRead({ otherUsername: selectedUsername }, {
+      onError: () => setFailedReadKey(unreadKey),
+      onSettled: () => { readLock.current = false; },
+    });
+  }
 
   const selectedConversation = useMemo(
     () => conversations.find((conversation) => conversation.partnerUsername === selectedUsername),
@@ -278,6 +296,7 @@ const Messages = () => {
                       </div>
                     )}
                   </ScrollArea>
+                  {retryRead && <div className="flex flex-wrap items-center gap-2 border-t border-border/30 px-3 py-2 text-sm"><p role="status" className="flex-1 text-muted-foreground">{t("messageExperience.readError")}</p><Button variant="outline" type="button" className="min-h-11" disabled={markConversationAsRead.isPending} onClick={retryMarkRead}>{t("common.retry")}</Button></div>}
                   <Separator />
                   <div className="shrink-0 p-3 sm:p-4">
                     <form onSubmit={onSubmit} aria-busy={busy} className="flex min-w-0 gap-2">

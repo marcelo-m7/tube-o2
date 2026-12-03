@@ -130,19 +130,18 @@ export function useSendDirectMessage() {
 }
 
 export function useMarkConversationAsRead() {
-  const { t } = useTranslation();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
   return useMutation<number, Error, { otherUsername: string }>({
     mutationFn: ({ otherUsername }) => markConversationAsReadByUsername(otherUsername),
+    retry: 2,
+    retryDelay: attempt => Math.min(1000 * 2 ** attempt, 4000),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.conversation(user?.id ?? null, variables.otherUsername) });
     },
-    onError: () => {
-      notify.error(t('messageExperience.readError'));
-    },
+    // The conversation renders an explicit retry after bounded retries fail.
   });
 }
