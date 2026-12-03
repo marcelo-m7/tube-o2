@@ -55,6 +55,11 @@ describe('TV Tube collection grouping', () => {
     expect(readTvCredit('  Nátaly Neri  ')).toBe('Nátaly Neri');
     expect(readTvCredit('')).toBeUndefined();
     expect(readTvCredit('x'.repeat(121))).toBeUndefined();
+    expect(readTvCredit('A\u0000B')).toBeUndefined();
+    expect(readTvCredit('A\u001fB')).toBeUndefined();
+    expect(readTvCredit('A\u007fB')).toBeUndefined();
+    expect(readTvCredit('A\nB')).toBeUndefined();
+    expect(readTvCredit('x'.repeat(120))).toBe('x'.repeat(120));
   });
 
   it('creates a shareable program URL without losing accents or special characters', () => {
