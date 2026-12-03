@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,7 @@ import { directMessageKeys } from '@/entities/direct_message/direct_message.keys
 import type { ConversationSummary, DirectMessage } from '@/entities/direct_message/direct_message.types';
 import { useAuth } from '@/features/auth/useAuth';
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import { unreadCountPollingInterval } from '@/shared/lib/unreadCountPolling';
 
 let directMessagesRealtimeInstance = 0;
 
@@ -20,6 +21,7 @@ function useDirectMessagesRealtime(otherUsername?: string) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const instanceIdRef = useRef<string | null>(null);
+  const [connectedUser, setConnectedUser] = useState<string | null>(null);
 
   if (!instanceIdRef.current) {
     directMessagesRealtimeInstance += 1;
@@ -29,7 +31,10 @@ function useDirectMessagesRealtime(otherUsername?: string) {
   useEffect(() => {
     if (!user?.id || import.meta.env.MODE === 'test') return;
 
+    let disposed = false;
+    const userId = user.id;
     const invalidateMessages = () => {
+      if (disposed) return;
       queryClient.invalidateQueries({ queryKey: directMessageKeys.inbox(user?.id ?? null) });
       queryClient.invalidateQueries({ queryKey: directMessageKeys.unreadCount(user?.id ?? null) });
       if (otherUsername) {
@@ -59,12 +64,20 @@ function useDirectMessagesRealtime(otherUsername?: string) {
         },
         invalidateMessages,
       )
-      .subscribe();
+      .subscribe(status => {
+        if (disposed) return;
+        setConnectedUser(status === 'SUBSCRIBED' ? userId : null);
+        // Reconcile changes missed while connecting or reconnecting.
+        if (status === 'SUBSCRIBED') invalidateMessages();
+      });
 
     return () => {
+      disposed = true;
       void supabase.removeChannel(channel);
     };
   }, [otherUsername, queryClient, user?.id]);
+
+  return !!user?.id && connectedUser === user.id;
 }
 
 export function useInboxConversations() {
@@ -97,7 +110,7 @@ export function useConversation(otherUsername: string | undefined) {
 
 export function useUnreadMessagesCount() {
   const { user } = useAuth();
-  useDirectMessagesRealtime();
+  const realtimeConnected = useDirectMessagesRealtime();
 
   return useQuery<number, Error>({
     queryKey: directMessageKeys.unreadCount(user?.id ?? null),
@@ -106,8 +119,10 @@ export function useUnreadMessagesCount() {
       return getUnreadMessagesCount();
     },
     enabled: !!user,
-    staleTime: 10000,
-    refetchInterval: user ? 30000 : false,
+    staleTime: 30000,
+    refetchInterval: unreadCountPollingInterval(!!user, realtimeConnected),
+    refetchOnWindowFocus: true,
+    refetchIntervalInBackground: false,
   });
 }
 
