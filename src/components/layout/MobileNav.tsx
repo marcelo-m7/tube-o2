@@ -7,7 +7,6 @@ import {
   UploadCloud, ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
@@ -25,9 +24,7 @@ interface MobileNavProps {
   unreadNotificationsCount: number;
   onClose: () => void;
   onSignOut: () => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  onSearchSubmit: (e: React.FormEvent) => void;
+  onOpenSearch: () => void;
   languageSwitcher: React.ReactNode;
   themeToggle: React.ReactNode;
 }
@@ -40,9 +37,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   unreadNotificationsCount,
   onClose,
   onSignOut,
-  searchQuery,
-  setSearchQuery,
-  onSearchSubmit,
+  onOpenSearch,
   languageSwitcher,
   themeToggle
 }) => {
@@ -63,19 +58,13 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
   return (
     <div className="flex min-h-0 flex-col flex-1 overflow-hidden">
-      <div className="shrink-0 space-y-2 px-1 pb-3 pt-1">
-        <form onSubmit={onSearchSubmit} className="relative group">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground transition-colors" />
-          <Input
-            type="search"
-            aria-label={t('header.searchPlaceholder')}
-            placeholder={t('header.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-12 bg-muted/50 border-transparent focus-visible:ring-ring h-12 rounded-xl transition-[border-color,box-shadow] shadow-sm"
-          />
-          <Button type="submit" variant="ghost" size="icon" className="absolute right-1 top-1 h-10 w-10" disabled={!searchQuery.trim()} aria-label={t("header.searchPlaceholder")}><Search className="h-4 w-4" aria-hidden="true" /></Button>
-        </form>
+      <ScrollArea className="min-h-0 flex-1 px-1">
+        <div className="space-y-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="space-y-2">
+          <Button type="button" variant="outline" className="flex min-h-12 w-full justify-start gap-3 rounded-lg bg-muted/40 px-3 text-left text-sm font-medium normal-case tracking-normal" onClick={onOpenSearch}>
+            <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 break-words">{t('globalSearch.title')}</span>
+          </Button>
         <div className="grid grid-cols-2 gap-2">
           <Button
             variant="hero"
@@ -94,13 +83,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({
             {t('header.imports')}
           </Button>
         </div>
-      </div>
+        </div>
 
-      <Separator className="opacity-50" />
-
-      <ScrollArea className="min-h-0 flex-1 py-3 px-1">
-        <div className="space-y-8">
-          <nav className="space-y-6" aria-label={t('footer.navigation')}>
+        <Separator className="opacity-50" />
+          <nav className="space-y-4" aria-label={t('footer.navigation')}>
             <p className="px-4 text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-70">
               {t('footer.navigation')}
             </p>
@@ -118,12 +104,12 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                         key={link.to}
                         to={link.to}
                         end={link.to === '/'}
-                        className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-muted-foreground transition-colors duration-150 hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         activeClassName="bg-primary/10 text-foreground font-bold"
                         onClick={onClose}
                       >
                         <link.icon className="h-5 w-5" aria-hidden="true" />
-                        <span className="text-sm flex-1">{t(link.labelKey)}</span>
+                        <span className="min-w-0 flex-1 break-words text-sm">{t(link.labelKey)}</span>
                         {badgeCount > 0 && (
                           <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold leading-none text-primary-foreground">
                             {badgeCount > 99 ? '99+' : badgeCount}
@@ -162,7 +148,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               <div className="grid grid-cols-1 gap-1">
                 {profile?.username && <NavLink
                     to={`/profile/${profile.username}`}
-                    className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                    className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                     activeClassName="bg-primary/8 text-foreground font-medium"
                     onClick={onClose}
                   >
@@ -171,7 +157,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                   </NavLink>}
                 <NavLink
                   to="/favorites"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -180,7 +166,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 </NavLink>
                 {profile?.username && <NavLink
                   to="/profile/edit"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -189,7 +175,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 </NavLink>}
                 <NavLink
                   to="/account/settings"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -200,7 +186,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                   <>
                     <NavLink
                       to="/editorial"
-                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                       activeClassName="bg-primary/8 text-foreground font-medium"
                       onClick={onClose}
                     >
@@ -209,7 +195,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                     </NavLink>
                     <NavLink
                       to="/editor/applications"
-                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-2xl transition-colors duration-150"
+                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                       activeClassName="bg-primary/8 text-foreground font-medium"
                       onClick={onClose}
                     >
@@ -221,14 +207,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({
               </div>
 
               <div className="pt-2 px-4 space-y-3">
-                <Button
-                  variant="hero"
-                  className="w-full justify-center gap-2 h-12 rounded-2xl shadow-md"
-                  onClick={() => handleNavigate('/submit')}
-                >
-                  <Plus className="h-5 w-5" />
-                  {t('header.submitVideo')}
-                </Button>
                 <Button
                   variant="ghost"
                   className="w-full justify-center gap-2 h-12 rounded-2xl text-muted-foreground hover:text-destructive hover:bg-destructive/5"
@@ -242,14 +220,6 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           ) : (
             <div className="space-y-3 px-4">
               <Button
-                variant="hero"
-                className="w-full justify-center gap-2 h-12 rounded-2xl shadow-md"
-                onClick={() => handleNavigate('/submit')}
-              >
-                <Plus className="h-5 w-5" />
-                {t('header.submitVideo')}
-              </Button>
-              <Button
                 variant="outline"
                 className="w-full h-12 rounded-2xl border-primary/20 text-foreground hover:bg-primary/5 font-bold"
                 onClick={() => handleNavigate('/auth')}
@@ -261,14 +231,14 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 
           <Separator className="opacity-50 mx-4" />
 
-          <div className="px-4 space-y-4 pb-12">
+          <div className="px-3 space-y-3 pb-3">
             <Label htmlFor="mobile-language-switcher" className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] opacity-70">
               {t('header.languageLabel')}
             </Label>
             {languageSwitcher}
 
-            <div className="flex items-center justify-between rounded-2xl bg-muted/40 px-4 py-3">
-              <span className="text-sm font-medium text-muted-foreground">{t('header.switchToDark')}</span>
+            <div className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 [&_button]:h-11 [&_button]:w-11">
+              <span className="text-sm font-medium text-muted-foreground">{t('header.appearance')}</span>
               {themeToggle}
             </div>
           </div>

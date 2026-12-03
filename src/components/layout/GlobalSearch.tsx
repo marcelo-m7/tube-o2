@@ -12,10 +12,9 @@ const SearchPreview = lazy(() => import('./GlobalSearchPreview').then(module => 
 
 const icons = { videos: ListVideo, channels: UserRound, collections: Layers3, shows: Tv, films: Film };
 
-export function GlobalSearch() {
+export function GlobalSearch({ open, onOpenChange: setOpen }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const term = query.trim();
 
@@ -30,7 +29,7 @@ export function GlobalSearch() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [setOpen]);
 
   function changeOpen(next: boolean) {
     setOpen(next);
@@ -45,7 +44,7 @@ export function GlobalSearch() {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0"
+        <Button type="button" variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-md"
           aria-label={t('globalSearch.title')} aria-keyshortcuts="Control+K Meta+K" title={t('globalSearch.title') + ' (Ctrl/Cmd + K)'}>
           <Search className="h-5 w-5" aria-hidden="true" />
         </Button>

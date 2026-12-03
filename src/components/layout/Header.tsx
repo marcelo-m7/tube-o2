@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo, Layers3 } from "lucide-react";
+import { Plus, Menu, Heart, Globe, User as UserIcon, Settings, KeyRound, LogOut, Bell, MessageCircle, ShieldCheck, ChevronDown, ListVideo } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/features/auth/useAuth";
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
@@ -305,7 +305,14 @@ function UserMenu({ user, profile, onSignOut }: { user: NonNullable<NavigationAc
 export const Header = () => {
   const { t } = useTranslation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchAfterMenu = useRef(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    const closeOnDesktop = () => { if (desktop.matches) setIsSheetOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
   const { user, signOut, loading: authLoading } = useAuth();
   const { data: profile } = useProfileById(user?.id);
   const { data: unreadMessagesCount = 0 } = useUnreadMessagesCount();
@@ -318,13 +325,10 @@ export const Header = () => {
     setIsSheetOpen(false);
   };
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/videos?query=${encodeURIComponent(searchQuery.trim())}`);
-      setIsSheetOpen(false);
-    }
-  };
+  function openSearchFromMenu() {
+    searchAfterMenu.current = true;
+    setIsSheetOpen(false);
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/15 bg-background/95 backdrop-blur-md">
@@ -340,8 +344,7 @@ export const Header = () => {
         {/* Spacer */}
         <div className="min-w-2 flex-1" />
 
-        <GlobalSearch />
-        <Button variant="ghost" size="icon" asChild className="h-11 w-11 shrink-0 xl:hidden"><Link to="/playlists" aria-label={t("header.collections")}><Layers3 className="h-5 w-5" aria-hidden="true" /></Link></Button>
+        <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
         <NavigationActions
           loading={authLoading}
           user={user}
@@ -357,7 +360,7 @@ export const Header = () => {
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted/60 h-11 w-11"
+              className="rounded-md hover:bg-muted/60 h-11 w-11"
               aria-label={t('header.toggleMenu')}
               aria-expanded={isSheetOpen}
               aria-controls={MOBILE_MENU_ID}
@@ -368,8 +371,10 @@ export const Header = () => {
           </SheetTrigger>
         </div>
 
-        <SheetContent id={MOBILE_MENU_ID} side="right" className="w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex min-h-0 flex-col overflow-hidden p-3 sm:p-6 border-none elevation-dialog">
-          <SheetHeader className="mb-4">
+        <SheetContent id={MOBILE_MENU_ID} side="right" closeLabel={t("header.closeMenu")} onCloseAutoFocus={event => {
+          if (searchAfterMenu.current) { event.preventDefault(); searchAfterMenu.current = false; setSearchOpen(true); }
+        }} className="w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex min-h-0 flex-col gap-2 overflow-hidden p-3 sm:p-6 border-none elevation-dialog max-sm:pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <SheetHeader className="shrink-0 pr-12 pb-2">
             <SheetTitle className="text-left">
               <BrandLogo onClick={() => setIsSheetOpen(false)} />
             </SheetTitle>
@@ -385,9 +390,7 @@ export const Header = () => {
             unreadNotificationsCount={unreadNotificationsCount}
             onClose={() => setIsSheetOpen(false)}
             onSignOut={handleSignOut}
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            onSearchSubmit={handleSearchSubmit}
+            onOpenSearch={openSearchFromMenu}
             languageSwitcher={<LanguageSwitcher compact />}
             themeToggle={<ThemeToggle />}
           />
