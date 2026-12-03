@@ -81,3 +81,51 @@ describe('editorial film themes',()=>{
     expect(availableFilmThemes([unknown],[row('x','1','Comedy drama')])).toEqual([]);
   });
 });
+
+
+describe('individual film metadata', () => {
+  const mixed: FilmCollection = {
+    ...collection('mixed', 'Mixed cinema', 'film_collection'),
+    tags: ['documentario'],
+    metadata: {
+      section: 'tv-tube', format: 'cinema', collection_kind: 'film_collection',
+      source_evidence_by_video: {
+        feature: { film_kind: 'feature', director: 'João Pedro', production_year: 2022 },
+        short: { film_kind: 'short', director: 'Ana Silva', production_year: 2023 },
+        doc: { film_kind: 'documentary', director: 'Diana Andringa', production_year: 2019 },
+        unknown: { film_kind: 'unrecognised', production_year: '2021' },
+      },
+    },
+  };
+  const rows = [
+    row('mixed', 'a', 'First', 'feature'),
+    row('mixed', 'b', 'Second', 'short'),
+    row('mixed', 'c', 'Third', 'doc'),
+    row('mixed', 'd', 'Fourth', 'unknown'),
+  ];
+
+  it('classifies by the individual work and preserves the collection fallback', () => {
+    const result = groupFilmEntries([mixed], rows);
+    expect(result.groups.get('features')?.map(x => x.video.id)).toEqual(['a']);
+    expect(result.groups.get('shorts')?.map(x => x.video.id)).toEqual(['b']);
+    expect(result.groups.get('documentaries')?.map(x => x.video.id)).toEqual(['c']);
+    expect(result.groups.get('otherFilms')?.map(x => x.video.id)).toEqual(['d']);
+  });
+
+  it('searches accent-insensitive director names and numeric production years without using upload dates', () => {
+    expect(groupFilmEntries([mixed], rows, 'joao pedro').count).toBe(1);
+    expect(groupFilmEntries([mixed], rows, '2019').groups.get('documentaries')?.[0].video.id).toBe('c');
+    expect(groupFilmEntries([mixed], rows, '2021').count).toBe(0);
+  });
+
+  it('does not classify explicitly identified fiction as documentary even in a mixed collection', () => {
+    const result = groupFilmEntries([mixed], rows, '', 'documentary');
+    expect(result.count).toBe(2);
+    expect(result.groups.get('documentaries')?.map(x => x.video.id)).toEqual(['c']);
+    expect(result.groups.get('features')).toBeUndefined();
+    expect(result.groups.get('shorts')).toBeUndefined();
+    expect(availableFilmThemes([mixed], rows)).toContainEqual({ theme: 'documentary', count: 2 });
+    const untagged = { ...mixed, tags: [] };
+    expect(groupFilmEntries([untagged], rows, '', 'documentary').count).toBe(1);
+  });
+});
