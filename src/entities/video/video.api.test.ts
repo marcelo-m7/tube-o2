@@ -53,3 +53,26 @@ describe('server-side duration filters', () => {
     expect(params?.get('channel_name')).toBe('eq.Canal');
   });
 });
+
+
+describe('lightweight public catalog', () => {
+  it('uses the light view for base-only requests', async () => {
+    let called = false;
+    server.use(http.get(/\/rest\/v1\/v_video_catalog_light$/, ({ request }) => {
+      called = true;
+      expect(new URL(request.url).searchParams.get('select')).not.toContain('enrichment_');
+      return HttpResponse.json([]);
+    }));
+    await expect(listVideos({ includeEnrichment: false, limit: 24 })).resolves.toEqual([]);
+    expect(called).toBe(true);
+  });
+  it.each([{ searchQuery: 'história' }, { semanticTags: ['história'] }])('preserves enrichment-dependent search %o', async (filter) => {
+    let called = false;
+    server.use(http.get(/\/rest\/v1\/v_video_exhibition$/, () => {
+      called = true;
+      return HttpResponse.json([]);
+    }));
+    await expect(listVideos({ includeEnrichment: false, ...filter })).resolves.toEqual([]);
+    expect(called).toBe(true);
+  });
+});
