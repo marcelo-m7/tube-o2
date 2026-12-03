@@ -78,7 +78,10 @@ export function groupFilmEntries(collections: readonly FilmCollection[], rows: r
       const explicitKind = explicitFilmKind(evidence);
       const kind = explicitKind ?? tvFilmKind(collection);
       // An individually classified work takes precedence over a mixed collection's documentary tag.
-      if (theme === 'documentary' && explicitKind ? explicitKind !== 'documentaries' : !matchesFilmTheme(collection, theme)) continue;
+      const matchesTheme = theme === 'documentary' && explicitKind
+        ? explicitKind === 'documentaries'
+        : matchesFilmTheme(collection, theme);
+      if (!matchesTheme) continue;
       if (!matchesTvFilm(search, video.title, collection.name + ' ' + evidenceSearchText(evidence))) continue;
       if (seen.has(video.id) || (video.youtube_id && sources.has(video.youtube_id))) continue;
       seen.add(video.id);
