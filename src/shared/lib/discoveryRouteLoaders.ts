@@ -26,7 +26,7 @@ export function canPrefetchDiscovery(network: NetworkHints): boolean {
 }
 
 export function prefetchDiscoveryRoute(path: string, network: NetworkHints = navigator): void {
-  if (!Object.hasOwn(discoveryLoaders, path) || !canPrefetchDiscovery(network)) return;
+  if (!Object.prototype.hasOwnProperty.call(discoveryLoaders, path) || !canPrefetchDiscovery(network)) return;
   // Do not surface speculative errors to the route boundary. Navigation can call
   // the loader again; a browser-cached import failure may still require reload.
   void discoveryLoaders[path as keyof typeof discoveryLoaders]().catch(() => undefined);
