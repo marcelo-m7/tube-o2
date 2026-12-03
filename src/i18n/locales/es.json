@@ -1,4 +1,11 @@
 {
+  "collectionStudio": {
+    "preview": "Vista previa",
+    "untitled": "Colección sin título",
+    "public": "Pública",
+    "private": "Privada",
+    "previewHint": "Comprueba cómo se verá tu colección antes de guardar."
+  },
   "importsCenter": {
     "description": "Sigue tus vídeos e importaciones en un solo lugar.",
     "overview": "Resumen",
