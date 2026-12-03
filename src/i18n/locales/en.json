@@ -306,6 +306,7 @@
     "durationLabel": "Duration: {{duration}}"
   },
   "globalSearch": {
+    "loadError": "Search could not be loaded. Try again or open a section below.",
     "channelMatches": "Matching creators",
     "previewError": "Preview unavailable. You can still search the catalog.",
     "previewEmpty": "No preview matches. Try searching a catalog.",

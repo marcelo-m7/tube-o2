@@ -306,6 +306,7 @@
     "durationLabel": "Duración: {{duration}}"
   },
   "globalSearch": {
+    "loadError": "No se pudo cargar la búsqueda. Inténtalo de nuevo o abre una sección abajo.",
     "channelMatches": "Creadores encontrados",
     "previewError": "Vista previa no disponible. Puedes buscar en el catálogo.",
     "previewEmpty": "Sin coincidencias en la vista previa. Busca en un catálogo.",
