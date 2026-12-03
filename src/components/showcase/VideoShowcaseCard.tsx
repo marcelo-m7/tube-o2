@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { Heart, ListPlus, Play, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +33,7 @@ function hasDisplayableSummary(summary: string | null | undefined) {
 
 export function VideoShowcaseCard({ video, variant = 'tile', className, compact = false, showSummary = false }: VideoShowcaseCardProps) {
   const { t } = useTranslation();
+  const origin = useCatalogOrigin();
   const primaryTag = video.semantic_tags?.[0] ?? video.category_name;
   const image = getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg');
   const hasLanguageBadge = isDisplayableLanguage(video.language);
@@ -40,7 +42,7 @@ export function VideoShowcaseCard({ video, variant = 'tile', className, compact 
 
   return (
     <Link
-      to={getVideoRoute(video)}
+      to={getVideoRoute(video)} state={origin}
       className={cn(
         'group block min-w-0 w-full overflow-hidden rounded-lg border border-border/60 bg-card text-left text-card-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         variant === 'row' && 'grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-3 p-2',

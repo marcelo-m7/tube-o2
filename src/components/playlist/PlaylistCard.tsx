@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ interface PlaylistCardProps {
 
 export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistCardProps) {
   const { t } = useTranslation();
+  const origin = useCatalogOrigin();
 
   // Use thumbnail_url from playlist, fallback to placeholder icon
   const thumbnail = getReliableYouTubeThumbnailUrl(playlist.thumbnail_url, '');
@@ -28,7 +30,7 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
 
   return (
     <Link
-      to={`/playlists/${playlist.id}`}
+      to={`/playlists/${playlist.id}`} state={origin}
       className={cn("group flex h-full flex-col", mediaCard.surface, mediaCard.standard, mediaCard.linkFocus)}
       style={{ animationDelay: `${index * 0.05}s` }}
     >

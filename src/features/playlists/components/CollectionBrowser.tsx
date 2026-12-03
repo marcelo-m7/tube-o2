@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -20,6 +21,7 @@ import { browseCollection, chooseCollectionVideo, type CollectionSort } from '..
 export function CollectionBrowser({playlistId,videos,resumeEntries=[]}:{playlistId:string;videos:PlaylistVideo[];resumeEntries?: ReturnType<typeof collectionResumeEntries>}) {
   const {t}=useTranslation();
   const navigate=useNavigate();
+  const origin = useCatalogOrigin();
   const [query,setQuery]=useState('');
   const searchInput = useRef<HTMLInputElement>(null);
   const clearSearch = () => {setQuery(''); searchInput.current?.focus();};
@@ -30,8 +32,8 @@ export function CollectionBrowser({playlistId,videos,resumeEntries=[]}:{playlist
   const resumeById = new Map(resumeEntries.map(entry => [entry.video.id, entry]));
   return <section className="space-y-4" aria-label={t('playlistDetails.browseVideos')}>
     <div className="flex flex-wrap gap-2 [&_button]:min-h-11 [&_a]:min-h-11">
-      {first && <Button asChild><Link to={playlistVideoRoute(first,playlistId,resumeById.get(first.id)?.position)}><Play className="mr-2 h-4 w-4" aria-hidden="true"/>{t('playlistDetails.watchCollection')}</Link></Button>}
-      <Button variant="outline" disabled={!items.length} onClick={()=>{const item=chooseCollectionVideo(items);if(item?.video)navigate(playlistVideoRoute(item.video,playlistId));}}><Shuffle className="mr-2 h-4 w-4" aria-hidden="true"/>{t('playlistDetails.collectionShuffle')}</Button>
+      {first && <Button asChild><Link to={playlistVideoRoute(first,playlistId,resumeById.get(first.id)?.position)} state={origin}><Play className="mr-2 h-4 w-4" aria-hidden="true"/>{t('playlistDetails.watchCollection')}</Link></Button>}
+      <Button variant="outline" disabled={!items.length} onClick={()=>{const item=chooseCollectionVideo(items);if(item?.video)navigate(playlistVideoRoute(item.video,playlistId), {state:origin});}}><Shuffle className="mr-2 h-4 w-4" aria-hidden="true"/>{t('playlistDetails.collectionShuffle')}</Button>
     </div>
     <CatalogFilterPanel className="mb-0 space-y-3">
       <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
@@ -48,7 +50,7 @@ export function CollectionBrowser({playlistId,videos,resumeEntries=[]}:{playlist
     </CatalogFilterPanel>
     {items.length===0 ? <CatalogState kind={query.trim()?'filtered':'empty'} title={t(query.trim()?'playlistDetails.collectionNoMatches':'playlistDetails.emptyCollection')}
       action={query.trim()?<Button variant="outline" onClick={clearSearch}>{t('common.clear')}</Button>:undefined} /> :
-      <div className={cn("grid min-w-0 gap-3", layout==="grid" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-1 lg:grid-cols-2")}>{items.map(item=>item.video&&<Link key={item.video_id} to={playlistVideoRoute(item.video,playlistId,resumeById.get(item.video_id)?.position)} className={cn("group", mediaCard.surface, mediaCard.standard, mediaCard.linkFocus, layout==="list" && "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3 p-2 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]")}>
+      <div className={cn("grid min-w-0 gap-3", layout==="grid" ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-1 lg:grid-cols-2")}>{items.map(item=>item.video&&<Link key={item.video_id} to={playlistVideoRoute(item.video,playlistId,resumeById.get(item.video_id)?.position)} state={origin} className={cn("group", mediaCard.surface, mediaCard.standard, mediaCard.linkFocus, layout==="list" && "grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-3 p-2 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]")}>
         <div className={cn(mediaCard.thumbnail,layout==="list" && "rounded-md")}><LazyImage src={item.video.thumbnail_url||'/placeholder.svg'} srcSet={getYouTubeThumbnailSrcSet(item.video.thumbnail_url)} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" retryOriginalOnResponsiveError alt="" fallbackSrc="/placeholder.svg" className={mediaCard.artworkMotion}/><VideoDurationBadge durationSeconds={item.video.duration_seconds}/></div>
         <div className={cn("min-w-0",layout==="grid" ? "p-2.5 sm:p-3" : "py-1 pr-1")}><h3 className={cn(mediaCard.title,"text-sm sm:text-base line-clamp-2 group-hover:underline")}>{item.video.title}</h3><p className="text-xs text-muted-foreground truncate mt-1">{item.video.channel_name?.trim() || t("labels.unknownChannel")}</p>{resumeById.has(item.video_id) && <div className="mt-2 space-y-1"><progress value={resumeById.get(item.video_id)!.position} max={resumeById.get(item.video_id)!.duration} aria-label={t('watchHistory.progress')} className="block h-1.5 w-full accent-primary"/><p className="text-xs text-muted-foreground">{t('watchHistory.resume',{time:formatDuration(resumeById.get(item.video_id)!.position)})}</p></div>}</div>
       </Link>)}</div>}
