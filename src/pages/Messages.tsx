@@ -1,8 +1,9 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Loader2, MessageCircle, RefreshCw, Send } from 'lucide-react';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { AlertCircle, ArrowLeft, Loader2, MessageCircle, RefreshCw, Send } from 'lucide-react';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase/PageHero';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,12 +54,14 @@ const Messages = () => {
   const sendMessage = useSendDirectMessage();
   const markConversationAsRead = useMarkConversationAsRead();
 
-  const [content, setContent] = useState('');
+  const [draft, setDraft] = useState<{ recipient: string | undefined; text: string }>({ recipient: undefined, text: '' });
+  const content = draft.recipient === selectedUsername ? draft.text : '';
+  const setContent = (text: string) => setDraft({ recipient: selectedUsername, text });
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      navigate('/auth', { replace: true });
     }
   }, [authLoading, navigate, user]);
 
@@ -93,7 +96,7 @@ const Messages = () => {
         content: content.trim(),
       });
 
-      setContent('');
+      setDraft(previous => previous.recipient === selectedUsername ? { recipient: selectedUsername, text: '' } : previous);
       inputRef.current?.focus();
     } catch {
       inputRef.current?.focus();
@@ -102,33 +105,25 @@ const Messages = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-8 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </main>
-        <Footer />
-      </div>
+      <MainLayout>
+        <PageHero compact title={t('messages.title')} description={t('messages.description')} className="border-b border-border/15" />
+        <div className="container py-5 sm:py-7"><CatalogLoading variant="list" /></div>
+      </MainLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 container py-8 space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">{t('messages.title')}</h1>
-          <p className="text-muted-foreground mt-2">{t('messages.description')}</p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
-          <Card className="h-[70vh]">
+    <MainLayout>
+      <PageHero compact title={t('messages.title')} description={t('messages.description')} className={selectedUsername ? 'sr-only border-b border-border/15 lg:not-sr-only' : 'border-b border-border/15'} />
+      <div className="container min-w-0 space-y-4 py-4 sm:py-7">
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+          <Card className={`min-w-0 overflow-hidden rounded-lg border-border/30 lg:flex lg:h-[70vh] lg:flex-col ${selectedUsername ? 'hidden' : ''}`}>
             <CardHeader>
               <CardTitle className="text-lg">{t('messages.inbox')}</CardTitle>
             </CardHeader>
             <Separator />
-            <CardContent className="p-0">
-              <ScrollArea className="h-[calc(70vh-74px)]">
+            <CardContent className="min-h-0 p-0 lg:flex-1">
+              <ScrollArea className="h-[min(60dvh,480px)] lg:h-full">
                 {conversationsLoading ? (
                   <div className="p-6 text-muted-foreground text-sm">{t('common.loading')}</div>
                 ) : conversationsError ? (
@@ -157,8 +152,9 @@ const Messages = () => {
                         <button
                           key={conversation.partnerUsername}
                           type="button"
-                          className={`w-full text-left p-4 transition-colors ${
-                            isSelected ? 'bg-primary/5' : 'hover:bg-muted/50'
+                          aria-pressed={isSelected}
+                          className={`w-full min-h-14 text-left p-4 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                            isSelected ? 'bg-primary/10' : 'hover:bg-muted/50'
                           }`}
                           onClick={() => setSearchParams({ with: conversation.partnerUsername })}
                         >
@@ -189,13 +185,14 @@ const Messages = () => {
             </CardContent>
           </Card>
 
-          <Card className="h-[70vh] flex flex-col">
-            <CardHeader>
-              <CardTitle className="text-lg">
+          <Card className={`min-w-0 flex-col overflow-hidden rounded-lg border-border/30 lg:flex lg:h-[70vh] ${selectedUsername ? 'flex h-[min(70dvh,720px)] min-h-[360px]' : 'hidden'}`}>
+            <CardHeader className="gap-2 p-4">
+              {selectedUsername && <Button type="button" variant="ghost" className="min-h-11 w-fit px-2 lg:hidden" onClick={() => setSearchParams(previous => { const next = new URLSearchParams(previous); next.delete('with'); return next; })}><ArrowLeft aria-hidden="true" />{t('messages.inbox')}</Button>}
+              <CardTitle className="break-words text-lg normal-case tracking-normal">
                 {selectedUsername ? (
                   <span>
                     {selectedLabel}
-                    <span className="text-sm font-normal text-muted-foreground ml-2">
+                    <span className="block break-all text-sm font-normal text-muted-foreground">
                       @{selectedUsername}
                     </span>
                   </span>
@@ -213,7 +210,7 @@ const Messages = () => {
                 </div>
               ) : (
                 <>
-                  <ScrollArea className="flex-1 px-4 py-4">
+                  <ScrollArea className="min-h-0 flex-1 px-3 py-4 sm:px-4">
                     {messagesLoading ? (
                       <div className="text-sm text-muted-foreground">{t('common.loading')}</div>
                     ) : messagesError ? (
@@ -244,13 +241,13 @@ const Messages = () => {
                             className={`flex ${message.isMine ? 'justify-end' : 'justify-start'}`}
                           >
                             <div
-                              className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
+                              className={`min-w-0 max-w-[88%] rounded-2xl px-4 py-2 text-sm ${
                                 message.isMine
                                   ? 'bg-primary text-primary-foreground rounded-br-md'
                                   : 'bg-muted rounded-bl-md'
                               }`}
                             >
-                              <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                              <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.content}</p>
                             </div>
                           </div>
                         ))}
@@ -258,10 +255,12 @@ const Messages = () => {
                     )}
                   </ScrollArea>
                   <Separator />
-                  <div className="p-4">
-                    <form onSubmit={onSubmit} className="flex gap-2">
+                  <div className="shrink-0 p-3 sm:p-4">
+                    <form onSubmit={onSubmit} className="flex min-w-0 gap-2">
                       <Input
                         ref={inputRef}
+                        className="min-h-11 min-w-0 flex-1 text-base"
+                        aria-label={t('messages.inputPlaceholder')}
                         value={content}
                         onChange={(event) => setContent(event.target.value.slice(0, MAX_MESSAGE_LENGTH))}
                         placeholder={isSelfConversation ? t('messages.selfConversation') : t('messages.inputPlaceholder')}
@@ -271,6 +270,7 @@ const Messages = () => {
                       />
                       <Button
                         type="submit"
+                        className="min-h-11 shrink-0"
                         aria-label={t('messages.send')}
                         disabled={!content.trim() || sendMessage.isPending || isSelfConversation}
                       >
@@ -296,9 +296,8 @@ const Messages = () => {
             .
           </p>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 };
 

@@ -30,8 +30,8 @@ export function PageHero({
 
   return (
     <section className={cn('border-b-2 border-border bg-background text-foreground', className)}>
-      <div className={cn('container grid lg:items-center', aside && 'lg:grid-cols-[0.92fr_1.08fr]', compact ? 'gap-5 py-6 md:py-8' : 'gap-10 py-10 md:py-14 lg:py-20')}>
-        <div className={cn('max-w-3xl', compact ? 'space-y-3' : 'space-y-6', contentClassName)}>
+      <div className={cn('container grid min-w-0 lg:items-center', aside && 'lg:grid-cols-[0.92fr_1.08fr]', compact ? 'gap-5 py-6 md:py-8' : 'gap-10 py-10 md:py-14 lg:py-20')}>
+        <div className={cn('min-w-0 max-w-3xl', compact ? 'space-y-3' : 'space-y-6', contentClassName)}>
           {eyebrow && (
             <p
               className={cn(
@@ -45,7 +45,7 @@ export function PageHero({
           <h1
             className={cn(
               'font-black leading-[0.98] break-words',
-              compact ? 'text-3xl md:text-5xl' : 'text-5xl md:text-7xl xl:text-8xl',
+              compact ? 'text-3xl sm:text-4xl lg:text-5xl' : 'text-5xl md:text-7xl xl:text-8xl',
               animateEntrance && `animate-home-hero-item ${titleDelayClass}`,
             )}
           >
@@ -54,7 +54,7 @@ export function PageHero({
           {description && (
             <p
               className={cn(
-                'max-w-2xl text-base leading-7 text-muted-foreground',
+                'max-w-2xl break-words text-base leading-relaxed text-muted-foreground',
                 !compact && 'md:text-xl md:leading-8',
                 animateEntrance && `animate-home-hero-item ${descriptionDelayClass}`,
               )}
@@ -65,7 +65,7 @@ export function PageHero({
           {actions && (
             <div
               className={cn(
-                'flex flex-col gap-3 sm:flex-row',
+                'flex min-w-0 flex-wrap gap-2 [&_button]:min-h-11 [&_button]:max-w-full [&_button]:whitespace-normal [&_a]:min-h-11 [&_a]:max-w-full [&_a]:whitespace-normal',
                 animateEntrance && `animate-home-hero-item ${actionsDelayClass}`,
               )}
             >

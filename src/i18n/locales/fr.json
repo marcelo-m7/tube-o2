@@ -1898,6 +1898,7 @@
     "tipLink": "visitez les profils de la communauté"
   },
   "notifications": {
+    "loadError": "Impossible de charger les notifications.",
     "title": "Notifications",
     "description": "Suivez les mises à jour, les nouveaux messages et l'activité du compte.",
     "inbox": "Notifications récentes",

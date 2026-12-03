@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Check, CheckCheck, Loader2 } from 'lucide-react';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase/PageHero';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,76 +74,65 @@ const Notifications = () => {
     description: t('notifications.description'),
   });
 
-  const { data: notifications = [], isLoading } = useNotifications(PAGE_LIMIT);
+  const { data: notifications = [], isLoading, isError, refetch } = useNotifications(PAGE_LIMIT);
   const markNotificationAsRead = useMarkNotificationAsRead();
   const markAllAsRead = useMarkAllNotificationsAsRead();
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      navigate('/auth', { replace: true });
     }
   }, [authLoading, navigate, user]);
 
   if (authLoading || isLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-8 flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </main>
-        <Footer />
-      </div>
+      <MainLayout>
+        <PageHero compact title={t('notifications.title')} description={t('notifications.description')} className="border-b border-border/15" />
+        <div className="container py-5 sm:py-7"><CatalogLoading variant="list" /></div>
+      </MainLayout>
     );
   }
 
   const unreadCount = notifications.filter((item) => !item.isRead).length;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 container py-8 space-y-6">
-        <div className="flex flex-wrap gap-3 items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">{t('notifications.title')}</h1>
-            <p className="text-muted-foreground mt-2">{t('notifications.description')}</p>
-          </div>
-          <Button
+    <MainLayout>
+      <PageHero compact title={t('notifications.title')} description={t('notifications.description')} className="border-b border-border/15"
+        actions={<Button
             variant="outline"
             onClick={() => markAllAsRead.mutate({ limit: PAGE_LIMIT })}
             disabled={unreadCount === 0 || markAllAsRead.isPending}
           >
             {markAllAsRead.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <CheckCheck className="w-4 h-4 mr-2" />}
             {t('notifications.markAllAsRead')}
-          </Button>
-        </div>
-
-        <Card>
+          </Button>}
+      />
+      <div className="container min-w-0 max-w-4xl space-y-4 py-5 sm:py-7">
+        {isError && <CatalogState kind="error" title={t('notifications.loadError')} action={<Button onClick={() => void refetch()}>{t('common.retry')}</Button>} />}
+        {(!isError || notifications.length > 0) && <Card className="overflow-hidden rounded-lg border-border/30">
           <CardHeader>
             <CardTitle>{t('notifications.inbox')}</CardTitle>
           </CardHeader>
           <Separator />
           <CardContent className="p-0">
             {notifications.length === 0 ? (
-              <div className="py-16 px-6 text-center text-muted-foreground">
-                <Bell className="w-14 h-14 mx-auto mb-3 opacity-60" />
-                <p>{t('notifications.empty')}</p>
-              </div>
+              <CatalogState kind="empty" icon={Bell} title={t('notifications.empty')} />
             ) : (
               <div className="divide-y divide-border">
                 {notifications.map((notification) => (
-                  <div key={notification.id} className={`p-4 md:p-5 ${notification.isRead ? 'bg-background' : 'bg-primary/5'}`}>
+                  <div key={notification.id} className={`border-l-4 p-3 sm:p-4 ${notification.isRead ? 'border-transparent bg-background' : 'border-primary bg-primary/5'}`}>
                     {(() => {
                       const copy = getNotificationCopy(notification, t);
 
                       return (
-                    <div className="flex gap-3 items-start">
-                      <Avatar className="h-10 w-10">
+                    <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
+                      <Avatar className="h-10 w-10 shrink-0">
                         <AvatarImage src={notification.actorAvatarUrl || undefined} alt={notification.actorDisplayName || notification.actorUsername || 'User'} />
                         <AvatarFallback>
                           {(notification.actorDisplayName || notification.actorUsername || '?').slice(0, 1).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] break-words sm:basis-auto">
                         <p className="font-medium">{copy.title}</p>
                         {copy.message && <p className="text-sm text-muted-foreground mt-1">{copy.message}</p>}
                         {notification.entityType === 'playlist' && notification.entityId && notification.type === 'playlist_new_video' && (
@@ -157,7 +148,7 @@ const Notifications = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="shrink-0"
+                          className="ml-auto min-h-11 shrink-0 whitespace-normal sm:ml-0"
                           onClick={() => markNotificationAsRead.mutate({ notificationId: notification.id, limit: PAGE_LIMIT })}
                           disabled={markNotificationAsRead.isPending}
                         >
@@ -173,10 +164,9 @@ const Notifications = () => {
               </div>
             )}
           </CardContent>
-        </Card>
-      </main>
-      <Footer />
-    </div>
+        </Card>}
+      </div>
+    </MainLayout>
   );
 };
 
