@@ -289,6 +289,40 @@ for (const viewport of [{width:320,height:640},{width:1440,height:900}]) {
   });
 }
 
+test('mobile menu hands off: search commands load on demand and keyboard focus is restored', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release!: () => void;
+  let requested = false;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/assets\/GlobalSearchCommands-[^/]+\.js$/, async route => {
+    requested = true;
+    await gate;
+    await route.continue();
+  });
+  try {
+    await preparePage(page);
+    const trigger = page.getByRole('button', { name: 'Search Tube O2' });
+    await expect(trigger).toBeVisible();
+    expect(requested).toBe(false);
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search Tube O2' });
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => requested).toBe(true);
+    await expect(dialog.getByRole('status')).toBeFocused();
+    release();
+    await expect(dialog.getByRole('combobox')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(dialog.getByRole('combobox')).toBeFocused();
+    await dialog.getByRole('combobox').fill('Cinema');
+    await dialog.getByRole('option', { name: 'Search films' }).click();
+    await expect(page).toHaveURL(/\/tv-tube\?/);
+    expect(new URL(page.url()).searchParams.get('q')).toBe('Cinema');
+  } finally { release(); }
+});
+
 test('mobile menu hands off to global search without stacked dialogs', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await preparePage(page);
