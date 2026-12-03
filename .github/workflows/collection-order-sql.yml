@@ -1,0 +1,39 @@
+name: Collection order SQL lab
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/reorder_collection_videos*'
+      - 'docs/sql/collection_write_rls*'
+      - '.github/workflows/collection-order-sql.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: collection_order_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d collection_order_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated SQL assertions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for script in docs/sql/reorder_collection_videos.fixture.sql docs/sql/reorder_collection_videos.candidate.sql docs/sql/collection_write_rls.candidate.sql docs/sql/collection_write_rls.test.sql docs/sql/reorder_collection_videos.test.sql; do
+            docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d collection_order_test < "$script"
+          done
+      - name: Verify concurrent RPC serialization
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash docs/sql/reorder_collection_videos.concurrent.sh
