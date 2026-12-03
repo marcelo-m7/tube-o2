@@ -152,6 +152,20 @@ describe('Submissions page', () => {
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
+  it('does not report a batch as finished when requested records are missing', () => {
+    useVideoSubmissionsMock.mockReturnValue({data:[makeSubmission({id:'s-1',youtube_id:'batch-video',status:'success'})],isLoading:false,isError:false,refetch:vi.fn()});
+    renderWithProviders(<Submissions />, {route:'/submissions?ids=s-1,s-4&found=2&created=0&existing=2'});
+    expect(screen.getByText('1 records awaiting confirmation.')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','50');
+    expect(screen.getByText('Ready',{selector:'p'}).parentElement).toHaveTextContent('—');
+  });
+
+  it('does not automatically retry recoverable errors on page load', () => {
+    useVideoSubmissionsMock.mockReturnValue({data:[makeSubmission({id:'s-4',youtube_id:'retry-video',video_id:'video-4',youtube_url:'https://youtu.be/fe7J3lW3B2Q',status:'recoverable_error'})],isLoading:false,isError:false,refetch:vi.fn()});
+    renderWithProviders(<Submissions />, {route:'/submissions?ids=s-4'});
+    expect(startVideoSubmissionProcessingMock).not.toHaveBeenCalled();
+  });
+
   it('filters by type and status', async () => {
     const user = userEvent.setup();
 

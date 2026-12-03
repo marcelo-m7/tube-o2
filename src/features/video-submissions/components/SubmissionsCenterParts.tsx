@@ -71,7 +71,7 @@ export function SubmissionRowCard({
     <div className="min-w-0 rounded-lg border border-border/60 bg-card p-3 sm:p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2 [&_button]:min-h-11 [&_a]:min-h-11 [&_button]:whitespace-normal [&_a]:whitespace-normal">
+          <div className="flex flex-wrap items-center gap-2">
             {getStatusIcon(submission.status)}
             <p className="min-w-0 break-words text-sm font-semibold">{title}</p>
             {showImportBadge && (
@@ -90,7 +90,7 @@ export function SubmissionRowCard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 [&_button]:min-h-11 [&_a]:min-h-11 [&_button]:whitespace-normal [&_a]:whitespace-normal">
           <Badge variant={submission.status === 'failed' || submission.status === 'recoverable_error' ? 'destructive' : submission.status === 'success' || submission.status === 'duplicate' ? 'default' : 'outline'}>
             {t(`submitStatus.statusLabels.${submission.status}`)}
           </Badge>

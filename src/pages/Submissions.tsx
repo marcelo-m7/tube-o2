@@ -155,7 +155,8 @@ export default function Submissions() {
   const retryingRef = useRef(new Set<string>());
   const [retryingIds, setRetryingIds] = useState<Record<string, boolean>>({});
 
-  const focusedIds = useMemo(() => parseIds(searchParams.get('ids')), [searchParams]);
+  const rawIds = searchParams.get('ids');
+  const focusedIds = useMemo(() => parseIds(rawIds), [rawIds]);
   const foundCount = parseCount(searchParams.get('found'));
   const createdCount = parseCount(searchParams.get('created'));
   const existingCount = parseCount(searchParams.get('existing'));
@@ -247,7 +248,7 @@ export default function Submissions() {
   const importGroups = useMemo(() => buildImportGroups(filteredSubmissions), [filteredSubmissions]);
 
   const totalCount = mergedSubmissions.length;
-  const incomplete = recentError || focusedError;
+  const incomplete = recentError || focusedError || focusedSubmissions.length < focusedIds.length;
   const allGroups = useMemo(() => buildImportGroups(mergedSubmissions), [mergedSubmissions]);
   const groupedIds = new Set(importGroups.flatMap(group => group.submissions.map(submission => submission.id)));
   const terminalCount = mergedSubmissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
@@ -312,7 +313,7 @@ export default function Submissions() {
 
   return (
     <MainLayout>
-      <PageHero title={t('header.imports')} description={t('importsCenter.description')} actions={<Button onClick={() => navigate('/submit')}><Plus className="mr-2 h-4 w-4" aria-hidden="true" />{t('header.submitVideo')}</Button>} />
+      <PageHero compact className="mb-5" title={t('header.imports')} description={t('importsCenter.description')} actions={<Button onClick={() => navigate('/submit')}><Plus className="mr-2 h-4 w-4" aria-hidden="true" />{t('header.submitVideo')}</Button>} />
       <div className="container max-w-6xl min-w-0 space-y-5 pb-10">
         <div className="flex flex-wrap gap-2 [&_button]:min-h-11 [&_button]:whitespace-normal">
           <Button variant="outline" onClick={() => navigate('/playlists')}>{t('playlists.import.progress.backToPlaylists')}</Button>
@@ -320,7 +321,7 @@ export default function Submissions() {
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlists.import.progress.refresh')}
           </Button>
         </div>
-        {incomplete && <CatalogState kind="error" title={t('playlists.import.progress.loadErrorTitle')} description={t('importsCenter.partialData')} action={<Button onClick={() => { if (focusedIds.length) void refetchFocused(); void refetchRecent(); }}>{t('common.retry')}</Button>} />}
+        {(recentError || focusedError) && <CatalogState kind="error" title={t('playlists.import.progress.loadErrorTitle')} description={t('importsCenter.partialData')} action={<Button onClick={() => { if (focusedIds.length) void refetchFocused(); void refetchRecent(); }}>{t('common.retry')}</Button>} />}
         <Card className="rounded-lg border-border/60">
           <CardHeader className="space-y-3">
             <CardTitle className="text-xl normal-case tracking-normal">{t('importsCenter.overview')}</CardTitle>
@@ -349,28 +350,17 @@ export default function Submissions() {
         />
 
         {focusedIds.length > 0 && (
-          <Card>
+          <Card className="rounded-lg border-border/60">
             <CardHeader className="space-y-3">
               <CardTitle>{t('playlists.import.progress.title')}</CardTitle>
               <CardDescription>
-                {t('playlists.import.success.summaryDescription', {
-                  found: foundCount ?? focusedIds.length,
-                  created: createdCount ?? focusedIds.length,
-                  existing: existingCount ?? 0,
-                  queued: focusedIds.length,
-                })}
+                {foundCount !== undefined && createdCount !== undefined && existingCount !== undefined ? t('playlists.import.success.summaryDescription', {
+                  found: foundCount, created: createdCount, existing: existingCount, queued: focusedIds.length,
+                }) : t('importsCenter.filteredCount', { count: focusedIds.length })}
               </CardDescription>
               {!focusedError && <><Progress value={focusedProgressValue} aria-label={t("importsCenter.finished")} className="h-2" /><p className="text-xs text-muted-foreground">{t("playlists.import.progress.progressBadge",{done:focusedTerminalCount,total:focusedIds.length})}</p>{focusedSubmissions.length < focusedIds.length && <p role="status" className="text-sm text-muted-foreground">{t("importsCenter.waitingRows",{count:focusedIds.length-focusedSubmissions.length})}</p>}</>}
             </CardHeader>
             <CardContent className="space-y-3">
-              {!focusedError && focusedSubmissions.length === 0 && (
-                <Alert>
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>{t('playlists.import.progress.emptyTitle')}</AlertTitle>
-                  <AlertDescription>{t('playlists.import.progress.emptyDescription')}</AlertDescription>
-                </Alert>
-              )}
-
               {focusedSubmissions.map((submission) => (
                 <SubmissionRowCard
                   key={submission.id}
@@ -384,7 +374,7 @@ export default function Submissions() {
           </Card>
         )}
 
-        <Card>
+        <Card className="rounded-lg border-border/60">
           <CardHeader>
             <CardTitle>{t('homeExhibition.curation.signals.recent_submissions')}</CardTitle>
             <CardDescription>{t('importsCenter.filteredCount',{count:filteredSubmissions.length})}</CardDescription>
@@ -394,9 +384,10 @@ export default function Submissions() {
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold">{t('playlists.import.title')}</h3>
                 {importGroups.map((group) => {
-                  const groupDoneCount = group.submissions.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
-                  const groupProgress = group.submissions.length > 0
-                    ? Math.round((groupDoneCount / group.submissions.length) * 100)
+                  const groupItems = allGroups.find(item => item.playlistList === group.playlistList)?.submissions ?? group.submissions;
+                  const groupDoneCount = groupItems.filter((submission) => isTerminalSubmissionStatus(submission.status)).length;
+                  const groupProgress = groupItems.length > 0
+                    ? Math.round((groupDoneCount / groupItems.length) * 100)
                     : 0;
                   return (
                     <details key={group.playlistList} className="rounded-lg border border-border/60 p-3 sm:p-4">
@@ -405,16 +396,14 @@ export default function Submissions() {
                           <div className="min-w-0">
                             <p className="flex items-center gap-2 break-all text-sm font-medium"><ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />{group.playlistList}</p>
                             <p className="text-xs text-muted-foreground">
-                              {t('playlists.import.progress.progressBadge', { done: groupDoneCount, total: group.submissions.length })}
+                              {t('playlists.import.progress.progressBadge', { done: groupDoneCount, total: groupItems.length })}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Badge variant={groupProgress === 100 ? 'default' : 'outline'}>
-                              {groupProgress}%
-                            </Badge>
+                            <Badge variant="outline">{incomplete ? "—" : `${groupProgress}%`}</Badge>
                           </div>
                         </div>
-                        <Progress value={groupProgress} aria-label={t("importsCenter.finished")} className="mt-3 h-2" />
+                        {!incomplete && <Progress value={groupProgress} aria-label={t("importsCenter.finished")} className="mt-3 h-2" />}
                       </summary>
                       <div className="mt-3 space-y-3">
                             {group.playlistUrl && /^https:\/\/(www\.)?youtube\.com\/playlist\?/.test(group.playlistUrl) && (
