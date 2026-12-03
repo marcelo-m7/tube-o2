@@ -274,6 +274,12 @@
     "error":{"title":"Connexion aux programmes indisponible","description":"Impossible de charger le catalogue académique Supabase. Réessayez."},
     "authentication":{"title":"Connectez-vous pour accéder à l'Atlas","description":"L'Atlas des programmes est accessible aux utilisateurs FACODI connectés."}
   },
+  "connectivity": {
+    "offline": "Tu es hors ligne",
+    "offlineHint": "Les contenus en temps réel et certaines actions nécessitent une connexion. La page actuelle reste ouverte.",
+    "restored": "Connexion réseau rétablie",
+    "restoredHint": "Tu peux réessayer de charger ou d’enregistrer. La disponibilité des services n’est pas garantie."
+  },
   "common": {
     "close": "Fermer",
     "clear": "Effacer",

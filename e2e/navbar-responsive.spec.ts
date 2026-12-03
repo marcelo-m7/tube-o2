@@ -338,3 +338,25 @@ test('keyboard focus and reduced motion on shared controls', async ({page}) => {
   expect(focus.duration).toBeLessThanOrEqual(0.001);
   await assertNoHorizontalOverflow(page);
 });
+
+test('network loss and recovery preserve the contact draft without reloading', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
+  await page.goto('/contact');
+  const message = page.getByLabel(/^Message/);
+  await message.fill('A draft that must survive a network interruption.');
+  const url = page.url();
+  const context = page.context();
+  try {
+    await context.setOffline(true);
+    await expect(page.getByText("You're offline", { exact: true })).toBeVisible();
+    await expect(message).toHaveValue('A draft that must survive a network interruption.');
+    await context.setOffline(false);
+    await expect(page.getByText('Network connection restored', { exact: true })).toBeVisible();
+    await expect(message).toHaveValue('A draft that must survive a network interruption.');
+    await expect(page).toHaveURL(url);
+    await assertNoHorizontalOverflow(page);
+  } finally {
+    await context.setOffline(false);
+  }
+});
