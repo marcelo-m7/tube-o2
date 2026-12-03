@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DndContext,
@@ -18,7 +18,10 @@ import {
 import { SortableVideoItem } from './SortableVideoItem';
 import { PlaylistVideo, useReorderPlaylistVideos, useRemoveVideoFromPlaylist, useMarkVideoWatched, PlaylistProgress } from '@/features/playlists';
 import { useAuth } from '@/features/auth/useAuth';
-import { toast } from 'sonner';
+import { AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useQueryClient } from '@tanstack/react-query';
+import { playlistKeys } from '@/entities/playlist/playlist.keys';
 
 interface SortableVideoListProps {
   playlistId: string;
@@ -32,59 +35,76 @@ interface SortableVideoListProps {
 export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrdered, progressAvailable = true }: SortableVideoListProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const [items, setItems] = useState(videos);
+  const [optimisticItems, setOptimisticItems] = useState<PlaylistVideo[] | null>(null);
+  const items = optimisticItems ?? videos;
+  const [operation, setOperation] = useState<'reorder' | 'remove' | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const mutationLock = useRef(false);
+  const queryClient = useQueryClient();
   const [removingVideoId, setRemovingVideoId] = useState<string | null>(null);
   const reorderMutation = useReorderPlaylistVideos();
   const removeMutation = useRemoveVideoFromPlaylist();
   const markWatchedMutation = useMarkVideoWatched();
 
-  // Update local state when videos prop changes (e.g., after adding/removing a video)
-  useEffect(() => {
-    setItems(videos);
-  }, [videos]);
-
+  const busy = !!operation || refreshing || reorderMutation.isPending || removeMutation.isPending;
   const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
+  async function refreshOrder() {
+    await queryClient.invalidateQueries({ queryKey: playlistKeys.videos(playlistId) }, { throwOnError: true });
+  }
 
-    if (!canEdit || reorderMutation.isPending || removeMutation.isPending) return;
-    if (over && active.id !== over.id) {
-      const oldIndex = items.findIndex((item) => item.video_id === active.id);
-      const newIndex = items.findIndex((item) => item.video_id === over.id);
-
-      if (oldIndex < 0 || newIndex < 0) return;
-      const previousItems = items;
-      const newItems = arrayMove(items, oldIndex, newIndex);
-      setItems(newItems);
-
-      // Persist the new order
-      reorderMutation.mutate({
-        playlistId,
-        orderedVideoIds: newItems.map((item) => item.video_id),
-      }, { onError: () => setItems(previousItems) });
+  async function persist(kind: 'reorder' | 'remove', next: PlaylistVideo[], videoId?: string) {
+    if (!canEdit || mutationLock.current || busy || failed) return;
+    mutationLock.current = true;
+    setOperation(kind);
+    setOptimisticItems(next);
+    if (kind === 'remove') setRemovingVideoId(videoId ?? null);
+    try {
+      if (kind === 'remove' && videoId) {
+        await removeMutation.mutateAsync({ playlistId, videoId });
+      } else {
+        await reorderMutation.mutateAsync({ playlistId, orderedVideoIds: next.map(item => item.video_id) });
+      }
+      await refreshOrder();
+    } catch {
+      // Reordering currently uses multiple writes: reconcile with the server, not a fictional atomic rollback.
+      setFailed(true);
+      try { await refreshOrder(); } catch { /* The explicit refresh action remains available. */ }
+    } finally {
+      setOptimisticItems(null);
+      setRemovingVideoId(null);
+      setOperation(null);
+      mutationLock.current = false;
     }
-  };
+  }
 
-  const handleRemove = (videoId: string) => {
-    if (!canEdit || removeMutation.isPending || reorderMutation.isPending) return;
-    const previousItems = items;
-    setRemovingVideoId(videoId);
-    setItems(items.filter((item) => item.video_id !== videoId));
+  function move(videoId: string, target: number) {
+    const from = items.findIndex(item => item.video_id === videoId);
+    if (from < 0 || target < 0 || target >= items.length || from === target) return;
+    void persist('reorder', arrayMove(items, from, target));
+  }
 
-    removeMutation.mutate(
-      { playlistId, videoId },
-      {
-        onSettled: () => setRemovingVideoId(null),
-        onError: () => setItems(previousItems),
-      },
-    );
-  };
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return;
+    move(String(active.id), items.findIndex(item => item.video_id === over.id));
+  }
+
+  function handleRemove(videoId: string) {
+    void persist('remove', items.filter(item => item.video_id !== videoId), videoId);
+  }
+
+  async function recover() {
+    if (mutationLock.current || busy) return;
+    mutationLock.current = true;
+    setRefreshing(true);
+    try { await refreshOrder(); setFailed(false); }
+    catch { setFailed(true); }
+    finally { setRefreshing(false); mutationLock.current = false; }
+  }
 
   const handleToggleWatched = (videoId: string, currentlyWatched: boolean) => {
     if (!user || !progressAvailable || markWatchedMutation.isPending) return;
@@ -131,7 +151,8 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
         items={items.map(item => item.video_id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3" aria-busy={busy}>
+          {canEdit && <div className="rounded-lg border border-border/30 bg-muted/30 p-3 text-sm text-muted-foreground"><p>{t("curationControls.hint")}</p>{busy && <p role="status" className="mt-1">{t("curationControls.saving")}</p>}{failed && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" /><span className="min-w-0 flex-1">{t("curationControls.reconcile")}</span><Button variant="outline" className="min-h-11" disabled={busy} onClick={() => void recover()}>{t("common.retry")}</Button></div>}</div>}
           {items.map((item, index) => (
             <SortableVideoItem
               key={item.video_id}
@@ -139,6 +160,11 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
               index={index}
               isOrdered={isOrdered}
               canEdit={canEdit}
+              editingDisabled={busy || failed}
+              canMoveUp={index > 0}
+              canMoveDown={index < items.length - 1}
+              onMoveUp={() => move(item.video_id, index - 1)}
+              onMoveDown={() => move(item.video_id, index + 1)}
               canTrackProgress={!!user && progressAvailable}
               progressPending={markWatchedMutation.isPending}
               isWatched={getVideoProgress(item.video_id)?.watched || false}

@@ -1,4 +1,16 @@
 {
+  "curationControls": {
+    "hint": "Glisse sur ordinateur ou utilise les flèches pour organiser les vidéos.",
+    "saving": "Enregistrement…",
+    "reconcile": "Toutes les modifications n’ont pas pu être confirmées. Actualise la liste avant de continuer.",
+    "drag": "Déplacer {{title}}",
+    "up": "Monter {{title}}",
+    "down": "Descendre {{title}}",
+    "remove": "Retirer {{title}} de la collection",
+    "removeTitle": "Retirer de la collection ?",
+    "removeHint": "« {{title}} » sera retiré de cette collection, pas de la plateforme.",
+    "removeAction": "Retirer de la collection"
+  },
   "collectionStudio": {
     "preview": "Aperçu de la collection",
     "untitled": "Collection sans titre",
