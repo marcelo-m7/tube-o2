@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUp, Github, Heart, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { PwaInstallAction } from '@/components/PwaInstall';
 import { footerNavigationSections } from './navigationItems';
 
 export const Footer = () => {
@@ -26,6 +27,7 @@ export const Footer = () => {
             <p className="max-w-sm text-sm font-medium leading-7 text-white/75">
               {t('footer.description')}
             </p>
+            <PwaInstallAction />
             <div className="flex flex-wrap gap-3">
               <a href="https://github.com/marcelo-m7/tube-o2" target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="inline-flex h-11 w-11 items-center justify-center border border-white/40 text-white hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Github className="h-5 w-5" aria-hidden="true" /></a>
               <Link to="/contact" aria-label={t('footer.contact')} className="inline-flex h-11 w-11 items-center justify-center border border-white/40 text-white hover:border-primary hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Mail className="h-5 w-5" aria-hidden="true" /></Link>

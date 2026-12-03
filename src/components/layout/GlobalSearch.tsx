@@ -61,7 +61,7 @@ export function GlobalSearch({ open, onOpenChange: setOpen }: { open: boolean; o
       <DialogContent ref={contentRef} onOpenAutoFocus={event => {
         const target = contentRef.current?.querySelector<HTMLElement>('[role="combobox"], [data-search-loading]');
         if (target) { event.preventDefault(); target.focus(); }
-      }} className="w-[calc(100%-1.5rem)] max-w-lg gap-0 overflow-y-auto rounded-lg p-0 elevation-dialog max-sm:top-[min(12dvh,4rem)] max-sm:translate-y-0 max-sm:max-h-[calc(100dvh-min(12dvh,4rem)-1rem)]">
+      }} className="o2-search-dialog w-[calc(100%-1.5rem)] max-w-lg gap-0 overflow-y-auto rounded-lg p-0 elevation-dialog max-sm:top-[min(12dvh,4rem)] max-sm:translate-y-0 max-sm:max-h-[calc(100dvh-min(12dvh,4rem)-1rem)]">
         <DialogTitle className="min-h-14 pl-4 pr-16 pb-2 pt-4 break-words text-base font-bold normal-case tracking-normal">{t('globalSearch.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('globalSearch.description')}</DialogDescription>
         {open && (Commands ? <Commands open={open} go={go} /> : <div className="space-y-3 px-4 pb-4">

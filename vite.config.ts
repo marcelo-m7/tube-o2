@@ -62,6 +62,61 @@ export default defineConfig(({ mode, command }) => {
           display: 'standalone',
           scope: '/',
           start_url: '/',
+          lang: 'pt',
+          shortcuts: [
+            {
+              "name": "Vídeos",
+              "short_name": "Vídeos",
+              "description": "Explorar o catálogo de vídeos",
+              "url": "/videos",
+              "icons": [
+                {
+                  "src": "/pwa-192x192.png",
+                  "sizes": "192x192",
+                  "type": "image/png"
+                }
+              ]
+            },
+            {
+              "name": "TV Tube",
+              "short_name": "TV Tube",
+              "description": "Explorar programas e séries",
+              "url": "/tv-tube",
+              "icons": [
+                {
+                  "src": "/pwa-192x192.png",
+                  "sizes": "192x192",
+                  "type": "image/png"
+                }
+              ]
+            },
+            {
+              "name": "Filmes",
+              "short_name": "Filmes",
+              "description": "Explorar o catálogo de cinema",
+              "url": "/tv-tube?view=films",
+              "icons": [
+                {
+                  "src": "/pwa-192x192.png",
+                  "sizes": "192x192",
+                  "type": "image/png"
+                }
+              ]
+            },
+            {
+              "name": "Favoritos",
+              "short_name": "Favoritos",
+              "description": "Abrir os teus favoritos",
+              "url": "/favorites",
+              "icons": [
+                {
+                  "src": "/pwa-192x192.png",
+                  "sizes": "192x192",
+                  "type": "image/png"
+                }
+              ]
+            }
+          ],
           icons: [
             {
               src: '/pwa-192x192.png',

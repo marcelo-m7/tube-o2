@@ -2377,6 +2377,11 @@
       "hint": "Selecciona playlists para mostrar sus columnas en la vista kanban por playlist."
     }
   },
+  "pwaInstall": {
+    "action": "Instalar Tube O2",
+    "appleHint": "En iPhone o iPad, abre el menú Compartir del navegador y elige Añadir a pantalla de inicio, si está disponible.",
+    "unavailable": "No se pudo abrir la instalación. Consulta las opciones de instalación en el menú del navegador."
+  },
   "pwaUpdate": {
     "ready": "Nueva versión disponible",
     "hint": "Termina lo que estás haciendo, cierra todas las pestañas y ventanas de Tube O2 y vuelve a abrir la aplicación para usar la actualización."

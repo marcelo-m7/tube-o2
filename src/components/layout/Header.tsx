@@ -332,7 +332,7 @@ export const Header = () => {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/15 bg-background/95 backdrop-blur-md">
+    <header className="o2-app-header sticky top-0 z-50 w-full border-b border-border/15 bg-background/95 backdrop-blur-md">
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
       <div className="container flex h-14 sm:h-16 items-center gap-2 xl:gap-3">
         <BrandLogo />
@@ -374,7 +374,7 @@ export const Header = () => {
 
         <SheetContent id={MOBILE_MENU_ID} side="right" closeLabel={t("header.closeMenu")} onCloseAutoFocus={event => {
           if (searchAfterMenu.current) { event.preventDefault(); searchAfterMenu.current = false; setSearchOpen(true); }
-        }} className="w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex min-h-0 flex-col gap-2 overflow-hidden p-3 sm:p-6 border-none elevation-dialog max-sm:pt-[max(0.75rem,env(safe-area-inset-top))]">
+        }} className="o2-mobile-drawer w-full max-w-[min(100vw,420px)] sm:w-[400px] md:w-[420px] flex min-h-0 flex-col gap-2 overflow-hidden p-3 sm:p-6 border-none elevation-dialog">
           <SheetHeader className="shrink-0 pr-12 pb-2">
             <SheetTitle className="text-left">
               <BrandLogo onClick={() => setIsSheetOpen(false)} />
