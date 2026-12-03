@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabase/supabaseClient';
+import type { Json } from '@/integrations/supabase/types';
 import { buildRecentLearningPaths, type LearningMembership, type LearningWatch } from './recentLearning';
 import { buildTextSearchFilter } from '@/shared/lib/postgrestSearch';
 import type {
@@ -28,6 +29,46 @@ type PlaylistExhibitionRow = Playlist & {
   author_avatar_url?: string | null;
 };
 
+// Keep large editorial audit evidence out of browse responses. Film-level
+// evidence is still required for format, director and production-year search.
+const TV_CATALOG_METADATA_KEYS = [
+  'section', 'series', 'season', 'format', 'collection_kind',
+  'editorial_priority', 'editorial_theme', 'tv_cover_url',
+  'official_program_url', 'source_evidence_by_video',
+] as const;
+const TV_CATALOG_COLUMNS = [
+  'id', 'name', 'slug', 'description', 'author_id', 'thumbnail_url',
+  'course_code', 'unit_code', 'language', 'is_public', 'is_ordered',
+  'created_at', 'updated_at', 'video_count', 'total_duration_seconds',
+  'author_username', 'author_display_name', 'author_avatar_url',
+  'collaborator_count', 'preview_video_id', 'preview_video_title',
+  'preview_video_thumbnail_url', 'preview_video_channel_name',
+  'activity_at', 'tags', 'review_status', 'classification_confidence',
+];
+const TV_CATALOG_SELECT = [
+  ...TV_CATALOG_COLUMNS,
+  ...TV_CATALOG_METADATA_KEYS.map(key => `tv_${key}:metadata->${key}`),
+].join(',');
+const TV_CATALOG_PAGE_SIZE = 500;
+
+type TvCatalogRow = Omit<PlaylistExhibitionRow, 'metadata'> & {
+  metadata?: Json;
+} & Partial<Record<`tv_${typeof TV_CATALOG_METADATA_KEYS[number]}`, Json>>;
+
+function toTvCatalogEntity(row: TvCatalogRow): Playlist {
+  const { metadata: rawMetadata, ...fields } = row;
+  const source = rawMetadata && typeof rawMetadata === 'object' && !Array.isArray(rawMetadata) ? rawMetadata : {};
+  const metadata: Record<string, Json> = {};
+  const output = { ...fields };
+  for (const key of TV_CATALOG_METADATA_KEYS) {
+    const alias = `tv_${key}` as const;
+    const value = Object.prototype.hasOwnProperty.call(fields, alias) ? fields[alias] : source[key];
+    if (value !== undefined && value !== null) metadata[key] = value;
+    delete output[alias];
+  }
+  return toPlaylistEntity({ ...output, metadata });
+}
+
 function toPlaylistEntity(row: PlaylistExhibitionRow): Playlist {
   return {
     ...row,
@@ -46,8 +87,9 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
   const buildQuery = () => {
     let query = supabase
       .from('v_playlist_exhibition')
-      .select('*')
+      .select(params.tvTube ? TV_CATALOG_SELECT : '*')
       .order('activity_at', { ascending: false, nullsFirst: false });
+    if (params.tvTube) query = query.order('id');
 
     if (params.authorId) {
       query = query.eq('author_id', params.authorId);
@@ -105,12 +147,26 @@ export async function listPlaylists(params: ListPlaylistsParams = {}) {
     query = query.or(`author_id.eq.${params.userId},id.in.(${collabPlaylistIds.length > 0 ? collabPlaylistIds.join(',') : '00000000-0000-0000-0000-000000000000'})`);
   }
 
+  if (params.tvTube && params.limit === undefined) {
+    // Preserve full catalog search beyond the REST row cap. Explicit stable
+    // ordering also makes equal activity timestamps deterministic.
+    const rows = new Map<string, Playlist>();
+    for (let offset = 0; ; offset += TV_CATALOG_PAGE_SIZE) {
+      const { data, error } = await query.range(offset, offset + TV_CATALOG_PAGE_SIZE - 1);
+      if (error) throw error;
+      const page = (data ?? []) as unknown as TvCatalogRow[];
+      for (const row of page) rows.set(row.id, toTvCatalogEntity(row));
+      if (page.length < TV_CATALOG_PAGE_SIZE) return [...rows.values()];
+    }
+  }
+
   if (params.limit !== undefined) query = query.limit(params.limit);
   const { data, error } = await query;
-
   if (error) throw error;
 
-  return ((data as PlaylistExhibitionRow[] | null) || []).map(toPlaylistEntity);
+  return params.tvTube
+    ? ((data ?? []) as unknown as TvCatalogRow[]).map(toTvCatalogEntity)
+    : ((data ?? []) as unknown as PlaylistExhibitionRow[]).map(toPlaylistEntity);
 }
 
 export async function getPlaylistById(id: string) {
