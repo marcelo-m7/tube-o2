@@ -32,8 +32,10 @@ BEGIN
   IF p_expected_video_ids IS NULL OR p_ordered_video_ids IS NULL
      OR cardinality(p_expected_video_ids) <> cardinality(p_ordered_video_ids)
      OR coalesce(array_ndims(p_expected_video_ids), 1) <> 1
-     OR coalesce(array_ndims(p_ordered_video_ids), 1) <> 1
-     OR array_position(p_expected_video_ids, NULL::uuid) IS NOT NULL
+     OR coalesce(array_ndims(p_ordered_video_ids), 1) <> 1 THEN
+    RAISE EXCEPTION 'Invalid collection order' USING ERRCODE = '22023';
+  END IF;
+  IF array_position(p_expected_video_ids, NULL::uuid) IS NOT NULL
      OR array_position(p_ordered_video_ids, NULL::uuid) IS NOT NULL THEN
     RAISE EXCEPTION 'Invalid collection order' USING ERRCODE = '22023';
   END IF;

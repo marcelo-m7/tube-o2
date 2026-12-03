@@ -24,3 +24,7 @@ Read-only production audit (2026-12-03, Open2 project):
 6. Review eight affected collections individually; preserve editorial ordering. No automatic cleanup in this change.
 
 No production data or schema writes were performed during the audit.
+
+## Isolated test gate
+
+The PR now includes a disposable PostgreSQL 15 service workflow, using synthetic UUIDs and a deliberately permissive legacy collaborator policy. It tests authorization, exact membership, stale snapshots, tied positions, empty collections, malformed arrays and statement rollback on trigger failure. This does not exercise the actual Supabase schema or all production trigger/policy interactions. Concurrent sessions and legacy writers still require separate testing; passing this workflow is not deployment approval.
