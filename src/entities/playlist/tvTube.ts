@@ -133,7 +133,12 @@ export type TvEditorialFilters = { year?: string; format?: TvCollectionFormat; c
 export function readTvCredit(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const name = value.trim();
-  return name.length > 0 && name.length <= 120 && !/[\x00-\x1f\x7f]/.test(name) ? name : undefined;
+  if (name.length === 0 || name.length > 120) return undefined;
+  for (let i = 0; i < name.length; i++) {
+    const code = name.charCodeAt(i);
+    if (code < 32 || code === 127) return undefined;
+  }
+  return name;
 }
 
 /** Programme-level credits only: never infer a person from tags or uploader names. */
