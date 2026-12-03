@@ -56,7 +56,7 @@ function CollectionStudio({ playlistId }: { playlistId?: string }) {
   const updatePlaylistMutation = useUpdatePlaylist();
   const canManageStudyPlaylists = currentProfile?.role === 'editor' || currentProfile?.role === 'admin';
 
-  const { register, handleSubmit, watch, setValue, formState: { errors, dirtyFields, isSubmitting }, reset } = useForm<PlaylistFormValues>({
+  const { register, handleSubmit, watch, setValue, clearErrors, formState: { errors, dirtyFields, isSubmitting }, reset } = useForm<PlaylistFormValues>({
     resolver: zodResolver(playlistSchema),
     defaultValues: {
       name: '',
@@ -80,6 +80,7 @@ function CollectionStudio({ playlistId }: { playlistId?: string }) {
   const initialMetadata = useRef<Playlist['metadata']>(null);
   const [previewUrl, setPreviewUrl] = useState<string | undefined>();
   const submittingRef = useRef(false);
+  const [typeChanged, setTypeChanged] = useState(false);
   const language = watch('language');
   const isPublic = watch('is_public');
   const isOrdered = watch('is_ordered');
@@ -144,7 +145,7 @@ function CollectionStudio({ playlistId }: { playlistId?: string }) {
 
     submittingRef.current = true;
     try {
-      const isStudyPlaylist = canManageStudyPlaylists && (values.is_ordered || (existingPlaylistIsStudy && !dirtyFields.is_ordered));
+      const isStudyPlaylist = canManageStudyPlaylists && (values.is_ordered || (existingPlaylistIsStudy && !typeChanged));
       const playlistData = {
         name: values.name,
         slug: values.slug,
@@ -303,7 +304,17 @@ function CollectionStudio({ playlistId }: { playlistId?: string }) {
                 <RadioGroup
                   value={isOrdered ? 'ordered' : 'unordered'}
                   disabled={busy || isTv}
-                  onValueChange={(value) => setValue('is_ordered', value === 'ordered', {shouldDirty:true})}
+                  onValueChange={(value) => {
+                    const ordered = value === 'ordered';
+                    setTypeChanged(true);
+                    setValue('is_ordered', ordered, { shouldDirty: true });
+                    if (!ordered) {
+                      // Hidden course fields must not block collection validation.
+                      setValue('course_code', '', { shouldDirty: true });
+                      setValue('unit_code', '', { shouldDirty: true });
+                      clearErrors(['course_code', 'unit_code']);
+                    }
+                  }}
                   aria-label={t("createEditPlaylist.form.playlistTypeLabel")}
                   className="flex flex-col gap-2 rounded-lg border border-border/30 p-3"
                 >
@@ -335,7 +346,7 @@ function CollectionStudio({ playlistId }: { playlistId?: string }) {
               </div>
 
               {/* FACODI Fields - Conditionally rendered */}
-              {(isOrdered || (existingPlaylistIsStudy && !dirtyFields.is_ordered)) && canManageStudyPlaylists && (
+              {(isOrdered || (existingPlaylistIsStudy && !typeChanged)) && canManageStudyPlaylists && (
                 <div className="space-y-4 rounded-lg border border-border/30 p-3 motion-safe:animate-fade-in">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 text-primary" />

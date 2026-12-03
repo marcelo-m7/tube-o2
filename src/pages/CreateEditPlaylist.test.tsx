@@ -100,6 +100,56 @@ describe('CreateEditPlaylist page', () => {
     });
   });
 
+  it('clears invalid hidden academic fields when switching back to a collection', async () => {
+    useCurrentUserProfileMock.mockReturnValue({
+      data: { id: 'user-1', role: 'editor' },
+      isLoading: false,
+    });
+    renderWithProviders(<CreateEditPlaylist />, { route: '/playlists/new' });
+
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/playlist name/i), 'Converted collection');
+    await user.click(screen.getByRole('radio', { name: 'Learning Path' }));
+    await user.type(screen.getByLabelText(/course code/i), 'C'.repeat(51));
+    await user.type(screen.getByLabelText(/unit code/i), 'U'.repeat(51));
+    await user.click(screen.getByRole('button', { name: /create playlist/i }));
+    expect(await screen.findByText('Course code cannot exceed 50 characters')).toBeInTheDocument();
+    expect(createPlaylistMutateAsyncMock).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('radio', { name: 'Collection' }));
+    expect(screen.queryByLabelText(/course code/i)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /create playlist/i }));
+    await waitFor(() => expect(createPlaylistMutateAsyncMock).toHaveBeenCalledWith(
+      expect.objectContaining({ is_ordered: false, course_code: null, unit_code: null }),
+    ));
+  });
+
+  it('preserves legacy academic codes when the collection type is not changed', async () => {
+    useCurrentUserProfileMock.mockReturnValue({
+      data: { id: 'user-1', role: 'editor' },
+      isLoading: false,
+    });
+    usePlaylistByIdMock.mockReturnValue({
+      data: {
+        id: 'playlist-1', name: 'Legacy collection', slug: 'legacy-collection',
+        language: 'pt', is_public: true, is_ordered: false,
+        course_code: 'FACODI-101', unit_code: 'INTRO',
+      },
+      isLoading: false,
+      isError: false,
+    });
+    renderWithProviders(
+      <Routes><Route path="/playlists/:playlistId/edit" element={<CreateEditPlaylist />} /></Routes>,
+      { route: '/playlists/playlist-1/edit' },
+    );
+    const user = userEvent.setup();
+    expect(screen.getByLabelText(/course code/i)).toHaveValue('FACODI-101');
+    await user.click(screen.getByRole('button', { name: /save playlist/i }));
+    await waitFor(() => expect(updatePlaylistMutateAsyncMock).toHaveBeenCalledWith(
+      expect.objectContaining({ is_ordered: false, course_code: 'FACODI-101', unit_code: 'INTRO' }),
+    ));
+  });
+
   it.each(['https://images.example/new-cover.webp', ''])('saves or clears a TV cover independently of its thumbnail (%s)', async (cover) => {
     const thumbnail = 'https://images.example/original.jpg';
     const metadata = { section: 'tv-tube', series: 'TV Example', season: 2, tv_cover_url: 'https://images.example/old.webp' };
