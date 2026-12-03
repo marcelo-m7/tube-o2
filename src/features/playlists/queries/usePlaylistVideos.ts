@@ -37,10 +37,8 @@ export function useAddVideoToPlaylist() {
     mutationFn: async ({ playlistId, videoId, notes }) => {
       return addVideoToPlaylist({ playlistId, videoId, notes: notes ?? null, userId: user?.id ?? null });
     },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: playlistKeys.videos(variables.playlistId) });
-      queryClient.invalidateQueries({ queryKey: playlistKeys.detail(variables.playlistId) });
-      queryClient.invalidateQueries({ queryKey: playlistKeys.all });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: playlistKeys.all });
       toast.success(t('playlists.feedback.addVideoSuccess'));
     },
     onError: (error) => {

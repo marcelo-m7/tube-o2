@@ -191,7 +191,7 @@ const PlaylistDetails = () => {
                 <Edit className="w-4 h-4" /> {t('playlistDetails.editPlaylist')}
               </Button>
               
-              <AddVideoDialog playlistId={playlist.id} existingVideos={playlistVideos || []} />
+              {!videosLoading && !videosError && playlistVideos && <AddVideoDialog key={playlist.id} playlistId={playlist.id} existingVideos={playlistVideos} />}
               {isCasual && <Button size="sm" variant={manage ? 'default' : 'outline'} aria-pressed={manage} onClick={() => setManagePlaylistId(manage ? null : playlist.id)}>{t('playlistDetails.manageVideos')}</Button>}
 
               {isAuthor && (
