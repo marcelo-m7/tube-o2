@@ -4,6 +4,10 @@ Baseline: PR #120, GitHub Actions run https://github.com/marcelo-m7/tube-o2/acti
 
 This change excludes the duplicate legacy WOFF files, brand concept drafts, social-sharing preview and bundle analyzer HTML from Workbox precache. They remain deployed and available online. Modern WOFF2 fonts, application routes, locale chunks, icons, placeholders and navigation fallback remain cached. Older clients without WOFF2 support may use a system fallback font when offline. Font coverage and CSS are unchanged. Remove unused external Google Fonts connection hints; Space Grotesk is served locally.
 
-Do not cache Supabase, Google APIs, authenticated responses, or YouTube video data. Retain legacy API cache cleanup and auto-update. Offline support means the application shell and static code can open; live data and playback still require connectivity. Do not claim full offline video playback.
+Do not cache Supabase, Google APIs, authenticated responses, or YouTube video data. Retain legacy API cache cleanup. Updates use the waiting lifecycle described below. Offline support means the application shell and static code can open; live data and playback still require connectivity. Do not claim full offline video playback.
 
 Compare the Workbox precache entry count and KiB in CI after this change; confirm cold install, offline navigation after successful installation, language switching, and updates in a real browser before more aggressive route-cache reductions. The static exclusion test protects the intended policy, not actual browser behavior. No runtime cache strategy change is introduced.
+
+## Update lifecycle
+
+The app registers the generated /sw.js explicitly in production, using Workbox prompt mode without sending SKIP_WAITING. An installed update remains waiting while existing controlled clients are open; a localized notice asks users to finish their work, close all Tube O2 tabs/windows and reopen. The first install is silent. No automatic reload, activation message, periodic polling or API cache is added. Existing old clients may still follow the behavior of their previously loaded version. A separate two-version, multi-tab browser test is required before claiming that production update behavior is fully validated. The existing browser lab continues to exercise first installation, controller acquisition and offline routes.

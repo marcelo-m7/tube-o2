@@ -7,6 +7,7 @@ import { I18nextProvider } from 'react-i18next';
 import { HelmetProvider } from 'react-helmet-async';
 import i18n from '@/i18n/config';
 import { ThemeProvider } from 'next-themes';
+import { PwaUpdateNotice } from '@/components/PwaUpdateNotice';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +29,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
             <AuthProvider>
               <TooltipProvider>
                 <Sonner position="top-center" />
+                <PwaUpdateNotice />
                 {children}
               </TooltipProvider>
             </AuthProvider>

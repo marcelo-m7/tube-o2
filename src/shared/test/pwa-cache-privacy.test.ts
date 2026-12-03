@@ -25,6 +25,14 @@ describe('PWA API cache privacy', () => {
     expect(config).toContain("navigateFallback: '/index.html'");
   });
 
+  it('uses an explicit registration and does not force waiting workers to activate', () => {
+    const config = readFileSync(resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+    expect(config).toContain("registerType: 'prompt'");
+    expect(config).toContain('injectRegister: false');
+    expect(config).toContain('skipWaiting: false');
+    expect(config).toContain('clientsClaim: true');
+  });
+
   it('removes only the named legacy API caches on activation', async () => {
     const deleteCache = vi.fn(async (_name: string) => true);
     let activate: (event: { waitUntil: (promise: Promise<unknown>) => void }) => void;
