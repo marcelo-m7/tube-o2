@@ -31,6 +31,7 @@ export function parseArgs(argv) {
     delayMs: DEFAULT_DELAY_MS,
     after: null,
     categoryId: null,
+    channel: null,
     provider: 'auto',
   };
 
@@ -67,6 +68,14 @@ export function parseArgs(argv) {
       index += 1;
       continue;
     }
+    if (arg === '--channel') {
+      if (!next || next.startsWith('--') || !next.trim() || next.length > 200 || /[\u0000-\u001f\u007f]/.test(next)) {
+        throw new Error('Invalid --channel: expected an exact channel name (1–200 characters)');
+      }
+      args.channel = next.trim();
+      index += 1;
+      continue;
+    }
     if (arg === '--category-id') {
       if (!next || !UUID.test(next)) throw new Error('Invalid --category-id: expected a category UUID');
       args.categoryId = next;
@@ -89,6 +98,11 @@ export function parseArgs(argv) {
   return args;
 }
 
+// A single-value IN filter uses PostgREST's documented quoted-literal grammar.
+function channelFilter(channel) {
+  return 'in.("' + channel.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '")';
+}
+
 export function buildCandidateUrl(restUrl, args) {
   const params = new URLSearchParams({
     select: 'id,youtube_id,duration_seconds',
@@ -99,10 +113,11 @@ export function buildCandidateUrl(restUrl, args) {
   });
   if (args.after) params.set('id', 'gt.' + args.after);
   if (args.categoryId) params.set('category_id', 'eq.' + args.categoryId);
+  if (args.channel) params.set('channel_name', channelFilter(args.channel));
   return restUrl + '/videos?' + params;
 }
 
-export function buildUpdateUrl(restUrl, video, categoryId = null) {
+export function buildUpdateUrl(restUrl, video, categoryId = null, channel = null) {
   const params = new URLSearchParams({
     id: 'eq.' + video.id,
     youtube_id: 'eq.' + video.youtube_id,
@@ -110,6 +125,7 @@ export function buildUpdateUrl(restUrl, video, categoryId = null) {
     select: 'id',
   });
   if (categoryId) params.set('category_id', 'eq.' + categoryId);
+  if (channel) params.set('channel_name', channelFilter(channel));
   return restUrl + '/videos?' + params;
 }
 
@@ -326,6 +342,7 @@ async function main() {
     delay_ms: args.delayMs,
     after: args.after,
     category_id: args.categoryId,
+    channel_name: args.channel,
     next_after: rows.length === args.limit ? rows.at(-1).id : null,
     totals: {
       candidates: rows.length,
@@ -359,7 +376,7 @@ async function main() {
       };
 
       if (args.write) {
-        const updateResponse = await fetch(buildUpdateUrl(restUrl, video, args.categoryId), {
+        const updateResponse = await fetch(buildUpdateUrl(restUrl, video, args.categoryId, args.channel), {
           method: 'PATCH',
           signal: AbortSignal.timeout(20000),
           headers: {
