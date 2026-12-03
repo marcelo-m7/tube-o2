@@ -1,6 +1,8 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { useParams, useNavigate } from 'react-router-dom';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
+import { PlaylistCard } from '@/components/playlist/PlaylistCard';
 import { useProfileById, useProfileByUsername } from '@/features/profile/queries/useProfile';
 import { useVideos } from '@/features/videos/queries/useVideos';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
@@ -23,13 +25,13 @@ const Profile = () => {
   const { user: authUser, loading: authLoading } = useAuth();
   const { data: currentUserProfile } = useProfileById(authUser?.id);
 
-  const { data: profile, isLoading: profileLoading, isError: profileError } = useProfileByUsername(username);
+  const { data: profile, isLoading: profileLoading, isError: profileError, refetch: refetchProfile } = useProfileByUsername(username);
   const isCurrentUser = authUser && profile && authUser.id === profile.id;
-  const { data: userVideos, isLoading: videosLoading, isError: videosError } = useVideos({
+  const { data: userVideos, isLoading: videosLoading, isError: videosError, refetch: refetchVideos } = useVideos({
     submittedBy: profile?.id,
     enabled: !!profile?.id,
   });
-  const { data: userPlaylists, isLoading: playlistsLoading, isError: playlistsError } = usePlaylists({
+  const { data: userPlaylists, isLoading: playlistsLoading, isError: playlistsError, refetch: refetchPlaylists } = usePlaylists({
     authorId: profile?.id,
     isPublic: isCurrentUser ? undefined : true,
     enabled: !!profile?.id,
@@ -50,9 +52,8 @@ const Profile = () => {
 
   if (profileLoading || authLoading || socialAccountsLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-8">
+      <MainLayout>
+      <div className="container min-w-0 py-5 sm:py-7">
           <Skeleton className="h-10 w-48 mb-6" />
           <div className="flex items-center gap-4 mb-8">
             <Skeleton className="w-24 h-24 rounded-full" />
@@ -63,76 +64,64 @@ const Profile = () => {
           </div>
           <Skeleton className="h-24 w-full mb-8" />
           <Skeleton className="h-8 w-64 mb-6" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
-          </div>
-        </main>
-        <Footer />
-      </div>
+          <CatalogLoading variant="video" />
+        </div>
+    </MainLayout>
     );
   }
 
   if (profileError || !profile) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('profile.notFoundTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('profile.notFoundDescription')}
-          </p>
-          <Button onClick={() => navigate('/')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.backToHome')}
-          </Button>
-        </main>
-        <Footer />
-      </div>
+      <MainLayout>
+        <div className="container py-5 sm:py-7">
+          <CatalogState kind={profileError ? 'error' : 'empty'} icon={UserIcon}
+            title={t(profileError ? 'profile.loadErrorTitle' : 'profile.notFoundTitle')}
+            description={t(profileError ? 'profile.loadErrorDescription' : 'profile.notFoundDescription')}
+            action={profileError ? <Button onClick={() => void refetchProfile()}>{t('common.retry')}</Button> : <Button onClick={() => navigate('/community')}>{t('community.title')}</Button>} />
+        </div>
+      </MainLayout>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 container py-8">
+    <MainLayout>
+      <div className="container min-w-0 py-5 sm:py-7">
         <Button
           variant="ghost"
-          onClick={() => navigate(-1)}
-          className="text-muted-foreground hover:text-foreground mb-6"
+          onClick={() => navigate('/community')}
+          className="min-h-11 text-muted-foreground hover:text-foreground mb-4"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
-          {t('common.back')}
+          {t('community.title')}
         </Button>
 
         {/* Profile Header */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 mb-8 p-6 bg-card border border-border rounded-2xl shadow-sm">
-          <Avatar className="w-24 h-24 border-2 border-primary">
+        <div className="flex min-w-0 flex-col items-center gap-4 rounded-lg border border-border/30 bg-card p-4 sm:flex-row sm:items-start sm:gap-6 sm:p-6 mb-6">
+          <Avatar className="h-24 w-24 shrink-0 border-2 border-primary">
             <AvatarImage src={profile.avatar_url || undefined} alt={profile.display_name || profile.username || t('common.anonymous')} />
-            <AvatarFallback className="bg-primary/20 text-primary text-3xl font-semibold">
+            <AvatarFallback className="bg-primary text-primary-foreground text-3xl font-semibold">
               {profile.display_name ? profile.display_name[0].toUpperCase() : (profile.username ? profile.username[0].toUpperCase() : <UserIcon className="w-12 h-12" />)}
             </AvatarFallback>
           </Avatar>
-          <div className="text-center sm:text-left flex-1">
-            <h1 className="text-3xl font-bold">{profile.display_name || profile.username}</h1>
-            <p className="text-muted-foreground text-lg">@{profile.username}</p>
+          <div className="min-w-0 flex-1 text-center sm:text-left">
+            <h1 className="break-words text-3xl font-black normal-case tracking-normal">{profile.display_name || profile.username}</h1>
+            <p className="break-all text-muted-foreground text-base">@{profile.username}</p>
             <div className="flex items-center justify-center sm:justify-start gap-2 text-sm text-muted-foreground mt-2">
               <CalendarDays className="w-4 h-4" />
               <span>{t('profile.joinedOn', { date: new Date(profile.created_at).toLocaleDateString(i18n.language) })}</span>
             </div>
-            <div className="flex items-center justify-center sm:justify-start gap-6 mt-4 text-sm">
+            <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-sm sm:justify-start">
               <div>
-                <span className="font-semibold">{followStats?.followersCount || 0}</span>{' '}
+                <span className="font-semibold">{followStats?.followersCount ?? '—'}</span>{' '}
                 <span className="text-muted-foreground">{t('socialProfile.followers')}</span>
               </div>
               <div>
-                <span className="font-semibold">{followStats?.followingCount || 0}</span>{' '}
+                <span className="font-semibold">{followStats?.followingCount ?? '—'}</span>{' '}
                 <span className="text-muted-foreground">{t('socialProfile.following')}</span>
               </div>
             </div>
             {profile.bio && (
-              <p className="text-muted-foreground mt-4 max-w-xl whitespace-pre-wrap">
+              <p className="text-muted-foreground mt-4 max-w-xl whitespace-pre-wrap [overflow-wrap:anywhere]">
                 {profile.bio}
               </p>
             )}
@@ -142,13 +131,13 @@ const Profile = () => {
               </div>
             )}
             {isCurrentUser && (
-              <Button onClick={() => navigate('/profile/edit')} className="mt-4 gap-2">
+              <Button onClick={() => navigate('/profile/edit')} className="mt-4 min-h-11 gap-2">
                 <Edit className="w-4 h-4" />
                 {t('profile.editProfile')}
               </Button>
             )}
             {!isCurrentUser && authUser && profile.username && (
-              <div className="mt-4 flex flex-wrap gap-3 justify-center sm:justify-start">
+              <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start [&_button]:min-h-11 [&_button]:whitespace-normal">
                 <Button
                   variant={isFollowing ? 'outline' : 'default'}
                   onClick={() => {
@@ -169,7 +158,7 @@ const Profile = () => {
                 >
                   {isFollowing ? t('socialProfile.unfollow') : t('socialProfile.follow')}
                 </Button>
-                <Button variant="outline" onClick={() => navigate(`/messages?with=${profile.username}`)}>
+                <Button variant="outline" onClick={() => navigate(`/messages?${new URLSearchParams({ with: profile.username || '' })}`)}>
                   <MessageCircle className="w-4 h-4 mr-2" />
                   {t('socialProfile.sendMessage')}
                 </Button>
@@ -184,36 +173,15 @@ const Profile = () => {
           {t('profile.uploadedVideos')}
         </h2>
         {videosLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
-          </div>
+          <CatalogLoading variant="video" />
         ) : videosError ? (
-          <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
-            {t('profile.videosLoadError')}
-          </div>
+          <CatalogState kind="error" title={t('profile.videosLoadError')} action={<Button onClick={() => void refetchVideos()}>{t('common.retry')}</Button>} />
         ) : userVideos && userVideos.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {userVideos.map((video, index) => (
-              <div
-                key={video.id}
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <VideoCard video={video} variant="default" />
-              </div>
-            ))}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {userVideos.map(video => <VideoCard key={video.id} video={video} variant="default" />)}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <VideoIcon className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-            <p className="text-lg font-medium mb-2">{t('profile.noVideosTitle')}</p>
-            <p className="mb-6">{t('profile.noVideosDescription')}</p>
-            {isCurrentUser && (
-              <Button onClick={() => navigate('/submit')}>{t('profile.uploadFirstVideo')}</Button>
-            )}
-          </div>
+          <CatalogState kind="empty" icon={VideoIcon} title={t('profile.noVideosTitle')} description={t('profile.noVideosDescription')} action={isCurrentUser ? <Button onClick={() => navigate('/submit')}>{t('profile.uploadFirstVideo')}</Button> : undefined} />
         )}
 
         {/* User Playlists */}
@@ -222,54 +190,18 @@ const Profile = () => {
           {t('profile.createdPlaylists')}
         </h2>
         {playlistsLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-48 rounded-2xl" />
-            ))}
-          </div>
+          <CatalogLoading variant="collection" />
         ) : playlistsError ? (
-          <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
-            {t('profile.playlistsLoadError')}
-          </div>
+          <CatalogState kind="error" title={t('profile.playlistsLoadError')} action={<Button onClick={() => void refetchPlaylists()}>{t('common.retry')}</Button>} />
         ) : userPlaylists && userPlaylists.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {userPlaylists.map((playlist, index) => (
-              <Link
-                key={playlist.id}
-                to={`/playlists/${playlist.id}`}
-                className="group bg-card border border-border rounded-2xl p-6 shadow-sm transition-colors duration-150 card-hover animate-fade-up"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                    <ListVideo className="w-6 h-6" />
-                  </div>
-                  <div>
-                     <h2 className="font-semibold text-lg group-hover:opacity-75 transition-opacity line-clamp-1">{playlist.name}</h2>
-                    <p className="text-sm text-muted-foreground">
-                      {t('playlists.videoCount', { count: playlist.video_count || 0 })}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-muted-foreground text-sm line-clamp-2 mb-4">
-                  {playlist.description || t('playlists.noDescription')}
-                </p>
-              </Link>
-            ))}
+            {userPlaylists.map(playlist => <PlaylistCard key={playlist.id} playlist={playlist} />)}
           </div>
         ) : (
-          <div className="text-center py-12 text-muted-foreground">
-            <ListVideo className="w-16 h-16 mb-4 opacity-50 mx-auto" />
-            <p className="text-lg font-medium mb-2">{t('profile.noPlaylistsTitle')}</p>
-            <p className="mb-6">{t('profile.noPlaylistsDescription')}</p>
-            {isCurrentUser && (
-              <Button onClick={() => navigate('/playlists/new')}>{t('profile.createFirstPlaylist')}</Button>
-            )}
-          </div>
+          <CatalogState kind="empty" icon={ListVideo} title={t('profile.noPlaylistsTitle')} description={t('profile.noPlaylistsDescription')} action={isCurrentUser ? <Button onClick={() => navigate('/playlists/new')}>{t('profile.createFirstPlaylist')}</Button> : undefined} />
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 };
 

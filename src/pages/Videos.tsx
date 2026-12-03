@@ -1,3 +1,4 @@
+import { CatalogFilterPanel, CatalogSearchField } from '@/components/showcase/CatalogFilters';
 import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { useMemo, useState, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
@@ -13,7 +14,6 @@ import { videoDurations } from '@/entities/video/videoDuration';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, X, Shuffle, SlidersHorizontal, Clock } from 'lucide-react';
+import { X, Shuffle, SlidersHorizontal, Clock } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { useMetaTags } from '@/shared/hooks/useMetaTags';
@@ -203,19 +203,8 @@ const Videos = () => {
           {duration && <p className="mt-1 text-xs text-muted-foreground">{t('videos.duration.knownOnly')}</p>}
         </section>
         {/* Search and Filter Controls */}
-        <div data-lab-region="catalog-filters" className="mb-6 flex flex-wrap items-center gap-2 rounded-lg border border-border/20 bg-card p-3 [&_button]:min-h-11">
-          <div className="relative w-full min-w-0 lg:min-w-[240px] lg:flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              aria-label={t('videos.searchPlaceholder')}
-              placeholder={t('videos.searchPlaceholder')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              disabled={isFeatured}
-              className="h-11 w-full rounded-md border-input bg-muted/50 pl-10 pr-4 text-base focus-visible:ring-ring"
-            />
-          </div>
+        <CatalogFilterPanel data-lab-region="catalog-filters" className="flex flex-wrap items-center gap-2">
+          <CatalogSearchField className="lg:min-w-[240px] lg:flex-1" aria-label={t('videos.searchPlaceholder')} placeholder={t('videos.searchPlaceholder')} value={searchQuery} onChange={event => setSearchQuery(event.target.value)} disabled={isFeatured} />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -398,7 +387,7 @@ const Videos = () => {
             onValueChange={(value) => setSelectedSortBy(value as 'recent' | 'mostViewed' | 'mostFavorited')}
             disabled={isFeatured}
           >
-            <SelectTrigger className="w-full md:w-[190px] bg-muted/50 border-0 focus:ring-primary/30">
+            <SelectTrigger className="h-11 w-full min-w-0 md:w-[190px] bg-muted/50 border-input focus:ring-primary/30">
               <SelectValue placeholder={t('videos.sort.label')} />
             </SelectTrigger>
             <SelectContent>
@@ -430,7 +419,7 @@ const Videos = () => {
               {t('videos.clearFilters')}
             </Button>
           )}
-        </div>
+        </CatalogFilterPanel>
 
         {!isFeatured && (
           <details className="mb-4"><summary className="mb-2 cursor-pointer text-sm font-semibold text-muted-foreground">{t('videos.topicExplorerOptional')}</summary><TopicExplorer
@@ -449,7 +438,7 @@ const Videos = () => {
               {isVideoListLoading ? t('common.loading') : (!videosIsError || hasResults) ? t((renderedVideos?.length ?? 0) === 1 ? 'videos.resultCountOne' : 'videos.resultCount', {count: renderedVideos?.length ?? 0}) : ''}
             </span>
             {selectedCategoryIds.map((id) => (
-              <Button key={id} variant="outline" size="sm" className="h-7 gap-2 px-2" onClick={() => toggleArrayValue(id, setSelectedCategoryIds)}>
+              <Button key={id} variant="outline" size="sm" className="min-h-11 gap-2 px-2" onClick={() => toggleArrayValue(id, setSelectedCategoryIds)}>
                 {categories.find((category) => category.id === id)?.name ?? id}<X className="h-3 w-3" aria-hidden="true" />
               </Button>
             ))}

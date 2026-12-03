@@ -1770,6 +1770,8 @@
     "sendMessage": "Message"
   },
   "profile": {
+    "loadErrorTitle": "Could not load the profile.",
+    "loadErrorDescription": "Try again to view this profile.",
     "defaultMetaTitle": "Tube O2",
     "metaTitle": "{{name}} | Tube O2",
     "metaDescription": "{{name}} on Tube O2: community curation of YouTube videos.",

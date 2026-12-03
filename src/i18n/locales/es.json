@@ -1724,6 +1724,8 @@
     }
   },
   "profile": {
+    "loadErrorTitle": "No se pudo cargar el perfil.",
+    "loadErrorDescription": "Vuelve a intentarlo para consultar este perfil.",
     "defaultMetaTitle": "Tube O2",
     "metaTitle": "{{name}} | Tube O2",
     "metaDescription": "{{name}} en Tube O2: curación colaborativa de videos de YouTube.",

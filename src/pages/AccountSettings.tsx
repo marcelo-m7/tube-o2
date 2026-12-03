@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase/PageHero';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Settings, Shield } from 'lucide-react';
+import { ArrowLeft, Shield } from 'lucide-react';
 import { useRequireAuth } from '@/shared/hooks/useRequireAuth';
 import { ChangeEmailForm } from '@/components/account/ChangeEmailForm';
 import { ChangePasswordForm } from '@/components/account/ChangePasswordForm';
@@ -19,17 +19,14 @@ export default function AccountSettings() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-8">
-          <div className="max-w-2xl mx-auto space-y-6">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-64" />
-            <Skeleton className="h-64" />
-          </div>
-        </main>
-        <Footer />
-      </div>
+      <MainLayout>
+        <PageHero compact title={t('account.settings.title')} description={t('account.settings.description')} />
+        <div role="status" aria-label={t('common.loading')} aria-busy="true" className="container max-w-3xl space-y-4 py-5 sm:py-7">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-64" />
+          <Skeleton className="h-64" />
+        </div>
+      </MainLayout>
     );
   }
 
@@ -38,35 +35,10 @@ export default function AccountSettings() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      
-      <main className="flex-1">
-        <div className="container py-8">
-          <div className="max-w-2xl mx-auto">
-            {/* Header */}
-            <div className="mb-8">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate(-1)}
-                className="mb-4"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                {t('common.back')}
-              </Button>
-              
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-primary/10">
-                  <Settings className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold">{t('account.settings.title')}</h1>
-                  <p className="text-muted-foreground mt-1">{t('account.settings.description')}</p>
-                </div>
-              </div>
-            </div>
-
+    <MainLayout>
+      <PageHero compact title={t('account.settings.title')} description={t('account.settings.description')} actions={<Button variant="ghost" onClick={() => navigate('/profile/edit')}><ArrowLeft aria-hidden="true" />{t('header.editProfile')}</Button>} />
+      <div className="container min-w-0 max-w-3xl py-5 sm:py-7">
+        <div className="min-w-0 space-y-4 [&_input]:min-h-11 [&_input]:text-base [&_button]:min-h-11 [&_button]:whitespace-normal">
             {/* Security Section Header */}
             <div className="flex items-center gap-2 mb-6">
               <Shield className="w-5 h-5 text-muted-foreground" />
@@ -89,7 +61,7 @@ export default function AccountSettings() {
             </div>
 
             {/* Danger Zone - Account Deletion */}
-            <div className="mt-12">
+            <div className="mt-10 rounded-lg border border-destructive/30 bg-card p-4 sm:p-6">
               <Separator className="mb-6" />
               <div className="mb-4">
                 <h2 className="text-lg font-semibold text-destructive">{t('account.settings.dangerZone.title')}</h2>
@@ -97,11 +69,8 @@ export default function AccountSettings() {
               </div>
               <DeleteAccount />
             </div>
-          </div>
         </div>
-      </main>
-      
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 }

@@ -1,3 +1,4 @@
+import { CatalogFilterPanel, CatalogSearchField } from '@/components/showcase/CatalogFilters';
 import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -5,8 +6,7 @@ import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, Search, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Plus, Filter, Youtube, X, BookOpen, Layers3, FileVideo } from 'lucide-react';
 import { useMemo } from 'react';
 import { collectionThemes, matchesCollectionTheme, readCollectionFilters, writeCollectionFilters, clearCollectionFilters, type CollectionFilterPatch } from '@/features/playlists/collectionFilters';
 import { RecentLearningPaths } from '@/features/playlists/components/RecentLearningPaths';
@@ -221,23 +221,13 @@ const Playlists = () => {
         <div className="mb-5 flex flex-wrap gap-2"><Button size="sm" aria-pressed={selectedPlaylistType === 'all'} variant={selectedPlaylistType === 'all' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('all')}>{t('playlists.filter.allTypes')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'collection'} variant={selectedPlaylistType === 'collection' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('collection')}>{t('playlists.casualCollections')}</Button><Button size="sm" aria-pressed={selectedPlaylistType === 'learningPath'} variant={selectedPlaylistType === 'learningPath' ? 'default' : 'outline'} onClick={() => setSelectedPlaylistType('learningPath')}>{t('playlists.learningPath')}</Button></div>
         {selectedPlaylistType !== 'learningPath' && <section aria-label={t('homeExhibition.playlists.themes.title')} className="mb-5 space-y-2"><h2 className="text-sm font-semibold">{t('homeExhibition.playlists.themes.title')}</h2><div className="flex flex-wrap gap-2"><Button size="sm" variant={selectedPlaylistType === 'collection' && !theme ? 'default' : 'outline'} aria-pressed={selectedPlaylistType === 'collection' && !theme} onClick={()=>setTheme('')}>{t('homeExhibition.playlists.themes.all')}</Button>{collectionThemes.map(value=><Button key={value} size="sm" variant={theme===value?'default':'outline'} aria-pressed={theme===value} onClick={()=>setTheme(theme===value?'':value)}>{t('homeExhibition.playlists.themes.'+value)}</Button>)}</div></section>}
         {user && selectedPlaylistType === 'learningPath' && <RecentLearningPaths />}
-        <div className="mb-6 rounded-lg border border-border/20 bg-card p-3 sm:p-4">
-          <div className="w-full space-y-2">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
-              <div className="relative sm:col-span-2 lg:col-span-3 xl:col-span-2 2xl:col-span-2">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  aria-label={t('playlists.searchPlaceholder')}
-                  placeholder={t('playlists.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 h-10 bg-muted/50 border-0 focus-visible:ring-primary/30"
-                />
-              </div>
+        <CatalogFilterPanel>
+          <div className="w-full min-w-0 space-y-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <CatalogSearchField className="sm:col-span-2 lg:col-span-3 xl:col-span-2 2xl:col-span-2" aria-label={t('playlists.searchPlaceholder')} placeholder={t('playlists.searchPlaceholder')} value={searchQuery} onChange={event => setSearchQuery(event.target.value)} />
               {selectedPlaylistType !== 'collection' && <>
               <Select value={selectedCourseCode || 'all'} onValueChange={(value) => setSelectedCourseCode(value === 'all' ? '' : value)}>
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
+                <SelectTrigger className="h-11 w-full min-w-0 bg-muted/50 border-input focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allCourseCodes')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -250,7 +240,7 @@ const Playlists = () => {
                 </SelectContent>
               </Select>
               <Select value={selectedSemester || 'all'} onValueChange={(value) => setSelectedSemester(value === 'all' ? '' : value)}>
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
+                <SelectTrigger className="h-11 w-full min-w-0 bg-muted/50 border-input focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allSemesters')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -264,7 +254,7 @@ const Playlists = () => {
               </Select>
               </>}
               <Select value={selectedLanguage || 'all'} onValueChange={(value) => setSelectedLanguage(value === 'all' ? '' : value)}>
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
+                <SelectTrigger className="h-11 w-full min-w-0 bg-muted/50 border-input focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allLanguages')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -280,7 +270,7 @@ const Playlists = () => {
                 value={selectedVideoRange}
                 onValueChange={(value: 'all' | 'empty' | 'withVideos' | '1to9' | '10plus') => setSelectedVideoRange(value)}
               >
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
+                <SelectTrigger className="h-11 w-full min-w-0 bg-muted/50 border-input focus:ring-primary/30">
                   <SelectValue placeholder={t('playlists.filter.allVideoRanges')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -292,7 +282,7 @@ const Playlists = () => {
                 </SelectContent>
               </Select>
               <Select value={filter} onValueChange={(value: 'all' | 'my' | 'collaborating' | 'following') => setFilter(value)}>
-                <SelectTrigger className="w-full bg-muted/50 border-0 focus:ring-primary/30">
+                <SelectTrigger className="h-11 w-full min-w-0 bg-muted/50 border-input focus:ring-primary/30">
                   <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
                   <SelectValue placeholder={t('playlists.filter.all')} />
                 </SelectTrigger>
@@ -317,7 +307,7 @@ const Playlists = () => {
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="h-8 gap-1 rounded-full"
+                    className="min-h-11 gap-1 rounded-full"
                     onClick={chip.onRemove}
                   >
                     <span className="max-w-[210px] truncate">{chip.label}</span>
@@ -346,7 +336,7 @@ const Playlists = () => {
               </Button>
             </div>
           </div>
-        </div>
+        </CatalogFilterPanel>
 
         {selectedPlaylistType !== 'collection' && !isCourseSummaryLoading && courseSummaryCards.length > 0 && (
           <div className="mb-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
