@@ -32,7 +32,7 @@ type PlaylistExhibitionRow = Playlist & {
 // Keep large editorial audit evidence out of browse responses. Film-level
 // evidence is still required for format, director and production-year search.
 const TV_CATALOG_METADATA_KEYS = [
-  'section', 'series', 'season', 'format', 'collection_kind',
+  'section', 'series', 'season', 'year', 'format', 'collection_kind',
   'editorial_priority', 'editorial_theme', 'tv_cover_url',
   'official_program_url', 'source_evidence_by_video',
 ] as const;

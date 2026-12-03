@@ -60,6 +60,10 @@ Source: https://github.com/marcelo-m7/tube-o2/actions/runs/47207287557 (local pr
 
 The show billboard previously changed minimum height when artwork arrived, and its programme picker appeared only after loading. Reuse the already available stable billboard layout and reserve the picker with an explicitly disabled state until data arrives. Add named allowlisted regions to TV and film lab shift diagnostics. Two delayed-catalogue browser scenarios check billboard height and search position, not overall CLS. Film facet/feature insertion and remaining shifts require separate measurement; no runtime improvement claimed until the lab runs again.
 
+## Search interaction boundary
+
+The command list/input and its cmdk dependency are imported only when the global search opens. The shell retains the trigger, keyboard shortcut, dialog focus management and a localized loading/retry state with public navigation shortcuts. A failed command import does not propagate to the route boundary. Existing search-preview debouncing and public-only query policy are unchanged. Compare the manifest closure and route transfer metrics before claiming a byte reduction: other pages may already use cmdk, and Workbox still precaches the lazy chunk. No automatic route prefetch in this change.
+
 ## TV layout follow-up — PR #223
 
 Source: https://github.com/marcelo-m7/tube-o2/actions/runs/47209809058. Both delayed show catalogue geometry scenarios passed. Mobile show cold/warm CLS 0 / 0.1224; desktop show warm CLS 0; desktop film warm CLS 0. Different response timings and a bounded observation window limit attribution. The remaining warm mobile shift was attributed to tv-feature. Cache body bytes 2,482,820 / 2,516,582; all four offline route/locale pairs passed. Follow-up keeps show metadata and action space reserved and uses a stable pending film hero with a single-row horizontally scrollable theme strip. Two additional delayed film geometry scenarios compare feature and filter bounds. Empty/error/filtered views deliberately omit the unneeded hero. No increase to cache budgets.
