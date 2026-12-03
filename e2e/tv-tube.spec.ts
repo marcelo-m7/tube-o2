@@ -284,7 +284,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: [collection] }));
     await page.route('**/rest/v1/playlist_videos?*', async route => {
       await pending;
-      await route.fulfill({ json: [{ playlist_id: collection.id, position: 0, video }] });
+      await route.fulfill({ json: Array.from({ length: 3 }, (_, position) => ({
+        playlist_id: collection.id, position,
+        video: position === 0 ? video : { ...video, id: `film-geometry-${position}`, slug: `film-geometry-${position}`, title: `Cinema supporting title ${position}` },
+      })) });
     });
     try {
       await page.goto('/tv-tube?view=films');
