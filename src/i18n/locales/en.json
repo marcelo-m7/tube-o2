@@ -2369,6 +2369,11 @@
       "hint": "Select playlists to show their columns in playlist kanban view."
     }
   },
+  "pwaInstall": {
+    "action": "Install Tube O2",
+    "appleHint": "On iPhone or iPad, open the browser’s Share menu and choose Add to Home Screen, if available.",
+    "unavailable": "Could not open installation. Check the browser menu for installation options."
+  },
   "pwaUpdate": {
     "ready": "New version ready",
     "hint": "Finish what you're doing, then close all Tube O2 tabs and app windows and reopen the app to use the update."
