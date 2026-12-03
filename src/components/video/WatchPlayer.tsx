@@ -14,6 +14,7 @@ interface WatchPlayerProps {
   historyScope?: string;
   catalogId?: string;
   startAt?: number;
+  onPosition?: (position: number) => void;
   theater: boolean;
   onTheaterChange: (enabled: boolean) => void;
   focusMode: boolean;
@@ -35,10 +36,11 @@ const shortcutRows = [
   ['Esc', 'exitViewingMode'],
 ] as const;
 
-export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt = 0, theater, onTheaterChange, focusMode, onFocusModeChange }: WatchPlayerProps) {
+export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt = 0, onPosition, theater, onTheaterChange, focusMode, onFocusModeChange }: WatchPlayerProps) {
   const { t } = useTranslation();
   const [remember, setRemember] = useState(() => !!historyScope && isWatchHistoryEnabled(historyScope));
   const { hostRef, playerRef } = useYouTubePlayer(videoId, title, startAt, (position, duration, ended) => {
+    if (Number.isFinite(position)) onPosition?.(position);
     if (historyScope && catalogId) saveWatchPosition(historyScope, { id: catalogId, youtubeId: videoId, title }, position, duration, ended);
   });
   const frameRegion = useRef<HTMLDivElement>(null);
