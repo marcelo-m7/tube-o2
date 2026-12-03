@@ -104,7 +104,7 @@ describe('Messages page', () => {
     renderWithProviders(<Messages />, { route: '/messages?with=alice' });
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     await userEvent.type(screen.getByPlaceholderText('Write a message...'), 'draft for Alice');
-    await userEvent.click(screen.getByRole('button', { name: 'Inbox', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: /^Inbox$/ }));
     expect(useConversationMock).toHaveBeenLastCalledWith(undefined);
     expect(screen.queryByPlaceholderText('Write a message...')).not.toBeInTheDocument();
   });
