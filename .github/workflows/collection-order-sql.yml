@@ -32,3 +32,7 @@ jobs:
           for script in docs/sql/reorder_collection_videos.fixture.sql docs/sql/reorder_collection_videos.candidate.sql docs/sql/reorder_collection_videos.test.sql; do
             docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d collection_order_test < "$script"
           done
+      - name: Verify concurrent RPC serialization
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash docs/sql/reorder_collection_videos.concurrent.sh
