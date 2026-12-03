@@ -1,27 +1,92 @@
-import { Share2 } from 'lucide-react';
+import { useState } from 'react';
+import { Copy, MessageCircle, Share2, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { notify } from '@/shared/lib/notify';
+import { shareImage, sharePreviewImage, shareUrl, whatsappShareUrl } from '@/shared/lib/socialShare';
 
-export function ShareLinkButton({ title, path, className }: {title: string; path: string; className?: string}) {
+interface ShareLinkButtonProps {
+  title: string;
+  path: string;
+  className?: string;
+  image?: string;
+  description?: string;
+  getPosition?: () => number;
+  iconOnly?: boolean;
+  label?: string;
+}
+
+export function ShareLinkButton({ title, path, className, image, description, getPosition, iconOnly, label }: ShareLinkButtonProps) {
   const { t } = useTranslation();
-  const share = async () => {
-    const url = new URL(path, 'https://open2.tech');
-    if (url.origin !== 'https://open2.tech') return;
+  const [seconds, setSeconds] = useState(0);
+  const [includeTime, setIncludeTime] = useState(false);
+  const url = shareUrl(path, includeTime ? seconds : 0);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      notify.success(t('videoDetails.linkCopied'));
+    } catch { notify.error(t('videoDetails.shareFailed')); }
+  };
+  const nativeShare = async () => {
     try {
       if (typeof navigator.share === 'function') {
-        try {
-          await navigator.share({ title, url: url.href });
-          return;
-        } catch (error) {
-          if (error instanceof DOMException && error.name === 'AbortError') return;
-        }
+        await navigator.share({ title, url });
+        return;
       }
-      await navigator.clipboard.writeText(url.href);
-      notify.success(t('videoDetails.linkCopied'));
-    } catch {
-      notify.error(t('videoDetails.shareFailed'));
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
     }
+    await copy();
   };
-  return <Button type="button" variant="outline" className={className} onClick={() => void share()}><Share2 className="h-4 w-4" aria-hidden="true" />{t('socialShare.share')}</Button>;
+
+  return <Dialog onOpenChange={open => {
+    if (open) {
+      const current = getPosition?.() ?? 0;
+      setSeconds(Number.isFinite(current) ? Math.min(9999999, Math.max(0, Math.floor(current))) : 0);
+      setIncludeTime(false);
+    }
+  }}>
+    <DialogTrigger asChild>
+      <Button type="button" variant={iconOnly ? 'ghost' : 'outline'} size={iconOnly ? 'icon' : 'default'} className={className} aria-label={label || t('socialShare.share')}>
+        <Share2 className="h-4 w-4" aria-hidden="true" />{!iconOnly && t('socialShare.share')}
+      </Button>
+    </DialogTrigger>
+    <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-md overflow-y-auto p-4 sm:p-6">
+      <DialogHeader className="pr-6">
+        <DialogTitle>O2 Share Studio</DialogTitle>
+        <DialogDescription>{t('socialShare.previewHint')}</DialogDescription>
+      </DialogHeader>
+      <div className="overflow-hidden border border-border bg-card">
+        <div className="relative aspect-[1200/630] bg-zinc-950">
+          <img src={shareImage(image)} alt="" className="h-full w-full object-contain" onError={event => {
+            if (event.currentTarget.src !== sharePreviewImage) event.currentTarget.src = sharePreviewImage;
+          }} />
+          {image && <span className="absolute bottom-2 right-2 bg-primary p-1.5 text-primary-foreground"><Play className="h-4 w-4 fill-current" aria-hidden="true" /></span>}
+        </div>
+        <div className="space-y-1 border-t border-border p-3">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">open2.tech · Tube O2</p>
+          <p className="break-words font-bold leading-tight">{title}</p>
+          {description && <p className="line-clamp-2 break-words text-sm text-muted-foreground">{description}</p>}
+        </div>
+      </div>
+      {getPosition && <div className="space-y-2">
+        <label className="flex min-h-9 items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={includeTime} onChange={event => setIncludeTime(event.target.checked)} />
+          {t('socialShare.startAt')}
+        </label>
+        {includeTime && <label className="flex flex-wrap items-center gap-2 text-sm">
+          {t('socialShare.seconds')}
+          <Input className="w-28" type="number" min={0} max={9999999} step={1} value={seconds} onChange={event => setSeconds(Math.min(9999999, Math.max(0, Math.floor(Number(event.target.value) || 0))))} />
+        </label>}
+      </div>}
+      <Input aria-label={t('socialShare.link')} readOnly value={url} onFocus={event => event.currentTarget.select()} />
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" className="min-h-11 px-2" onClick={() => void copy()}><Copy aria-hidden="true" />{t('socialShare.copy')}</Button>
+        <Button variant="outline" asChild className="min-h-11 px-2"><a href={whatsappShareUrl(title, url)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />WhatsApp</a></Button>
+        {typeof navigator.share === 'function' && <Button type="button" variant="outline" className="col-span-2 min-h-11" onClick={() => void nativeShare()}><Share2 aria-hidden="true" />{t('socialShare.native')}</Button>}
+      </div>
+    </DialogContent>
+  </Dialog>;
 }
