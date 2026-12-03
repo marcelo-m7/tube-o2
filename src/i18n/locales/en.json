@@ -607,6 +607,13 @@
     }
   },
   "submit": {
+    "urlHint": "YouTube video, Shorts and live links are accepted.",
+    "curateAfterProcessing": "You can adjust the category after processing.",
+    "optionalCollection": "Collection (optional)",
+    "collectionsUnavailable": "Collections could not be loaded. You can submit without selecting one.",
+    "collectionDeferredTitle": "Video registered; collection not confirmed",
+    "collectionDeferredDescription": "Add the video to a collection in the curation area after processing, without submitting it again.",
+    "processingTip": "Follow processing and adjust curation on the status page.",
     "previewUnavailable": "Preview unavailable. You can still submit the video for processing.",
     "title": "Submit Video",
     "description": "Share an interesting YouTube video with the community",

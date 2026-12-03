@@ -700,6 +700,13 @@
     }
   },
   "submit": {
+    "urlHint": "Aceita links de vídeos, Shorts e transmissões do YouTube.",
+    "curateAfterProcessing": "A categoria pode ser ajustada após o processamento.",
+    "optionalCollection": "Coleção (opcional)",
+    "collectionsUnavailable": "Não foi possível carregar as coleções. Podes submeter sem selecionar uma.",
+    "collectionDeferredTitle": "Vídeo registado; coleção por confirmar",
+    "collectionDeferredDescription": "Podes adicionar o vídeo à coleção na área de curadoria após o processamento, sem voltar a submetê-lo.",
+    "processingTip": "Acompanha o processamento e ajusta a curadoria na página de estado.",
     "previewUnavailable": "Pré-visualização indisponível. Podes enviar o vídeo para processamento na mesma.",
     "title": "Enviar Vídeo",
     "description": "Compartilhe um vídeo interessante do YouTube com a comunidade",

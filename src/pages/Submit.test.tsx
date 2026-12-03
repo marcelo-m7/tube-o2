@@ -13,6 +13,7 @@ const mutateAsyncMock = vi.fn();
 const useSubmitVideoMock = vi.fn();
 const useEditablePlaylistsMock = vi.fn();
 const useAddVideoToPlaylistMock = vi.fn();
+const addToPlaylistMock = vi.fn();
 const useProfileByIdMock = vi.fn();
 
 vi.mock('@/features/auth/useAuth', () => ({
@@ -55,7 +56,9 @@ beforeEach(() => {
   useCategoriesMock.mockReturnValue({ data: [], isLoading: false });
   useSubmitVideoMock.mockReturnValue({ mutateAsync: mutateAsyncMock, isPending: false });
   useEditablePlaylistsMock.mockReturnValue({ data: [], isLoading: false });
-  useAddVideoToPlaylistMock.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
+  addToPlaylistMock.mockReset();
+  useAddVideoToPlaylistMock.mockReturnValue({ mutateAsync: addToPlaylistMock, isPending: false });
+  localStorage.removeItem('redirectAfterLogin');
   useProfileByIdMock.mockReturnValue({ data: null, isLoading: false, isError: false });
   mutateAsyncMock.mockResolvedValue({
     status: 'processing',
@@ -204,6 +207,28 @@ describe('Submit page', () => {
 
     expect(screen.queryByText('Video Language')).not.toBeInTheDocument();
     expect(screen.getByText('The video language will be detected automatically during processing.')).toBeInTheDocument();
+  });
+
+  it('does not ask for metadata the import service does not persist', () => {
+    useYouTubeMetadataMock.mockReturnValue({ metadata:null, isLoading:false, error:null });
+    renderWithProviders(<Submit />);
+    expect(screen.queryByLabelText('Description (optional)')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Category (optional)')).not.toBeInTheDocument();
+  });
+
+  it('prevents duplicate submission while the first request is pending', async () => {
+    useYouTubeMetadataMock.mockReturnValue({ metadata:null, isLoading:false, error:null });
+    let resolve!: (value: {status:string;videoId:string;submissionId:string}) => void;
+    mutateAsyncMock.mockReturnValue(new Promise(res => {resolve=res;}));
+    renderWithProviders(<Submit />);
+    const input=screen.getByLabelText(/youtube url/i);
+    fireEvent.change(input,{target:{value:'https://youtu.be/fe7J3lW3B2Q'}});
+    const form=input.closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await waitFor(()=>expect(mutateAsyncMock).toHaveBeenCalledTimes(1));
+    resolve({status:'processing',videoId:'video-1',submissionId:'submission-1'});
+    await waitFor(()=>expect(navigateMock).toHaveBeenCalledWith('/submit/status/submission-1'));
   });
 
   it('redirects to auth when user is not authenticated', async () => {
