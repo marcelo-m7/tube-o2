@@ -11,6 +11,7 @@ import { TopicExplorer } from '@/features/videos/components/TopicExplorer';
 import { DiscoveryCategoryIcon } from '@/components/video/DiscoveryCategoryIcon';
 import { getVideoRoute } from '@/entities/video/video.routes';
 import { videoDurations } from '@/entities/video/videoDuration';
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { VideoCard } from '@/components/video/VideoCard';
 import { useFeaturedVideos, useInfiniteVideos, useVideoSemanticTags } from '@/features/videos/queries/useVideos';
 import { useCategories } from '@/features/categories/queries/useCategories';
@@ -32,6 +33,7 @@ import { useMetaTags } from '@/shared/hooks/useMetaTags';
 const Videos = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const origin = useCatalogOrigin();
 
   useMetaTags({
     title: `${t('videos.title')} | Tube O2`,
@@ -465,7 +467,7 @@ const Videos = () => {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <Button size="sm" variant="outline" disabled={!hasResults || isVideoListLoading} onClick={() => {
             const choice = surpriseVideo(renderedVideos ?? []);
-            if (choice) navigate(getVideoRoute(choice));
+            if (choice) navigate(getVideoRoute(choice), {state:origin});
           }}><Shuffle className="mr-2 h-4 w-4" aria-hidden="true" />{t('videos.surpriseResults')}</Button>
           <Button size="sm" variant={showDetails ? 'default' : 'ghost'} aria-pressed={showDetails} onClick={() => setSearchParams((prev) => writeCatalogFilter(prev, 'view', showDetails ? '' : 'details'), {replace: true})}><SlidersHorizontal className="mr-2 h-4 w-4" aria-hidden="true" />{t('videos.cardDetails')}</Button>
         </div>

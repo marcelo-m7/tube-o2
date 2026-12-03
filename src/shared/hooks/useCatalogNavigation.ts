@@ -17,7 +17,7 @@ function allowedPath(path: unknown): URL | undefined {
 export function catalogOriginState(location: { pathname: string; search: string; hash: string }, index?: number) {
   const path = location.pathname + location.search + location.hash;
   if (!allowedPath(path)) return undefined;
-  return { catalogOrigin: { path, index: Number.isSafeInteger(index) && index! >= 0 ? index : undefined } };
+  return { catalogOrigin: { path, index: typeof index === 'number' && Number.isSafeInteger(index) && index >= 0 ? index : undefined } };
 }
 
 export function readCatalogOrigin(state: unknown): Origin | undefined {
@@ -25,7 +25,7 @@ export function readCatalogOrigin(state: unknown): Origin | undefined {
   const origin = state.catalogOrigin;
   if (!origin || typeof origin !== 'object' || !('path' in origin) || !allowedPath(origin.path)) return;
   const index = 'index' in origin && typeof origin.index === 'number' && Number.isSafeInteger(origin.index) && origin.index >= 0 ? origin.index : undefined;
-  return { path: origin.path as string, index };
+  return { path: String(origin.path), index };
 }
 
 export function catalogReturnLabel(path: string, fallback: string) {
