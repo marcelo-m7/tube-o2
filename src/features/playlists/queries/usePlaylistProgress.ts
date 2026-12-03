@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
@@ -59,14 +59,14 @@ export function useMarkVideoWatched() {
       queryClient.invalidateQueries({ queryKey: playlistKeys.progress(variables.playlistId, record.user_id) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.recentLearning(record.user_id) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.recentTv(record.user_id) });
-      toast.success(
+      notify.success(
         variables.watched
           ? t('playlists.feedback.markWatchedSuccess')
           : t('playlists.feedback.markUnwatchedSuccess'),
       );
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.progressError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.progressError'), { description: t('feedback.retryHint') });
     },
   });
 }

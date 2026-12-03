@@ -1,4 +1,5 @@
 {
+  "feedback": { "retryHint": "Confirma a ligação e tenta novamente. Se o problema persistir, atualiza a página." },
   "curationControls": {
     "hint": "Arrasta no computador ou usa as setas para organizar os vídeos.",
     "saving": "A guardar alterações…",

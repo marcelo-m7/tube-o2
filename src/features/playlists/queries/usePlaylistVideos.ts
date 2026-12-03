@@ -1,6 +1,6 @@
 import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
@@ -39,10 +39,10 @@ export function useAddVideoToPlaylist() {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.addVideoSuccess'));
+      notify.success(t('playlists.feedback.addVideoSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.addVideoError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.addVideoError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -59,10 +59,10 @@ export function useRemoveVideoFromPlaylist() {
       queryClient.invalidateQueries({ queryKey: playlistKeys.videos(variables.playlistId) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.detail(variables.playlistId) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.removeVideoSuccess'));
+      notify.success(t('playlists.feedback.removeVideoSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.removeVideoError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.removeVideoError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -77,10 +77,10 @@ export function useReorderPlaylistVideos() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.videos(variables.playlistId) });
-      toast.success(t('playlists.feedback.reorderSuccess'));
+      notify.success(t('playlists.feedback.reorderSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.reorderError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.reorderError'), { description: t('feedback.retryHint') });
     },
   });
 }
