@@ -6,7 +6,19 @@
     "seconds": "Secondes",
     "link": "Lien à partager",
     "copy": "Copier le lien",
-    "native": "Plus d’options de partage"
+    "native": "Plus d’options de partage",
+    "cardTitle": "Carte à partager",
+    "cardHint": "Exporte un PNG. Si l’image externe ne permet pas l’export, une carte aux couleurs O2 est utilisée.",
+    "cardFormat": "Format de la carte",
+    "format": {
+      "square": "Carré",
+      "story": "Story",
+      "landscape": "Paysage"
+    },
+    "cardExport": "Exporter en PNG",
+    "cardExporting": "Préparation…",
+    "cardSaved": "Export lancé",
+    "cardError": "Impossible d’exporter la carte."
   },
   "streaming": {
     "watch": "Regarder"
