@@ -239,3 +239,34 @@ test('resumes only current cinema titles from optional local history', async ({p
   await expect(page.getByRole('heading',{name:'Feature films'})).toBeVisible();
   await expect(resume).toHaveCount(0);
 });
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`keeps TV billboard and search geometry stable during delayed catalogue loading (${viewport.width}px)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/rest/v1/v_playlist_exhibition?*', async route => {
+      await pending;
+      await route.fulfill({ json: seasons.map(item => ({ ...item, thumbnail_url: '/placeholder.svg' })) });
+    });
+    try {
+      await page.goto('/tv-tube', { waitUntil: 'domcontentloaded' });
+      const picker = page.getByRole('combobox', { name: 'Browse shows' });
+      const search = page.getByRole('searchbox');
+      const billboard = page.locator('[data-lab-region="tv-feature"]');
+      await expect(picker).toBeDisabled();
+      await expect(search).toBeVisible();
+      const before = await Promise.all([billboard.boundingBox(), search.boundingBox()]);
+      release();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(seasons[0].name);
+      await expect(picker).toBeEnabled();
+      const after = await Promise.all([billboard.boundingBox(), search.boundingBox()]);
+      expect(before.every(Boolean) && after.every(Boolean)).toBe(true);
+      expect(Math.abs(after[0]!.height - before[0]!.height)).toBeLessThanOrEqual(2);
+      expect(Math.abs(after[1]!.y - before[1]!.y)).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    } finally { release(); }
+  });
+}

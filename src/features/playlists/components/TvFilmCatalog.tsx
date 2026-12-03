@@ -58,7 +58,7 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         <Input ref={searchInput} id={searchId} type="search" value={search} onChange={event => onSearch(event.target.value)}
           placeholder={t('tvTube.searchFilms')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
       </div>
-      {!pending && !failure && (facets.length > 0 || theme) && <section aria-label={t('tvTube.filmThemes')} className="space-y-2">
+      {!pending && !failure && (facets.length > 0 || theme) && <section data-lab-region="tv-film-themes" aria-label={t('tvTube.filmThemes')} className="space-y-2">
         <h2 className="text-sm font-bold">{t('tvTube.filmThemes')}</h2>
         <p className="text-xs text-zinc-300">{t('tvTube.filmThemeHint')}</p>
         <div className="flex flex-wrap gap-2">
@@ -68,12 +68,12 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
           </Button>)}
         </div>
       </section>}
-      {featured && <MediaBillboard headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
+      {featured && <div data-lab-region="tv-film-feature"><MediaBillboard headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
         description={featured.collection.name} image={getReliableYouTubeThumbnailUrl(featured.video.thumbnail_url, '/placeholder.svg')} imageFallback="/placeholder.svg"
         className="rounded-lg [&_h2]:line-clamp-3 [&_p]:line-clamp-2"
         actions={<Button asChild><Link to={playlistVideoRoute(featured.video,featured.collection.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true"/>{t('streaming.watch')}</Link></Button>}>
         {!!featured.video.duration_seconds && featured.video.duration_seconds > 0 && <p className="text-sm font-medium text-zinc-200">{formatDuration(featured.video.duration_seconds)}</p>}
-      </MediaBillboard>}
+      </MediaBillboard></div>}
       {!authLoading && !pending && !failure && !filtered && <TvFilmContinueWatching key={scope} scope={scope} groups={groups} />}
       {failure ? (
         <CatalogState tone="dark" kind="error" title={t('tvTube.filmsError')}
