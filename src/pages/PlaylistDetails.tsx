@@ -162,7 +162,7 @@ const PlaylistDetails = () => {
           </Button>
           <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} />
         </>}
-        {playlist.is_public && <div className="mb-4"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} /></div>}
+        {playlist.is_public && <div className="mb-4"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} image={artwork.src} description={playlist.description || undefined} /></div>}
         {isTv && !isFilmCollection && <TvSeasonNavigation playlist={playlist} />}
         <CollectionCommunity playlist={playlist} isAuthor={isAuthor} canEdit={canEdit} />
 
