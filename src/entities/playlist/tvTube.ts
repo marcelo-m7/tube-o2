@@ -2,6 +2,11 @@ import type { Json } from '@/integrations/supabase/types';
 import type { Playlist } from './playlist.types';
 
 export const tvFilmsRoute = '/tv-tube?view=films';
+export const tvShowsDirectoryRoute = '/tv-tube?browse=all';
+export const tvDiaTvRoute = '/tv-tube?universe=diatv';
+export const TV_HOME_RAIL_LIMIT = 6;
+export const TV_RAIL_PREVIEW_LIMIT = 8;
+export const TV_GRID_PAGE_SIZE = 24;
 
 type TvFields = Pick<Playlist, 'id' | 'name' | 'description' | 'metadata' | 'is_public' | 'is_ordered' | 'course_code' | 'unit_code'> & Partial<Pick<Playlist, 'tags'>>;
 
@@ -11,6 +16,20 @@ function record(value: unknown): Record<string, unknown> {
 
 export function isTvCollection(item: TvFields) {
   return item.is_public && !item.is_ordered && !item.course_code && !item.unit_code && record(item.metadata).section === 'tv-tube';
+}
+
+/** A source-backed editorial universe, not a title or creator-name guess. */
+export function isDiaTvCollection(item: TvFields) {
+  if (!isTvCollection(item)) return false;
+  if (item.tags?.some(tag => tag.trim().toLowerCase() === 'diatv')) return true;
+  const source = record(item.metadata).official_program_url;
+  if (typeof source !== 'string') return false;
+  try {
+    const url = new URL(source);
+    return url.protocol === 'https:' && url.hostname === 'diatv.live' && !url.username && !url.password && url.pathname.startsWith('/programas/');
+  } catch {
+    return false;
+  }
 }
 
 export function isTvFilmCollection(item: TvFields) {
@@ -125,6 +144,8 @@ export function groupTvCollections<T extends TvFields>(items: readonly T[], sear
 }
 
 /** Preserve the exact catalog series name in shareable links, avoiding slug collisions. */
-export function tvProgramRoute(series: string) {
-  return '/tv-tube?' + new URLSearchParams({ program: series }).toString();
+export function tvProgramRoute(series: string, universe?: 'diatv') {
+  const params = new URLSearchParams({ program: series });
+  if (universe) params.set('universe', universe);
+  return '/tv-tube?' + params.toString();
 }
