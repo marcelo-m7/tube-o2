@@ -29,6 +29,7 @@ const Contact = () => {
   const { t } = useTranslation();
   const [result, setResult] = useState<'success' | 'error' | null>(null);
   const submitLock = useRef(false);
+  const [sending, setSending] = useState(false);
 
   const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -40,9 +41,12 @@ const Contact = () => {
     },
   });
 
+  const busy = sending || isSubmitting;
+
   const onSubmit = async (values: ContactFormValues) => {
     if (submitLock.current) return;
     submitLock.current = true;
+    setSending(true);
     setResult(null);
     try {
       await submitContactForm({
@@ -57,6 +61,7 @@ const Contact = () => {
       setResult('error');
     } finally {
       submitLock.current = false;
+      setSending(false);
     }
   };
 
@@ -68,10 +73,10 @@ const Contact = () => {
           {/* Contact Form */}
           <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <h2 className="mb-4 text-xl font-bold normal-case tracking-normal">{t('formExperience.contactForm')}</h2>
-            <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={isSubmitting} className="space-y-4">
+            <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={busy} className="space-y-4">
               {result === "success" && <div role="status" className="flex items-start gap-2 rounded-lg border border-border/30 bg-muted/40 p-3 text-sm"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />{t("contactPage.successMessage")}</div>}
               {result === "error" && <Alert variant="destructive"><AlertCircle className="h-4 w-4" aria-hidden="true" /><AlertTitle>{t("contactPage.errorMessage")}</AlertTitle><AlertDescription>{t("formExperience.contactDraft")}</AlertDescription></Alert>}
-              <fieldset disabled={isSubmitting} className="min-w-0 space-y-4 [&_input]:min-h-11">
+              <fieldset disabled={busy} className="min-w-0 space-y-4 [&_input]:min-h-11">
               <div className="space-y-2">
                 <Label htmlFor="name">{t('contactPage.form.nameLabel')} *</Label>
                 <Input
@@ -139,8 +144,8 @@ const Contact = () => {
                 )}
               </div>
 
-              <Button type="submit" className="min-h-12 w-full rounded-md whitespace-normal" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? (
+              <Button type="submit" className="min-h-12 w-full rounded-md whitespace-normal" size="lg" disabled={busy}>
+                {busy ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                     {t('auth.submittingButton')}
