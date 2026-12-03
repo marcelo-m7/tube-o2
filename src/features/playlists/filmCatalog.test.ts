@@ -129,3 +129,28 @@ describe('individual film metadata', () => {
     expect(groupFilmEntries([untagged], rows, '', 'documentary').count).toBe(1);
   });
 });
+
+describe('alternative film formats', () => {
+  it('keeps explicitly identified pilots, tests, stage fiction and medium-length films separate from shorts', () => {
+    const archive: FilmCollection = {
+      ...collection('a', 'Animation archive', 'short_film_collection'),
+      tags: ['documentario'],
+      metadata: {
+        section: 'tv-tube', format: 'cinema', collection_kind: 'short_film_collection',
+        source_evidence_by_video: {
+          pilot: { film_kind: 'pilot' },
+          demo: { film_kind: 'animation_test' },
+          medium: { film_kind: 'medium' },
+          stage: { film_kind: 'stage_fiction' },
+          unknown: { film_kind: 'unrecognised' },
+        },
+      },
+    };
+    const rows = ['pilot', 'demo', 'medium', 'stage', 'unknown'].map(id => row('a', id, id));
+    const result = groupFilmEntries([archive], rows);
+    expect(result.count).toBe(5);
+    expect(result.groups.get('otherFilms')?.map(x => x.video.id)).toEqual(['pilot', 'demo', 'medium', 'stage']);
+    expect(result.groups.get('shorts')?.map(x => x.video.id)).toEqual(['unknown']);
+    expect(groupFilmEntries([archive], rows, '', 'documentary').count).toBe(1);
+  });
+});
