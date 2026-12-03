@@ -417,7 +417,6 @@ const VideoDetails = () => {
             </div>
 
             <VideoReactions key={video.id} videoId={video.id} />
-            {!contextPlaylistId && <ChaosDiscovery key={video.id + ':' + (chaosLens ?? '')} currentVideoId={video.id} currentCategoryId={video.category_id} currentYouTubeId={video.youtube_id} initialLens={chaosLens} active={chaosActive} />}
 
           </div>
 
@@ -444,6 +443,8 @@ const VideoDetails = () => {
           </div>
 
           <div hidden={focusMode} className={cn("min-w-0 space-y-4 lg:col-start-1", focusMode && "hidden")}>
+            {!contextPlaylistId && <ChaosDiscovery key={video.id + ':' + (chaosLens ?? '')} currentVideoId={video.id} currentCategoryId={video.category_id} currentYouTubeId={video.youtube_id} initialLens={chaosLens} active={chaosActive} />}
+
             {/* Description */}
             <div className="border-t border-border/30 pt-4">
               <h2 className="text-xl font-bold mb-3">{t('videoDetails.descriptionTitle')}</h2>
