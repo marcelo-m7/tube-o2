@@ -451,3 +451,44 @@ for (const viewport of [{width:390,height:844},{width:844,height:390}]) {
     await assertNoHorizontalOverflow(page);
   });
 }
+
+test('keyboard focus and reduced motion: shared loading and button feedback remain bounded', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','en');
+    sessionStorage.setItem('o2-splash-seen','true');
+  });
+  // Use the real loading shell; delay catalog requests only within the isolated test.
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/rest/v1/**', async route => { await gate; await route.fulfill({json:[]}); });
+  try {
+    await page.goto('/videos', {waitUntil:'domcontentloaded'});
+    const skeleton = page.locator('.o2-skeleton').first();
+    await expect(skeleton).toBeVisible();
+    const motion = await skeleton.evaluate(node => {
+      const s = getComputedStyle(node);
+      return {duration:s.animationDuration, iterations:s.animationIterationCount, name:s.animationName};
+    });
+    expect(motion.name).toBe('o2SkeletonPulse');
+    expect(motion.duration).toBe('2s');
+    expect(motion.iterations).toBe('2');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect(skeleton).toHaveCSS('animation-name','none');
+  } finally { release(); }
+  await page.goto('/contact');
+  const trigger = page.getByRole('button',{name:'Search Tube O2'});
+  await expect(trigger).toBeVisible();
+  const box = await trigger.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  try {
+    await expect(trigger).toHaveCSS('filter','brightness(0.95)');
+    const pressed = await trigger.boundingBox();
+    expect(pressed).toEqual(box);
+  } finally {
+    await page.mouse.up();
+  }
+});

@@ -5,12 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-black ring-offset-background motion-safe:transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 uppercase tracking-[0.1em] border-[1.5px] outline outline-1 outline-offset-0 outline-black/20 dark:outline-white/10",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-xs font-black ring-offset-background motion-safe:transition-[background-color,border-color,color,box-shadow,filter,transform] duration-150 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 uppercase tracking-[0.1em] border-[1.5px] outline outline-1 outline-offset-0 outline-black/20 dark:outline-white/10",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground border-foreground hover:bg-primary-hover active:brightness-95 shadow-sm hover:shadow-md focus-visible:shadow-md",
+          "bg-primary text-primary-foreground border-foreground hover:bg-primary-hover shadow-sm hover:shadow-md focus-visible:shadow-md",
         destructive:
           "bg-transparent border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground shadow-sm hover:shadow-md",
         outline:
@@ -22,9 +22,9 @@ const buttonVariants = cva(
         link:
           "text-foreground underline underline-offset-4 hover:decoration-2 bg-transparent border-none normal-case tracking-normal",
         hero:
-          "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover active:brightness-95 text-xs shadow-md hover:shadow-lg focus-visible:shadow-lg",
+          "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover text-xs shadow-md hover:shadow-lg focus-visible:shadow-lg",
         accent:
-          "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover active:brightness-95 shadow-md hover:shadow-lg",
+          "bg-primary text-primary-foreground border-foreground font-black hover:bg-primary-hover shadow-md hover:shadow-lg",
       },
       size: {
         default: "h-10 px-5 py-2",

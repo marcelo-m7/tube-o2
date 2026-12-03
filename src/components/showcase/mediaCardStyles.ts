@@ -5,7 +5,7 @@ export const mediaCard = {
   cinema: 'border-white/15 bg-zinc-900 text-white hover:border-primary focus-within:border-primary',
   linkFocus: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
   thumbnail: 'relative aspect-video overflow-hidden bg-muted/50',
-  artworkMotion: 'object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-[1.025]',
+  artworkMotion: 'object-cover o2-artwork-motion',
   body: 'min-w-0 p-3 sm:p-4',
   title: 'min-w-0 break-words font-bold normal-case tracking-normal leading-snug',
   metadata: 'min-w-0 break-words text-xs text-muted-foreground',
