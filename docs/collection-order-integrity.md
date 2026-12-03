@@ -1,0 +1,26 @@
+# Atomic collection ordering — release gate
+
+Read-only production audit (2026-12-03, Open2 project):
+
+- 1,892 playlist-video associations; positions range 0–2,603.
+- 13 duplicated (playlist_id, position) groups across 8 collections. Gaps are not automatically errors.
+- Unique membership constraint: (playlist_id, video_id). No unique position constraint.
+- The current client issues multiple independent UPDATE requests. There is no existing reorder RPC.
+- Legacy insert/update/delete policies accept any collaborator membership, not specifically the editor role. Current collaborator rows: 4 editors, no other role observed. The UI distinguishes editors and viewers, so direct API policies need a separate authorization review before viewer invitations are relied upon.
+- The FACODI-specific policies and helper functions also govern educational playlists. Do not widen these permissions or normalize historical content indiscriminately.
+- Insert trigger calculates MAX(position)+1 only when position is null. Existing insert/delete/direct-update paths do not acquire a shared per-playlist lock.
+
+## Candidate
+
+`reorder_collection_videos.candidate.sql` is intentionally outside supabase/migrations. It uses SECURITY INVOKER, explicit authentication and ownership/editor/FACODI eligibility, exact snapshot validation, an advisory transaction lock and a set-based update with row-count verification. A failed operation rolls back its writes. The RPC does not by itself fix legacy direct-write policies or serialize concurrent inserts from older clients. Existing rows with tied positions use video UUID as a deterministic secondary ordering key; do not rewrite them without curatorial review.
+
+## Rollout checklist
+
+1. Run isolated PostgreSQL checks; repeat against a staging clone using real RLS policies and triggers. Verify owner, editor, viewer, unrelated authenticated user, anon and FACODI editor.
+2. Test same-size stale reorder, duplicate/null/foreign/missing IDs, empty list, concurrent RPCs and concurrent legacy membership changes. Confirm transaction rollback on trigger error.
+3. Review direct-write RLS and coordinate locking with membership writers. Assess trigger overhead and verify deterministic ordering of current readers (position then video_id).
+4. Generate the actual migration via Supabase CLI, review advisors and apply in staging before production. Verify grants and function signature. Reconcile migration history.
+5. Update generated types and switch frontend to RPC passing expected order plus requested order. Treat 40001 as reload/retry; do not fall back to partial writes. Deploy DB before frontend.
+6. Review eight affected collections individually; preserve editorial ordering. No automatic cleanup in this change.
+
+No production data or schema writes were performed during the audit.
