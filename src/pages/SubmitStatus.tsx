@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, ArrowLeft, CheckCircle2, Clock3, CopyCheck, ListChecks, ListVideo, Loader2, RefreshCw, Sparkles, Tag, Wand2 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -67,6 +67,8 @@ function localizeSubmissionErrorMessage(
 export default function SubmitStatus() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const collectionDeferred = location.state?.collectionDeferred === true;
   const { submissionId } = useParams<{ submissionId: string }>();
   const { user, loading: authLoading } = useAuth();
   const { data: submission, isLoading, isError, refetch } = useVideoSubmission(submissionId);
@@ -201,12 +203,12 @@ export default function SubmitStatus() {
           {t('submitStatus.backToSubmit')}
         </Button>
 
-        <Card>
+        <Card className="min-w-0 rounded-lg border-border/60">
           <CardHeader className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
                 {statusIcon}
-                <div>
+                <div className="min-w-0 break-words">
                   <CardTitle>{t(`submitStatus.states.${status}.title`)}</CardTitle>
                   <CardDescription>{t(`submitStatus.states.${status}.description`)}</CardDescription>
                 </div>
@@ -217,7 +219,8 @@ export default function SubmitStatus() {
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-6">
+          <CardContent className="min-w-0 space-y-6">
+            {collectionDeferred && <Alert><ListVideo className="h-4 w-4" aria-hidden="true" /><AlertTitle>{t("submit.collectionDeferredTitle")}</AlertTitle><AlertDescription>{t("submit.collectionDeferredDescription")}</AlertDescription></Alert>}
             {startProcessing.isError && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />

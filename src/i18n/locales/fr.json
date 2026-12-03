@@ -700,6 +700,13 @@
     }
   },
   "submit": {
+    "urlHint": "Les liens de vidéos, Shorts et directs YouTube sont acceptés.",
+    "curateAfterProcessing": "Tu peux modifier la catégorie après le traitement.",
+    "optionalCollection": "Collection (facultative)",
+    "collectionsUnavailable": "Impossible de charger les collections. Tu peux envoyer la vidéo sans en choisir une.",
+    "collectionDeferredTitle": "Vidéo enregistrée ; collection non confirmée",
+    "collectionDeferredDescription": "Ajoute la vidéo à une collection dans l’espace de curation après le traitement, sans la soumettre à nouveau.",
+    "processingTip": "Suis le traitement et ajuste la curation sur la page de statut.",
     "previewUnavailable": "Aperçu indisponible. Tu peux quand même envoyer la vidéo pour traitement.",
     "title": "Soumettre une Vidéo",
     "description": "Partagez une vidéo YouTube intéressante avec la communauté",
