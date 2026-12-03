@@ -7,6 +7,9 @@ const DEFAULT_LIMIT = 50;
 const DEFAULT_CONCURRENCY = 2;
 const DEFAULT_DELAY_MS = 500;
 const WATCH_URL = 'https://www.youtube.com/watch?v=';
+const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/videos';
+const YOUTUBE_BATCH_SIZE = 50;
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const MISSING_DURATION = '(duration_seconds.is.null,duration_seconds.lte.0)';
@@ -28,6 +31,7 @@ export function parseArgs(argv) {
     delayMs: DEFAULT_DELAY_MS,
     after: null,
     categoryId: null,
+    provider: 'auto',
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -54,6 +58,12 @@ export function parseArgs(argv) {
     }
     if (arg === '--delay-ms') {
       args.delayMs = integerArgument(next, arg, 0, 60000);
+      index += 1;
+      continue;
+    }
+    if (arg === '--provider') {
+      if (!['auto', 'api', 'html'].includes(next)) throw new Error('Invalid --provider: expected auto, api or html');
+      args.provider = next;
       index += 1;
       continue;
     }
@@ -164,6 +174,43 @@ export function extractDurationSecondsFromYoutubeHtml(html) {
   return null;
 }
 
+export async function fetchApiDurations(youtubeIds, apiKey, fetcher = fetch) {
+  if (!apiKey) throw new Error('Missing YOUTUBE_API_KEY for official metadata provider.');
+  const ids = [...new Set(youtubeIds.filter(id => typeof id === 'string' && YOUTUBE_ID.test(id)))];
+  const durations = new Map();
+
+  for (let offset = 0; offset < ids.length; offset += YOUTUBE_BATCH_SIZE) {
+    const batch = ids.slice(offset, offset + YOUTUBE_BATCH_SIZE);
+    const requested = new Set(batch);
+    const params = new URLSearchParams({
+      part: 'contentDetails,snippet',
+      id: batch.join(','),
+      fields: 'items(id,contentDetails(duration),snippet(liveBroadcastContent))',
+      key: apiKey,
+    });
+    let response;
+    try {
+      response = await fetcher(YOUTUBE_API_URL + '?' + params, {
+        signal: AbortSignal.timeout(20000),
+        headers: { accept: 'application/json' },
+      });
+    } catch {
+      // Do not leak credentials from the request URL in a network error.
+      throw new Error('YouTube Data API request failed.');
+    }
+    if (!response.ok) throw new Error(`YouTube Data API responded with HTTP ${response.status}.`);
+    const data = await response.json().catch(() => null);
+    if (!Array.isArray(data?.items)) throw new Error('Invalid YouTube Data API response.');
+    for (const item of data.items) {
+      if (!requested.has(item?.id) || item?.snippet?.liveBroadcastContent !== 'none') continue;
+      const seconds = parseIso8601DurationToSeconds(item?.contentDetails?.duration);
+      if (seconds !== null) durations.set(item.id, seconds);
+    }
+  }
+
+  return durations;
+}
+
 function getSupabaseAdminKey() {
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -265,7 +312,12 @@ async function main() {
   }
 
   const rows = await videosResponse.json();
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  const provider = args.provider === 'auto' ? (apiKey ? 'api' : 'html') : args.provider;
+  // Fetch every official batch before writing any rows. Quota/auth errors abort the sweep.
+  const apiDurations = provider === 'api' ? await fetchApiDurations(rows.map(row => row.youtube_id), apiKey) : null;
   const report = {
+    provider,
     started_at: startedAt,
     completed_at: null,
     mode: args.write ? 'write' : 'dry-run',
@@ -287,14 +339,14 @@ async function main() {
 
   const results = await mapWithConcurrency(rows, args.concurrency, args.delayMs, async (video) => {
     try {
-      const durationSeconds = await resolveDurationSeconds(video.youtube_id);
+      const durationSeconds = !YOUTUBE_ID.test(video.youtube_id ?? '') ? null : apiDurations ? apiDurations.get(video.youtube_id) ?? null : await resolveDurationSeconds(video.youtube_id);
       if (!durationSeconds) {
         return {
           id: video.id,
           youtube_id: video.youtube_id,
           previous_duration_seconds: video.duration_seconds,
           status: 'skipped',
-          reason: 'duration_not_found_in_public_html',
+          reason: !YOUTUBE_ID.test(video.youtube_id ?? '') ? 'invalid_youtube_id' : provider === 'api' ? 'duration_not_available_from_api' : 'duration_not_found_in_public_html',
         };
       }
 
@@ -353,6 +405,7 @@ async function main() {
 
   const reportPath = await writeReport(report);
   console.log(`Mode: ${report.mode}`);
+  console.log(`Provider: ${provider}`);
   console.log(`Candidates: ${report.totals.candidates}`);
   console.log(`Resolved: ${report.totals.resolved}`);
   console.log(`Updated: ${report.totals.updated}`);
