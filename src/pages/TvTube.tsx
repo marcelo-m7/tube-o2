@@ -18,7 +18,7 @@ import { TvFilmCatalog } from '@/features/playlists/components/TvFilmCatalog';
 import { TvPersonalShelves } from '@/features/playlists/components/TvPersonalShelves';
 import { usePlaylists } from '@/features/playlists/queries/usePlaylists';
 import type { Playlist } from '@/entities/playlist/playlist.types';
-import { availableTvGenres, groupTvCollections, isDiaTvCollection, isTvFilmCollection, readTvGenre, tvArtwork, tvDiaTvRoute, tvFilmsRoute, tvProgramRoute, tvShowsDirectoryRoute, TV_GRID_PAGE_SIZE, TV_HOME_RAIL_LIMIT, TV_RAIL_PREVIEW_LIMIT, type TvGenre } from '@/entities/playlist/tvTube';
+import { availableTvGenres, availableTvEditorialFacets, readTvYear, readTvCollectionFormat, groupTvCollections, isDiaTvCollection, isTvFilmCollection, readTvGenre, tvArtwork, tvDiaTvRoute, tvFilmsRoute, tvProgramRoute, tvShowsDirectoryRoute, TV_GRID_PAGE_SIZE, TV_HOME_RAIL_LIMIT, TV_RAIL_PREVIEW_LIMIT, type TvGenre } from '@/entities/playlist/tvTube';
 
 const tvRoute = '/tv-tube';
 
@@ -84,7 +84,10 @@ export default function TvTube() {
   const genre = showFilms ? undefined : readTvGenre(params.get('genre'));
   const filmTheme = showFilms ? readFilmTheme(params.get('filmTheme')) : undefined;
   const hasSearch = Boolean(search.trim());
-  const hasFilter = hasSearch || Boolean(genre);
+  const year = showFilms ? undefined : readTvYear(params.get('year'));
+  const format = showFilms ? undefined : readTvCollectionFormat(params.get('format'));
+  const hasEditorialFilter = Boolean(year || format);
+  const hasFilter = hasSearch || Boolean(genre) || hasEditorialFilter;
   const showGrid = hasFilter || Boolean(program) || directory;
   const home = !showGrid;
   const locationKey = showFilms ? tvFilmsRoute : `${scopeRoute}:${program}`;
@@ -101,7 +104,8 @@ export default function TvTube() {
   }, [allGroups, i18n.resolvedLanguage]);
   const programGroup = allGroups.find(group => group.series === program);
   const genreFacets = useMemo(() => availableTvGenres(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
-  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre).filter(group => !program || group.series === program), [programmeCollections, search, genre, program]);
+  const editorialFacets = useMemo(() => availableTvEditorialFacets(program ? (programGroup?.entries ?? []) : programmeCollections), [program, programGroup, programmeCollections]);
+  const filteredGroups = useMemo(() => groupTvCollections(programmeCollections, search, genre, {year, format}).filter(group => !program || group.series === program), [programmeCollections, search, genre, program, year, format]);
   const featuredGroup = hasFilter ? filteredGroups[0] : program ? programGroup : allGroups[0];
   const featured = featuredGroup?.entries[0];
   const matches = showGrid ? filteredGroups.flatMap(group => group.entries) : [];
@@ -157,11 +161,22 @@ export default function TvTube() {
     }, { preventScrollReset: true });
   }
 
+  function setEditorialFilter(key: 'year' | 'format', value: string) {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      return next;
+    }, { preventScrollReset: true });
+  }
+
   function clearFilters() {
     setParams(previous => {
       const next = new URLSearchParams(previous);
       next.delete('q');
       next.delete('genre');
+      next.delete('year');
+      next.delete('format');
       return next;
     }, { replace: true, preventScrollReset: true });
     searchInput.current?.focus();
@@ -249,6 +264,29 @@ export default function TvTube() {
               </div>
             </section>
           )}
+          {!query.isLoading && !query.isError && (editorialFacets.years.length > 0 || editorialFacets.formats.length > 0 || hasEditorialFilter) && (
+            <section aria-label={t('tvTube.editorialFilters')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end">
+              <div className="min-w-0">
+                <label htmlFor="tv-year-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.year')}</label>
+                <select id="tv-year-picker" value={year ?? ''} onChange={event => setEditorialFilter('year', event.target.value)}
+                  className="h-11 w-full rounded-md border border-white/20 bg-zinc-900 px-3 text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="">{t('tvTube.allYears')}</option>
+                  {year && !editorialFacets.years.some(([value]) => value === year) && <option value={year}>{year === 'unknown' ? t('tvTube.unknownYear') : year} (0)</option>}
+                  {editorialFacets.years.map(([value,count]) => <option key={value} value={value}>{value === 'unknown' ? t('tvTube.unknownYear') : value} ({count})</option>)}
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="tv-format-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.collectionFormat')}</label>
+                <select id="tv-format-picker" value={format ?? ''} onChange={event => setEditorialFilter('format', event.target.value)}
+                  className="h-11 w-full rounded-md border border-white/20 bg-zinc-900 px-3 text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <option value="">{t('tvTube.allFormats')}</option>
+                  {format && !editorialFacets.formats.some(([value]) => value === format) && <option value={format}>{t('tvTube.collectionFormats.' + format)} (0)</option>}
+                  {editorialFacets.formats.map(([value,count]) => <option key={value} value={value}>{t('tvTube.collectionFormats.' + value)} ({count})</option>)}
+                </select>
+              </div>
+              {hasEditorialFilter && <Button type="button" variant="outline" onClick={clearFilters} className="min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black">{t('tvTube.clearFilters')}</Button>}
+            </section>
+          )}
           {query.isLoading && <CatalogLoading variant="poster" tone="dark" />}
           {query.isError && <CatalogState tone="dark" kind="error" title={t('tvTube.loadError')}
             action={<Button variant="secondary" onClick={() => void query.refetch()}>{t('tvTube.retry')}</Button>} />}
@@ -256,7 +294,7 @@ export default function TvTube() {
             <CatalogState tone="dark" kind={hasFilter ? 'filtered' : 'empty'} icon={Film}
               title={t(program && !programGroup ? 'tvTube.programNotFound' : hasFilter ? 'tvTube.noResults' : 'tvTube.empty')}
               action={program && !programGroup ? <Button asChild variant="secondary"><Link to={scopeRoute}>{t('tvTube.backToTv')}</Link></Button>
-                : hasFilter ? <Button variant="secondary" onClick={clearFilters}>{t(genre ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button> : undefined} />
+                : hasFilter ? <Button variant="secondary" onClick={clearFilters}>{t(genre || hasEditorialFilter ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button> : undefined} />
           )}
           {home && !query.isError && <TvPersonalShelves />}
           {home && !query.isLoading && !query.isError && nostalgia.length > 0 && (
@@ -283,7 +321,7 @@ export default function TvTube() {
             </div>
           )}
           {!query.isError && matches.length > 0 && (
-            <ProgressiveShowGrid key={JSON.stringify([scopeRoute, program, search, genre])} items={matches} seriesCount={filteredGroups.length}
+            <ProgressiveShowGrid key={JSON.stringify([scopeRoute, program, search, genre, year, format])} items={matches} seriesCount={filteredGroups.length}
               title={t(hasFilter ? 'tvTube.searchResults' : program ? 'tvTube.seasonsAndSpecials' : 'tvTube.allCollections')} />
           )}
           <p className="border-t border-white/15 pt-5 text-xs leading-relaxed text-zinc-300">{t('tvTube.disclaimer')}</p>

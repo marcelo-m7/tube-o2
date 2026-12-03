@@ -86,6 +86,13 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "editorialFilters": "Filtres éditoriaux",
+    "year": "Année",
+    "allYears": "Toutes les années",
+    "unknownYear": "Année inconnue",
+    "collectionFormat": "Format de collection",
+    "allFormats": "Tous les formats",
+    "collectionFormats": {"episodes":"Épisodes et saisons","archive":"Archives","special":"Émissions spéciales","extras":"Bonus","clips":"Extraits et compilations","music":"Musique","other":"Autres / non classés"},
     "nostalgiaShelf": "Séance nostalgie",
     "showAllNostalgia": "Voir toute la nostalgie",
     "filmThemes": "Explorer le cinéma par thème",
@@ -306,6 +313,7 @@
     "durationLabel": "Durée : {{duration}}"
   },
   "globalSearch": {
+    "loadError": "Impossible de charger la recherche. Réessaie ou ouvre une section ci-dessous.",
     "channelMatches": "Créateurs trouvés",
     "previewError": "Aperçu indisponible. Tu peux toujours rechercher dans le catalogue.",
     "previewEmpty": "Aucun résultat dans l’aperçu. Essaie une recherche dans le catalogue.",
