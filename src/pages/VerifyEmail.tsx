@@ -1,144 +1,48 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, ArrowLeft, LogIn, CheckCircle, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Mail, ArrowLeft, LogIn, CheckCircle } from 'lucide-react';
 import { ResendConfirmationEmail } from '@/components/account/ResendConfirmationEmail';
 import { useAuth } from '@/features/auth/useAuth';
-import { supabase } from '@/shared/api/supabase/supabaseClient';
 
-const VerifyEmail = () => {
+export default function VerifyEmail() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const email = searchParams.get('email');
-  const { user, loading: authLoading } = useAuth();
-  const [isConfirmed, setIsConfirmed] = useState(false);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Check for active session immediately on load
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        setIsConfirmed(true);
-      }
-      setLoading(false);
-    });
-  }, []);
-
-  // Listen for auth state changes (e.g., if user clicks link while on this page)
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
-        setIsConfirmed(true);
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  if (loading || authLoading) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center p-4">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  const handleGoToApp = () => {
-    navigate('/');
-  };
-
-  if (isConfirmed) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center p-4">
-          <div className="w-full max-w-md">
-            <Card className="shadow-lg border-green-500/50">
+  const email = searchParams.get('email')?.trim() || null;
+  const { user, loading } = useAuth();
+  const matchesEmail = !email || user?.email?.toLowerCase() === email.toLowerCase();
+  // A session alone does not establish that the address in this verification link was confirmed.
+  const confirmed = !!user?.email_confirmed_at && matchesEmail;
+  return (
+    <MainLayout>
+      <div className="container flex min-w-0 justify-center py-8 sm:py-12">
+        <div className="w-full max-w-lg min-w-0">
+          {loading ? <CatalogLoading variant="detail" /> : (
+            <Card className="min-w-0 rounded-lg border-border/60">
               <CardHeader className="text-center">
-                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                  {confirmed ? <CheckCircle className="h-6 w-6 text-foreground" aria-hidden="true" /> : <Mail className="h-6 w-6 text-foreground" aria-hidden="true" />}
                 </div>
-                <CardTitle className="text-2xl">{t('auth.verifyEmail.successTitle')}</CardTitle>
-                <CardDescription>
-                  {t('auth.verifyEmail.successConfirmed')}
-                </CardDescription>
+                <h1 className="break-words text-2xl font-bold normal-case tracking-normal">{t(confirmed ? 'auth.verifyEmail.successTitle' : 'auth.verifyEmail.title')}</h1>
+                <CardDescription className="leading-relaxed">{t(confirmed ? 'auth.verifyEmail.successConfirmed' : 'auth.verifyEmail.description')}</CardDescription>
               </CardHeader>
-              <CardContent>
-                <Button 
-                  variant="default" 
-                  onClick={handleGoToApp}
-                  className="w-full"
-                >
-                  {t('auth.verifyEmail.goToApp')}
-                </Button>
+              <CardContent className="space-y-4">
+                {confirmed ? <Button asChild className="min-h-12 w-full rounded-md"><Link to="/">{t('auth.verifyEmail.goToApp')}</Link></Button> : <>
+                  {user && !matchesEmail && <p role="status" className="rounded-md border border-border/30 p-3 text-sm text-muted-foreground">{t('formExperience.differentAccount')}</p>}
+                  <ResendConfirmationEmail email={email} />
+                  <div className="flex flex-col gap-2">
+                    <Button asChild variant="outline" className="min-h-11 w-full rounded-md"><Link to="/auth"><LogIn className="h-4 w-4" aria-hidden="true" />{t('auth.verifyEmail.goToLogin')}</Link></Button>
+                    <Button asChild variant="ghost" className="min-h-11 w-full"><Link to="/"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('common.backToHome')}</Link></Button>
+                  </div>
+                </>}
               </CardContent>
             </Card>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  // Default state: Pending confirmation
-  return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md">
-          <Card className="shadow-lg">
-            <CardHeader className="text-center">
-              <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Mail className="w-6 h-6 text-primary" />
-              </div>
-              <CardTitle className="text-2xl">{t('auth.verifyEmail.title')}</CardTitle>
-              <CardDescription>
-                {t('auth.verifyEmail.description')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {email && (
-                <p className="text-center text-sm text-muted-foreground">
-                  {t('auth.verifyEmail.sentTo')} <span className="font-medium text-foreground">{email}</span>
-                </p>
-              )}
-
-              <ResendConfirmationEmail email={email} />
-
-              <div className="flex flex-col gap-3">
-                <Button 
-                  variant="outline" 
-                  onClick={() => navigate('/auth')}
-                  className="w-full"
-                >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  {t('auth.verifyEmail.goToLogin')}
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  onClick={() => navigate('/')}
-                  className="w-full"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  {t('common.backToHome')}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+          )}
         </div>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
-};
-
-export default VerifyEmail;
+}

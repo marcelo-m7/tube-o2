@@ -1,4 +1,9 @@
 {
+  "formExperience": {
+    "contactForm": "Send us a message",
+    "contactDraft": "Your details were kept. Check your connection and try again.",
+    "differentAccount": "The current session belongs to another email address. It does not confirm the requested address."
+  },
   "messageExperience": {
     "loadHint": "Refresh the conversation before continuing.",
     "history": "Conversation history",
