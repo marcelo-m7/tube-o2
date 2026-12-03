@@ -1,3 +1,4 @@
+import { useCatalogOrigin, useCatalogReturn } from '@/shared/hooks/useCatalogNavigation';
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { usePlaylistById, useDeletePlaylist } from '@/features/playlists/queries/usePlaylists';
@@ -44,6 +45,12 @@ const PlaylistDetails = () => {
   const { data: playlistProgress, isLoading: progressLoading, isError: progressError, refetch: refetchProgress } = usePlaylistProgress(playlistId);
   const { data: collaborators, isLoading: collaboratorsLoading } = usePlaylistCollaborators(playlist?.id);
 
+  const origin = useCatalogOrigin();
+  const isTv = !!playlist && isTvCollection(playlist);
+  const isFilmCollection = !!playlist && isTvFilmCollection(playlist);
+  const isCasual = !!playlist && !playlist.is_ordered && !playlist.course_code && !playlist.unit_code;
+  const backRoute = isFilmCollection ? tvFilmsRoute : isTv && playlist ? tvProgramRoute(tvSeries(playlist)) : isCasual ? '/playlists?type=collection' : '/playlists';
+  const { labelKey: returnLabel, ...returnLink } = useCatalogReturn(backRoute, isFilmCollection ? 'tvTube.backToFilms' : isTv ? 'tvTube.backToProgram' : 'playlistDetails.backToPlaylists');
   const deletePlaylistMutation = useDeletePlaylist();
   const [managePlaylistId, setManagePlaylistId] = useState<string | null>(null);
 
@@ -92,7 +99,7 @@ const PlaylistDetails = () => {
     return (
       <MainLayout>
         <div className="container py-8">
-          <CatalogState kind={playlistError ? 'error' : 'empty'} title={t(playlistError ? 'playlistDetails.loadError' : 'playlistDetails.notFoundTitle')} description={playlistError ? undefined : t('playlistDetails.notFoundDescription')} action={playlistError ? <Button onClick={() => void refetchPlaylist()}>{t('common.retry')}</Button> : <Button asChild><Link to="/playlists">{t('playlistDetails.backToPlaylists')}</Link></Button>} />
+          <CatalogState kind={playlistError ? 'error' : 'empty'} title={t(playlistError ? 'playlistDetails.loadError' : 'playlistDetails.notFoundTitle')} description={playlistError ? undefined : t('playlistDetails.notFoundDescription')} action={playlistError ? <Button onClick={() => void refetchPlaylist()}>{t('common.retry')}</Button> : <Button asChild><Link {...returnLink}>{t(returnLabel)}</Link></Button>} />
         </div>
       </MainLayout>
     );
@@ -104,17 +111,13 @@ const PlaylistDetails = () => {
     return (
       <MainLayout>
         <div className="container py-8">
-          <CatalogState kind="empty" icon={Lock} title={t('playlistDetails.privateTitle')} description={t('playlistDetails.privateDescription')} action={<Button asChild><Link to="/playlists">{t('playlistDetails.backToPlaylists')}</Link></Button>} />
+          <CatalogState kind="empty" icon={Lock} title={t('playlistDetails.privateTitle')} description={t('playlistDetails.privateDescription')} action={<Button asChild><Link {...returnLink}>{t(returnLabel)}</Link></Button>} />
         </div>
       </MainLayout>
     );
   }
 
-  const isCasual = !playlist.is_ordered && !playlist.course_code && !playlist.unit_code;
   const manage = canEdit && managePlaylistId === playlist.id;
-  const isTv = isTvCollection(playlist);
-  const isFilmCollection = isTvFilmCollection(playlist);
-  const backRoute = isFilmCollection ? tvFilmsRoute : isTv ? tvProgramRoute(tvSeries(playlist)) : isCasual ? '/playlists?type=collection' : '/playlists';
   const playlistThumbnail = getReliableYouTubeThumbnailUrl(
     playlist.thumbnail_url || playlistVideos?.[0]?.video?.thumbnail_url,
     '/placeholder.svg',
@@ -136,8 +139,8 @@ const PlaylistDetails = () => {
         imageFallback={artwork.fallbackSrc}
         className="[&_p]:line-clamp-4"
         actions={<>
-          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
-          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={backRoute}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(isFilmCollection ? 'tvTube.backToFilms' : 'tvTube.backToProgram')}</Link></Button>
+          {firstVideo && <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)} state={origin}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(watchedVideos > 0 && nextVideo?.video ? 'tvTube.continueWatching' : 'streaming.watch')}</Link></Button>}
+          <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link {...returnLink}><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t(returnLabel)}</Link></Button>
         </>}
       >
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-200">
@@ -149,9 +152,9 @@ const PlaylistDetails = () => {
       <div className="container min-w-0 space-y-5 py-5 md:py-8">
         {!isTv && <>
           <Button asChild variant="ghost" className="min-h-11 px-0 text-muted-foreground hover:text-foreground">
-            <Link to={backRoute}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlistDetails.backToPlaylists')}</Link>
+            <Link {...returnLink}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t(returnLabel)}</Link>
           </Button>
-          <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} actions={isCasual && firstVideo ? <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t('playlistDetails.watchCollection')}</Link></Button> : undefined} />
+          <PlaylistDetailsHeader playlist={playlist} thumbnail={playlistThumbnail} actions={isCasual && firstVideo ? <Button asChild><Link to={playlistVideoRoute(firstVideo, playlist.id, resume?.position)} state={origin}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t('playlistDetails.watchCollection')}</Link></Button> : undefined} />
         </>}
         {playlist.is_public && <div className="flex flex-wrap gap-2"><ShareLinkButton title={playlist.name} path={`/playlists/${playlist.id}`} image={artwork.src} description={playlist.description || undefined} /></div>}
         {isTv && !isFilmCollection && <TvSeasonNavigation playlist={playlist} />}
@@ -173,7 +176,7 @@ const PlaylistDetails = () => {
                       <p className="text-xs font-bold uppercase text-muted-foreground">{t(resume ? 'watchHistory.title' : 'playlistDetails.nextVideo')}</p>
                       <p className="line-clamp-2 font-semibold">{nextPlayable.title}</p>
                     </div>
-                    <Button asChild><Link to={playlistVideoRoute(nextPlayable, playlist.id, resume?.position)}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(isTv ? (watchedVideos > 0 ? 'tvTube.continueWatching' : 'tvTube.startWatching') : (watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning'))}</Link></Button>
+                    <Button asChild><Link to={playlistVideoRoute(nextPlayable, playlist.id, resume?.position)} state={origin}><Play className="mr-2 h-4 w-4" aria-hidden="true" />{resume ? t('watchHistory.resume', {time:formatDuration(resume.position)}) : t(isTv ? (watchedVideos > 0 ? 'tvTube.continueWatching' : 'tvTube.startWatching') : (watchedVideos > 0 ? 'playlistDetails.continueLearning' : 'playlistDetails.startLearning'))}</Link></Button>
                   </div>
                 )}
               </>

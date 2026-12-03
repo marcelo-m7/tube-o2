@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
@@ -9,12 +10,13 @@ import { LazyImage } from '@/shared/components/LazyImage';
 
 export function TvPoster({ item }: { item: Playlist }) {
   const { t } = useTranslation();
+  const origin = useCatalogOrigin();
   const { src, fallbackSrc } = tvArtwork(item);
   const season = tvSeason(item);
 
   return (
     <article className="min-w-0 space-y-2">
-      <Link to={`/playlists/${item.id}`} aria-label={item.name} className={cn("group relative isolate block aspect-[2/3]", mediaCard.surface, mediaCard.cinema, mediaCard.linkFocus)}>
+      <Link to={`/playlists/${item.id}`} state={origin} aria-label={item.name} className={cn("group relative isolate block aspect-[2/3]", mediaCard.surface, mediaCard.cinema, mediaCard.linkFocus)}>
         {src && <LazyImage
           src={src}
           fallbackSrc={fallbackSrc}

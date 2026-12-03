@@ -1,5 +1,8 @@
 "use client";
 
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
+
+
 import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import type { VideoWithCategory } from "@/entities/video/video.types";
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
@@ -28,6 +31,7 @@ interface VideoCardProps {
 
 const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', showDetails = true }: VideoCardProps) => {
   const { t } = useTranslation();
+  const origin = useCatalogOrigin();
   const { viewCount, showPlus, handleViewIncrement } = useVideoViewIncrement(video.view_count || 0);
   const originalTitle = video.title?.trim();
   const optimizedTitle = video.enrichment?.optimized_title?.trim();
@@ -133,6 +137,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
         )}>
           <Link
             to={getVideoRoute(video)}
+            state={origin}
             onClick={handleClick}
             className="after:absolute after:inset-0 after:z-30 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring group-hover:underline underline-offset-4"
             title={optimizedTitle && optimizedTitle !== displayTitle ? optimizedTitle : undefined}

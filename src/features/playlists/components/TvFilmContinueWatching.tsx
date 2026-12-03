@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
@@ -14,6 +15,7 @@ import { playlistVideoRoute } from '../learningProgress';
 
 export function TvFilmContinueWatching({scope,groups}:{scope:string;groups:ReadonlyMap<FilmKind,FilmEntry[]>}) {
   const {t}=useTranslation();
+  const origin = useCatalogOrigin();
   const id=useId();
   const [history,setHistory]=useState(()=>readWatchHistory(scope));
   const entries=resumableFilms(groups,history);
@@ -23,7 +25,7 @@ export function TvFilmContinueWatching({scope,groups}:{scope:string;groups:Reado
     <p className="text-xs text-zinc-300">{t('watchHistory.description')}</p>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {entries.map(({video,collection,position,duration})=><article key={video.id} className={cn("relative", mediaCard.surface, mediaCard.cinema)}>
-        <Link to={playlistVideoRoute(video,collection.id,position)} className={cn("group grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-lg p-3 pr-12", mediaCard.linkFocus)}>
+        <Link to={playlistVideoRoute(video,collection.id,position)} state={origin} className={cn("group grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-lg p-3 pr-12", mediaCard.linkFocus)}>
           <LazyImage src={getReliableYouTubeThumbnailUrl(video.thumbnail_url)} srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)} sizes="88px" retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" fallbackClassName="aspect-video rounded" alt="" className="object-cover"/>
           <div className="min-w-0 space-y-2">
             <h3 className="line-clamp-2 break-words text-sm font-bold group-hover:underline">{video.title}</h3>

@@ -1,3 +1,4 @@
+import { useCatalogOrigin } from '@/shared/hooks/useCatalogNavigation';
 import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
@@ -14,7 +15,8 @@ import { filmShelfLimit, type FilmEntry, type FilmKind } from '../filmCatalog';
 
 function FilmCard({entry,rail=false}:{entry:FilmEntry;rail?:boolean}) {
   const {video,collection}=entry;
-  return <Link to={playlistVideoRoute(video,collection.id)} aria-label={video.title}
+  const origin = useCatalogOrigin();
+  return <Link to={playlistVideoRoute(video,collection.id)} state={origin} aria-label={video.title}
     className={cn("group flex h-full flex-col", mediaCard.surface, mediaCard.cinema, mediaCard.linkFocus)}>
     <div className="relative aspect-video overflow-hidden bg-zinc-800">
       <LazyImage src={video.thumbnail_url || '/placeholder.svg'} srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)}

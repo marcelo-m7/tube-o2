@@ -1,3 +1,4 @@
+import { useCatalogReturn } from '@/shared/hooks/useCatalogNavigation';
 import { CatalogState } from '@/components/showcase/CatalogState';
 import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -63,6 +64,7 @@ const VideoDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const contextPlaylistId = readPlaylistContext(location.search);
+  const { labelKey: returnLabel, ...returnLink } = useCatalogReturn(contextPlaylistId ? `/playlists/${contextPlaylistId}` : '/videos', contextPlaylistId ? 'playlistDetails.sequenceBack' : 'videoDetails.backToCatalog');
   const chaosActive = new URLSearchParams(location.search).get('mode') === 'chaos';
   const chaosLens = chaosActive ? new URLSearchParams(location.search).get('chaosTheme') ?? undefined : undefined;
   const { user, loading: authLoading } = useAuth();
@@ -99,8 +101,8 @@ const VideoDetails = () => {
   useEffect(() => {
     if (!video || !videoId || !video.slug || videoId === video.slug) return;
 
-    navigate(`${getVideoRoute(video)}${location.search}`, { replace: true });
-  }, [location.search, navigate, video, videoId]);
+    navigate(`${getVideoRoute(video)}${location.search}`, { replace: true, state: location.state });
+  }, [location.search, location.state, navigate, video, videoId]);
 
   const trimDescription = (text?: string | null, maxLength = 160) => {
     const value = (text ?? '').trim();
@@ -222,7 +224,7 @@ const VideoDetails = () => {
       <MainLayout className="container py-8">
         <CatalogState kind={isError ? 'error' : 'empty'} title={t(isError ? 'videoDetails.loadError' : 'videoDetails.videoNotFoundTitle')}
           description={!isError ? t('videoDetails.videoNotFoundDescription') : undefined}
-          action={isError ? <Button onClick={() => void refetchVideo()}>{t('common.retry')}</Button> : <Button asChild><Link to="/videos">{t('videoDetails.backToCatalog')}</Link></Button>} />
+          action={isError ? <Button onClick={() => void refetchVideo()}>{t('common.retry')}</Button> : <Button asChild><Link {...returnLink}>{t(returnLabel)}</Link></Button>} />
       </MainLayout>
     );
   }
@@ -243,7 +245,7 @@ const VideoDetails = () => {
     <MainLayout immersive={focusMode}>
       <div className={cn("container py-4 sm:py-6", focusMode && "max-w-screen-2xl")}>
         <Button asChild variant="ghost" className="min-h-11 text-muted-foreground hover:text-foreground mb-2 px-0 sm:mb-3">
-          <Link to="/videos"><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t('videoDetails.backToCatalog')}</Link>
+          <Link {...returnLink}><ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />{t(returnLabel)}</Link>
         </Button>
 
         <div className="grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.42fr)] lg:grid-rows-[auto_auto_1fr] gap-5 lg:gap-8">
