@@ -152,7 +152,7 @@ export function SortableVideoItem({
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button type="button" variant="ghost" size="icon" className="h-11 w-11 rounded-md text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={editingDisabled || isRemoving} aria-label={t('curationControls.remove',{title})}>
-                <X className="h-5 w-5" aria-hidden="true" />
+                {isRemoving ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-destructive/30 border-t-destructive" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-lg">

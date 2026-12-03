@@ -61,7 +61,7 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
     if (!canEdit || mutationLock.current || busy || failed) return;
     mutationLock.current = true;
     setOperation(kind);
-    setOptimisticItems(next);
+    if (kind === 'reorder') setOptimisticItems(next);
     if (kind === 'remove') setRemovingVideoId(videoId ?? null);
     try {
       if (kind === 'remove' && videoId) {
@@ -151,8 +151,9 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
         items={items.map(item => item.video_id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="min-w-0 space-y-3" aria-busy={busy}>
+        <div className="min-w-0 space-y-3">
           {canEdit && <div className="rounded-lg border border-border/30 bg-muted/30 p-3 text-sm text-muted-foreground"><p>{t("curationControls.hint")}</p>{busy && <p role="status" className="mt-1">{t("curationControls.saving")}</p>}{failed && <div role="alert" className="mt-2 flex flex-wrap items-center gap-2"><AlertCircle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" /><span className="min-w-0 flex-1">{t("curationControls.reconcile")}</span><Button variant="outline" className="min-h-11" disabled={busy} onClick={() => void recover()}>{t("common.retry")}</Button></div>}</div>}
+          <div className="space-y-3" aria-busy={busy}>
           {items.map((item, index) => (
             <SortableVideoItem
               key={item.video_id}
@@ -173,6 +174,7 @@ export function SortableVideoList({ playlistId, videos, progress, canEdit, isOrd
               onToggleWatched={() => handleToggleWatched(item.video_id, getVideoProgress(item.video_id)?.watched || false)}
             />
           ))}
+          </div>
         </div>
       </SortableContext>
     </DndContext>
