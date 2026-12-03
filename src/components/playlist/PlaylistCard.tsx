@@ -1,3 +1,4 @@
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ListVideo, BookOpen, Code, Globe, Lock, GraduationCap, Users, Clock3 } from 'lucide-react';
@@ -28,13 +29,13 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
   return (
     <Link
       to={`/playlists/${playlist.id}`}
-      className="group min-w-0 bg-card border border-border overflow-hidden transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 flex flex-col"
+      className={cn("group flex h-full flex-col", mediaCard.surface, mediaCard.standard, mediaCard.linkFocus)}
       style={{ animationDelay: `${index * 0.05}s` }}
     >
       {/* Thumbnail / Header */}
-      <div className="relative aspect-video bg-muted/30 overflow-hidden">
+      <div className={mediaCard.thumbnail}>
         {thumbnailUrl ? (
-          <LazyImage src={thumbnailUrl} srcSet={getYouTubeThumbnailSrcSet(thumbnailUrl)} sizes={compact ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError alt="" fallbackSrc={artwork?.fallbackSrc ?? "/placeholder.svg"} referrerPolicy={artwork ? "no-referrer" : undefined} className="motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-300" />
+          <LazyImage src={thumbnailUrl} srcSet={getYouTubeThumbnailSrcSet(thumbnailUrl)} sizes={compact ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'} retryOriginalOnResponsiveError alt="" fallbackSrc={artwork?.fallbackSrc ?? "/placeholder.svg"} referrerPolicy={artwork ? "no-referrer" : undefined} className={mediaCard.artworkMotion} />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ListVideo className="w-12 h-12 text-muted-foreground/50" />
@@ -42,11 +43,11 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
         )}
         
         {/* Type badge */}
-        <div className="absolute top-2 left-2">
-          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-sm text-[0.65rem] font-bold uppercase tracking-widest ${
+        <div className={cn("absolute top-2 left-2 max-w-[calc(100%-1rem)]", !playlist.is_public && "right-12 max-w-none")}>
+          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[0.65rem] font-semibold leading-tight normal-case tracking-normal ${
             playlist.is_ordered 
               ? 'bg-primary/90 text-primary-foreground' 
-              : 'bg-secondary/90 text-secondary-foreground'
+              : 'bg-black/85 text-white'
           }`}>
             {playlist.is_ordered ? (
               <>
@@ -66,24 +67,24 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
         {!playlist.is_public && (
           <div className="absolute top-2 right-2">
             <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/90 text-yellow-950">
-              <Lock className="w-3 h-3" />
+              <Lock className="w-3 h-3" aria-hidden="true" /><span className="sr-only">{t("contentCard.privateCollection")}</span>
             </span>
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className={cn("flex flex-col flex-1 min-w-0", compact ? "p-2.5 sm:p-3" : "p-4")}>
-        <h2 className={cn("font-semibold leading-snug group-hover:underline line-clamp-2 mb-1 break-words", compact ? "text-sm sm:text-base" : "text-lg")}>
+      <div className={cn("flex flex-col flex-1 min-w-0", compact ? "p-2.5 sm:p-3" : mediaCard.body)}>
+        <h2 className={cn(mediaCard.title, "group-hover:underline line-clamp-2 mb-1 underline-offset-4", compact ? "text-sm sm:text-base" : "text-base")}>
           {playlist.name}
         </h2>
         
-        <p className="text-sm text-muted-foreground mb-2">
+        <p className={cn(mediaCard.metadata, "mb-2 line-clamp-2")}>
           {t('playlists.videoCount', { count: totalVideos })}
           {playlist.author?.username && ` • ${playlist.author.username}`}
         </p>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground tabular-nums mb-2">
           {totalDuration > 0 && (
             <span className="inline-flex items-center gap-1">
               <Clock3 className="w-3 h-3" /> {formatDuration(totalDuration)}
@@ -96,12 +97,12 @@ export function PlaylistCard({ playlist, index = 0, compact = false }: PlaylistC
           )}
         </div>
 
-        {!compact && <p className="text-muted-foreground text-sm line-clamp-2 mb-3 flex-1">
+        {!compact && <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 mb-3 flex-1 break-words">
           {playlist.description || t('playlists.noDescription')}
         </p>}
 
         {/* Metadata tags */}
-        <div className={cn("flex flex-wrap gap-2 text-[0.65rem] text-muted-foreground mt-auto uppercase tracking-widest", compact && "hidden")}>
+        <div className={cn("flex flex-wrap gap-2 text-[0.65rem] text-muted-foreground mt-auto normal-case tracking-normal", compact && "hidden")}>
           {playlist.course_code && (
             <span className="flex items-center gap-1 px-2 py-1 rounded-sm bg-muted/50">
               <BookOpen className="w-3 h-3" /> {playlist.course_code}

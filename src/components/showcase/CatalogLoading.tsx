@@ -1,3 +1,4 @@
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -29,15 +30,14 @@ export function CatalogLoading({ variant, tone = 'default' }: CatalogLoadingProp
       <div aria-hidden="true" className={cn('min-w-0', layout)}>
         {Array.from({ length: count }, (_, index) => (
           <div key={index} className={cn(
-            'min-w-0 overflow-hidden border bg-card',
-            dark ? 'border-white/15 bg-zinc-900' : 'border-border',
-            (person || variant === 'poster' || variant === 'film' || variant === 'rail') && 'rounded-lg',
+            mediaCard.surface, 'bg-card',
+            dark ? 'border-white/15 bg-zinc-900' : 'border-border/60',
             person && 'flex items-center gap-3 p-4',
             variant === 'rail' && 'shrink-0 basis-[78%] sm:basis-[calc(50%-0.5rem)] lg:basis-[calc(33.333%-0.667rem)] 2xl:basis-[calc(25%-0.75rem)]',
           )}>
             {person ? <><Skeleton className={cn('h-12 w-12 shrink-0 rounded-full', surface)} /><div className="min-w-0 flex-1 space-y-2"><Skeleton className={cn('h-4 w-3/4', surface)} /><Skeleton className={cn('h-3 w-1/2', surface)} /></div></> : <>
             <Skeleton className={cn('w-full', variant === 'poster' ? 'aspect-[2/3]' : 'aspect-video', surface)} />
-            {variant !== 'poster' && <div className={cn('space-y-2', variant === 'rail' || variant === 'film' ? 'p-3' : 'p-4')}>
+            {variant !== 'poster' && <div className={cn('space-y-2', variant === 'rail' || variant === 'film' ? 'p-3' : mediaCard.body)}>
               <Skeleton className={cn('h-4 w-4/5', surface)} />
               <Skeleton className={cn('h-3 w-1/2', surface)} />
               {(variant === 'collection' || variant === 'video') && <>

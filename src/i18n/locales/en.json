@@ -1,4 +1,5 @@
 {
+  "contentCard": { "privateCollection": "Private collection" },
   "socialShare": {
     "share": "Share",
     "previewHint": "Link preview. The final appearance varies by app.",

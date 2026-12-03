@@ -1,4 +1,5 @@
 {
+  "contentCard": { "privateCollection": "Colección privada" },
   "socialShare": {
     "share": "Compartir",
     "previewHint": "Vista previa del enlace. El aspecto final varía según la aplicación.",
