@@ -2368,5 +2368,9 @@
       "clear": "Effacer",
       "hint": "Selectionnez les playlists a afficher comme colonnes dans la vue kanban par playlist."
     }
+  },
+  "pwaUpdate": {
+    "ready": "Nouvelle version disponible",
+    "hint": "Termine ce que tu fais, ferme tous les onglets et fenêtres de Tube O2 puis rouvre l’application pour utiliser la mise à jour."
   }
 }

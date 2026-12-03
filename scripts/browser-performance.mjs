@@ -109,6 +109,7 @@ try {
       const names=(await caches.keys()).filter(name=>name.includes('workbox-precache'));
       let entries=0, bodyBytes=0;
       const paths=[];
+      const sameOriginAssets=[];
       let unexpectedOriginEntries=0, apiEntries=0;
       for(const name of names){
         const cache=await caches.open(name);
@@ -119,20 +120,33 @@ try {
           else paths.push(url.pathname);
           if(/\/(?:rest|auth|functions|storage)\/v1(?:\/|$)/.test(url.pathname)) apiEntries++;
           entries++;
-          if(response && response.type!=='opaque') bodyBytes+=(await response.arrayBuffer()).byteLength;
+          if(response && response.type!=='opaque') {
+            const bytes=(await response.arrayBuffer()).byteLength;
+            bodyBytes+=bytes;
+            if(url.origin===location.origin) sameOriginAssets.push({path:url.pathname,bytes});
+          }
         }
       }
       return {entries,bodyBytes,cacheCount:names.length,unexpectedOriginEntries,apiEntries,
         institutionalBrandEntries:paths.filter(path=>path.startsWith('/brand/o2t/')).length,
+        legacyPlaceholderEntries:paths.filter(path=>path==='/placeholder.png').length,
+        largestAssets:sameOriginAssets.sort((a,b)=>b.bytes-a.bytes).slice(0,12),
         missingCoreAssets:['/index.html','/placeholder.svg','/pwa-192x192.png','/pwa-512x512.png'].filter(path=>!paths.includes(path)),
         legacyApiCacheCount:(await caches.keys()).filter(name=>name==='supabase-cache'||name==='google-cache').length};
     });
     report.pwa={...cache,budgetBytes:Math.floor(precacheBudget),budgetPassed:cache.bodyBytes<=precacheBudget,offlineShell:false,offlineRoutes:[]};
-    if (!cache.entries || cache.cacheCount !== 1 || cache.unexpectedOriginEntries || cache.apiEntries || cache.institutionalBrandEntries || cache.missingCoreAssets.length || cache.legacyApiCacheCount || !report.pwa.budgetPassed) {
+    if (!cache.entries || cache.cacheCount !== 1 || cache.unexpectedOriginEntries || cache.apiEntries || cache.institutionalBrandEntries || cache.missingCoreAssets.length || cache.legacyApiCacheCount || (!production && cache.legacyPlaceholderEntries) || !report.pwa.budgetPassed) {
       failed=true;
       report.pwa.cachePolicyError='precache budget, core assets or privacy policy failed';
     }
     await context.setOffline(true);
+    report.pwa.offlineSvgFallback=await page.evaluate(async()=>{
+      try {
+        const response=await fetch('/placeholder.svg');
+        return response.ok && (await response.text()).includes('<svg');
+      } catch { return false; }
+    });
+    if(!report.pwa.offlineSvgFallback) failed=true;
     // Cold offline navigations exercise precached lazy route and locale chunks.
     for(const {route,language} of offlineRoutes) {
       try {

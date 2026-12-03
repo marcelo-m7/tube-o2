@@ -48,7 +48,9 @@ export default defineConfig(({ mode, command }) => {
         filename: 'dist/stats.html',
       }) as PluginOption),
       VitePWA({
-        registerType: 'autoUpdate',
+        // Let the browser activate a waiting update after all existing clients close.
+        registerType: 'prompt',
+        injectRegister: false,
         // Cloudflare Access preview origins require credentials for manifest reads.
         useCredentials: true,
         manifest: {
@@ -76,6 +78,8 @@ export default defineConfig(({ mode, command }) => {
           ],
         },
         workbox: {
+          skipWaiting: false,
+          clientsClaim: true,
           navigateFallback: '/index.html',
           globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,gif,webp,woff,woff2,ttf,eot}'],
           // Keep every application route and WOFF2 font available offline, but
@@ -88,6 +92,8 @@ export default defineConfig(({ mode, command }) => {
             'social-preview-default.png',
             'social-preview-replay.png',
             'stats.html',
+            // Legacy PNG remains available online; the SVG is the offline fallback.
+            'placeholder.png',
           ],
           // Never persist authenticated API responses in a shared browser cache.
           importScripts: ['purge-legacy-api-cache.js'],
