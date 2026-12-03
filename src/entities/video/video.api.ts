@@ -83,17 +83,6 @@ function mapExhibitionRowToVideoWithCategory(row: VideoExhibitionRow, includeEnr
   };
 }
 
-function isVideoCategory(value: unknown): value is VideoCategory {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.id === 'string' &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.slug === 'string' &&
-    typeof candidate.color === 'string'
-  );
-}
-
 export interface ListVideosParams {
   channelName?: string;
   duration?: VideoDuration;
@@ -342,66 +331,19 @@ export async function getVideoById(id: string) {
 }
 
 export async function listFeaturedVideos(limit = 4, offset = 0) {
-  const { data, error } = await supabase.rpc('list_featured_videos', {
-    p_limit: limit,
-    p_offset: offset,
-  });
-
-  if (!error && data) {
-    const rpcRows = data;
-    const featuredIds = rpcRows.map((row) => row.id);
-    if (!featuredIds.length) return [];
-    const { data: enrichedRows, error: enrichedError } = await supabase
-      .from('v_video_exhibition')
-      .select('*')
-      .in('id', featuredIds);
-
-    if (!enrichedError && enrichedRows) {
-      const enrichedById = new Map(
-        (enrichedRows as VideoExhibitionRow[]).map((row) => [row.id, mapExhibitionRowToVideoWithCategory(row)]),
-      );
-      return featuredIds
-        .map((id) => enrichedById.get(id))
-        .filter((row): row is VideoWithCategory => !!row);
-    }
-
-    return rpcRows.map((row) => {
-      let parsedCategory: VideoCategory | null = null;
-      if (row.category) {
-        if (typeof row.category === 'string') {
-          try {
-            const parsed = JSON.parse(row.category) as unknown;
-            if (isVideoCategory(parsed)) {
-              parsedCategory = parsed;
-            }
-          } catch {
-            parsedCategory = null;
-          }
-        } else if (typeof row.category === 'object') {
-          if (isVideoCategory(row.category)) {
-            parsedCategory = row.category;
-          }
-        }
-      }
-      return {
-        ...row,
-        slug: row.id,
-        category: parsedCategory,
-        enrichment: null,
-      };
-    });
-  }
-
-  const { data: fallbackData, error: fallbackError } = await supabase
+  // Preserve the popularity ranking from list_featured_videos without a
+  // second request to resolve the selected IDs and their card metadata.
+  const { data, error } = await supabase
     .from('v_video_exhibition')
-    .select('*')
+    .select(videoListProjection({ projection: 'card' }))
     .order('view_count', { ascending: false })
-    .range(offset, offset + limit - 1)
-    .limit(limit);
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: true })
+    .range(offset, offset + limit - 1);
 
-  if (fallbackError) throw fallbackError;
+  if (error) throw error;
 
-  return ((fallbackData as VideoExhibitionRow[] | null) || []).map((row) =>
+  return ((data as unknown as VideoExhibitionRow[] | null) || []).map((row) =>
     mapExhibitionRowToVideoWithCategory(row),
   );
 }
