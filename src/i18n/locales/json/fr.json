@@ -1,5 +1,12 @@
 {
   "tvTube": {
+    "editorialFilters": "Filtres éditoriaux",
+    "year": "Année",
+    "allYears": "Toutes les années",
+    "unknownYear": "Année inconnue",
+    "collectionFormat": "Format de collection",
+    "allFormats": "Tous les formats",
+    "collectionFormats": {"episodes":"Épisodes et saisons","archive":"Archives","special":"Émissions spéciales","extras":"Bonus","clips":"Extraits et compilations","music":"Musique","other":"Autres / non classés"},
     "genres": "Explorer par genre",
     "allGenres": "Tous les genres",
     "clearFilters": "Effacer les filtres",
