@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
 import {
   PlaylistCollaborator,
   usePlaylistCollaborators,
@@ -49,31 +49,32 @@ export function PlaylistCollaboratorsDialog({ playlistId, isAuthor }: PlaylistCo
     if (!username.trim()) return;
 
     setSearchLoading(true);
+    let mutationStarted = false;
     try {
       // Find user by username
       const profile = await findProfileByUsername(username.trim());
 
       if (!profile) {
-        toast.error(t('playlistDetails.collaborators.userNotFound'));
+        notify.error(t('playlistDetails.collaborators.userNotFound'));
         return;
       }
 
       // Check if already a collaborator
       if (collaborators?.some(c => c.user_id === profile.id)) {
-        toast.error(t('playlistDetails.collaborators.alreadyAdded'));
+        notify.error(t('playlistDetails.collaborators.alreadyAdded'));
         return;
       }
 
+      mutationStarted = true;
       await addMutation.mutateAsync({
         playlistId,
         userId: profile.id,
         role: 'editor',
       });
 
-      toast.success(t('playlistDetails.collaborators.addedSuccess'));
       setUsername('');
-    } catch (error) {
-      toast.error(t('playlistDetails.collaborators.addError'));
+    } catch {
+      if (!mutationStarted) notify.error(t('playlistDetails.collaborators.addError'));
     } finally {
       setSearchLoading(false);
     }
@@ -82,18 +83,18 @@ export function PlaylistCollaboratorsDialog({ playlistId, isAuthor }: PlaylistCo
   const handleRoleChange = async (userId: string, role: 'editor' | 'viewer') => {
     try {
       await updateRoleMutation.mutateAsync({ playlistId, userId, role });
-      toast.success(t('playlistDetails.collaborators.roleUpdated'));
-    } catch (error) {
-      toast.error(t('playlistDetails.collaborators.roleUpdateError'));
+
+    } catch {
+      // Mutation hook owns the feedback.
     }
   };
 
   const handleRemove = async (userId: string) => {
     try {
       await removeMutation.mutateAsync({ playlistId, userId });
-      toast.success(t('playlistDetails.collaborators.removed'));
-    } catch (error) {
-      toast.error(t('playlistDetails.collaborators.removeError'));
+
+    } catch {
+      // Mutation hook owns the feedback.
     }
   };
 

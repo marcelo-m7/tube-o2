@@ -1,7 +1,7 @@
 import { useAuth } from '@/features/auth/useAuth';
 import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
 import type { PlaylistCollaborator } from '@/entities/playlist/playlist.types';
@@ -35,10 +35,10 @@ export function useAddCollaborator() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.collaborators(variables.playlistId) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.collaboratorAdded'));
+      notify.success(t('playlists.feedback.collaboratorAdded'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.collaboratorAddError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.collaboratorAddError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -53,10 +53,10 @@ export function useUpdateCollaboratorRole() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.collaborators(variables.playlistId) });
-      toast.success(t('playlists.feedback.collaboratorRoleUpdated'));
+      notify.success(t('playlists.feedback.collaboratorRoleUpdated'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.collaboratorRoleUpdateError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.collaboratorRoleUpdateError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -72,10 +72,10 @@ export function useRemoveCollaborator() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.collaborators(variables.playlistId) });
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.collaboratorRemoved'));
+      notify.success(t('playlists.feedback.collaboratorRemoved'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.collaboratorRemoveError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.collaboratorRemoveError'), { description: t('feedback.retryHint') });
     },
   });
 }

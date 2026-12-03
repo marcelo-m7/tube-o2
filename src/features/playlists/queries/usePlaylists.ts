@@ -1,6 +1,6 @@
 import { viewerQueryKey } from '@/shared/lib/viewerQueryKey';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { notify } from '@/shared/lib/notify';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/useAuth';
 import { playlistKeys } from '@/entities/playlist/playlist.keys';
@@ -67,10 +67,10 @@ export function useCreatePlaylist() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.createSuccess'));
+      notify.success(t('playlists.feedback.createSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.createError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.createError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -98,10 +98,10 @@ export function useUpdatePlaylist() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
       queryClient.invalidateQueries({ queryKey: playlistKeys.detail(data.id) });
-      toast.success(t('playlists.feedback.updateSuccess'));
+      notify.success(t('playlists.feedback.updateSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.updateError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.updateError'), { description: t('feedback.retryHint') });
     },
   });
 }
@@ -116,10 +116,10 @@ export function useDeletePlaylist() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: playlistKeys.all });
-      toast.success(t('playlists.feedback.deleteSuccess'));
+      notify.success(t('playlists.feedback.deleteSuccess'));
     },
-    onError: (error) => {
-      toast.error(t('playlists.feedback.deleteError'), { description: error.message });
+    onError: () => {
+      notify.error(t('playlists.feedback.deleteError'), { description: t('feedback.retryHint') });
     },
   });
 }
