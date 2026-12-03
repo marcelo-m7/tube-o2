@@ -24,7 +24,15 @@ export function identifyRoute(url) {
   if (path === '/tv-tube') {
     const program = url.searchParams.get('program');
     if (url.searchParams.get('view') === 'films') return { meta: page('Cinema e filmes', 'Curtas, longas, documentários e descobertas para a tua próxima sessão.', '/tv-tube?view=films') };
-    if (program) return { kind: 'program', id: program.slice(0, 180), meta: page('TV Tube', 'Programas, temporadas e coleções para maratonar.', '/tv-tube?' + new URLSearchParams({program: program.slice(0, 180)})) };
+    const diaTv = url.searchParams.get('universe') === 'diatv';
+    if (program) {
+      const id = program.slice(0, 180);
+      const params = new URLSearchParams({program: id});
+      if (diaTv) params.set('universe', 'diatv');
+      return { kind: 'program', id, diaTv, meta: page(diaTv ? 'DiaTV | TV Tube' : 'TV Tube', 'Programas, temporadas e coleções para maratonar.', '/tv-tube?' + params) };
+    }
+    if (diaTv) return { meta: page('Universo DiaTV | TV Tube', 'Realities, entrevistas, especiais e cultura pop. Explora os programas e temporadas da DiaTV.', '/tv-tube?universe=diatv') };
+    if (url.searchParams.get('browse') === 'all') return { meta: page('Todos os programas | TV Tube', 'Explora o catálogo completo de programas, temporadas e especiais.', '/tv-tube?browse=all') };
     return { meta: page('TV Tube', 'Programas, temporadas, filmes e coleções para maratonar.', path) };
   }
   if (path === '/videos') return {meta: page('Descobre vídeos', siteDescription, path)};
@@ -70,13 +78,19 @@ export async function resolveMeta(route, cfg) {
     return page(row.title, summary(row.enrichment_short_summary || row.description, 'Descobre este vídeo no Tube O2.'), '/videos/' + encodeURIComponent(row.slug || row.id), publicImage(row.thumbnail_url, /^[A-Za-z0-9_-]{11}$/.test(row.youtube_id) ? 'https://i.ytimg.com/vi/' + row.youtube_id + '/hqdefault.jpg' : null), 'video.other');
   }
   if (route.kind === 'program') {
-    const row = await lookup(cfg, 'v_playlist_exhibition', {'metadata->>series':'eq.' + id,'metadata->>section':'eq.tv-tube',is_public:'eq.true',is_ordered:'eq.false',course_code:'is.null',unit_code:'is.null'}, 'name,description,is_public,thumbnail_url,preview_video_thumbnail_url,metadata');
-    if (!row?.is_public || row.metadata?.series !== id) return route.meta;
-    return page(id + ' | TV Tube', summary(row.description,'Programas e temporadas para maratonar no TV Tube.'), '/tv-tube?' + new URLSearchParams({program:id}), publicImage(row.metadata.tv_cover_url,row.thumbnail_url,row.preview_video_thumbnail_url));
+    const filters = {'metadata->>series':'eq.' + id,'metadata->>section':'eq.tv-tube',is_public:'eq.true',is_ordered:'eq.false',course_code:'is.null',unit_code:'is.null',video_count:'gt.0',order:'activity_at.desc.nullslast,id.asc'};
+    if (route.diaTv) filters.or = '(tags.cs.{DiaTV},metadata->>official_program_url.like.https://diatv.live/programas/*)';
+    const row = await lookup(cfg, 'v_playlist_exhibition', filters, 'name,description,is_public,thumbnail_url,preview_video_thumbnail_url,tags,tv_series:metadata->>series,tv_cover_url:metadata->>tv_cover_url,official_program_url:metadata->>official_program_url');
+    if (!row?.is_public || row.tv_series !== id) return route.meta;
+    if (route.diaTv && !row.tags?.some(tag => typeof tag === 'string' && tag.trim().toLowerCase() === 'diatv') &&
+        !(typeof row.official_program_url === 'string' && row.official_program_url.startsWith('https://diatv.live/programas/'))) return route.meta;
+    const params = new URLSearchParams({program:id});
+    if (route.diaTv) params.set('universe', 'diatv');
+    return page(id + ' | TV Tube', summary(row.description,'Programas e temporadas para maratonar no TV Tube.'), '/tv-tube?' + params, publicImage(row.tv_cover_url,row.thumbnail_url,row.preview_video_thumbnail_url));
   }
-  const row = await lookup(cfg, 'v_playlist_exhibition', {id: 'eq.' + id, is_public: 'eq.true'}, 'id,name,description,is_public,thumbnail_url,preview_video_thumbnail_url,metadata');
+  const row = await lookup(cfg, 'v_playlist_exhibition', {id: 'eq.' + id, is_public: 'eq.true'}, 'id,name,description,is_public,thumbnail_url,preview_video_thumbnail_url,tv_cover_url:metadata->>tv_cover_url');
   if (!row?.is_public || !row.name) return route.meta;
-  return page(row.name, summary(row.description, 'Uma coleção da comunidade Tube O2.'), '/playlists/' + encodeURIComponent(row.id), publicImage(row.metadata?.tv_cover_url, row.thumbnail_url, row.preview_video_thumbnail_url));
+  return page(row.name, summary(row.description, 'Uma coleção da comunidade Tube O2.'), '/playlists/' + encodeURIComponent(row.id), publicImage(row.tv_cover_url, row.thumbnail_url, row.preview_video_thumbnail_url));
 }
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function injectMeta(html, meta) {
