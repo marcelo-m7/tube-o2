@@ -319,6 +319,6 @@
 
 @media (width < 1280px) {
   html:has(.mobile-tab-bar) {
-    scroll-padding-bottom: calc(var(--o2-mobile-tab-height) + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--o2-mobile-tab-height) + 1px + env(safe-area-inset-bottom));
   }
 }

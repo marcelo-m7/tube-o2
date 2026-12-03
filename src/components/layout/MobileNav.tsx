@@ -61,7 +61,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
       <ScrollArea className="min-h-0 flex-1 px-1">
         <div className="space-y-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="space-y-2">
-          <Button type="button" variant="outline" className="flex min-h-12 w-full justify-start gap-3 rounded-lg bg-muted/40 px-3 text-left text-sm font-medium normal-case tracking-normal" onClick={onOpenSearch}>
+          <Button type="button" variant="outline" className="flex min-h-12 h-auto w-full whitespace-normal justify-start gap-3 rounded-lg bg-muted/40 px-3 text-left text-sm font-medium normal-case tracking-normal" onClick={onOpenSearch}>
             <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 break-words">{t('globalSearch.title')}</span>
           </Button>
@@ -157,7 +157,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                   </NavLink>}
                 <NavLink
                   to="/favorites"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
+                  className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -166,7 +166,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 </NavLink>
                 {profile?.username && <NavLink
                   to="/profile/edit"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
+                  className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -175,7 +175,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                 </NavLink>}
                 <NavLink
                   to="/account/settings"
-                  className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
+                  className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                   activeClassName="bg-primary/8 text-foreground font-medium"
                   onClick={onClose}
                 >
@@ -186,7 +186,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                   <>
                     <NavLink
                       to="/editorial"
-                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
+                      className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                       activeClassName="bg-primary/8 text-foreground font-medium"
                       onClick={onClose}
                     >
@@ -195,7 +195,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
                     </NavLink>
                     <NavLink
                       to="/editor/applications"
-                      className="flex items-center gap-3 px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
+                      className="flex min-h-11 items-center gap-3 px-3 py-2.5 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors duration-150"
                       activeClassName="bg-primary/8 text-foreground font-medium"
                       onClick={onClose}
                     >

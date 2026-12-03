@@ -308,10 +308,11 @@ export const Header = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchAfterMenu = useRef(false);
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => { if (desktop.matches) setIsSheetOpen(false); };
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
+    desktop.addEventListener?.("change", closeOnDesktop);
+    return () => desktop.removeEventListener?.("change", closeOnDesktop);
   }, []);
   const { user, signOut, loading: authLoading } = useAuth();
   const { data: profile } = useProfileById(user?.id);
