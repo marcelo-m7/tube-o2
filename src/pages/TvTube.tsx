@@ -164,13 +164,13 @@ export default function TvTube() {
           image={hero?.src}
           imageFallback={hero?.fallbackSrc}
           className="[&_p]:line-clamp-3"
-          actions={featured && <>
-            <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button>
-            {!program && featuredGroup && <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={tvProgramRoute(featuredGroup.series)}>{t('tvTube.viewProgram')}</Link></Button>}
+          actions={<>
+            {featured ? <Button asChild><Link to={`/playlists/${featured.id}`}><Play className="h-4 w-4 fill-current" aria-hidden="true" />{t('tvTube.watchCollection')}</Link></Button> : <Button disabled aria-hidden="true" className="invisible"><Play className="h-4 w-4" aria-hidden="true" />{t('tvTube.watchCollection')}</Button>}
+            {!program && (featuredGroup ? <Button asChild variant="outline" className="border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"><Link to={tvProgramRoute(featuredGroup.series)}>{t('tvTube.viewProgram')}</Link></Button> : <Button disabled aria-hidden="true" variant="outline" className="invisible">{t('tvTube.viewProgram')}</Button>)}
             {!program && <Button asChild variant="ghost" className="text-white hover:bg-white/15 hover:text-white"><a href="#tv-program-picker"><LayoutList className="h-4 w-4" aria-hidden="true" />{t('tvTube.browsePrograms')}</a></Button>}
           </>}
         >
-          {featured && <p className="text-xs font-medium text-zinc-200">{t('tvTube.videoCount', { count: featured.video_count ?? 0 })}</p>}
+          <p aria-hidden={!featured} className="text-xs font-medium text-zinc-200">{featured ? t('tvTube.videoCount', { count: featured.video_count ?? 0 }) : '\u00a0'}</p>
         </MediaBillboard>
         </div>
 

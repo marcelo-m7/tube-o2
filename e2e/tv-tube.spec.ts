@@ -270,3 +270,38 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     } finally { release(); }
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`keeps film hero and theme strip geometry stable while titles load (${viewport.width}px)`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => localStorage.setItem('i18nextLng', 'en'));
+    const collection = { ...seasons[0], id: '00000000-0000-4000-8000-000000000009', name: 'Cinema archive',
+      tags: ['comedy', 'drama'], metadata: { section: 'tv-tube', format: 'cinema', collection_kind: 'feature_film_collection' } };
+    const video = { id: 'film-geometry', slug: 'film-geometry', title: 'Cinema geometry fixture', duration_seconds: 5400, thumbnail_url: '/placeholder.svg' };
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: [collection] }));
+    await page.route('**/rest/v1/playlist_videos?*', async route => {
+      await pending;
+      await route.fulfill({ json: [{ playlist_id: collection.id, position: 0, video }] });
+    });
+    try {
+      await page.goto('/tv-tube?view=films');
+      const feature = page.locator('[data-lab-region="tv-film-feature"]');
+      const themes = page.getByRole('region', { name: 'Explore cinema by theme' });
+      await expect(feature).toBeVisible();
+      await expect(themes.getByRole('button', { name: 'All films' })).toBeDisabled();
+      const before = await Promise.all([feature.boundingBox(), themes.boundingBox()]);
+      release();
+      await expect(page.getByRole('heading', { name: video.title, level: 2 })).toBeVisible();
+      await expect(themes.getByRole('button', { name: /Comedy/ })).toBeEnabled();
+      const after = await Promise.all([feature.boundingBox(), themes.boundingBox()]);
+      expect(before.every(Boolean) && after.every(Boolean)).toBe(true);
+      expect(Math.abs(after[0]!.height - before[0]!.height)).toBeLessThanOrEqual(2);
+      expect(Math.abs(after[0]!.y - before[0]!.y)).toBeLessThanOrEqual(2);
+      expect(Math.abs(after[1]!.height - before[1]!.height)).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    } finally { release(); }
+  });
+}
