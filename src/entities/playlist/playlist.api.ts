@@ -158,7 +158,7 @@ function playlistVideosQuery() {
 }
 
 export async function listPlaylistVideos(playlistId: string) {
-  const { data, error } = await playlistVideosQuery().eq('playlist_id', playlistId).order('position');
+  const { data, error } = await playlistVideosQuery().eq('playlist_id', playlistId).order('position').order('video_id');
   if (error) throw error;
   return (data ?? []) as PlaylistVideo[];
 }
@@ -167,7 +167,8 @@ export async function listTvFilmVideos(playlistIds: string[]) {
   const { data, error } = await playlistVideosQuery()
     .in('playlist_id', playlistIds)
     .order('playlist_id')
-    .order('position');
+    .order('position')
+    .order('video_id');
   if (error) throw error;
   return (data ?? []) as PlaylistVideo[];
 }
