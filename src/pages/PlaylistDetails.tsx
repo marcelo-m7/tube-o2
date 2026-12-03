@@ -233,6 +233,7 @@ const PlaylistDetails = () => {
           <CatalogState kind="error" title={t('playlistDetails.videosLoadErrorTitle')} description={t('playlistDetails.videosLoadErrorDescription')} action={<Button onClick={() => void refetchVideos()}>{t('videos.retry')}</Button>} />
         ) : playlistVideos && playlistVideos.length > 0 ? (
           isCasual && !manage ? <CollectionBrowser key={playlist.id} playlistId={playlist.id} videos={playlistVideos} resumeEntries={resumeEntries} /> : <SortableVideoList
+            key={playlist.id}
             playlistId={playlist.id}
             videos={playlistVideos}
             progress={playlistProgress || []}

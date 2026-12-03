@@ -1,4 +1,16 @@
 {
+  "curationControls": {
+    "hint": "Arrasta no computador ou usa as setas para organizar os vídeos.",
+    "saving": "A guardar alterações…",
+    "reconcile": "Não foi possível confirmar todas as alterações. Atualiza a lista antes de continuar.",
+    "drag": "Arrastar {{title}}",
+    "up": "Subir {{title}}",
+    "down": "Descer {{title}}",
+    "remove": "Remover {{title}} da coleção",
+    "removeTitle": "Remover da coleção?",
+    "removeHint": "O vídeo «{{title}}» será retirado desta coleção, não da plataforma.",
+    "removeAction": "Remover da coleção"
+  },
   "collectionStudio": {
     "preview": "Pré-visualização",
     "untitled": "Coleção sem título",
