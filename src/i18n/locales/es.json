@@ -1,4 +1,10 @@
 {
+  "routeRecovery": {
+    "title": "No se pudo cargar esta página",
+    "description": "Puede haberse interrumpido la conexión o actualizado la aplicación. Comprueba la conexión y recarga esta página, o vuelve al inicio.",
+    "reload": "Recargar página",
+    "warning": "Al recargar, podrías perder los cambios sin guardar."
+  },
   "formExperience": {
     "contactForm": "Envíanos un mensaje",
     "contactDraft": "Conservamos tus datos. Comprueba la conexión e inténtalo de nuevo.",

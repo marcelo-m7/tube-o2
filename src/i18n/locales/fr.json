@@ -1,4 +1,10 @@
 {
+  "routeRecovery": {
+    "title": "Impossible de charger cette page",
+    "description": "La connexion a peut-être été interrompue ou l’application mise à jour. Vérifie ta connexion et recharge cette page, ou retourne à l’accueil.",
+    "reload": "Recharger la page",
+    "warning": "Le rechargement peut effacer les modifications non enregistrées."
+  },
   "formExperience": {
     "contactForm": "Envoie-nous un message",
     "contactDraft": "Tes données ont été conservées. Vérifie ta connexion et réessaie.",

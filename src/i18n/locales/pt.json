@@ -1,4 +1,10 @@
 {
+  "routeRecovery": {
+    "title": "Não foi possível carregar esta página",
+    "description": "A ligação pode ter falhado ou a aplicação pode ter sido atualizada. Verifica a ligação e recarrega esta página, ou regressa à página inicial.",
+    "reload": "Recarregar página",
+    "warning": "Ao recarregar, podes perder alterações não guardadas."
+  },
   "formExperience": {
     "contactForm": "Envia-nos uma mensagem",
     "contactDraft": "Mantivemos os teus dados. Confirma a ligação e tenta novamente.",

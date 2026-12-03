@@ -1,6 +1,8 @@
 "use client";
 
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
+import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import ScrollToTop from "./components/ScrollToTop";
@@ -8,17 +10,22 @@ import { SplashScreen } from "./components/SplashScreen";
 import { PageTransition } from "./components/PageTransition";
 
 // Fallback component for Suspense
-const PageLoader = () => (
-  <div className="container py-8 space-y-6">
-    <Skeleton className="h-10 w-48" />
-    <Skeleton className="h-96 w-full rounded-2xl" />
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <Skeleton className="h-48 rounded-xl" />
-      <Skeleton className="h-48 rounded-xl" />
-      <Skeleton className="h-48 rounded-xl" />
+const PageLoader = () => {
+  const { t } = useTranslation(undefined, { useSuspense: false });
+  return (
+    <div role="status" aria-busy="true" aria-label={t('common.loading')} className="container min-w-0 space-y-6 py-6 sm:py-8">
+      <div aria-hidden="true" className="space-y-6">
+        <Skeleton className="h-10 w-48 max-w-full rounded-md" />
+        <Skeleton className="aspect-video max-h-96 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Skeleton className="h-32 rounded-lg" />
+          <Skeleton className="h-32 rounded-lg" />
+          <Skeleton className="h-32 rounded-lg" />
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Lazy Loaded Pages
 const Index = lazy(() => import("./pages/Index"));
@@ -66,6 +73,7 @@ const App = () => (
     <SplashScreen />
     <BrowserRouter>
       <ScrollToTop />
+      <RouteErrorBoundary>
       <Suspense fallback={<PageLoader />}>
         <PageTransition>
           <Routes>
@@ -116,6 +124,7 @@ const App = () => (
       </Routes>
       </PageTransition>
     </Suspense>
+      </RouteErrorBoundary>
   </BrowserRouter>
   </>
 );
