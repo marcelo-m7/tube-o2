@@ -1,4 +1,10 @@
 {
+  "statesExperience": {
+    "submissionLoadError": "Não foi possível carregar a submissão",
+    "submissionLoadHint": "Atualiza o estado antes de voltares a submeter o vídeo.",
+    "noSubmissions": "Ainda não tens submissões",
+    "firstSubmissionHint": "Partilha o primeiro vídeo e acompanha aqui o processamento."
+  },
   "feedback": { "retryHint": "Atualiza a página e confirma as permissões e o estado atual antes de tentares novamente." },
   "curationControls": {
     "hint": "Arrasta no computador ou usa as setas para organizar os vídeos.",

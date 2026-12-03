@@ -81,6 +81,24 @@ beforeEach(() => {
 });
 
 describe('SubmitStatus page', () => {
+  it('offers query recovery instead of claiming a missing submission', async () => {
+    useVideoSubmissionMock.mockReturnValue({data:null,isLoading:false,isError:true,refetch:refetchMock});
+    renderWithProviders(<SubmitStatus />, {route:'/submit/status/submission-1'});
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load submission');
+    expect(screen.queryByText('Submission not found')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(refetchMock).toHaveBeenCalledOnce();
+    expect(startProcessingMock).not.toHaveBeenCalled();
+  });
+
+  it('distinguishes an absent submission from a failed request', () => {
+    useVideoSubmissionMock.mockReturnValue({data:null,isLoading:false,isError:false,refetch:refetchMock});
+    renderWithProviders(<SubmitStatus />, {route:'/submit/status/submission-1'});
+    expect(screen.getByText('Submission not found')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Try again'})).not.toBeInTheDocument();
+  });
+
   it('starts processing a pending submission', async () => {
     useVideoSubmissionMock.mockReturnValue({
       data: { ...baseSubmission, status: 'pending' },

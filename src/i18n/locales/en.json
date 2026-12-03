@@ -1,4 +1,10 @@
 {
+  "statesExperience": {
+    "submissionLoadError": "Could not load submission",
+    "submissionLoadHint": "Refresh its status before submitting the video again.",
+    "noSubmissions": "No submissions yet",
+    "firstSubmissionHint": "Share your first video and follow its processing here."
+  },
   "feedback": { "retryHint": "Refresh the page and check your permissions and the current state before trying again." },
   "curationControls": {
     "hint": "Drag on desktop or use the arrows to arrange videos.",

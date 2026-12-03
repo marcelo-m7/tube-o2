@@ -7,7 +7,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
+import { CatalogState } from '@/components/showcase/CatalogState';
 import { useAuth } from '@/features/auth/useAuth';
 import { useLatestVideoAnalysisJob } from '@/features/video-analysis/useVideoAnalysisJob';
 import { useStartSubmissionProcessing, useVideoSubmission } from '@/features/video-submissions/queries/useVideoSubmissions';
@@ -82,7 +83,7 @@ export default function SubmitStatus() {
   }, [authLoading, navigate, user]);
 
   useEffect(() => {
-    if (!submission || submission.status !== 'pending' || !submission.video_id || !submission.youtube_url) {
+    if (!user || authLoading || isError || !submission || submission.user_id !== user.id || submission.status !== 'pending' || !submission.video_id || !submission.youtube_url) {
       return;
     }
 
@@ -96,7 +97,7 @@ export default function SubmitStatus() {
       videoId: submission.video_id,
       youtubeUrl: submission.youtube_url,
     });
-  }, [startProcessing, submission]);
+  }, [startProcessing, submission, user, authLoading, isError]);
 
   const metadata = useMemo(
     () => getVideoSubmissionMetadata(submission?.metadata ?? null),
@@ -145,6 +146,7 @@ export default function SubmitStatus() {
     : metadata.enrichment?.suggestedCategory ?? null;
 
   const handleRetry = () => {
+    if (!user || authLoading || isError || submission?.user_id !== user.id || startProcessing.isPending) return;
     if (!submission?.video_id || !submission.youtube_url) {
       refetch();
       return;
@@ -158,12 +160,11 @@ export default function SubmitStatus() {
     });
   };
 
-  if (authLoading || isLoading) {
+  if (authLoading || isLoading || !user) {
     return (
       <MainLayout>
         <div className="container max-w-3xl py-10 space-y-6">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-64 w-full" />
+          <CatalogLoading variant="detail" />
         </div>
       </MainLayout>
     );
@@ -173,15 +174,11 @@ export default function SubmitStatus() {
     return (
       <MainLayout>
         <div className="container max-w-3xl py-10">
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>{t('submitStatus.notFoundTitle')}</AlertTitle>
-            <AlertDescription>{t('submitStatus.notFoundDescription')}</AlertDescription>
-          </Alert>
-          <Button variant="outline" className="mt-6" onClick={() => navigate('/submit')}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('submitStatus.backToSubmit')}
-          </Button>
+          <CatalogState kind={isError ? 'error' : 'empty'}
+            title={t(isError ? 'statesExperience.submissionLoadError' : 'submitStatus.notFoundTitle')}
+            description={t(isError ? 'statesExperience.submissionLoadHint' : 'submitStatus.notFoundDescription')}
+            action={<><Button variant="outline" asChild><Link to="/submissions">{t('header.imports')}</Link></Button>{isError && <Button onClick={() => void refetch()}>{t('common.retry')}</Button>}<Button variant="ghost" onClick={() => navigate('/submit')}>{t('submitStatus.backToSubmit')}</Button></>}
+          />
         </div>
       </MainLayout>
     );
@@ -213,7 +210,7 @@ export default function SubmitStatus() {
                   <CardDescription>{t(`submitStatus.states.${status}.description`)}</CardDescription>
                 </div>
               </div>
-              <Badge variant={isTerminal ? 'default' : 'outline'}>
+              <Badge variant={status === "failed" || status === "recoverable_error" ? "destructive" : isTerminal ? "default" : "outline"} className="whitespace-normal">
                 {t(`submitStatus.statusLabels.${status}`)}
               </Badge>
             </div>
