@@ -6,7 +6,19 @@
     "seconds": "Segundos",
     "link": "Link para partilhar",
     "copy": "Copiar link",
-    "native": "Mais opções de partilha"
+    "native": "Mais opções de partilha",
+    "cardTitle": "Cartão para partilhar",
+    "cardHint": "Exporta uma imagem PNG. Se a capa externa não permitir exportação, usamos um cartão com a marca O2.",
+    "cardFormat": "Formato do cartão",
+    "format": {
+      "square": "Quadrado",
+      "story": "Story",
+      "landscape": "Horizontal"
+    },
+    "cardExport": "Exportar PNG",
+    "cardExporting": "A preparar…",
+    "cardSaved": "Exportação iniciada",
+    "cardError": "Não foi possível exportar o cartão."
   },
   "streaming": {
     "watch": "Assistir"
