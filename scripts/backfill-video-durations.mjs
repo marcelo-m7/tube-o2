@@ -27,6 +27,7 @@ export function parseArgs(argv) {
     concurrency: DEFAULT_CONCURRENCY,
     delayMs: DEFAULT_DELAY_MS,
     after: null,
+    categoryId: null,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -56,6 +57,12 @@ export function parseArgs(argv) {
       index += 1;
       continue;
     }
+    if (arg === '--category-id') {
+      if (!next || !UUID.test(next)) throw new Error('Invalid --category-id: expected a category UUID');
+      args.categoryId = next;
+      index += 1;
+      continue;
+    }
     if (arg === '--after') {
       if (!next || !UUID.test(next)) throw new Error('Invalid --after: expected a video UUID');
       args.after = next;
@@ -81,16 +88,18 @@ export function buildCandidateUrl(restUrl, args) {
     limit: String(args.limit),
   });
   if (args.after) params.set('id', 'gt.' + args.after);
+  if (args.categoryId) params.set('category_id', 'eq.' + args.categoryId);
   return restUrl + '/videos?' + params;
 }
 
-export function buildUpdateUrl(restUrl, video) {
+export function buildUpdateUrl(restUrl, video, categoryId = null) {
   const params = new URLSearchParams({
     id: 'eq.' + video.id,
     youtube_id: 'eq.' + video.youtube_id,
     or: MISSING_DURATION,
     select: 'id',
   });
+  if (categoryId) params.set('category_id', 'eq.' + categoryId);
   return restUrl + '/videos?' + params;
 }
 
@@ -264,6 +273,7 @@ async function main() {
     concurrency: args.concurrency,
     delay_ms: args.delayMs,
     after: args.after,
+    category_id: args.categoryId,
     next_after: rows.length === args.limit ? rows.at(-1).id : null,
     totals: {
       candidates: rows.length,
@@ -297,7 +307,7 @@ async function main() {
       };
 
       if (args.write) {
-        const updateResponse = await fetch(buildUpdateUrl(restUrl, video), {
+        const updateResponse = await fetch(buildUpdateUrl(restUrl, video, args.categoryId), {
           method: 'PATCH',
           signal: AbortSignal.timeout(20000),
           headers: {
