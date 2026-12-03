@@ -31,3 +31,7 @@ Capture the browser's single-use install event at app-provider level and expose 
 ## Native safe-area preparation
 
 Shared CSS variables expose the browser's safe-area insets with zero defaults. The application shell, sticky header, immersive layout, tab bar, skip link, mobile menu and search dialog respect these insets. The search dialog remains within the usable height in landscape. Chromium tests override the variables to exercise asymmetric safe areas at 390x844 and 844x390; this does not emulate physical notches or OS standalone mode. Keep the existing viewport metadata until all other modal and fixed-overlay surfaces have been audited; do not activate viewport-fit=cover globally yet. No orientation lock or zoom restriction.
+
+## Shared overlay safe areas
+
+Centered Dialog and AlertDialog surfaces use symmetric maximum opposing safe insets, keeping the existing per-feature max-widths. Share Studio, avatar cropping and collection removal retain their specific sizing with the safe limits. Sonner offsets include safe areas on desktop and mobile, reusing the existing default spacing. Chromium share-card tests inject asymmetric insets in portrait and landscape, verify the dialog, focus restoration and offline toast bounds. This is a shared-overlay preparation step, not physical-device or OS launcher verification. Leave viewport-fit unchanged until other fixed surfaces, unused/legacy drawer and sidebar variants, and installed-device behavior have been verified.

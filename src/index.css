@@ -327,6 +327,9 @@
   --o2-safe-right: env(safe-area-inset-right, 0px);
   --o2-safe-bottom: env(safe-area-inset-bottom, 0px);
   --o2-safe-left: env(safe-area-inset-left, 0px);
+  /* Centered surfaces use the larger opposing inset to stay within both edges. */
+  --o2-dialog-safe-width: calc(100% - 1.5rem - 2 * max(var(--o2-safe-left), var(--o2-safe-right)));
+  --o2-dialog-safe-height: calc(100dvh - 1.5rem - 2 * max(var(--o2-safe-top), var(--o2-safe-bottom)));
 }
 
 /* Keep keyboard-focused controls clear of the sticky header. */

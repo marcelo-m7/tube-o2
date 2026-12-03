@@ -1,5 +1,6 @@
 import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { CatalogState } from '@/components/showcase/CatalogState';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useId, useMemo, useRef } from 'react';
 import { TvFilmShelf } from './TvFilmShelf';
 import { TvFilmContinueWatching } from './TvFilmContinueWatching';
@@ -58,17 +59,25 @@ export function TvFilmCatalog({ collections, loading, failed, retryCollections, 
         <Input ref={searchInput} id={searchId} type="search" value={search} onChange={event => onSearch(event.target.value)}
           placeholder={t('tvTube.searchFilms')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
       </div>
-      {!pending && !failure && (facets.length > 0 || theme) && <section data-lab-region="tv-film-themes" aria-label={t('tvTube.filmThemes')} className="space-y-2">
+      <section data-lab-region="tv-film-themes" aria-busy={pending} aria-label={t('tvTube.filmThemes')} className="space-y-2">
         <h2 className="text-sm font-bold">{t('tvTube.filmThemes')}</h2>
         <p className="text-xs text-zinc-300">{t('tvTube.filmThemeHint')}</p>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" size="sm" variant={!theme?'default':'outline'} aria-pressed={!theme} onClick={()=>onTheme()} className={!theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>{t('tvTube.allFilmThemes')}</Button>
-          {(theme && !facets.some(item=>item.theme===theme) ? [...facets,{theme,count:0}] : facets).map(item=><Button key={item.theme} type="button" size="sm" variant={theme===item.theme?'default':'outline'} aria-pressed={theme===item.theme} onClick={()=>onTheme(theme===item.theme?undefined:item.theme)} className={theme===item.theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>
+        <div className="flex min-h-[3.25rem] items-center gap-2 overflow-x-auto py-1 [&_button]:shrink-0">
+          <Button type="button" disabled={pending || failure} size="sm" variant={!theme?'default':'outline'} aria-pressed={!theme} onClick={()=>onTheme()} className={!theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>{t('tvTube.allFilmThemes')}</Button>
+          {!pending && !failure && (theme && !facets.some(item=>item.theme===theme) ? [...facets,{theme,count:0}] : facets).map(item=><Button key={item.theme} type="button" size="sm" variant={theme===item.theme?'default':'outline'} aria-pressed={theme===item.theme} onClick={()=>onTheme(theme===item.theme?undefined:item.theme)} className={theme===item.theme?'min-h-11':'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-white hover:text-black'}>
             {t('tvTube.filmTheme.'+item.theme)} <span className="ml-1 tabular-nums">({item.count})</span>
           </Button>)}
         </div>
-      </section>}
-      {featured && <div data-lab-region="tv-film-feature"><MediaBillboard headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
+      </section>
+      {pending && !filtered && !failure && <div data-lab-region="tv-film-feature" aria-hidden="true" className="relative min-h-[34rem] overflow-hidden rounded-lg bg-zinc-900 md:min-h-[30rem] xl:min-h-[34rem]">
+        <Skeleton className="absolute inset-0 rounded-lg bg-zinc-800/60" />
+        <div className="absolute inset-x-0 bottom-0 space-y-4 p-6 sm:p-8">
+          <Skeleton className="h-4 w-24 rounded bg-zinc-700" />
+          <Skeleton className="h-16 w-2/3 max-w-lg rounded bg-zinc-700" />
+          <Skeleton className="h-10 w-1/2 max-w-xs rounded bg-zinc-700" />
+        </div>
+      </div>}
+      {featured && <div data-lab-region="tv-film-feature"><MediaBillboard stableHomeLayout headingLevel={2} kicker={t('tvTube.featured') + ' · ' + t('tvTube.films')} title={featured.video.title}
         description={featured.collection.name} image={getReliableYouTubeThumbnailUrl(featured.video.thumbnail_url, '/placeholder.svg')} imageFallback="/placeholder.svg"
         className="rounded-lg [&_h2]:line-clamp-3 [&_p]:line-clamp-2"
         actions={<Button asChild><Link to={playlistVideoRoute(featured.video,featured.collection.id)}><Play className="h-4 w-4 fill-current" aria-hidden="true"/>{t('streaming.watch')}</Link></Button>}>

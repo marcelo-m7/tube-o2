@@ -451,3 +451,69 @@ for (const viewport of [{width:390,height:844},{width:844,height:390}]) {
     await assertNoHorizontalOverflow(page);
   });
 }
+
+test('keyboard focus and deliberate pointer intent load only the chosen public route', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','en');
+    sessionStorage.setItem('o2-splash-seen','true');
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false,effectiveType:'4g'}});
+  });
+  const requests: string[] = [];
+  const isVideoPage = /(?:\/assets\/Videos-[^/]+\.js|\/src\/pages\/Videos\.tsx)(?:\?.*)?$/;
+  const isTvPage = /(?:\/assets\/TvTube-[^/]+\.js|\/src\/pages\/TvTube\.tsx)(?:\?.*)?$/;
+  page.on('request', request => {
+    if(isVideoPage.test(request.url())) requests.push('videos');
+    if(isTvPage.test(request.url())) requests.push('tv');
+  });
+  await page.goto('/contact');
+  const nav = page.locator('header').getByRole('navigation', {name:'Navigation'});
+  const videos = nav.getByRole('link',{name:'Videos',exact:true});
+  await expect(videos).toBeVisible();
+  expect(requests).toEqual([]);
+  await videos.hover();
+  await expect.poll(() => requests).toEqual(['videos']);
+  await expect(page).toHaveURL(/\/contact$/);
+  await page.mouse.move(0,0);
+  await videos.hover();
+  await videos.click();
+  await expect(page).toHaveURL(/\/videos$/);
+  await expect(page.getByRole('main')).toBeVisible();
+  expect(requests.filter(value=>value==='videos')).toHaveLength(1);
+  expect(requests).not.toContain('tv');
+});
+
+test('keyboard focus and Save-Data policy avoid speculative downloads until allowed', async ({page}) => {
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','en');
+    sessionStorage.setItem('o2-splash-seen','true');
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'4g'}});
+  });
+  const requests: string[] = [];
+  const isTvPage = /(?:\/assets\/TvTube-[^/]+\.js|\/src\/pages\/TvTube\.tsx)(?:\?.*)?$/;
+  page.on('request', request => { if(isTvPage.test(request.url())) requests.push(request.url()); });
+  await page.goto('/contact');
+  const nav = page.locator('header').getByRole('navigation', {name:'Navigation'});
+  const tv = nav.getByRole('link',{name:'TV Tube',exact:true});
+  await expect(tv).toBeVisible();
+  expect(requests).toEqual([]);
+  await tv.hover();
+  // Observe longer than the 150ms deliberate-hover gate, under Save-Data.
+  await page.waitForTimeout(250);
+  expect(requests).toEqual([]);
+  await page.mouse.move(0,0);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false,effectiveType:'4g'}});
+  });
+  await tv.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(tv).toBeFocused();
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(page).toHaveURL(/\/contact$/);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/tv-tube$/);
+  await expect(page.getByRole('main')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});

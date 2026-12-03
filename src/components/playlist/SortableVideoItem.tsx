@@ -155,7 +155,7 @@ export function SortableVideoItem({
                 {isRemoving ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-destructive/30 border-t-destructive" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md rounded-lg">
+            <AlertDialogContent className="w-[calc(var(--o2-dialog-safe-width)-0.5rem)] max-w-md rounded-lg">
               <AlertDialogHeader>
                 <AlertDialogTitle>{t('curationControls.removeTitle')}</AlertDialogTitle>
                 <AlertDialogDescription className="break-words">{t('curationControls.removeHint',{title})}</AlertDialogDescription>

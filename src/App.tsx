@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
+import { discoveryLoaders } from "@/shared/lib/discoveryRouteLoaders";
 import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,7 +36,7 @@ const Submit = lazy(() => import("./pages/Submit"));
 const SubmitStatus = lazy(() => import("./pages/SubmitStatus"));
 const Submissions = lazy(() => import("./pages/Submissions"));
 const VideoDetails = lazy(() => import("./pages/VideoDetails"));
-const Videos = lazy(() => import("./pages/Videos"));
+const Videos = lazy(discoveryLoaders["/videos"]);
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Community = lazy(() => import("./pages/Community"));
 const Curation = lazy(() => import("./pages/Curation"));
@@ -50,8 +51,8 @@ const FAQ = lazy(() => import("./pages/FAQ"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService"));
 const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
-const Playlists = lazy(() => import("./pages/Playlists"));
-const TvTube = lazy(() => import("./pages/TvTube"));
+const Playlists = lazy(discoveryLoaders["/playlists"]);
+const TvTube = lazy(discoveryLoaders["/tv-tube"]);
 const PlaylistImportProgress = lazy(() => import("./pages/PlaylistImportProgress"));
 const PlaylistDetails = lazy(() => import("./pages/PlaylistDetails"));
 const CreateEditPlaylist = lazy(() => import("./pages/CreateEditPlaylist"));
