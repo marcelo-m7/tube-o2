@@ -9,6 +9,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={(resolvedTheme ?? theme) === "light" ? "light" : "dark"}
       visibleToasts={3}
+      offset={{ top: "calc(32px + var(--o2-safe-top))", right: "calc(32px + var(--o2-safe-right))", bottom: "calc(32px + var(--o2-safe-bottom))", left: "calc(32px + var(--o2-safe-left))" }}
+      mobileOffset={{ top: "calc(16px + var(--o2-safe-top))", right: "calc(16px + var(--o2-safe-right))", bottom: "calc(16px + var(--o2-safe-bottom))", left: "calc(16px + var(--o2-safe-left))" }}
       className="toaster group"
       toastOptions={{
         classNames: {
