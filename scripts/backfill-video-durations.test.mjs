@@ -39,7 +39,7 @@ describe('duration backfill safeguards', () => {
   });
 
   it('rejects invalid arguments before performing requests', () => {
-    for (const args of [['--limit'], ['--limit', 'NaN'], ['--limit', '0'], ['--limit', '1001'], ['--concurrency', '6'], ['--after', 'bad'], ['--writ']]) {
+    for (const args of [['--limit'], ['--limit', 'NaN'], ['--limit', '0'], ['--limit', '1001'], ['--concurrency', '6'], ['--after', 'bad'], ['--category-id'], ['--category-id', 'bad'], ['--writ']]) {
       expect(() => parseArgs(args)).toThrow();
     }
   });
@@ -50,6 +50,19 @@ describe('duration backfill safeguards', () => {
     expect(params.get('order')).toBe('id.asc');
     expect(params.get('limit')).toBe('25');
     expect(params.get('or')).toBe('(duration_seconds.is.null,duration_seconds.lte.0)');
+  });
+
+  it('scopes both reads and conditional writes to the selected category', () => {
+    const categoryId = 'b9dbc86d-d729-4f4f-871c-13f2e64c8681';
+    const args = parseArgs(['--category-id', categoryId, '--after', id]);
+    expect(args.categoryId).toBe(categoryId);
+    expect(args.write).toBe(false);
+    const candidates = new URL(buildCandidateUrl(rest, args)).searchParams;
+    expect(candidates.get('category_id')).toBe('eq.' + categoryId);
+    expect(candidates.get('id')).toBe('gt.' + id);
+    expect(new URL(buildUpdateUrl(rest, { id, youtube_id: 'abc123DEF45' }, args.categoryId)).searchParams.get('category_id')).toBe('eq.' + categoryId);
+    expect(new URL(buildCandidateUrl(rest, parseArgs([]))).searchParams.has('category_id')).toBe(false);
+    expect(new URL(buildUpdateUrl(rest, { id, youtube_id: 'abc123DEF45' })).searchParams.has('category_id')).toBe(false);
   });
 
   it('guards writes against concurrent duration and YouTube ID changes', () => {
