@@ -1,0 +1,49 @@
+name: Playlist duration SQL lab
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/playlist_duration_refresh*'
+      - '.github/workflows/playlist-duration-sql.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: duration_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d duration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated SQL assertions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for script in docs/sql/playlist_duration_refresh.fixture.sql docs/sql/playlist_duration_refresh.candidate.sql docs/sql/playlist_duration_refresh.test.sql; do
+            docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test < "$script"
+          done
+      - name: Test overlapping duration transactions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "BEGIN; UPDATE public.videos SET duration_seconds=110 WHERE id=1; SELECT pg_sleep(2); COMMIT;" &
+          first=$!
+          sleep 0.3
+          sql -c "UPDATE public.videos SET duration_seconds=150 WHERE id=2;" &
+          second=$!
+          wait "$first"
+          wait "$second"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "260"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "110"
