@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy, MessageCircle, Share2, Play, Download, Loader2 } from 'lucide-react';
+import { Copy, MessageCircle, Share2, Play, Download, Loader2, Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { notify } from '@/shared/lib/notify';
 import { shareImage, sharePreviewImage, shareUrl, whatsappShareUrl } from '@/shared/lib/socialShare';
 
+import { ShareCardPreview } from './ShareCardPreview';
 import type { CardFormat } from '@/shared/lib/shareCards';
 
 interface ShareLinkButtonProps {
@@ -26,6 +27,8 @@ export function ShareLinkButton({ title, path, className, image, description, ge
   const [includeTime, setIncludeTime] = useState(false);
   const [format, setFormat] = useState<CardFormat>('story');
   const [exporting, setExporting] = useState(false);
+  const [showCardPreview, setShowCardPreview] = useState(false);
+  const cardData = { title, description, image, timestamp: includeTime ? seconds : undefined };
   const exportCard = async () => {
     if (exporting) return;
     setExporting(true);
@@ -57,6 +60,7 @@ export function ShareLinkButton({ title, path, className, image, description, ge
   };
 
   return <Dialog onOpenChange={open => {
+    setShowCardPreview(false);
     if (open) {
       const current = getPosition?.() ?? 0;
       setSeconds(Number.isFinite(current) ? Math.min(9999999, Math.max(0, Math.floor(current))) : 0);
@@ -118,10 +122,14 @@ export function ShareLinkButton({ title, path, className, image, description, ge
             </button>
           ))}
         </div>
-        <Button type="button" variant="outline" className="min-h-11 w-full" disabled={exporting} onClick={() => void exportCard()}>
-          {exporting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
-          {t(exporting ? 'socialShare.cardExporting' : 'socialShare.cardExport')}
+        <Button type="button" variant="ghost" className="min-h-11 w-full" aria-expanded={showCardPreview} disabled={exporting} onClick={() => setShowCardPreview(value => !value)}>
+          <Eye aria-hidden="true" />{t(showCardPreview ? 'socialShare.hideCardPreview' : 'socialShare.showCardPreview')}
         </Button>
+        {showCardPreview ? <ShareCardPreview key={JSON.stringify([format, cardData])} data={cardData} format={format} /> :
+          <Button type="button" variant="outline" className="min-h-11 w-full" disabled={exporting} onClick={() => void exportCard()}>
+            {exporting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+            {t(exporting ? 'socialShare.cardExporting' : 'socialShare.cardExport')}
+          </Button>}
       </section>
     </DialogContent>
   </Dialog>;

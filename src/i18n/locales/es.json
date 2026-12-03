@@ -18,7 +18,12 @@
     "cardExport": "Exportar PNG",
     "cardExporting": "Preparando…",
     "cardSaved": "Exportación iniciada",
-    "cardError": "No se pudo exportar la tarjeta."
+    "cardError": "No se pudo exportar la tarjeta.",
+    "showCardPreview": "Previsualizar tarjeta",
+    "hideCardPreview": "Ocultar vista previa",
+    "cardPreviewAlt": "Tarjeta de {{title}}",
+    "exactPreview": "Esta es la imagen que se exportará.",
+    "previewRetry": "Volver a intentar"
   },
   "streaming": {
     "watch": "Ver ahora"

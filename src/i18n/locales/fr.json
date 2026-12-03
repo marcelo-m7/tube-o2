@@ -18,7 +18,12 @@
     "cardExport": "Exporter en PNG",
     "cardExporting": "Préparation…",
     "cardSaved": "Export lancé",
-    "cardError": "Impossible d’exporter la carte."
+    "cardError": "Impossible d’exporter la carte.",
+    "showCardPreview": "Prévisualiser la carte",
+    "hideCardPreview": "Masquer l’aperçu",
+    "cardPreviewAlt": "Carte de {{title}}",
+    "exactPreview": "Cette image sera exportée telle quelle.",
+    "previewRetry": "Réessayer"
   },
   "streaming": {
     "watch": "Regarder"

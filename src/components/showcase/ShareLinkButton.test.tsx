@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ShareLinkButton } from './ShareLinkButton';
 
@@ -8,7 +8,37 @@ const exports = vi.hoisted(() => ({ renderShareCard: vi.fn(), saveShareCard: vi.
 vi.mock('@/shared/lib/shareCards', () => exports);
 vi.mock('@/shared/lib/notify', () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
 
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  exports.renderShareCard.mockReset();
+  exports.saveShareCard.mockReset();
+});
+
 describe('Share Studio', () => {
+  it('downloads the exact PNG displayed in the optional preview', async () => {
+    const blob = new Blob(['preview'], { type: 'image/png' });
+    const createObjectURL = vi.fn(() => 'blob:preview-card');
+    const revokeObjectURL = vi.fn();
+    const NativeURL = globalThis.URL;
+    vi.stubGlobal('URL', class extends NativeURL {
+      static createObjectURL = createObjectURL;
+      static revokeObjectURL = revokeObjectURL;
+    });
+    exports.renderShareCard.mockResolvedValue(blob);
+    render(<ShareLinkButton title="Preview video" path="/videos/test-video" />);
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.share' }));
+    expect(exports.renderShareCard).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.showCardPreview' }));
+    const preview = await screen.findByRole('img', { name: 'socialShare.cardPreviewAlt' });
+    expect(preview).toHaveAttribute('src', 'blob:preview-card');
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.cardExport' }));
+    await waitFor(() => expect(exports.saveShareCard).toHaveBeenCalledWith(blob, 'story'));
+    expect(exports.renderShareCard).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.hideCardPreview' }));
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:preview-card');
+  });
+
   it('exports the selected format with an explicitly chosen timestamp', async () => {
     const blob = new Blob(['png'], { type: 'image/png' });
     exports.renderShareCard.mockResolvedValue(blob);
