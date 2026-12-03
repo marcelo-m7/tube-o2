@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Copy, MessageCircle, Share2, Play } from 'lucide-react';
+import { Copy, MessageCircle, Share2, Play, Download, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { notify } from '@/shared/lib/notify';
 import { shareImage, sharePreviewImage, shareUrl, whatsappShareUrl } from '@/shared/lib/socialShare';
+
+import type { CardFormat } from '@/shared/lib/shareCards';
 
 interface ShareLinkButtonProps {
   title: string;
@@ -22,6 +24,19 @@ export function ShareLinkButton({ title, path, className, image, description, ge
   const { t } = useTranslation();
   const [seconds, setSeconds] = useState(0);
   const [includeTime, setIncludeTime] = useState(false);
+  const [format, setFormat] = useState<CardFormat>('story');
+  const [exporting, setExporting] = useState(false);
+  const exportCard = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const { renderShareCard, saveShareCard } = await import('@/shared/lib/shareCards');
+      const blob = await renderShareCard({ title, description, image, timestamp: includeTime ? seconds : undefined }, format);
+      saveShareCard(blob, format);
+      notify.success(t('socialShare.cardSaved'));
+    } catch { notify.error(t('socialShare.cardError')); }
+    finally { setExporting(false); }
+  };
   const url = shareUrl(path, includeTime ? seconds : 0);
   const copy = async () => {
     try {
@@ -87,6 +102,27 @@ export function ShareLinkButton({ title, path, className, image, description, ge
         <Button variant="outline" asChild className="min-h-11 px-2"><a href={whatsappShareUrl(title, url)} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden="true" />WhatsApp</a></Button>
         {typeof navigator.share === 'function' && <Button type="button" variant="outline" className="col-span-2 min-h-11" onClick={() => void nativeShare()}><Share2 aria-hidden="true" />{t('socialShare.native')}</Button>}
       </div>
+      <section className="space-y-2 border-t border-border/20 pt-3" aria-label={t('socialShare.cardTitle')}>
+        <div>
+          <p className="font-bold">{t('socialShare.cardTitle')}</p>
+          <p className="text-xs text-muted-foreground">{t('socialShare.cardHint')}</p>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t('socialShare.cardFormat')}>
+          {(['square', 'story', 'landscape'] as const).map(value => (
+            <button type="button" key={value} aria-pressed={format === value} disabled={exporting}
+              className={'flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 border px-1 py-2 text-center text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ' + (format === value ? 'border-primary bg-primary/10 font-bold' : 'border-border/30 hover:border-primary')}
+              onClick={() => setFormat(value)}>
+              <span aria-hidden="true" className={'border-2 border-current ' + (value === 'square' ? 'h-6 w-6' : value === 'story' ? 'h-7 w-4' : 'h-4 w-8')} />
+              <span>{t('socialShare.format.' + value)}</span>
+              <span className="text-[10px] text-muted-foreground">{value === 'square' ? '1:1' : value === 'story' ? '9:16' : '1.91:1'}</span>
+            </button>
+          ))}
+        </div>
+        <Button type="button" variant="outline" className="min-h-11 w-full" disabled={exporting} onClick={() => void exportCard()}>
+          {exporting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Download aria-hidden="true" />}
+          {t(exporting ? 'socialShare.cardExporting' : 'socialShare.cardExport')}
+        </Button>
+      </section>
     </DialogContent>
   </Dialog>;
 }
