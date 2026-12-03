@@ -9,11 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { notify } from '@/shared/lib/notify';
-import { ArrowLeft, User, Loader2, Save } from 'lucide-react';
+import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
+import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHero } from '@/components/showcase/PageHero';
+import { CatalogState } from '@/components/showcase/CatalogState';
+import { CatalogLoading } from '@/components/showcase/CatalogLoading';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AvatarUpload } from '@/components/profile/AvatarUpload';
@@ -39,7 +41,7 @@ export default function EditProfile() {
   });
 
   const { user, loading: authLoading } = useAuth();
-  const { data: profile, isLoading: profileLoading, isError: profileLoadError } = useProfileById(user?.id);
+  const { data: profile, isLoading: profileLoading, isError: profileLoadError, refetch: refetchProfile } = useProfileById(user?.id);
   const updateProfileMutation = useUpdateProfile();
 
   const { register, handleSubmit, watch, setValue, formState: { errors }, reset } = useForm<EditProfileFormValues>({
@@ -58,7 +60,7 @@ export default function EditProfile() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate('/auth');
+      navigate('/auth', { replace: true });
     }
   }, [user, authLoading, navigate]);
 
@@ -88,80 +90,34 @@ export default function EditProfile() {
         avatar_path: values.avatar_path || null, // Include avatar_path in update
         bio: values.bio || null,
       });
-      navigate(`/profile/${profile.username}`);
+      navigate(`/profile/${encodeURIComponent(profile.username || '')}`);
     } catch (error) {
       // Error handled by mutation hook's onError
     }
   };
 
-  if (authLoading || profileLoading) {
+  if (authLoading || profileLoading || !user) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
+      <MainLayout><PageHero compact title={t('profile.edit.title')} description={t('profile.edit.description')} /><div className="container max-w-3xl py-5 sm:py-7"><CatalogLoading variant="collection" /></div></MainLayout>
     );
   }
 
   if (profileLoadError || !profile) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container py-16 text-center">
-          <h1 className="text-3xl font-bold mb-4">{t('profile.edit.loadErrorTitle')}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t('profile.edit.loadErrorDescription')}
-          </p>
-          <Button onClick={() => navigate('/')}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.backToHome')}
-          </Button>
-        </main>
-        <Footer />
-      </div>
+      <MainLayout><PageHero compact title={t('profile.edit.title')} /><div className="container py-5 sm:py-7"><CatalogState kind="error" title={t('profile.edit.loadErrorTitle')} description={t('profile.edit.loadErrorDescription')} action={<Button onClick={() => void refetchProfile()}>{t('common.retry')}</Button>} /></div></MainLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="p-4 border-b border-border/50">
-        <div className="container flex items-center gap-4">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => navigate(`/profile/${profile.username}`)}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('common.back')}
-          </Button>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <User className="w-4 h-4 text-primary-foreground fill-current" />
-            </div>
-            <span className="font-bold text-lg">
-              Tube<span className="text-primary">O2</span>
-            </span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 py-8">
-        <div className="container max-w-4xl">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold">{t('profile.edit.title')}</h1>
-            <p className="text-muted-foreground mt-2">
-              {t('profile.edit.description')}
-            </p>
-          </div>
-
-          <div className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-8">
+    <MainLayout>
+      <PageHero compact title={t('profile.edit.title')} description={t('profile.edit.description')} actions={<Button type="button" variant="ghost" onClick={() => navigate(`/profile/${encodeURIComponent(profile.username || '')}`)}><ArrowLeft aria-hidden="true" />{t('common.back')}</Button>} />
+      <div className="container min-w-0 max-w-3xl py-5 sm:py-7">
+          <div className="min-w-0 rounded-lg border border-border/30 bg-card p-4 space-y-6 sm:p-6">
             <form id="edit-profile-form" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               {/* Avatar Upload */}
               <div className="mb-6">
                 <AvatarUpload
-                  userId={user!.id}
+                  userId={user.id}
                   currentAvatarUrl={avatarUrl}
                   currentAvatarPath={profile.avatar_path} // Pass current avatar path
                   displayName={displayName}
@@ -178,13 +134,15 @@ export default function EditProfile() {
                 <Label htmlFor="display-name">{t('profile.edit.form.displayNameLabel')} *</Label>
                 <Input
                   id="display-name"
+                  className="min-h-11 text-base"
                   type="text"
                   placeholder={t('profile.edit.form.displayNamePlaceholder')}
                   {...register('display_name')}
-                  aria-invalid={errors.display_name ? "true" : "false"}
+                  aria-invalid={!!errors.display_name}
+                  aria-describedby={errors.display_name ? "display-name-error" : undefined}
                 />
                 {errors.display_name && (
-                  <p role="alert" className="text-sm text-destructive">{t(errors.display_name.message as string)}</p>
+                  <p id="display-name-error" role="alert" className="text-sm text-destructive">{t(errors.display_name.message as string)}</p>
                 )}
               </div>
 
@@ -193,17 +151,19 @@ export default function EditProfile() {
                 <Label htmlFor="bio">{t('profile.edit.form.bioLabel')}</Label>
                 <Textarea
                   id="bio"
+                  className="text-base"
                   placeholder={t('profile.edit.form.bioPlaceholder')}
                   {...register('bio')}
                   rows={4}
                   maxLength={300}
-                  aria-invalid={errors.bio ? "true" : "false"}
+                  aria-invalid={!!errors.bio}
+                  aria-describedby={errors.bio ? "bio-count bio-error" : "bio-count"}
                 />
-                <p className="text-xs text-muted-foreground text-right">
-                  {bio.length}/300
+                <p id="bio-count" className="text-xs text-muted-foreground text-right">
+                  {bio?.length ?? 0}/300
                 </p>
                 {errors.bio && (
-                  <p role="alert" className="text-sm text-destructive">{t(errors.bio.message as string)}</p>
+                  <p id="bio-error" role="alert" className="text-sm text-destructive">{t(errors.bio.message as string)}</p>
                 )}
               </div>
             </form>
@@ -238,9 +198,7 @@ export default function EditProfile() {
               </Button>
             </div>
           </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </MainLayout>
   );
 }

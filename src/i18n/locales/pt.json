@@ -1771,6 +1771,8 @@
     "sendMessage": "Mensagem"
   },
   "profile": {
+    "loadErrorTitle": "Não foi possível carregar o perfil.",
+    "loadErrorDescription": "Tenta novamente para consultar este perfil.",
     "defaultMetaTitle": "Tube O2",
     "metaTitle": "{{name}} | Tube O2",
     "metaDescription": "{{name}} no Tube O2: curadoria coletiva de vídeos do YouTube.",
