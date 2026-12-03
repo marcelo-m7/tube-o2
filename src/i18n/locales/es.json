@@ -1,4 +1,9 @@
 {
+  "formExperience": {
+    "contactForm": "Envíanos un mensaje",
+    "contactDraft": "Conservamos tus datos. Comprueba la conexión e inténtalo de nuevo.",
+    "differentAccount": "La sesión actual pertenece a otro correo. No confirma la dirección indicada."
+  },
   "statesExperience": {
     "submissionLoadError": "No se pudo cargar el envío",
     "submissionLoadHint": "Actualiza su estado antes de volver a enviar el vídeo.",

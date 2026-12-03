@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,11 +17,20 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastSent, setLastSent] = useState<Date | null>(null);
+  const [cooldown, setCooldown] = useState(false);
+  const sendLock = useRef(false);
+  const targetEmail = (email || user?.email)?.trim();
+  const alreadyConfirmed = !!user?.email_confirmed_at && !!targetEmail && user.email?.toLowerCase() === targetEmail.toLowerCase();
+  const canResend = !cooldown;
 
-  const canResend = !lastSent || Date.now() - lastSent.getTime() > 60000; // 1 minute cooldown
-  const targetEmail = email || user?.email;
+  useEffect(() => {
+    if (!lastSent || !cooldown) return;
+    const timer = window.setTimeout(() => setCooldown(false), Math.max(0, lastSent.getTime() + 60000 - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [lastSent, cooldown]);
 
   const handleResend = async () => {
+    if (sendLock.current || alreadyConfirmed) return;
     if (!targetEmail) {
       notify.error(t('account.settings.resendEmail.error.noEmail'));
       return;
@@ -32,36 +41,35 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
       return;
     }
 
+    sendLock.current = true;
     setIsSubmitting(true);
 
     try {
       const { error } = await resendConfirmationEmail(targetEmail);
 
       if (error) {
-        notify.error(t('account.settings.resendEmail.error.failed'), {
-          description: error.message,
-        });
+        notify.error(t('account.settings.resendEmail.error.failed'));
         return;
       }
 
       setLastSent(new Date());
+      setCooldown(true);
       notify.success(t('account.settings.resendEmail.success.sent'), {
         description: t('account.settings.resendEmail.success.checkInbox'),
       });
-    } catch (err) {
-      notify.error(t('auth.error.genericAuthError'), {
-        description: err instanceof Error ? err.message : String(err),
-      });
+    } catch {
+      notify.error(t('auth.error.genericAuthError'));
     } finally {
+      sendLock.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <Card>
+    <Card className="min-w-0 rounded-lg border-border/60">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Mail className="w-5 h-5" />
+        <CardTitle className="flex items-center gap-2 break-words text-base normal-case tracking-normal">
+          <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />
           {t('account.settings.resendEmail.title')}
         </CardTitle>
         <CardDescription>
@@ -72,7 +80,7 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
         <Alert>
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            {t('account.settings.resendEmail.notConfirmedWarning')}
+            {t(alreadyConfirmed ? 'account.settings.resendEmail.alreadyConfirmed' : 'account.settings.resendEmail.notConfirmedWarning')}
           </AlertDescription>
         </Alert>
 
@@ -80,7 +88,7 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
           <div className="text-center text-sm text-muted-foreground space-y-1">
             {targetEmail && (
               <p>
-                {t('account.settings.resendEmail.emailLabel')}: <span className="font-medium text-foreground">{targetEmail}</span>
+                {t('account.settings.resendEmail.emailLabel')}: <span className="break-all font-medium text-foreground">{targetEmail}</span>
               </p>
             )}
             {lastSent && (
@@ -92,13 +100,13 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
           
           <Button
             onClick={handleResend}
-            disabled={isSubmitting || !canResend || !targetEmail}
+            disabled={isSubmitting || !canResend || !targetEmail || alreadyConfirmed}
             variant="default"
-            className="w-full sm:w-auto"
+            className="min-h-11 w-full rounded-md whitespace-normal sm:w-auto"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" />
                 {t('auth.submittingButton')}
               </>
             ) : (
@@ -111,7 +119,7 @@ export const ResendConfirmationEmail: React.FC<ResendConfirmationEmailProps> = (
         </div>
 
         {!canResend && (
-          <p className="text-xs text-muted-foreground text-center">
+          <p role="status" className="text-xs text-muted-foreground text-center">
             {t('account.settings.resendEmail.cooldownMessage')}
           </p>
         )}
