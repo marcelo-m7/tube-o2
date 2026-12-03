@@ -1,0 +1,109 @@
+name: Deferred duration SQL experiment
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/playlist_duration_deferred.lab.sql'
+      - '.github/workflows/playlist-duration-deferred-lab.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: duration_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d duration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load fixture and deferred experiment
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for script in docs/sql/playlist_duration_refresh.fixture.sql docs/sql/playlist_duration_refresh.candidate.sql docs/sql/playlist_duration_deferred.lab.sql; do
+            docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test < "$script"
+          done
+      - name: Verify the duration-only cross-statement case commits both transactions
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          logs="$(mktemp -d)"
+          trap 'rm -rf "$logs"' EXIT
+          sql -c "
+            BEGIN;
+            SET LOCAL statement_timeout='25s';
+            SET LOCAL application_name='deferred_lab_a';
+            UPDATE public.videos SET duration_seconds=90 WHERE id=1;
+            SET LOCAL application_name='deferred_lab_a_ready';
+            DO \$wait\$ DECLARE i integer; BEGIN
+              FOR i IN 1..100 LOOP
+                PERFORM pg_stat_clear_snapshot();
+                IF EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name='deferred_lab_b_ready') THEN
+                  RETURN;
+                END IF;
+                PERFORM pg_sleep(0.1);
+              END LOOP;
+              RAISE EXCEPTION 'B never acquired video 2';
+            END \$wait\$;
+            UPDATE public.videos SET duration_seconds=160 WHERE id=2;
+            COMMIT;" >"$logs/a" 2>&1 &
+          first=$!
+          ready=0
+          for i in $(seq 1 100); do
+            if [ "$(sql -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name='deferred_lab_a_ready'")" = 1 ]; then
+              ready=1
+              break
+            fi
+            sleep 0.1
+          done
+          if [ "$ready" != 1 ]; then
+            wait "$first" || true
+            cat "$logs/a"
+            exit 1
+          fi
+          sql -c "
+            BEGIN;
+            SET LOCAL statement_timeout='25s';
+            UPDATE public.videos SET duration_seconds=150 WHERE id=2;
+            SET LOCAL application_name='deferred_lab_b_ready';
+            DO \$wait\$ DECLARE i integer; BEGIN
+              FOR i IN 1..100 LOOP
+                PERFORM pg_stat_clear_snapshot();
+                IF EXISTS (SELECT 1 FROM pg_stat_activity a
+                  WHERE a.application_name='deferred_lab_a_ready'
+                    AND pg_backend_pid()=ANY(pg_blocking_pids(a.pid))) THEN
+                  RETURN;
+                END IF;
+                PERFORM pg_sleep(0.1);
+              END LOOP;
+              RAISE EXCEPTION 'A never waited for video 2';
+            END \$wait\$;
+            COMMIT;" >"$logs/b" 2>&1 &
+          second=$!
+          a_status=0
+          b_status=0
+          wait "$first" || a_status=$?
+          wait "$second" || b_status=$?
+          cat "$logs/a" "$logs/b"
+          test "$a_status" = 0
+          test "$b_status" = 0
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "250"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "150"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=3')" = "60"
+          test "$(sql -Atc 'SELECT thumbnail_url FROM public.playlists WHERE id=1')" = "editorial-cover"
+          test "$(sql -Atc 'SELECT thumbnail_url FROM public.playlists WHERE id=2')" = "private-cover"
+          sql -c 'BEGIN; UPDATE public.videos SET duration_seconds=1 WHERE id=1; ROLLBACK;'
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "250"
+          test "$(sql -Atc "SELECT has_function_privilege('authenticated','public.lab_deferred_duration_refresh()','EXECUTE')")" = "f"
+          test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = "0"
+          echo "Duration-only interleaving passed; mixed and multi-playlist writers remain unproven."
