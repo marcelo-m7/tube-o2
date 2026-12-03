@@ -30,6 +30,8 @@
     "watch": "Assistir"
   },
   "tvTube": {
+    "nostalgiaShelf": "Sessão Nostalgia",
+    "showAllNostalgia": "Ver toda a nostalgia",
     "filmThemes": "Explorar cinema por tema",
     "allFilmThemes": "Todos os filmes",
     "filmThemeHint": "Os temas seguem as etiquetas editoriais das coleções de origem.",
@@ -42,7 +44,7 @@
     "genres": "Explorar por género",
     "allGenres": "Todos os géneros",
     "clearFilters": "Limpar filtros",
-    "genre": {"reality":"Realities","food":"Gastronomia","comedy":"Humor e comédia","fiction":"Séries e ficção","interviews":"Entrevistas","cinema":"Cinema e curtas"},
+    "genre": {"reality":"Realities","food":"Gastronomia","comedy":"Humor e comédia","fiction":"Séries e ficção","interviews":"Entrevistas","cinema":"Cinema e curtas","nostalgia":"Nostalgia"},
     "programmes": "Programas",
     "films": "Filmes",
     "filmsDescription": "Escolhe um título de cinema do catálogo e abre-o diretamente no leitor.",

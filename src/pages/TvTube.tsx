@@ -76,6 +76,7 @@ export default function TvTube() {
   const featured = featuredGroup?.entries[0];
   const matches = hasFilter || program ? filteredGroups.flatMap(group => group.entries) : [];
   const standalone = allGroups.filter(group => group.entries.length === 1).flatMap(group => group.entries);
+  const nostalgia = useMemo(() => groupTvCollections(programmeCollections, '', 'nostalgia').flatMap(group => group.entries), [programmeCollections]);
   useMetaTags({
     title: showFilms ? `${t('tvTube.films')} | TV Tube | Tube O2` : programGroup ? `${programGroup.series} | TV Tube | Tube O2` : 'TV Tube | Tube O2',
     description: t(showFilms ? 'tvTube.filmsDescription' : 'tvTube.description'),
@@ -220,6 +221,11 @@ export default function TvTube() {
                 : hasFilter ? <Button variant="secondary" onClick={clearFilters}>{t(genre ? 'tvTube.clearFilters' : 'tvTube.clearSearch')}</Button> : undefined} />
           )}
           {!program && !hasFilter && !query.isError && <TvPersonalShelves />}
+          {!program && !hasFilter && !query.isLoading && !query.isError && nostalgia.length > 0 && (
+            <PosterRail title={t('tvTube.nostalgiaShelf')} items={nostalgia}
+              action={<Button type="button" variant="ghost" className="min-h-11 text-zinc-200 hover:bg-white/15 hover:text-white" onClick={() => setGenre('nostalgia')}>{t('tvTube.showAllNostalgia')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Button>}
+            />
+          )}
           {!program && !hasFilter && allGroups.filter(group => group.entries.length > 1).map(group => (
             <PosterRail key={group.series} title={group.series} items={group.entries}
               action={<Link to={tvProgramRoute(group.series)} className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-zinc-200 hover:text-primary">{t('tvTube.viewProgram')} <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>}

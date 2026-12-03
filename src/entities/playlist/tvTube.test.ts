@@ -21,6 +21,15 @@ describe('TV Tube collection grouping', () => {
     expect(readTvGenre('unknown')).toBeUndefined();
   });
 
+  it('discovers nostalgia by explicit editorial theme without leaking private, learning or film collections', () => {
+    const nostalgic = { ...item('nostalgic', 1), metadata: { ...item('nostalgic', 1).metadata, editorial_theme: 'nostalgia-anos-2000' } };
+    const items = [nostalgic, { ...nostalgic, id: 'hidden', is_public: false }, { ...nostalgic, id: 'learning', is_ordered: true }, { ...nostalgic, id: 'film', metadata: { ...nostalgic.metadata, format: 'cinema' } }, { ...item('unrelated', 2), tags: ['nostalgia'] }];
+    expect(readTvGenre('nostalgia')).toBe('nostalgia');
+    expect(availableTvGenres(items)).toContainEqual({ genre: 'nostalgia', count: 1 });
+    expect(groupTvCollections(items, '', 'nostalgia').flatMap(group => group.entries).map(x => x.id)).toEqual(['nostalgic']);
+    expect(groupTvCollections(items, 'inexistente', 'nostalgia')).toEqual([]);
+  });
+
   it('creates a shareable program URL without losing accents or special characters', () => {
     const series = 'Comédia & TV / Brasil';
     const path = tvProgramRoute(series);

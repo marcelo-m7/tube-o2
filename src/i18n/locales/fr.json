@@ -30,6 +30,8 @@
     "watch": "Regarder"
   },
   "tvTube": {
+    "nostalgiaShelf": "Séance nostalgie",
+    "showAllNostalgia": "Voir toute la nostalgie",
     "filmThemes": "Explorer le cinéma par thème",
     "allFilmThemes": "Tous les films",
     "filmThemeHint": "Les thèmes suivent les étiquettes éditoriales des collections d’origine.",
@@ -42,7 +44,7 @@
     "genres": "Explorer par genre",
     "allGenres": "Tous les genres",
     "clearFilters": "Effacer les filtres",
-    "genre": {"reality":"Téléréalité","food":"Gastronomie","comedy":"Humour et comédie","fiction":"Séries et fiction","interviews":"Entretiens","cinema":"Cinéma et courts-métrages"},
+    "genre": {"reality":"Téléréalité","food":"Gastronomie","comedy":"Humour et comédie","fiction":"Séries et fiction","interviews":"Entretiens","cinema":"Cinéma et courts-métrages","nostalgia":"Nostalgie"},
     "programmes": "Émissions",
     "films": "Films",
     "filmsDescription": "Choisis un film du catalogue et ouvre-le directement dans le lecteur.",
