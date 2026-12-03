@@ -20,6 +20,30 @@ const aliases: Record<FilmTheme, readonly string[]> = {
   documentary:['documentario','documentarios','documentary','documental','documentaire'],
   romance:['romance','romantic','romantico'],
 };
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function filmEvidence(collection: FilmCollection, youtubeId: string) {
+  const sources = asRecord(asRecord(collection.metadata).source_evidence_by_video);
+  return Object.prototype.hasOwnProperty.call(sources, youtubeId) ? asRecord(sources[youtubeId]) : {};
+}
+
+function explicitFilmKind(evidence: Record<string, unknown>): FilmKind | undefined {
+  switch (evidence.film_kind) {
+    case 'feature': return 'features';
+    case 'short': return 'shorts';
+    case 'documentary': return 'documentaries';
+    default: return undefined;
+  }
+}
+
+function evidenceSearchText(evidence: Record<string, unknown>) {
+  const director = typeof evidence.director === 'string' ? evidence.director.trim() : '';
+  const year = evidence.production_year;
+  return [director, typeof year === 'number' && Number.isInteger(year) && year >= 1888 && year <= 2100 ? String(year) : ''].filter(Boolean).join(' ');
+}
+
 const normalizeTag=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 export function readFilmTheme(value:string|null|undefined): FilmTheme|undefined {
   return filmThemes.find(theme=>theme===value);
@@ -48,10 +72,17 @@ export function groupFilmEntries(collections: readonly FilmCollection[], rows: r
   const seen = new Set<string>();
   const sources = new Set<string>();
   for (const collection of collections) {
-    if (!isTvFilmCollection(collection) || !matchesFilmTheme(collection,theme)) continue;
-    const kind = tvFilmKind(collection);
+    if (!isTvFilmCollection(collection)) continue;
     for (const video of videosByCollection.get(collection.id) ?? []) {
-      if (!matchesTvFilm(search,video.title,collection.name)) continue;
+      const evidence = filmEvidence(collection, video.youtube_id);
+      const explicitKind = explicitFilmKind(evidence);
+      const kind = explicitKind ?? tvFilmKind(collection);
+      // An individually classified work takes precedence over a mixed collection's documentary tag.
+      const matchesTheme = theme === 'documentary' && explicitKind
+        ? explicitKind === 'documentaries'
+        : matchesFilmTheme(collection, theme);
+      if (!matchesTheme) continue;
+      if (!matchesTvFilm(search, video.title, collection.name + ' ' + evidenceSearchText(evidence))) continue;
       if (seen.has(video.id) || (video.youtube_id && sources.has(video.youtube_id))) continue;
       seen.add(video.id);
       if (video.youtube_id) sources.add(video.youtube_id);
