@@ -8,6 +8,39 @@ describe('edge social previews',()=>{
     expect(identifyRoute(url('/tv-tube?view=films&utm_source=chat')).meta.url).toBe('https://open2.tech/tv-tube?view=films');
     expect(identifyRoute(url('/tv-tube')).meta.title).not.toContain('Cinema');
   });
+  it('preserves canonical editorial scopes without tracking or search parameters',()=>{
+    expect(identifyRoute(url('/tv-tube?universe=diatv&utm_source=chat&q=abc')).meta.url).toBe('https://open2.tech/tv-tube?universe=diatv');
+    expect(identifyRoute(url('/tv-tube?browse=all&q=abc')).meta.url).toBe('https://open2.tech/tv-tube?browse=all');
+    expect(identifyRoute(url('/tv-tube?program=Loba+by+Night&universe=diatv&utm_source=chat')).meta.url).toBe('https://open2.tech/tv-tube?program=Loba+by+Night&universe=diatv');
+  });
+  it('resolves scoped program previews with a narrow public projection',async()=>{
+    const fetch = vi.fn(async()=>new Response(JSON.stringify([{name:'Loba by Night',is_public:true,tv_series:'Loba by Night',tags:['DiaTV'],tv_cover_url:'https://example.com/cover.jpg'}])));
+    vi.stubGlobal('fetch',fetch);
+    const route = identifyRoute(url('/tv-tube?program=Loba+by+Night&universe=diatv'));
+    const meta = await resolveMeta(route,cfg);
+    expect(meta.url).toBe(route.meta.url);
+    expect(meta.title).toBe('Loba by Night | TV Tube | Tube O2');
+    expect(meta.image).toBe('https://example.com/cover.jpg');
+    const params = new URL(fetch.mock.calls[0][0]).searchParams;
+    expect(params.get('select').split(',')).not.toContain('metadata');
+    expect(params.get('select')).toContain('tv_cover_url:metadata->>tv_cover_url');
+    expect(params.get('is_public')).toBe('eq.true');
+    expect(params.get('video_count')).toBe('gt.0');
+    expect(params.get('or')).toContain('tags.cs.{DiaTV}');
+  });
+  it('does not resolve a non-DiaTV program inside the DiaTV scope even if returned',async()=>{
+    vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify([{name:'Other',is_public:true,tv_series:'Other',tags:[],official_program_url:'https://diatv.live.example/programas/other'}]))));
+    const route=identifyRoute(url('/tv-tube?program=Other&universe=diatv'));
+    expect(await resolveMeta(route,cfg)).toEqual(route.meta);
+  });
+  it('projects only the artwork key for public collection previews',async()=>{
+    const id='12345678-1234-1234-1234-123456789abc';
+    const fetch=vi.fn(async()=>new Response(JSON.stringify([{id,name:'Collection',is_public:true,tv_cover_url:'https://example.com/cover.jpg'}])));
+    vi.stubGlobal('fetch',fetch);
+    const meta=await resolveMeta(identifyRoute(url('/playlists/'+id)),cfg);
+    expect(meta.image).toBe('https://example.com/cover.jpg');
+    expect(new URL(fetch.mock.calls[0][0]).searchParams.get('select').split(',')).not.toContain('metadata');
+  });
   it('does not process private routes or invalid playlist identifiers',()=>{
     expect(identifyRoute(url('/account/settings'))).toBeNull();
     expect(identifyRoute(url('/playlists/new'))).toBeNull();
