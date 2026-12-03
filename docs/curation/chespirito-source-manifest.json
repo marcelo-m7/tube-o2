@@ -1,0 +1,244 @@
+{
+  "status": "staged_not_imported",
+  "checked_on": "2026-12-03",
+  "collection": {
+    "title": "Universo Chespirito",
+    "slug": "universo-chespirito",
+    "section": "TV Tube",
+    "description": "A comédia mexicana que atravessou gerações: a vila, as aventuras de um herói improvável e a memória afetiva da televisão latino-americana."
+  },
+  "notes": [
+    "Provider season and episode numbering is ViX's grouping, not the original broadcast order.",
+    "External links do not imply playback or availability in Portugal or Brazil. Do not mark as embedded or playable without verification.",
+    "Use official thumbnails only when permitted; do not generate cover art.",
+    "Deduplicate series against aliases and episode sources by provider video ID. Do not replace existing Portuguese-dubbed entries.",
+    "Import in small batches only after schema and connectivity checks; no new cron jobs or background sync."
+  ],
+  "series": [
+    {
+      "slug": "chaves",
+      "title": "Chaves",
+      "original_title": "El Chavo del 8",
+      "aliases": [
+        "El Chavo",
+        "El Chavo del Ocho"
+      ],
+      "country": "MX",
+      "original_series_year": 1973,
+      "creator": "Roberto Gómez Bolaños",
+      "genres": [
+        "comédia",
+        "família"
+      ],
+      "description": "Um menino vive aventuras e confusões com os moradores de uma vila mexicana.",
+      "sources": [
+        {
+          "provider": "ViX",
+          "url": "https://vix.com/es-es/detail/series-546",
+          "type": "official_external_catalog"
+        },
+        {
+          "provider": "YouTube",
+          "url": "https://www.youtube.com/channel/UCh5MQwi8K56I453DeQ3erDw",
+          "type": "verified_official_channel",
+          "channel_id": "UCh5MQwi8K56I453DeQ3erDw",
+          "import_policy": "Review individual uploads and embeddability; distinguish episodes from compilations and shorts."
+        }
+      ],
+      "episodes": [
+        {
+          "provider_season": 1,
+          "provider_episode": 1,
+          "title_original": "Las travesuras del Chavo",
+          "external_url": "https://vix.com/es-es/detail/video-4603965",
+          "access_observed": "free",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 77,
+          "title_original": "El Chavo desvelado",
+          "external_url": "https://vix.com/es-es/detail/video-4604133",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 197,
+          "title_original": "El sobre de la renta",
+          "external_url": "https://vix.com/es-es/detail/video-4604369",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 202,
+          "title_original": "La venganza nunca es buena",
+          "external_url": "https://vix.com/es-es/detail/video-4604374",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        }
+      ]
+    },
+    {
+      "slug": "chapolin-colorado",
+      "title": "Chapolin Colorado",
+      "original_title": "El Chapulín Colorado",
+      "aliases": [
+        "Chapolin",
+        "El Chapulin Colorado"
+      ],
+      "country": "MX",
+      "original_series_year": 1973,
+      "creator": "Roberto Gómez Bolaños",
+      "genres": [
+        "comédia",
+        "família",
+        "fantasia"
+      ],
+      "description": "Um herói atrapalhado enfrenta situações absurdas com coragem, improviso e muito humor.",
+      "sources": [
+        {
+          "provider": "ViX",
+          "url": "https://vix.com/es-es/detail/series-551",
+          "type": "official_external_catalog"
+        }
+      ],
+      "episodes": [
+        {
+          "provider_season": 1,
+          "provider_episode": 10,
+          "title_original": "Vagos paralizados, Chantaje, Agua helada",
+          "external_url": "https://vix.com/es-es/detail/video-4603923",
+          "access_observed": "free",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 16,
+          "title_original": "Búsqueda del enfermo",
+          "external_url": "https://vix.com/es-es/detail/video-4603929",
+          "access_observed": "free",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 52,
+          "title_original": "Perdón, ¿aquí es donde vive el muerto?",
+          "external_url": "https://vix.com/es-es/detail/video-4603975",
+          "access_observed": "unknown",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 96,
+          "title_original": "Un juguete llamado Chapulín",
+          "external_url": "https://vix.com/es-es/detail/video-4604056",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 97,
+          "title_original": "De Chapulín cazador y loco todos tenemos un poco",
+          "external_url": "https://vix.com/es-es/detail/video-4604058",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 119,
+          "title_original": "Hay hoteles tan higiénicos que hasta la cartera te limpian",
+          "external_url": "https://vix.com/es-es/detail/video-4604099",
+          "access_observed": "unknown",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 123,
+          "title_original": "Si a ti te gusta el arte metete al refrigerador",
+          "external_url": "https://vix.com/es-es/detail/video-4604106",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 140,
+          "title_original": "No es lo mismo el pelotón de la frontera que la pelotera del frontón",
+          "external_url": "https://vix.com/es-es/detail/video-4604138",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 154,
+          "title_original": "Alla en el techo había un chorrito se hacía grandote y se hacía chiquito",
+          "external_url": "https://vix.com/es-es/detail/video-4604163",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 172,
+          "title_original": "No es lo mismo las bombas de agua que aguas con la bomba",
+          "external_url": "https://vix.com/es-es/detail/video-4604197",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 199,
+          "title_original": "Aristócratas vemos rateros no sabemos",
+          "external_url": "https://vix.com/es-es/detail/video-4604246",
+          "access_observed": "premium",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        },
+        {
+          "provider_season": 1,
+          "provider_episode": 202,
+          "title_original": "Al Hombre Lobo le hacen daño las Caperucitas verdes",
+          "external_url": "https://vix.com/es-es/detail/video-4604252",
+          "access_observed": "unknown",
+          "playback": "external_only",
+          "language": "es",
+          "availability": "unverified"
+        }
+      ]
+    }
+  ],
+  "brazilian_distribution_reference": {
+    "provider": "SBT",
+    "url": "https://sbtnews.sbt.com.br/noticia/brasil/chaves-e-chapolin-estao-de-volta-ao-brasil-na-tela-do-sbt",
+    "note": "2024 agreement for Brazilian TV and selected +SBT episodes; current title availability not verified."
+  }
+}
