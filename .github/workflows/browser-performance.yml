@@ -11,6 +11,7 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'scripts/browser-performance.mjs'
+      - 'scripts/pwa-update-browser.mjs'
       - 'e2e/tv-tube.spec.ts'
       - 'e2e/share-cards.spec.ts'
       - 'e2e/navbar-responsive.spec.ts'

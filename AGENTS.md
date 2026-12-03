@@ -207,7 +207,7 @@ All global context providers (QueryClient, Auth, i18n, ThemeProvider, Helmet, To
 ## Generated Artifacts
 
 - Do not edit [dist](dist) by hand; it is build output.
-- The default social preview used by metadata is [public/social-preview-replay.png](public/social-preview-replay.png). Keep [public/placeholder.png](public/placeholder.png) for generic documentation or fallback usage unless you intentionally update the metadata layer too.
+- The default social preview used by metadata is [public/social-preview-replay.png](public/social-preview-replay.png). Keep [public/placeholder.png](public/placeholder.png) deployed for legacy links and documentation. Use [public/placeholder.svg](public/placeholder.svg) as the application image fallback and retain it in precache.
 
 ## Where To Look First
 

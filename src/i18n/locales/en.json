@@ -2368,5 +2368,9 @@
       "clear": "Clear",
       "hint": "Select playlists to show their columns in playlist kanban view."
     }
+  },
+  "pwaUpdate": {
+    "ready": "New version ready",
+    "hint": "Finish what you're doing, then close all Tube O2 tabs and app windows and reopen the app to use the update."
   }
 }
