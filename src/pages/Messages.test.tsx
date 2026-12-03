@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Messages from './Messages';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
@@ -136,7 +136,8 @@ describe('Messages page', () => {
     renderWithProviders(<Messages />, { route: '/messages' });
 
     expect(screen.getByText('Could not load conversations.')).toBeInTheDocument();
-    expect(screen.getByText('RPC missing')).toBeInTheDocument();
+    expect(screen.queryByText('RPC missing')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load conversations.');
     await userEvent.click(screen.getByRole('button', { name: /try again/i }));
     expect(refetchInboxMock).toHaveBeenCalled();
   });
@@ -153,6 +154,30 @@ describe('Messages page', () => {
         content: 'Olá Alice',
       });
     });
+  });
+
+  it('does not send while the conversation query is unavailable', async () => {
+    useConversationMock.mockReturnValue({data:[],isLoading:false,isError:true,refetch:refetchConversationMock});
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    expect(screen.getByPlaceholderText('Write a message...')).toBeDisabled();
+    expect(screen.getByRole('button',{name:'Send message'})).toBeDisabled();
+    await userEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(refetchConversationMock).toHaveBeenCalledOnce();
+    expect(sendMutateAsyncMock).not.toHaveBeenCalled();
+  });
+
+  it('guards simultaneous sends and keeps failed drafts', async () => {
+    let reject!: (error: Error) => void;
+    sendMutateAsyncMock.mockReturnValue(new Promise((_resolve, fail)=>{reject=fail;}));
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    await userEvent.type(screen.getByPlaceholderText('Write a message...'),'Keep this draft');
+    const form=screen.getByPlaceholderText('Write a message...').closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(sendMutateAsyncMock).toHaveBeenCalledOnce();
+    reject(new Error('Unavailable'));
+    await waitFor(()=>expect(screen.getByPlaceholderText('Write a message...')).toBeEnabled());
+    expect(screen.getByPlaceholderText('Write a message...')).toHaveValue('Keep this draft');
   });
 
   it('marks unread partner messages as read', async () => {
