@@ -1019,6 +1019,8 @@
     "progress": "Progression de la lecture"
   },
   "videoDetails": {
+    "loadError": "Impossible de charger la vidéo.",
+    "relatedLoadError": "Impossible de charger les vidéos associées.",
     "player": {
       "focusMode": "Mode concentration",
       "speed": "Réduire / augmenter la vitesse de lecture",

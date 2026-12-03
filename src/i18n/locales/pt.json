@@ -1019,6 +1019,8 @@
     "progress": "Progresso da reprodução"
   },
   "videoDetails": {
+    "loadError": "Não foi possível carregar o vídeo.",
+    "relatedLoadError": "Não foi possível carregar os vídeos relacionados.",
     "player": {
       "focusMode": "Modo concentração",
       "speed": "Reduzir / aumentar velocidade de reprodução",

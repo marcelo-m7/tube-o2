@@ -138,7 +138,7 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
           <div ref={hostRef} className="w-full h-full" />
         </AspectRatio>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-1 border-b border-border/15 pb-2 [&>button]:min-h-11 [&>button]:rounded-md [&>button]:px-2.5">
+      <div className="mt-2 grid min-w-0 grid-cols-2 gap-2 border-b border-border/30 pb-3 sm:flex sm:flex-wrap sm:items-center [&>button]:min-h-11 [&>button]:min-w-0 [&>button]:h-auto [&>button]:whitespace-normal [&>button]:rounded-md [&>button]:px-2.5 [&>button]:py-2">
         <Button type="button" variant={theater && !focusMode ? 'secondary' : 'outline'} size="sm"
           aria-pressed={theater && !focusMode} aria-keyshortcuts={shortcuts ? 'T' : undefined}
           onClick={() => {
@@ -147,14 +147,14 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
           }}>
           <RectangleHorizontal className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('videoDetails.player.theater')}
-          <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">T</kbd>
+          <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">T</kbd>
         </Button>
         <Button type="button" variant={focusMode ? 'secondary' : 'outline'} size="sm"
           aria-pressed={focusMode} aria-keyshortcuts={shortcuts ? 'I' : undefined}
           onClick={() => onFocusModeChange(!focusMode)}>
           <Focus className="mr-2 h-4 w-4" aria-hidden="true" />
           {t('videoDetails.player.focusMode')}
-          <kbd className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">I</kbd>
+          <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">I</kbd>
         </Button>
         {fullscreenSupported && <Button type="button" variant="outline" size="sm" aria-pressed={fullscreen}
           aria-keyshortcuts={shortcuts ? 'F' : undefined} onClick={toggleFullscreen}>
@@ -168,14 +168,14 @@ export function WatchPlayer({ videoId, title, historyScope, catalogId, startAt =
           {shortcuts && <kbd aria-hidden="true" className="ml-2 hidden rounded border border-border px-1 text-xs sm:inline">?</kbd>}
         </Button>
       </div>
-      {historyScope && catalogId && <div className="mt-3 space-y-1 text-sm">
+      {historyScope && catalogId && <div className="mt-3 rounded-md border border-border/30 bg-card px-3 py-1 text-sm">
         <label className="flex min-h-11 items-center gap-2 font-medium">
-          <input type="checkbox" checked={remember} onChange={event => {
+          <input className="h-4 w-4 shrink-0 accent-primary" type="checkbox" checked={remember} onChange={event => {
             setWatchHistoryEnabled(historyScope, event.target.checked);
             setRemember(isWatchHistoryEnabled(historyScope));
           }} />{t('watchHistory.enable')}
         </label>
-        <p className="text-xs text-muted-foreground">{t('watchHistory.description')}</p>
+        <p className="pb-2 text-xs text-muted-foreground">{t('watchHistory.description')}</p>
       </div>}
       {help && (
         <div id={helpId} className="mt-2 space-y-3 rounded-md border border-border bg-card p-4 text-sm">

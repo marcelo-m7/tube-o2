@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Check, ListVideo } from 'lucide-react';
+import { ArrowLeft, Check, ListVideo, Play } from 'lucide-react';
+import { LazyImage } from '@/shared/components/LazyImage';
+import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
+import { formatDuration } from '@/shared/lib/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaylistProgressBar } from '@/components/playlist/PlaylistProgressBar';
@@ -37,23 +40,30 @@ export function PlaylistPlayerContext({ playlistId, videoId }: { playlistId: str
   const previous = sequence.previous?.video;
   const next = sequence.next?.video;
   return (
-    <section aria-label={t('playlistDetails.sequenceTitle')} className="border-2 border-border bg-card p-4 space-y-4">
+    <section aria-label={t('playlistDetails.sequenceTitle')} className="min-w-0 rounded-lg border border-border/60 bg-card p-3 space-y-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <Link to={`/playlists/${playlistId}`} className="inline-flex items-center gap-2 font-semibold hover:underline"><ListVideo className="h-4 w-4 shrink-0" aria-hidden="true" />{playlist.data.name}</Link>
+          <Link to={`/playlists/${playlistId}`} className="inline-flex min-w-0 items-center gap-2 break-words font-semibold hover:underline"><ListVideo className="h-4 w-4 shrink-0" aria-hidden="true" />{playlist.data.name}</Link>
           <p className="text-xs text-muted-foreground">{t('playlistDetails.sequencePosition', {position: sequence.position, total: sequence.total})}</p>
         </div>
         {user && tracksProgress && !progress.isError && !progress.isLoading && (
-          <Button size="sm" variant={watched ? 'outline' : 'default'} disabled={mark.isPending || progress.isFetching} aria-pressed={watched} onClick={() => mark.mutate({playlistId, videoId, watched: !watched})}>
+          <Button size="sm" className="min-h-11 whitespace-normal" variant={watched ? 'outline' : 'default'} disabled={mark.isPending || progress.isFetching} aria-pressed={watched} onClick={() => mark.mutate({playlistId, videoId, watched: !watched})}>
             <Check className="mr-2 h-4 w-4" aria-hidden="true" />{t(watched ? 'playlistDetails.sequenceMarkUnwatched' : 'playlistDetails.sequenceMarkWatched')}
           </Button>
         )}
       </div>
       {user && tracksProgress && (progress.isError ? <div role="alert" className="flex flex-wrap gap-2 items-center text-sm">{t('playlistDetails.progressUnavailable')}<Button size="sm" variant="outline" onClick={() => void progress.refetch()}>{t('videos.retry')}</Button></div>
         : progress.isLoading ? <Skeleton className="h-8 w-full" /> : <PlaylistProgressBar watched={summary.watched} total={summary.total} />)}
-      <nav aria-label={t('playlistDetails.sequenceTitle')} className="flex flex-wrap gap-2 justify-between">
-        {previous ? <Button asChild variant="outline" size="sm"><Link to={playlistVideoRoute(previous, playlistId)}><ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />{t('playlistDetails.sequencePrevious')}</Link></Button> : <span />}
-        {next ? <Button asChild size="sm"><Link to={playlistVideoRoute(next, playlistId)}>{t('playlistDetails.sequenceNext')}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Link></Button> : <Button asChild variant="outline" size="sm"><Link to={`/playlists/${playlistId}`}>{t('playlistDetails.sequenceBack')}</Link></Button>}
+      <nav aria-label={t('playlistDetails.sequenceTitle')} className="grid min-w-0 gap-2 sm:grid-cols-2">
+        {previous && <Link to={playlistVideoRoute(previous, playlistId)} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-md border border-border/60 px-3 py-2 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0"><span className="block text-xs text-muted-foreground">{t('playlistDetails.sequencePrevious')}</span><span className="line-clamp-2 break-words text-sm font-semibold group-hover:underline">{previous.title}</span></span>
+        </Link>}
+        {next ? <Link to={playlistVideoRoute(next, playlistId)} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-md border border-primary/50 bg-primary/10 px-3 py-2 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
+          <LazyImage src={getReliableYouTubeThumbnailUrl(next.thumbnail_url, '/placeholder.svg')} fallbackSrc="/placeholder.svg" alt="" fallbackClassName="aspect-video h-auto w-20 shrink-0 rounded" />
+          <span className="min-w-0 flex-1"><span className="block text-xs text-muted-foreground">{t('playlistDetails.sequenceNext')}</span><span className="line-clamp-2 break-words text-sm font-semibold group-hover:underline">{next.title}</span>{!!next.duration_seconds && next.duration_seconds > 0 && <span className="text-xs tabular-nums text-muted-foreground">{formatDuration(next.duration_seconds)}</span>}</span>
+          <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link> : <Button asChild variant="outline" size="sm" className="min-h-11"><Link to={`/playlists/${playlistId}`}>{t('playlistDetails.sequenceBack')}</Link></Button>}
       </nav>
     </section>
   );

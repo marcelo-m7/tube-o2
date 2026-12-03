@@ -926,6 +926,8 @@
     "progress": "Playback progress"
   },
   "videoDetails": {
+    "loadError": "Could not load the video.",
+    "relatedLoadError": "Could not load related videos.",
     "player": {
       "focusMode": "Focus mode",
       "speed": "Decrease / increase playback speed",
