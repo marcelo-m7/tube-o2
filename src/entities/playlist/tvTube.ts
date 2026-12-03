@@ -148,7 +148,7 @@ export function tvEditorialCredits(item: TvFields): string[] {
   return [...new Set(people.flatMap(value => {
     const person = record(value);
     const name = readTvCredit(person.name);
-    return name && person.scope === 'programme' && (person.role === 'presenter' || person.role === 'panelist') ? [name] : [];
+    return name && person.scope === 'programme' && (person.role === 'presenter' || person.role === 'panelist' || person.role === 'judge') ? [name] : [];
   }))];
 }
 
