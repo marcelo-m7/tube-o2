@@ -1,10 +1,28 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ShareLinkButton } from './ShareLinkButton';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
+const exports = vi.hoisted(() => ({ renderShareCard: vi.fn(), saveShareCard: vi.fn() }));
+vi.mock('@/shared/lib/shareCards', () => exports);
+vi.mock('@/shared/lib/notify', () => ({ notify: { success: vi.fn(), error: vi.fn() } }));
+
 describe('Share Studio', () => {
+  it('exports the selected format with an explicitly chosen timestamp', async () => {
+    const blob = new Blob(['png'], { type: 'image/png' });
+    exports.renderShareCard.mockResolvedValue(blob);
+    render(<ShareLinkButton title="A video" path="/videos/test-video" image="https://example.com/cover.jpg" getPosition={() => 62} />);
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.share' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'socialShare.startAt' }));
+    const square = screen.getByRole('button', { name: /socialShare.format.square/ });
+    fireEvent.click(square);
+    expect(square).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'socialShare.cardExport' }));
+    await waitFor(() => expect(exports.saveShareCard).toHaveBeenCalledWith(blob, 'square'));
+    expect(exports.renderShareCard).toHaveBeenCalledWith(expect.objectContaining({ title: 'A video', image: 'https://example.com/cover.jpg', timestamp: 62 }), 'square');
+  });
+
   it('only adds a playback timestamp after explicit opt-in', () => {
     render(<ShareLinkButton title="A video" path="/videos/test-video" getPosition={() => 62.9} />);
     fireEvent.click(screen.getByRole('button', { name: 'socialShare.share' }));
