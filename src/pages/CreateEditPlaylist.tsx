@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
 import { useCreatePlaylist, usePlaylistById, useUpdatePlaylist } from '@/features/playlists/queries/usePlaylists';
@@ -21,7 +21,8 @@ import { CatalogState } from '@/components/showcase/CatalogState';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { isTvCollection, publicCoverUrl, tvCoverUrl, withTvCoverUrl } from '@/entities/playlist/tvTube';
-import { generateSlug } from '@/shared/lib/slug'; // Import generateSlug
+import { generateSlug } from '@/shared/lib/slug';
+import type { Playlist } from '@/entities/playlist/playlist.types';
 
 const playlistSchema = z.object({
   name: z.string().trim().min(3, 'createEditPlaylist.error.nameMinLength').max(100, 'createEditPlaylist.error.nameMaxLength'),
@@ -72,6 +73,8 @@ export default function CreateEditPlaylist() {
   const thumbnailUrl = watch('thumbnail_url');
   const coverUrl = watch('coverUrl');
   const initializedId = useRef<string | null>(null);
+  const initialMetadata = useRef<Playlist['metadata']>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | undefined>();
   const submittingRef = useRef(false);
   const language = watch('language');
   const isPublic = watch('is_public');
@@ -89,6 +92,7 @@ export default function CreateEditPlaylist() {
   useEffect(() => {
     if (isEditing && existingPlaylist && existingPlaylist.id === playlistId && initializedId.current !== playlistId) {
       initializedId.current = playlistId;
+      initialMetadata.current = existingPlaylist.metadata;
       reset({
         name: existingPlaylist.name,
         slug: existingPlaylist.slug,
@@ -109,16 +113,20 @@ export default function CreateEditPlaylist() {
     // Only auto-generate if the slug field hasn't been manually edited by the user
     // and if the name field has a value.
     if (!isEditing && !dirtyFields.slug) {
-      setValue('slug', generateSlug(name), { shouldValidate: !!name });
+      setValue('slug', name.trim() ? generateSlug(name) : '', { shouldValidate: !!name.trim() });
     }
   }, [isEditing, name, dirtyFields.slug, setValue]);
 
   const busy = isSubmitting || createPlaylistMutation.isPending || updatePlaylistMutation.isPending;
   const returnPath = isEditing ? `/playlists/${playlistId}` : '/playlists';
-  const previewUrl = (isTv ? publicCoverUrl(coverUrl) : undefined) || publicCoverUrl(thumbnailUrl);
+  const candidatePreview = (isTv ? publicCoverUrl(coverUrl) : undefined) || publicCoverUrl(thumbnailUrl);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setPreviewUrl(candidatePreview), 500);
+    return () => window.clearTimeout(timeout);
+  }, [candidatePreview]);
 
   const onSubmit = async (values: PlaylistFormValues) => {
-    if (submittingRef.current || busy && (createPlaylistMutation.isPending || updatePlaylistMutation.isPending)) return;
+    if (submittingRef.current || createPlaylistMutation.isPending || updatePlaylistMutation.isPending) return;
     if (!user) {
       notify.error(t('createEditPlaylist.error.notLoggedInTitle'), {
         description: t('createEditPlaylist.error.notLoggedInDescription'),
@@ -126,7 +134,7 @@ export default function CreateEditPlaylist() {
       return;
     }
 
-    if (isEditing && (!existingPlaylist || existingPlaylist.id !== playlistId || (existingPlaylistIsStudy && !canManageStudyPlaylists))) return;
+    if (isEditing && (!existingPlaylist || existingPlaylist.id !== playlistId || initializedId.current !== playlistId || (existingPlaylistIsStudy && !canManageStudyPlaylists))) return;
     if (values.is_ordered && !canManageStudyPlaylists) {
       notify.error(t('createEditPlaylist.error.facodiRoleRequired'));
       return;
@@ -149,7 +157,7 @@ export default function CreateEditPlaylist() {
 
       if (isEditing) {
         const artworkUpdate = existingPlaylist && isTv && dirtyFields.coverUrl
-          ? { metadata: withTvCoverUrl(existingPlaylist.metadata, values.coverUrl ?? ''), expectedMetadata: existingPlaylist.metadata }
+          ? { metadata: withTvCoverUrl(initialMetadata.current, values.coverUrl ?? ''), expectedMetadata: initialMetadata.current }
           : {};
         await updatePlaylistMutation.mutateAsync({ id: playlistId!, ...playlistData, ...artworkUpdate });
         navigate(`/playlists/${playlistId}`);
