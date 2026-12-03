@@ -73,6 +73,8 @@ function useDirectMessagesRealtime(otherUsername?: string) {
 
     return () => {
       disposed = true;
+      // Do not carry a connected status across sign-out or account changes.
+      setConnectedUser(current => current === userId ? null : current);
       void supabase.removeChannel(channel);
     };
   }, [otherUsername, queryClient, user?.id]);
