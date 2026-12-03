@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { availableTvGenres, readTvGenre, groupTvCollections, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
+import { availableTvGenres, readTvGenre, groupTvCollections, isDiaTvCollection, tvArtwork, tvProgramRoute, withTvCoverUrl } from './tvTube';
 
 const item = (id: string, season: number) => ({
   id, name: 'Série — Temporada ' + season, description: 'Comédia', is_public: true,
@@ -36,6 +36,22 @@ describe('TV Tube collection grouping', () => {
     expect(new URL(path, 'https://open2.tech').searchParams.get('program')).toBe(series);
     expect(tvProgramRoute('Ação')).not.toBe(tvProgramRoute('Acao'));
   });
+  it('identifies only public non-academic DiaTV collections from explicit tags or the official source', () => {
+    const tagged = { ...item('tagged', 1), tags: ['Brasil', ' DiaTV '] };
+    const source = { ...item('source', 1), metadata: { ...item('source', 1).metadata, official_program_url: 'https://diatv.live/programas/engatilhadas?temporada=1' } };
+    expect(isDiaTvCollection(tagged)).toBe(true);
+    expect(isDiaTvCollection(source)).toBe(true);
+    expect(isDiaTvCollection({ ...tagged, is_public: false })).toBe(false);
+    expect(isDiaTvCollection({ ...tagged, is_ordered: true })).toBe(false);
+    expect(isDiaTvCollection({ ...tagged, course_code: 'TEST' })).toBe(false);
+    expect(isDiaTvCollection({ ...item('name', 1), name: 'DiaTV' })).toBe(false);
+    expect(isDiaTvCollection({ ...source, metadata: { ...source.metadata, official_program_url: 'https://diatv.live.example/programas/engatilhadas' } })).toBe(false);
+    expect(isDiaTvCollection({ ...source, metadata: { ...source.metadata, official_program_url: 'http://diatv.live/programas/engatilhadas' } })).toBe(false);
+    const route = new URL(tvProgramRoute('Ação', 'diatv'), 'https://open2.tech');
+    expect(route.searchParams.get('program')).toBe('Ação');
+    expect(route.searchParams.get('universe')).toBe('diatv');
+  });
+
   it('only includes explicitly marked public cultural collections and sorts seasons', () => {
     const a = item('a', 2);
     const b = item('b', 1);
