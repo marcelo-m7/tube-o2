@@ -14,6 +14,7 @@ const offlineRoutes = [
   {route:'/videos',language:'en'},
   {route:'/playlists?type=collection',language:'es'},
   {route:'/tv-tube?view=films',language:'fr'},
+  {route:'/tv-tube',language:'pt'},
 ];
 const report = {
   schemaVersion: 2, commit: process.env.GITHUB_SHA ?? null, origin,
@@ -104,6 +105,25 @@ try {
     const page = await context.newPage();
     await page.goto(origin,{waitUntil:'domcontentloaded',timeout:30000});
     await page.locator('main:not([data-route-error])').first().waitFor({state:'visible',timeout:20000});
+    const manifest = await page.evaluate(async () => {
+      const links = [...document.querySelectorAll('link[rel="manifest"]')];
+      const href = links[0]?.href;
+      if (links.length !== 1 || !href || new URL(href).origin !== location.origin) return { valid: false, links: links.length };
+      const response = await fetch(href, { credentials: 'same-origin' });
+      if (!response.ok) return { valid: false, links: links.length };
+      const data = await response.json();
+      const items = data.shortcuts ?? [];
+      const urls = items.map(item => item.url);
+      const expected = ['/videos','/tv-tube','/tv-tube?view=films','/favorites'];
+      const shortcutIcons = items.every(item => item.name && item.icons?.some(icon =>
+        icon.src === '/pwa-192x192.png' && icon.sizes === '192x192' && icon.type === 'image/png'));
+      return { valid: data.name === 'Tube O2' && data.display === 'standalone' && data.start_url === '/' &&
+        data.scope === '/' && data.lang === 'pt' && shortcutIcons && JSON.stringify(urls) === JSON.stringify(expected),
+        links: links.length, shortcutUrls: urls, shortcutIcons };
+    }).catch(() => ({ valid: false, links: 0 }));
+    report.manifest = manifest;
+    // Older production releases may not contain the new shortcuts yet.
+    if (!production && !manifest.valid) failed = true;
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000});
     const cache = await page.evaluate(async()=>{
       const names=(await caches.keys()).filter(name=>name.includes('workbox-precache'));
@@ -173,6 +193,7 @@ try {
   writeFileSync('test-results/browser-performance.json',JSON.stringify(report,null,2)+'\n');
   console.table(report.samples);
   console.log('Layout shifts:',JSON.stringify(report.samples.map(({profile,route,phase,largestLayoutShifts})=>({profile,route,phase,largestLayoutShifts}))));
+  console.log('PWA manifest:',JSON.stringify(report.manifest));
   console.log('PWA:',JSON.stringify(report.pwa));
   if(failed) process.exitCode=1;
 }
