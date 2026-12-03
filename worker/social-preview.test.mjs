@@ -73,3 +73,32 @@ describe('edge social previews',()=>{
     expect(result).not.toContain('<script>');
   });
 });
+
+describe('anonymous video metadata cache', () => {
+  it('reuses successful public metadata without storing session headers', async () => {
+    const entries = new Map();
+    const cache = {
+      match: vi.fn(async key => entries.get(key.url)?.clone()),
+      put: vi.fn(async (key, response) => { entries.set(key.url, response.clone()); }),
+    };
+    const fetch = vi.fn(async () => new Response(JSON.stringify([{id:'id',slug:'video-de-teste',title:'Vídeo'}])));
+    vi.stubGlobal('fetch', fetch);
+    const route = identifyRoute(url('/videos/video-de-teste'));
+    expect(await resolveMeta(route,cfg,cache)).toEqual(await resolveMeta(route,cfg,cache));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(cache.put).toHaveBeenCalledTimes(1);
+    const [key,response] = cache.put.mock.calls[0];
+    expect(key.headers.has('authorization')).toBe(false);
+    expect(key.url).not.toContain(cfg.key);
+    expect(response.headers.get('cache-control')).toBe('public, max-age=60');
+  });
+  it('does not cache missing videos or playlist visibility', async () => {
+    const cache = { match: vi.fn(async()=>undefined), put: vi.fn(async()=>undefined) };
+    vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify([]))));
+    await resolveMeta(identifyRoute(url('/videos/missing')),cfg,cache);
+    expect(cache.put).not.toHaveBeenCalled();
+    cache.match.mockClear();
+    await resolveMeta(identifyRoute(url('/playlists/12345678-1234-1234-1234-123456789abc')),cfg,cache);
+    expect(cache.match).not.toHaveBeenCalled();
+  });
+});

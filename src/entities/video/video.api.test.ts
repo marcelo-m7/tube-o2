@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getVideoLookupColumn, listVideos, videoListProjection } from './video.api';
+import { getVideoLookupColumn, listVideos, listFeaturedVideos, videoListProjection } from './video.api';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/shared/test/mswServer';
 
@@ -74,5 +74,24 @@ describe('lightweight public catalog', () => {
     }));
     await expect(listVideos({ includeEnrichment: false, ...filter })).resolves.toEqual([]);
     expect(called).toBe(true);
+  });
+});
+
+describe('featured video cards', () => {
+  it('fetches ranked enriched cards in one request with stable pagination', async () => {
+    let calls = 0;
+    let params: URLSearchParams | undefined;
+    server.use(http.get(/\/rest\/v1\/v_video_exhibition$/, ({ request }) => {
+      calls++;
+      params = new URL(request.url).searchParams;
+      return HttpResponse.json([]);
+    }));
+    await expect(listFeaturedVideos(24, 24)).resolves.toEqual([]);
+    expect(calls).toBe(1);
+    expect(params?.get('order')).toBe('view_count.desc,created_at.desc,id.asc');
+    expect(params?.get('limit')).toBe('24');
+    expect(params?.get('offset')).toBe('24');
+    expect(params?.get('select')).toContain('enrichment_short_summary');
+    expect(params?.get('select')).not.toContain('transcript_');
   });
 });
