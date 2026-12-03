@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCandidateUrl,
+  fetchApiDurations,
   buildUpdateUrl,
   parseArgs,
   extractDurationSecondsFromYoutubeHtml,
@@ -76,5 +77,56 @@ describe('duration backfill safeguards', () => {
   it('rejects durations beyond the integer storage range', () => {
     expect(parseIso8601DurationToSeconds('P999999999D')).toBeNull();
     expect(extractDurationSecondsFromYoutubeHtml('{"lengthSeconds":"999999999999"}')).toBeNull();
+  });
+});
+
+describe('official YouTube metadata batches', () => {
+  const validIds = Array.from({ length: 51 }, (_, i) => String(i).padStart(11, '0'));
+
+  it('accepts explicit provider selection and rejects invalid values', () => {
+    expect(parseArgs([]).provider).toBe('auto');
+    expect(parseArgs(['--provider', 'api']).provider).toBe('api');
+    expect(parseArgs(['--provider', 'html']).provider).toBe('html');
+    expect(() => parseArgs(['--provider', 'invalid'])).toThrow();
+  });
+
+  it('deduplicates IDs, requests at most 50, and ignores invalid and unexpected results', async () => {
+    const calls = [];
+    const fetcher = async url => {
+      const query = new URL(url).searchParams;
+      const ids = query.get('id').split(',');
+      calls.push(ids);
+      expect(query.get('part')).toBe('contentDetails,snippet');
+      return {
+        ok: true,
+        json: async () => ({ items: [
+          ...ids.map(id => ({ id, contentDetails: { duration: 'PT1M2S' }, snippet: { liveBroadcastContent: 'none' } })),
+          { id: 'foreignId00', contentDetails: { duration: 'PT30M' }, snippet: { liveBroadcastContent: 'none' } },
+        ] }),
+      };
+    };
+    const durations = await fetchApiDurations([...validIds, validIds[0], 'bad'], 'test-key', fetcher);
+    expect(calls.map(x => x.length)).toEqual([50, 1]);
+    expect(durations.size).toBe(51);
+    expect(durations.get(validIds[0])).toBe(62);
+    expect(durations.has('foreignId00')).toBe(false);
+  });
+
+  it('does not assign durations for upcoming, live, omitted, or zero-duration videos', async () => {
+    const items = [
+      { id: validIds[0], contentDetails: { duration: 'PT2M' }, snippet: { liveBroadcastContent: 'upcoming' } },
+      { id: validIds[1], contentDetails: { duration: 'PT1M' }, snippet: { liveBroadcastContent: 'live' } },
+      { id: validIds[2], contentDetails: { duration: 'P0D' }, snippet: { liveBroadcastContent: 'none' } },
+      { id: validIds[3], contentDetails: {}, snippet: { liveBroadcastContent: 'none' } },
+      { id: validIds[4], contentDetails: { duration: 'PT12S' }, snippet: { liveBroadcastContent: 'none' } },
+    ];
+    const result = await fetchApiDurations(validIds.slice(0, 6), 'test-key', async () => ({ ok: true, json: async () => ({ items }) }));
+    expect([...result]).toEqual([[validIds[4], 12]]);
+  });
+
+  it('fails closed on quota errors and does not expose a credential in network errors', async () => {
+    await expect(fetchApiDurations(validIds, 'test-key', async () => ({ ok: false, status: 403 }))).rejects.toThrow('HTTP 403');
+    await expect(fetchApiDurations(validIds, '', async () => { throw new Error('unexpected request'); })).rejects.toThrow('Missing YOUTUBE_API_KEY');
+    await expect(fetchApiDurations(validIds, 'test-key', async url => { throw new Error(url); })).rejects.toThrow(/^YouTube Data API request failed\.$/);
   });
 });
