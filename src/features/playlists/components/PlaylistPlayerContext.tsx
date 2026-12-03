@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlaylistProgressBar } from '@/components/playlist/PlaylistProgressBar';
 import { isTvCollection } from '@/entities/playlist/tvTube';
+import { readTvChapters } from '@/entities/playlist/tvChapters';
 import { useAuth } from '@/features/auth/useAuth';
 import { usePlaylistById } from '../queries/usePlaylists';
 import { usePlaylistVideos } from '../queries/usePlaylistVideos';
@@ -37,6 +38,10 @@ export function PlaylistPlayerContext({ playlistId, videoId }: { playlistId: str
   const isCasual = !playlist.data.is_ordered && !playlist.data.course_code && !playlist.data.unit_code;
   const tracksProgress = !isCasual || isTvCollection(playlist.data);
   const watched = progress.data?.some((item) => item.video_id === videoId && item.watched) ?? false;
+  const currentVideo = videos.data?.find(item => item.video_id === videoId)?.video;
+  const chapters = isTvCollection(playlist.data) && currentVideo
+    ? readTvChapters(playlist.data.metadata, currentVideo.youtube_id, currentVideo.duration_seconds)
+    : [];
   const previous = sequence.previous?.video;
   const next = sequence.next?.video;
   return (
@@ -54,6 +59,25 @@ export function PlaylistPlayerContext({ playlistId, videoId }: { playlistId: str
       </div>
       {user && tracksProgress && (progress.isError ? <div role="alert" className="flex flex-wrap gap-2 items-center text-sm">{t('playlistDetails.progressUnavailable')}<Button size="sm" variant="outline" onClick={() => void progress.refetch()}>{t('videos.retry')}</Button></div>
         : progress.isLoading ? <Skeleton className="h-8 w-full" /> : <PlaylistProgressBar watched={summary.watched} total={summary.total} />)}
+      {currentVideo && chapters.length > 0 && (
+        <details className="space-y-2 border-t border-border pt-3" open>
+          <summary className="cursor-pointer rounded-sm text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            {t('playlistDetails.chaptersTitle')}
+          </summary>
+          <ul className="max-h-72 space-y-1 overflow-y-auto">
+            {chapters.map(chapter => (
+              <li key={chapter.startSeconds}>
+                <Link to={playlistVideoRoute(currentVideo, playlistId, chapter.startSeconds)}
+                  preventScrollReset
+                  className="flex min-h-11 items-center gap-3 rounded-sm px-2 py-2 text-sm hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{formatDuration(chapter.startSeconds)}</span>
+                  <span className="min-w-0 break-words">{chapter.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <nav aria-label={t('playlistDetails.sequenceTitle')} className="grid min-w-0 gap-2 sm:grid-cols-2">
         {previous && <Link to={playlistVideoRoute(previous, playlistId)} className="group flex min-h-16 min-w-0 items-center gap-3 rounded-md border border-border/60 px-3 py-2 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />

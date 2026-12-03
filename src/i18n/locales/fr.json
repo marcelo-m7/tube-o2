@@ -1589,6 +1589,7 @@
     "sortShort": "Les plus courtes",
     "sortLong": "Les plus longues",
     "sortTitle": "Titre A–Z",
+    "chaptersTitle": "Chapitres de la vidéo",
     "sequenceTitle": "Séquence de la playlist",
     "sequencePosition": "Vidéo {{position}} sur {{total}}",
     "sequencePrevious": "Vidéo précédente",

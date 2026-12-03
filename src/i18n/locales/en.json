@@ -1589,6 +1589,7 @@
     "sortShort": "Shortest first",
     "sortLong": "Longest first",
     "sortTitle": "Title A–Z",
+    "chaptersTitle": "Video chapters",
     "sequenceTitle": "Playlist sequence",
     "sequencePosition": "Video {{position}} of {{total}}",
     "sequencePrevious": "Previous video",

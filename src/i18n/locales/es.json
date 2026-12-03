@@ -1589,6 +1589,7 @@
     "sortShort": "Más cortos primero",
     "sortLong": "Más largos primero",
     "sortTitle": "Título A–Z",
+    "chaptersTitle": "Capítulos del vídeo",
     "sequenceTitle": "Secuencia de la lista",
     "sequencePosition": "Video {{position}} de {{total}}",
     "sequencePrevious": "Video anterior",
