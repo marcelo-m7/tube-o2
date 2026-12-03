@@ -268,6 +268,12 @@
     "error":{"title":"Curriculum connection unavailable","description":"The Supabase academic catalogue could not be loaded. Please try again."},
     "authentication":{"title":"Sign in to access the Atlas","description":"The curriculum Atlas is available to signed-in FACODI users."}
   },
+  "connectivity": {
+    "offline": "You're offline",
+    "offlineHint": "Live content and some actions need a connection. Your current page stays open.",
+    "restored": "Network connection restored",
+    "restoredHint": "You can try loading or saving again. Service availability is not guaranteed."
+  },
   "common": {
     "close": "Close",
     "clear": "Clear",

@@ -268,6 +268,12 @@
     "error": {"title":"Ligação curricular indisponível", "description":"Não foi possível consultar os dados curriculares no Supabase. Tenta novamente."},
     "authentication": {"title":"Inicia sessão para consultar o Atlas", "description":"O Atlas curricular está disponível para utilizadores autenticados da FACODI."}
   },
+  "connectivity": {
+    "offline": "Estás offline",
+    "offlineHint": "Os conteúdos em tempo real e algumas ações precisam de ligação. A página atual permanece aberta.",
+    "restored": "Ligação à rede restabelecida",
+    "restoredHint": "Podes voltar a tentar carregar ou guardar. A disponibilidade dos serviços não está garantida."
+  },
   "common": {
     "close": "Fechar",
     "clear": "Limpar",
