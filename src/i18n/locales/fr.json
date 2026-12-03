@@ -1,5 +1,5 @@
 {
-  "feedback": { "retryHint": "Vérifie ta connexion et réessaie. Si le problème persiste, actualise la page." },
+  "feedback": { "retryHint": "Actualise la page et vérifie tes autorisations et l’état actuel avant de réessayer." },
   "curationControls": {
     "hint": "Glisse sur ordinateur ou utilise les flèches pour organiser les vidéos.",
     "saving": "Enregistrement…",

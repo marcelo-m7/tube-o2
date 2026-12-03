@@ -80,7 +80,7 @@ export function useReorderPlaylistVideos() {
       notify.success(t('playlists.feedback.reorderSuccess'));
     },
     onError: () => {
-      notify.error(t('playlists.feedback.reorderError'), { description: t('feedback.retryHint') });
+      notify.error(t('playlists.feedback.reorderError'), { description: t('curationControls.reconcile') });
     },
   });
 }

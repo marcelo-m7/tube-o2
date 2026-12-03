@@ -1,5 +1,5 @@
 {
-  "feedback": { "retryHint": "Check your connection and try again. If the problem persists, refresh the page." },
+  "feedback": { "retryHint": "Refresh the page and check your permissions and the current state before trying again." },
   "curationControls": {
     "hint": "Drag on desktop or use the arrows to arrange videos.",
     "saving": "Saving changes…",
