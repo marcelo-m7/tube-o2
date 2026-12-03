@@ -1576,6 +1576,9 @@
     }
   },
   "playlistDetails": {
+    "loadError": "Could not load the collection.",
+    "gridView": "Grid view",
+    "listView": "List view",
     "relatedCollections": "Related collections",
     "manageVideos": "Manage videos",
     "browseVideos": "Browse videos",
