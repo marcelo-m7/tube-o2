@@ -114,7 +114,7 @@ const Messages = () => {
 
   return (
     <MainLayout>
-      <PageHero compact title={t('messages.title')} description={t('messages.description')} className={selectedUsername ? 'hidden border-b border-border/15 lg:block' : 'border-b border-border/15'} />
+      <PageHero compact title={t('messages.title')} description={t('messages.description')} className={selectedUsername ? 'sr-only border-b border-border/15 lg:not-sr-only' : 'border-b border-border/15'} />
       <div className="container min-w-0 space-y-4 py-4 sm:py-7">
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <Card className={`min-w-0 overflow-hidden rounded-lg border-border/30 lg:flex lg:h-[70vh] lg:flex-col ${selectedUsername ? 'hidden' : ''}`}>
@@ -123,7 +123,7 @@ const Messages = () => {
             </CardHeader>
             <Separator />
             <CardContent className="min-h-0 p-0 lg:flex-1">
-              <ScrollArea className="max-h-[65dvh] lg:h-full">
+              <ScrollArea className="h-[min(60dvh,480px)] lg:h-full">
                 {conversationsLoading ? (
                   <div className="p-6 text-muted-foreground text-sm">{t('common.loading')}</div>
                 ) : conversationsError ? (
