@@ -323,15 +323,46 @@
 
 :root {
   --o2-mobile-tab-height: 3.75rem;
+  --o2-safe-top: env(safe-area-inset-top, 0px);
+  --o2-safe-right: env(safe-area-inset-right, 0px);
+  --o2-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --o2-safe-left: env(safe-area-inset-left, 0px);
 }
 
 /* Keep keyboard-focused controls clear of the sticky header. */
 html:has(header.sticky) {
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: calc(4.5rem + var(--o2-safe-top));
 }
 
 @media (width < 1280px) {
   html:has(.mobile-tab-bar) {
-    scroll-padding-bottom: calc(var(--o2-mobile-tab-height) + 1px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(var(--o2-mobile-tab-height) + 1px + var(--o2-safe-bottom));
+  }
+}
+
+/* Native safe-area variables are zero on regular rectangular viewports.
+   Keep the navigation portals inside the usable screen independently of the shell. */
+.o2-app-shell {
+  padding-left: var(--o2-safe-left);
+  padding-right: var(--o2-safe-right);
+}
+.o2-app-header {
+  padding-top: var(--o2-safe-top);
+}
+.o2-mobile-drawer {
+  top: var(--o2-safe-top);
+  bottom: var(--o2-safe-bottom);
+  right: var(--o2-safe-right);
+  height: auto;
+  max-width: min(420px, calc(100% - var(--o2-safe-left) - var(--o2-safe-right)));
+}
+.o2-search-dialog {
+  max-width: min(32rem, calc(100% - 1.5rem - 2 * max(var(--o2-safe-left), var(--o2-safe-right))));
+  max-height: calc(100dvh - 1.5rem - 2 * max(var(--o2-safe-top), var(--o2-safe-bottom)));
+}
+@media (width < 640px) {
+  .o2-search-dialog {
+    top: calc(var(--o2-safe-top) + min(12dvh, 4rem));
+    max-height: calc(100dvh - var(--o2-safe-top) - var(--o2-safe-bottom) - min(12dvh, 4rem) - 1rem);
   }
 }

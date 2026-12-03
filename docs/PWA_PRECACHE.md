@@ -27,3 +27,7 @@ The generated manifest exposes four Portuguese shortcut labels for Videos, TV Tu
 ## Contextual installation
 
 Capture the browser's single-use install event at app-provider level and expose a footer action only when supported by an event or when Apple mobile devices may offer a manual Add to Home Screen option. Never auto-prompt, block navigation, poll, force installation or persist a dismissal identifier. Installed/standalone contexts hide the action. Four locales share the existing button styles; a rejected prompt gets a localized inline fallback. Browser-specific native prompt eligibility is not guaranteed. Unit tests use synthetic events, not native OS installation dialogs. No extra image assets, no changes to service-worker updates or authenticated caching.
+
+## Native safe-area preparation
+
+Shared CSS variables expose the browser's safe-area insets with zero defaults. The application shell, sticky header, immersive layout, tab bar, skip link, mobile menu and search dialog respect these insets. The search dialog remains within the usable height in landscape. Chromium tests override the variables to exercise asymmetric safe areas at 390x844 and 844x390; this does not emulate physical notches or OS standalone mode. Keep the existing viewport metadata until all other modal and fixed-overlay surfaces have been audited; do not activate viewport-fit=cover globally yet. No orientation lock or zoom restriction.
