@@ -78,7 +78,7 @@ export function matchesTvFilm(query: string, title: string, collectionName: stri
 
 // Editorial discovery facets reuse existing catalog tags. They are intentionally
 // overlapping: a comedy web series can appear in both comedy and fiction.
-export const TV_GENRES = ['reality', 'food', 'comedy', 'fiction', 'interviews', 'cinema'] as const;
+export const TV_GENRES = ['reality', 'food', 'comedy', 'fiction', 'interviews', 'cinema', 'nostalgia'] as const;
 export type TvGenre = typeof TV_GENRES[number];
 const genreTags: Record<TvGenre, readonly string[]> = {
   reality: ['reality', 'reality show'],
@@ -87,6 +87,7 @@ const genreTags: Record<TvGenre, readonly string[]> = {
   fiction: ['webnovela', 'sitcom', 'ficcao', 'serie'],
   interviews: ['entrevistas', 'entrevista', 'talk show'],
   cinema: ['cinema', 'curtas', 'curta-metragem', 'documentario', 'cinema brasileiro'],
+  nostalgia: ['nostalgia'],
 };
 
 export function readTvGenre(value: string | null): TvGenre | undefined {
@@ -96,6 +97,7 @@ export function readTvGenre(value: string | null): TvGenre | undefined {
 export function matchesTvGenre(item: TvFields, genre?: TvGenre) {
   if (!isTvCollection(item)) return false;
   if (!genre) return true;
+  if (genre === 'nostalgia') return !isTvFilmCollection(item) && record(item.metadata).editorial_theme === 'nostalgia-anos-2000';
   const tags = Array.isArray(item.tags) ? item.tags.map(normalize) : [];
   return genreTags[genre].some(tag => tags.includes(tag));
 }
