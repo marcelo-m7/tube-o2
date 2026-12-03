@@ -59,6 +59,8 @@ const Messages = () => {
   const accountId = user?.id;
   const content = draft.account === accountId && draft.recipient === selectedUsername ? draft.text : '';
   const setContent = (text: string) => setDraft({ account: accountId, recipient: selectedUsername, text });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const restoreInput = useRef<{ account: string; recipient: string } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const inboxHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusNext = useRef<'inbox' | 'conversation' | null>(null);
@@ -67,6 +69,15 @@ const Messages = () => {
   const lastReadAttempt = useRef<string | null>(null);
   const { mutate: markRead } = markConversationAsRead;
   const busy = sending || sendMessage.isPending;
+
+  useEffect(() => {
+    if (busy) return;
+    const target = restoreInput.current;
+    restoreInput.current = null;
+    if (target && target.account === accountId && target.recipient === selectedUsername && document.activeElement === document.body) inputRef.current?.focus();
+  }, [busy, accountId, selectedUsername]);
+
+  useEffect(() => { lastReadAttempt.current = null; }, [accountId, selectedUsername]);
 
   useEffect(() => {
     if (focusNext.current === 'conversation' && selectedUsername) {
@@ -96,7 +107,7 @@ const Messages = () => {
   }, [authLoading, navigate, user]);
 
   useEffect(() => {
-    if (!accountId || !selectedUsername || messagesError || messagesLoading) return;
+    if (authLoading || !accountId || !selectedUsername || messagesError || messagesLoading) return;
     const unread = messages.filter(message => !message.isMine && !message.isRead).map(message => message.id).sort();
     if (!unread.length) {
       lastReadAttempt.current = null;
@@ -107,7 +118,7 @@ const Messages = () => {
     // Do not retry the same unread snapshot on every render or polling response.
     lastReadAttempt.current = key;
     markRead({ otherUsername: selectedUsername });
-  }, [accountId, selectedUsername, messages, messagesError, messagesLoading, markRead, markConversationAsRead.isPending]);
+  }, [authLoading, accountId, selectedUsername, messages, messagesError, messagesLoading, markRead, markConversationAsRead.isPending]);
 
   const selectedConversation = useMemo(
     () => conversations.find((conversation) => conversation.partnerUsername === selectedUsername),
@@ -125,6 +136,7 @@ const Messages = () => {
 
     if (!accountId || !selectedUsername || !content.trim() || isSelfConversation || messagesError || messagesLoading || busy || sendLock.current) return;
     sendLock.current = true;
+    restoreInput.current = { account: accountId, recipient: selectedUsername };
     setSending(true);
 
     try {
@@ -268,8 +280,9 @@ const Messages = () => {
                   </ScrollArea>
                   <Separator />
                   <div className="shrink-0 p-3 sm:p-4">
-                    <form onSubmit={onSubmit} className="flex min-w-0 gap-2">
+                    <form onSubmit={onSubmit} aria-busy={busy} className="flex min-w-0 gap-2">
                       <Input
+                        ref={inputRef}
                         className="min-h-11 min-w-0 flex-1 text-base"
                         aria-label={t('messages.inputPlaceholder')}
                         value={content}

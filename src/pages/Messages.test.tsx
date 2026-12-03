@@ -109,6 +109,14 @@ describe('Messages page', () => {
     expect(screen.queryByPlaceholderText('Write a message...')).not.toBeInTheDocument();
   });
 
+  it('moves keyboard focus to the selected conversation and back to the inbox', async () => {
+    renderWithProviders(<Messages />, {route:'/messages'});
+    await userEvent.click(screen.getByRole('button',{name:/Alice/}));
+    expect(screen.getByRole('heading',{name:/Alice/})).toHaveFocus();
+    await userEvent.click(screen.getByRole('button',{name:'Inbox'}));
+    expect(screen.getByRole('heading',{name:'Inbox'})).toHaveFocus();
+  });
+
   it('shows the empty inbox state', () => {
     useInboxConversationsMock.mockReturnValue({
       data: [],
