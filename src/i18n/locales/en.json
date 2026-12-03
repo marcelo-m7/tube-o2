@@ -29,6 +29,8 @@
     "watch": "Watch now"
   },
   "tvTube": {
+    "nostalgiaShelf": "Nostalgia corner",
+    "showAllNostalgia": "See all nostalgia",
     "filmThemes": "Explore cinema by theme",
     "allFilmThemes": "All films",
     "filmThemeHint": "Themes follow the editorial tags of the source collections.",
@@ -41,7 +43,7 @@
     "genres": "Explore by genre",
     "allGenres": "All genres",
     "clearFilters": "Clear filters",
-    "genre": {"reality":"Reality shows","food":"Food & cooking","comedy":"Comedy","fiction":"Series & fiction","interviews":"Interviews","cinema":"Cinema & shorts"},
+    "genre": {"reality":"Reality shows","food":"Food & cooking","comedy":"Comedy","fiction":"Series & fiction","interviews":"Interviews","cinema":"Cinema & shorts","nostalgia":"Nostalgia"},
     "programmes": "Shows",
     "films": "Films",
     "filmsDescription": "Pick a film from the catalog and open it directly in the player.",
