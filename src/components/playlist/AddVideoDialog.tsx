@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { VideoDurationBadge } from '@/components/video/VideoDurationBadge';
 import { useAddVideoToPlaylist, PlaylistVideo } from '@/features/playlists';
 import { useVideos } from '@/features/videos/queries/useVideos';
+import { LazyImage } from '@/shared/components/LazyImage';
 import { getReliableYouTubeThumbnailUrl } from '@/shared/lib/youtube';
 
 interface AddVideoDialogProps {
@@ -87,11 +88,11 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
             placeholder={t('playlistDetails.searchVideosPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10"
+            className="h-11 pl-10 text-base"
           />
         </div>
 
-        <div className="max-h-80 overflow-y-auto space-y-2 mt-2">
+        <div className="min-w-0 max-h-[min(20rem,45dvh)] overflow-y-auto overscroll-contain space-y-2 mt-2">
           {isLoading || debouncedSearch !== searchQuery.trim() ? (
             <div role="status" aria-label={t('common.loading')} className="flex justify-center py-8">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -107,20 +108,21 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
               return (
                 <div
                   key={video.id}
-                  className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex min-w-0 flex-wrap items-center gap-2 p-2 rounded-lg hover:bg-muted/50 motion-safe:transition-colors"
                 >
                   <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg bg-muted">
-                    <img
+                    <LazyImage
                        src={getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg')}
-                      alt={video.title}
+                      alt=""
+                      fallbackSrc="/placeholder.svg"
                       className="h-full w-full object-cover"
                     />
                     <VideoDurationBadge durationSeconds={video.duration_seconds} className="bottom-1 right-1 min-w-8 px-1 py-0.5 text-[0.55rem]" />
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-[4rem]">
                     <p className="font-medium text-sm line-clamp-1">{video.title}</p>
                     <p className="text-xs text-muted-foreground line-clamp-1">
-                      {video.channel_name}
+                      {video.channel_name || t("labels.unknownChannel")}
                     </p>
                   </div>
                   <Button
@@ -129,7 +131,7 @@ export function AddVideoDialog({ playlistId, existingVideos }: AddVideoDialogPro
                     disabled={isAdded || addVideoMutation.isPending}
                     onClick={() => handleAddVideo(video.id)}
                     aria-label={`${t(isAdded ? 'playlistDetails.added' : 'playlistDetails.add')}: ${video.title}`}
-                    className="min-h-11 gap-1"
+                    className="min-h-11 h-auto shrink-0 gap-1 whitespace-normal"
                   >
                     {isAdded ? (
                       <>

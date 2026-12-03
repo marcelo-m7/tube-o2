@@ -248,6 +248,7 @@
     "authentication":{"title":"Connectez-vous pour accéder à l'Atlas","description":"L'Atlas des programmes est accessible aux utilisateurs FACODI connectés."}
   },
   "common": {
+    "close": "Fermer",
     "clear": "Effacer",
     "back": "Retour",
     "language": {

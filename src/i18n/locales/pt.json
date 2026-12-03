@@ -248,6 +248,7 @@
     "authentication": {"title":"Inicia sessão para consultar o Atlas", "description":"O Atlas curricular está disponível para utilizadores autenticados da FACODI."}
   },
   "common": {
+    "close": "Fechar",
     "clear": "Limpar",
     "back": "Voltar",
     "language": {

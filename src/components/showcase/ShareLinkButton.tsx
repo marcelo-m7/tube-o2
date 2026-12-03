@@ -73,7 +73,7 @@ export function ShareLinkButton({ title, path, className, image, description, ge
       </Button>
     </DialogTrigger>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-md overflow-y-auto p-4 sm:p-6">
-      <DialogHeader className="pr-6">
+      <DialogHeader>
         <DialogTitle>O2 Share Studio</DialogTitle>
         <DialogDescription>{t('socialShare.previewHint')}</DialogDescription>
       </DialogHeader>

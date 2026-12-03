@@ -248,6 +248,7 @@
     "authentication":{"title":"Sign in to access the Atlas","description":"The curriculum Atlas is available to signed-in FACODI users."}
   },
   "common": {
+    "close": "Close",
     "clear": "Clear",
     "back": "Back",
     "language": {
