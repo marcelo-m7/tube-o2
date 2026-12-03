@@ -1,7 +1,7 @@
 import { ArrowLeft, Mail, type LucideIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHero } from '@/components/showcase';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,6 @@ const metaImage = 'https://open2.tech/social-preview-replay.png';
 
 export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPageProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const sections = useMemo(
     () => t(`${translationKey}.sections`, { returnObjects: true }) as LegalSection[],
     [t, translationKey],
@@ -50,21 +49,20 @@ export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPa
   return (
     <MainLayout>
       <PageHero
+        compact
         eyebrow={t('legal.eyebrow')}
         title={title}
         description={description}
         actions={
-          <Button
-            variant="ghost"
-            onClick={() => navigate('/')}
-            className="justify-start px-0 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t('common.back')}
+          <Button asChild variant="outline">
+            <Link to="/">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {t('common.backToHome')}
+            </Link>
           </Button>
         }
         aside={
-          <div className="border-2 border-border bg-card p-6 shadow-sm">
+          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
             <div className="flex h-14 w-14 items-center justify-center border-2 border-primary bg-primary text-primary-foreground">
               <Icon className="h-7 w-7" aria-hidden="true" />
             </div>
@@ -77,10 +75,10 @@ export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPa
         }
       />
 
-      <div className="container py-12">
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="container min-w-0 py-6 sm:py-10">
+        <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <aside className="space-y-4">
-            <div className="border-2 border-border bg-card p-5">
+            <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-5">
               <h2 className="text-sm font-black uppercase tracking-[0.18em] text-muted-foreground">
                 {t('legal.summaryTitle')}
               </h2>
@@ -93,7 +91,7 @@ export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPa
               </ul>
             </div>
 
-            <div className="border-2 border-border bg-card p-5">
+            <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-5">
               <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-[0.18em] text-muted-foreground">
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 {t('legal.contactTitle')}
@@ -105,11 +103,11 @@ export const LegalPage = ({ translationKey, icon: Icon, canonicalPath }: LegalPa
             </div>
           </aside>
 
-          <section className="space-y-5">
+          <section className="min-w-0 space-y-5">
             {sections.map((section) => (
-              <article key={section.title} className="border-2 border-border bg-card p-6 shadow-sm">
-                <h2 className="text-2xl font-black leading-tight">{section.title}</h2>
-                <p className="mt-4 text-base leading-7 text-muted-foreground">{section.body}</p>
+              <article key={section.title} className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
+                <h2 className="break-words text-xl font-black leading-tight sm:text-2xl">{section.title}</h2>
+                <p className="mt-4 break-words text-base leading-7 text-muted-foreground">{section.body}</p>
                 {section.items && section.items.length > 0 && (
                   <ul className="mt-5 space-y-3 text-sm leading-6 text-muted-foreground">
                     {section.items.map((item) => (
