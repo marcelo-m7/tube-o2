@@ -288,3 +288,26 @@ for (const viewport of [{width:320,height:640},{width:1440,height:900}]) {
     } finally { release(); }
   });
 }
+
+test('mobile menu hands off to global search without stacked dialogs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await preparePage(page);
+  const menu = await openMobileMenu(page);
+  await expect(menu.getByRole('button', { name: 'Close menu' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Submit Video', exact: true })).toHaveCount(1);
+  await menu.getByRole('button', { name: 'Search Tube O2' }).click();
+  const search = page.getByRole('dialog', { name: 'Search Tube O2' });
+  await expect(search).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(search.getByRole('combobox')).toBeFocused();
+  await search.getByRole('combobox').fill('Nostalgia');
+  await search.getByRole('option', {name:'Search shows'}).click();
+  await expect(page).toHaveURL(/\/tv-tube\?/);
+  expect(new URL(page.url()).searchParams.get('q')).toBe('Nostalgia');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await assertNoHorizontalOverflow(page);
+  await expect(page.getByRole('navigation', {name:'Quick navigation'}).getByRole('link', {name:'TV Tube'})).toHaveAttribute('aria-current','page');
+  await openMobileMenu(page);
+  await page.setViewportSize({width:1440,height:900});
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
