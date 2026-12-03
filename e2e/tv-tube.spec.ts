@@ -271,6 +271,51 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
   });
 }
 
+
+test('bounds the initial show rails and keeps the full DiaTV directory searchable and progressively rendered', async ({ page }) => {
+  const largeCatalog = Array.from({ length: 8 }, (_, group) =>
+    Array.from({ length: 13 }, (_, index) => {
+      const series = 'Archive ' + String(group + 1).padStart(2, '0');
+      const season = index + 1;
+      return {
+        ...seasons[0],
+        id: '00000000-0000-4000-8000-' + String(100 + group * 13 + index).padStart(12, '0'),
+        name: series + ' — Season ' + season,
+        metadata: { section: 'tv-tube', series, season, editorial_priority: group + 1 },
+        tags: ['DiaTV'],
+      };
+    }),
+  ).flat();
+  const outside = { ...seasons[0], id: '00000000-0000-4000-8000-000000000999', name: 'Independent show', metadata: { section: 'tv-tube', series: 'Independent show' }, tags: [] };
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng', 'en');
+    sessionStorage.setItem('o2-splash-seen', 'true');
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/rest/v1/v_playlist_exhibition?*', route => route.fulfill({ json: [...largeCatalog, outside] }));
+  await page.goto('/tv-tube');
+  await expect(page.getByRole('heading', { name: 'Archive 01', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Archive 08', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Archive 01 — Season 13', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Browse shows' }).locator('option[value="Archive 08"]')).toHaveCount(1);
+
+  await page.getByRole('navigation', { name: 'TV Tube', exact: true }).getByRole('link', { name: 'DiaTV', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]universe=diatv/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DiaTV');
+  await expect(page.getByRole('link', { name: 'Independent show', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Archive 02 — Season 11', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Archive 02 — Season 12', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Load more', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Archive 02 — Season 12', exact: true })).toHaveCount(1);
+  await page.getByRole('searchbox').fill('Archive 08');
+  await expect(page.getByRole('link', { name: 'Archive 08 — Season 13', exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Archive 01 — Season 1', exact: true })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Browse shows' }).selectOption('Archive 08');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Archive 08');
+  expect(new URL(page.url()).searchParams.get('universe')).toBe('diatv');
+  await expect(page.getByRole('link', { name: 'Archive 08 — Season 13', exact: true })).toHaveCount(1);
+});
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   test(`keeps film hero and theme strip geometry stable while titles load (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize(viewport);

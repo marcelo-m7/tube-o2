@@ -130,3 +130,40 @@ describe('official YouTube metadata batches', () => {
     await expect(fetchApiDurations(validIds, 'test-key', async url => { throw new Error(url); })).rejects.toThrow(/^YouTube Data API request failed\.$/);
   });
 });
+
+
+describe('channel-scoped backfill', () => {
+  const rest = 'https://example.com/rest/v1';
+  const video = { id: '550e8400-e29b-41d4-a716-446655440000', youtube_id: 'abc123DEF45' };
+  const categoryId = 'b9dbc86d-d729-4f4f-871c-13f2e64c8681';
+
+  it('scopes the selection and conditional write to the same exact channel', () => {
+    const args = parseArgs(['--channel', 'MasterChef Brasil', '--category-id', categoryId, '--limit', '400', '--provider', 'api']);
+    expect(args.channel).toBe('MasterChef Brasil');
+    expect(args.write).toBe(false);
+    const candidates = new URL(buildCandidateUrl(rest, args)).searchParams;
+    const update = new URL(buildUpdateUrl(rest, video, args.categoryId, args.channel)).searchParams;
+    for (const params of [candidates, update]) {
+      expect(params.get('channel_name')).toBe('in.("MasterChef Brasil")');
+      expect(params.get('category_id')).toBe('eq.' + categoryId);
+      expect(params.get('or')).toBe('(duration_seconds.is.null,duration_seconds.lte.0)');
+    }
+    expect(update.get('youtube_id')).toBe('eq.' + video.youtube_id);
+  });
+
+  it('quotes punctuation, backslashes and quotes without introducing another filter', () => {
+    const name = 'Canal "A", B (PT) \\ & C';
+    const args = parseArgs(['--channel', name]);
+    const params = new URL(buildCandidateUrl(rest, args)).searchParams;
+    expect(params.get('channel_name')).toBe('in.("Canal \\"A\\", B (PT) \\\\ & C")');
+    expect([...params.keys()]).toEqual(['select', 'or', 'youtube_id', 'order', 'limit', 'channel_name']);
+  });
+
+  it('rejects missing, blank, control-character, overlong and flag-like channel values', () => {
+    for (const args of [['--channel'], ['--channel', '   '], ['--channel', '\nMasterChef'], ['--channel', 'a'.repeat(201)], ['--channel', '--write']]) {
+      expect(() => parseArgs(args)).toThrow('Invalid --channel');
+    }
+    expect(new URL(buildCandidateUrl(rest, parseArgs([]))).searchParams.has('channel_name')).toBe(false);
+    expect(new URL(buildUpdateUrl(rest, video)).searchParams.has('channel_name')).toBe(false);
+  });
+});
