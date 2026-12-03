@@ -32,6 +32,10 @@ Shows use localized, overlapping genre facets from existing editorial tags. The 
 
 The `year` and `format` URL parameters combine with existing genre, program, universe and search filters. Year is read only from explicit editorial metadata; unknown dates are separately selectable, never inferred from titles or import dates. Formats group existing `collection_kind` values into episodes, archives, specials, extras, clips, music and other. Counts reflect the current program/universe before filters. The Films tab remains independent. No extra API request is needed; the TV summary projection includes the small year field.
 
+## Programme credits
+
+The `credit` URL parameter filters shows by explicit programme-level presenter or regular panelist names from `metadata.editorial_people`. Counts use distinct names per collection in the current programme/universe scope. Guest appearances, tags, uploader and inferred authorship are not used; uncredited collections remain visible without the filter. Credits may refer to a parent programme for extras, not individual episode appearances. The lightweight catalog projection includes the credit array, not the supporting audit evidence. The Films tab is independent.
+
 ## Film shelves
 
 Unfiltered Films displays horizontal editorial shelves by actual collection format (features, shorts, documentaries, other cinema). Each previews up to 16 distinct films, with the total number of matching titles and a persistent View all / Back to carousel control. Full grids and search results are static and contain all matching titles; searching can find a title via an alternative collection even if its canonical shelf used another collection. Films retain their original collection-context links and thumbnails. Automatic advancement uses the shared carousel at a seven-second interval, paused when out of view, hidden, focused, hovered, dragged, manually paused or reduced motion is requested. It does not autoplay video. No new queries, covers or schema changes.

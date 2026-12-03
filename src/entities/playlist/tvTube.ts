@@ -128,7 +128,33 @@ export function availableTvGenres(items: readonly TvFields[]) {
 
 export const TV_COLLECTION_FORMATS = ['episodes', 'archive', 'special', 'extras', 'clips', 'music', 'other'] as const;
 export type TvCollectionFormat = typeof TV_COLLECTION_FORMATS[number];
-export type TvEditorialFilters = { year?: string; format?: TvCollectionFormat };
+export type TvEditorialFilters = { year?: string; format?: TvCollectionFormat; credit?: string };
+
+export function readTvCredit(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const name = value.trim();
+  return name.length > 0 && name.length <= 120 && !/[\x00-\x1f\x7f]/.test(name) ? name : undefined;
+}
+
+/** Programme-level credits only: never infer a person from tags or uploader names. */
+export function tvEditorialCredits(item: TvFields): string[] {
+  const people = record(item.metadata).editorial_people;
+  if (!Array.isArray(people)) return [];
+  return [...new Set(people.flatMap(value => {
+    const person = record(value);
+    const name = readTvCredit(person.name);
+    return name && person.scope === 'programme' && (person.role === 'presenter' || person.role === 'panelist') ? [name] : [];
+  }))];
+}
+
+export function availableTvCredits(items: readonly TvFields[]) {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    if (!isTvCollection(item) || isTvFilmCollection(item)) continue;
+    for (const name of tvEditorialCredits(item)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts].sort(([a],[b]) => a.localeCompare(b));
+}
 
 export function readTvYear(value: unknown): string | undefined {
   if (value === 'unknown') return 'unknown';
@@ -179,6 +205,7 @@ export function groupTvCollections<T extends TvFields>(items: readonly T[], sear
     if (!matchesTvGenre(item, genre) || !normalize([item.name, tvSeries(item), item.description ?? '', ...(item.tags ?? [])].join(' ')).includes(query)) continue;
     if (filters.year && tvCollectionYear(item) !== filters.year) continue;
     if (filters.format && tvCollectionFormat(item) !== filters.format) continue;
+    if (filters.credit && !tvEditorialCredits(item).includes(filters.credit)) continue;
     const series = tvSeries(item);
     const group = groups.get(series) ?? [];
     group.push(item);

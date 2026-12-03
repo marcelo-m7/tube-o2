@@ -86,6 +86,8 @@
     "watch": "Watch now"
   },
   "tvTube": {
+    "editorialCredit": "Presenters and regular contributors",
+    "allEditorialCredits": "All credited names",
     "editorialFilters": "Editorial filters",
     "year": "Year",
     "allYears": "All years",
