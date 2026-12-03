@@ -1,3 +1,5 @@
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
+import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,8 +22,8 @@ export function TvFilmContinueWatching({scope,groups}:{scope:string;groups:Reado
     <h2 id={id} className="text-xl font-bold sm:text-2xl">{t('watchHistory.title')}</h2>
     <p className="text-xs text-zinc-300">{t('watchHistory.description')}</p>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {entries.map(({video,collection,position,duration})=><article key={video.id} className="relative min-w-0 rounded-lg border border-white/15 bg-zinc-900">
-        <Link to={playlistVideoRoute(video,collection.id,position)} className="group grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-lg p-3 pr-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+      {entries.map(({video,collection,position,duration})=><article key={video.id} className={cn("relative", mediaCard.surface, mediaCard.cinema)}>
+        <Link to={playlistVideoRoute(video,collection.id,position)} className={cn("group grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-3 rounded-lg p-3 pr-12", mediaCard.linkFocus)}>
           <LazyImage src={getReliableYouTubeThumbnailUrl(video.thumbnail_url)} srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)} sizes="88px" retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" fallbackClassName="aspect-video rounded" alt="" className="object-cover"/>
           <div className="min-w-0 space-y-2">
             <h3 className="line-clamp-2 break-words text-sm font-bold group-hover:underline">{video.title}</h3>

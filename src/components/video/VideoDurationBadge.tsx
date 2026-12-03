@@ -23,7 +23,7 @@ export function VideoDurationBadge({ durationSeconds, className, variant = 'over
       className={cn(
         'inline-flex shrink-0 items-center justify-center tabular-nums',
         variant === 'overlay' &&
-          'absolute bottom-2 right-2 z-20 min-w-12 bg-black/85 px-2 py-1 text-[0.65rem] font-bold leading-none text-white shadow-sm',
+          'absolute bottom-2 right-2 z-20 min-w-12 rounded-md bg-black/85 px-2 py-1 text-[0.65rem] font-bold leading-none text-white shadow-sm',
         variant === 'inline' && 'font-medium',
         className,
       )}

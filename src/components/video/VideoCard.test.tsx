@@ -48,7 +48,7 @@ describe('VideoCard', () => {
     expect(screen.getByText('Learning React')).toBeInTheDocument();
     expect(screen.getByText('Test Curator')).toBeInTheDocument();
     expect(screen.getByText('2:05')).toBeInTheDocument();
-    expect(article.closest('article')).toHaveClass('min-h-[320px]');
+    expect(article.closest('article')).toHaveClass('min-h-[320px]', 'rounded-lg');
     expect(article).toHaveAttribute('href', '/videos/learning-react');
   });
 
@@ -78,6 +78,12 @@ describe('VideoCard', () => {
     expect(screen.getByText('2:05')).toBeInTheDocument();
     expect(screen.queryByText('A hidden summary.')).not.toBeInTheDocument();
     expect(screen.queryByText('react', {exact: true})).not.toBeInTheDocument();
+  });
+
+  it('keeps the language and creator readable when metadata is missing', () => {
+    renderWithProviders(<VideoCard video={{ ...sampleVideo, language: '', channel_name: '' }} />);
+    expect(screen.getByText('Unknown channel')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Learning React' })).toBeInTheDocument();
   });
 
   it('renders duration in compact cards', () => {

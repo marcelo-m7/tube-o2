@@ -1,3 +1,5 @@
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
+import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -12,19 +14,19 @@ export function TvPoster({ item }: { item: Playlist }) {
 
   return (
     <article className="min-w-0 space-y-2">
-      <Link to={`/playlists/${item.id}`} aria-label={item.name} className="group relative isolate block aspect-[2/3] overflow-hidden rounded-lg border border-white/15 bg-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+      <Link to={`/playlists/${item.id}`} aria-label={item.name} className={cn("group relative isolate block aspect-[2/3]", mediaCard.surface, mediaCard.cinema, mediaCard.linkFocus)}>
         {src && <LazyImage
           src={src}
           fallbackSrc={fallbackSrc}
           referrerPolicy="no-referrer"
           alt=""
           fallbackClassName="absolute inset-0 -z-20 bg-zinc-900"
-          className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+          className={mediaCard.artworkMotion}
         />}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/55 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 space-y-1 p-3 sm:p-4">
           {season !== undefined && <p className="text-[11px] font-bold uppercase tracking-wide text-zinc-200">{t('tvTube.season', { season })}</p>}
-          <h3 className="line-clamp-3 break-words text-sm font-bold leading-tight tracking-tight sm:text-base">{item.name}</h3>
+          <h3 className={cn(mediaCard.title, "line-clamp-3 text-sm text-white sm:text-base")}>{item.name}</h3>
           <p className="flex items-center gap-1 text-xs text-zinc-200"><Play className="h-3 w-3" aria-hidden="true" />{t('tvTube.videoCount', { count: item.video_count ?? 0 })}</p>
         </div>
       </Link>

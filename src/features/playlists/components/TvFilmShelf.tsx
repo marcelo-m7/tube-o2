@@ -1,3 +1,5 @@
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
+import { cn } from '@/lib/utils';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,15 +15,15 @@ import { filmShelfLimit, type FilmEntry, type FilmKind } from '../filmCatalog';
 function FilmCard({entry,rail=false}:{entry:FilmEntry;rail?:boolean}) {
   const {video,collection}=entry;
   return <Link to={playlistVideoRoute(video,collection.id)} aria-label={video.title}
-    className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-white/15 bg-zinc-900 hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary">
+    className={cn("group flex h-full flex-col", mediaCard.surface, mediaCard.cinema, mediaCard.linkFocus)}>
     <div className="relative aspect-video overflow-hidden bg-zinc-800">
       <LazyImage src={video.thumbnail_url || '/placeholder.svg'} srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)}
         sizes={rail ? '(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 78vw' : '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'} alt=""
-        retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" className="motion-safe:transition-transform motion-safe:group-hover:scale-105"/>
+        retryOriginalOnResponsiveError fallbackSrc="/placeholder.svg" className={mediaCard.artworkMotion}/>
       <VideoDurationBadge durationSeconds={video.duration_seconds}/>
     </div>
-    <div className="space-y-1 p-2.5 sm:p-3">
-      <h3 className="line-clamp-3 break-words text-sm font-bold normal-case tracking-normal sm:text-base">{video.title}</h3>
+    <div className="min-w-0 flex-1 space-y-1 p-3">
+      <h3 className={cn(mediaCard.title, "line-clamp-3 text-sm sm:text-base group-hover:underline underline-offset-4")}>{video.title}</h3>
       <p className="line-clamp-2 break-words text-xs text-zinc-300">{collection.name}</p>
     </div>
   </Link>;

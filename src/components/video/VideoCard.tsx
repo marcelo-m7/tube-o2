@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaCard } from '@/components/showcase/mediaCardStyles';
 import type { VideoWithCategory } from "@/entities/video/video.types";
 import { catalogChannelRoute } from '@/features/videos/catalogFilters';
 import { getVideoRoute } from "@/entities/video/video.routes";
@@ -60,28 +61,28 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
   return (
     <article
       className={cn(
-        "group relative isolate bg-card overflow-hidden transition-colors border border-border hover:border-primary focus-within:border-primary",
+        "group relative isolate", mediaCard.surface, mediaCard.standard,
         variant === 'default' && "flex h-full flex-col",
         variant === 'default' && showDetails && "min-h-[320px]",
-        variant === 'compact' && "flex items-center gap-3 p-2 hover:bg-muted/30 border border-border/40"
+        variant === 'compact' && "flex items-center gap-3 p-2 hover:bg-muted/30"
       )}
     >
       {/* Thumbnail */}
       <div className={cn(
-        "relative aspect-video overflow-hidden",
+        mediaCard.thumbnail,
         variant === 'default' ? "h-auto" : "w-28 h-16 flex-shrink-0 rounded-sm"
       )}>
         <LazyImage
           src={getReliableYouTubeThumbnailUrl(video.thumbnail_url, '/placeholder.svg')}
-          alt={displayTitle}
+          alt=""
           srcSet={getYouTubeThumbnailSrcSet(video.thumbnail_url)}
           sizes={variant === 'compact' ? '112px' : '(min-width: 1280px) 300px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw'}
           retryOriginalOnResponsiveError
           fallbackSrc="/placeholder.svg"
-          className="w-full h-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.02]"
+          className={mediaCard.artworkMotion}
         />
 
-        <div className="absolute left-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1.5">
+        <div className={cn("absolute left-2 top-2 z-20 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1.5", showDetails && video.enrichment && variant === "default" && "right-10 max-w-none")}>
           {video.is_featured && variant === 'default' && (
             <Badge variant="secondary" className="uppercase px-2 py-1 text-xs">
               {t('labels.featured')}
@@ -90,11 +91,11 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
           <Badge
             variant="secondary"
             className={cn(
-              "bg-background/90 text-[0.65rem] font-bold uppercase tracking-widest",
+              "bg-black/85 text-white border-transparent rounded-md text-[0.65rem] font-semibold normal-case tracking-normal",
               variant === 'compact' && "px-1.5 py-0 text-[0.55rem]"
             )}
           >
-            {languageLabel}
+            {languageLabel || t("common.language.other")}
           </Badge>
         </div>
 
@@ -106,9 +107,9 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
           )}
 
         {/* Overlay on hover */}
-        <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/15 transition-colors duration-300 flex items-center justify-center">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
           <div className={cn(
-            "bg-primary flex items-center justify-center opacity-0 scale-90 transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 group-hover:opacity-100 group-focus-within:opacity-100",
+            "bg-primary flex items-center justify-center rounded-full opacity-0 motion-safe:scale-90 motion-safe:transition-[opacity,transform] duration-150 motion-safe:group-hover:scale-100 motion-safe:group-focus-within:scale-100 group-hover:opacity-100 group-focus-within:opacity-100",
             variant === 'default' ? "w-14 h-14" : "w-10 h-10"
           )}>
             <Play className={cn(
@@ -124,10 +125,10 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
       {/* Content */}
       <div className={cn(
         "flex flex-col",
-        variant === 'default' ? "flex-1 space-y-3 p-4" : "min-w-0 flex-1 space-y-1"
+        variant === 'default' ? cn(mediaCard.body, "flex-1 space-y-2") : "min-w-0 flex-1 space-y-1"
       )}>
         <h3 className={cn(
-          "font-bold leading-snug line-clamp-2 transition-colors",
+          mediaCard.title, "line-clamp-2 transition-colors",
           variant === 'default' ? "text-base" : "text-sm"
         )}>
           <Link
@@ -141,10 +142,10 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
         </h3>
 
         <p className={cn(
-          "text-muted-foreground line-clamp-1",
+          mediaCard.metadata, "line-clamp-1",
           variant === 'default' ? "text-xs" : "text-2xs"
         )}>
-          {variant === 'default' && video.channel_name ? <Link to={catalogChannelRoute(video.channel_name)} className="relative z-40 hover:underline focus-visible:ring-2 focus-visible:ring-ring">{video.channel_name}</Link> : video.channel_name}
+          {variant === 'default' && video.channel_name ? <Link to={catalogChannelRoute(video.channel_name)} className="relative z-40 hover:underline focus-visible:ring-2 focus-visible:ring-ring">{video.channel_name}</Link> : video.channel_name || t("labels.unknownChannel")}
         </p>
 
           {/* Semantic tags */}
@@ -157,7 +158,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
                 <SemanticTagBadge
                   key={`${tag}-${index}`}
                   tag={tag}
-                  className={onTagClick ? 'relative z-40' : undefined}
+                  className={cn("max-w-full break-all normal-case tracking-normal", onTagClick && "relative z-40 min-h-8 whitespace-normal")}
                   onClick={onTagClick ? () => onTagClick(tag) : undefined}
                 />
               ))}
@@ -165,11 +166,11 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
           )}
 
         <div className={cn(
-          "flex min-h-[24px] items-center justify-between text-xs text-muted-foreground",
+          "flex min-h-[24px] flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground",
           variant === 'compact' && "hidden",
           variant === 'default' && "mt-auto"
         )}>
-          <div className="flex items-center gap-3 relative">
+          <div className="relative flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
             <span className="inline-flex items-center gap-1">
               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{formatViewCount(viewCount)}</span>
@@ -189,7 +190,7 @@ const VideoCardComponent = ({ video, onClick, onTagClick, variant = 'default', s
           {video.category && (
             <Badge 
               variant="outline" 
-              className="max-w-[45%] truncate text-[0.65rem] px-2 py-0.5 uppercase tracking-widest"
+              className="max-w-full truncate rounded-md text-[0.65rem] px-2 py-0.5 normal-case tracking-normal"
               style={{ borderColor: video.category.color }}
             >
               {video.category.name}
