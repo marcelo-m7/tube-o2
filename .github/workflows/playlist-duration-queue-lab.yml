@@ -2,7 +2,8 @@ name: Duration reconciliation queue lab
 on:
   pull_request:
     paths:
-      - 'docs/sql/playlist_duration_queue.lab.sql'
+      - 'docs/sql/playlist_duration_queue*.sql'
+      - 'docs/sql/playlist_duration_refresh.candidate.sql'
       - '.github/workflows/playlist-duration-queue-lab.yml'
 permissions:
   contents: read
@@ -196,3 +197,15 @@ jobs:
           test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "0"
           test "$(sql -Atc 'SELECT total_duration_seconds,video_count FROM public.playlists WHERE id=3')" = "60060|1001"
           test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = "0"
+      - name: Production-shaped UUID contract
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" createdb -U postgres duration_uuid_test
+          sql() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_uuid_test; }
+          sql < docs/sql/playlist_duration_queue.uuid.fixture.sql
+          sql < docs/sql/playlist_duration_refresh.candidate.sql
+          # The integer lab's algorithm is identical; only ID types differ.
+          sed -e 's/playlist_id integer,/playlist_id uuid,/' -e 's/video_id integer,/video_id uuid,/' -e 's/affected integer\[\]/affected uuid[]/' docs/sql/playlist_duration_queue.lab.sql | sql
+          sql < docs/sql/playlist_duration_queue.uuid.test.sql
