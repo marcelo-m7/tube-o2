@@ -28,7 +28,7 @@ CREATE FUNCTION public.current_profile_can_manage_facodi_playlist() RETURNS bool
  SELECT EXISTS (SELECT 1 FROM public.profiles WHERE id=auth.uid() AND role IN ('editor','admin'))
 $$;
 GRANT SELECT ON public.playlists, public.playlist_collaborators, public.profiles TO authenticated;
-GRANT SELECT, UPDATE ON public.playlist_videos TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.playlist_videos TO authenticated;
 ALTER TABLE public.playlist_videos ENABLE ROW LEVEL SECURITY;
 -- Deliberately model the overly broad legacy collaborator write policy.
 CREATE POLICY read_rows ON public.playlist_videos FOR SELECT TO authenticated USING (
@@ -36,10 +36,42 @@ CREATE POLICY read_rows ON public.playlist_videos FOR SELECT TO authenticated US
  OR EXISTS(SELECT 1 FROM public.playlist_collaborators c WHERE c.playlist_id=p.id AND c.user_id=auth.uid())
  OR (public.is_facodi_playlist(p.is_ordered,p.course_code,p.unit_code) AND public.current_profile_can_manage_facodi_playlist())))
 );
-CREATE POLICY legacy_write ON public.playlist_videos FOR UPDATE TO authenticated USING (
- EXISTS (SELECT 1 FROM public.playlists p WHERE p.id=playlist_id AND (p.author_id=auth.uid()
- OR EXISTS(SELECT 1 FROM public.playlist_collaborators c WHERE c.playlist_id=p.id AND c.user_id=auth.uid())
- OR (public.is_facodi_playlist(p.is_ordered,p.course_code,p.unit_code) AND public.current_profile_can_manage_facodi_playlist())))
+CREATE POLICY insert_playlist_videos ON public.playlist_videos FOR INSERT WITH CHECK (EXISTS (
+    SELECT 1 FROM public.playlists p
+    WHERE p.id = playlist_videos.playlist_id AND (
+      p.author_id = (SELECT auth.uid())
+      OR EXISTS (
+        SELECT 1 FROM public.playlist_collaborators c
+        WHERE c.playlist_id = p.id AND c.user_id = (SELECT auth.uid())
+      )
+    )
+  ));
+CREATE POLICY update_playlist_videos ON public.playlist_videos FOR UPDATE USING (EXISTS (
+    SELECT 1 FROM public.playlists p
+    WHERE p.id = playlist_videos.playlist_id AND (
+      p.author_id = (SELECT auth.uid())
+      OR EXISTS (
+        SELECT 1 FROM public.playlist_collaborators c
+        WHERE c.playlist_id = p.id AND c.user_id = (SELECT auth.uid())
+      )
+    )
+  ));
+CREATE POLICY delete_playlist_videos ON public.playlist_videos FOR DELETE USING (EXISTS (
+    SELECT 1 FROM public.playlists p
+    WHERE p.id = playlist_videos.playlist_id AND (
+      p.author_id = (SELECT auth.uid())
+      OR EXISTS (
+        SELECT 1 FROM public.playlist_collaborators c
+        WHERE c.playlist_id = p.id AND c.user_id = (SELECT auth.uid())
+      )
+    )
+  ));
+CREATE POLICY facodi_editor_manage_playlist_videos ON public.playlist_videos FOR ALL TO authenticated USING (
+ EXISTS (SELECT 1 FROM public.playlists p WHERE p.id=playlist_videos.playlist_id
+ AND public.is_facodi_playlist(p.is_ordered,p.course_code,p.unit_code) AND public.current_profile_can_manage_facodi_playlist())
+) WITH CHECK (
+ EXISTS (SELECT 1 FROM public.playlists p WHERE p.id=playlist_videos.playlist_id
+ AND public.is_facodi_playlist(p.is_ordered,p.course_code,p.unit_code) AND public.current_profile_can_manage_facodi_playlist())
 );
 INSERT INTO public.playlists(id,author_id,is_public,is_ordered) VALUES
  ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000001',false,false),
