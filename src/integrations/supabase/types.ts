@@ -2600,6 +2600,46 @@ export type Database = {
         }
         Relationships: []
       }
+      v_video_catalog_light: {
+        Row: {
+          category_color: string | null
+          category_id: string | null
+          category_name: string | null
+          category_slug: string | null
+          channel_name: string | null
+          created_at: string | null
+          description: string | null
+          duration_seconds: number | null
+          favorites_count: number | null
+          id: string | null
+          is_featured: boolean | null
+          language: string | null
+          playlist_add_count: number | null
+          slug: string | null
+          submitted_by: string | null
+          thumbnail_url: string | null
+          title: string | null
+          updated_at: string | null
+          view_count: number | null
+          youtube_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "videos_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "videos_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_video_exhibition: {
         Row: {
           category_color: string | null
