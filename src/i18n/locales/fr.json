@@ -4,6 +4,15 @@
     "contactDraft": "Tes données ont été conservées. Vérifie ta connexion et réessaie.",
     "differentAccount": "La session actuelle correspond à une autre adresse e-mail. Elle ne confirme pas l’adresse demandée."
   },
+  "messageExperience": {
+    "loadHint": "Actualise la conversation avant de continuer.",
+    "history": "Historique de la conversation",
+    "you": "Toi",
+    "sending": "Envoi…",
+    "sendError": "Impossible d’envoyer le message.",
+    "sendHint": "Ton brouillon a été conservé. Vérifie la conversation avant de réessayer.",
+    "readError": "Impossible de marquer la conversation comme lue."
+  },
   "statesExperience": {
     "submissionLoadError": "Impossible de charger l’envoi",
     "submissionLoadHint": "Actualise son statut avant de soumettre à nouveau la vidéo.",

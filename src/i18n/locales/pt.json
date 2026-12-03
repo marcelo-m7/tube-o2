@@ -4,6 +4,15 @@
     "contactDraft": "Mantivemos os teus dados. Confirma a ligação e tenta novamente.",
     "differentAccount": "A sessão atual pertence a outro endereço de email. Esta conta não confirma o endereço indicado."
   },
+  "messageExperience": {
+    "loadHint": "Atualiza a conversa antes de continuar.",
+    "history": "Histórico da conversa",
+    "you": "Tu",
+    "sending": "A enviar…",
+    "sendError": "Não foi possível enviar a mensagem.",
+    "sendHint": "O rascunho foi mantido. Confirma o histórico antes de tentares novamente.",
+    "readError": "Não foi possível marcar a conversa como lida."
+  },
   "statesExperience": {
     "submissionLoadError": "Não foi possível carregar a submissão",
     "submissionLoadHint": "Atualiza o estado antes de voltares a submeter o vídeo.",

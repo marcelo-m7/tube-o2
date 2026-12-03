@@ -311,3 +311,30 @@ test('mobile menu hands off to global search without stacked dialogs', async ({ 
   await page.setViewportSize({width:1440,height:900});
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('keyboard focus and reduced motion on shared controls', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(() => {
+    localStorage.setItem('i18nextLng','en');
+    localStorage.setItem('theme','light');
+    sessionStorage.setItem('o2-splash-seen','true');
+  });
+  await page.goto('/contact');
+  const main = page.getByRole('main');
+  const input = main.locator('input:not([type="hidden"])').first();
+  await expect(input).toBeVisible();
+  await input.focus();
+  // Keyboard navigation ensures :focus-visible matches even after pointer input.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(input).toBeFocused();
+  const focus = await input.evaluate(node => {
+    const s = getComputedStyle(node);
+    return {visible:node.matches(':focus-visible'), shadow:s.boxShadow, duration:parseFloat(s.transitionDuration)};
+  });
+  expect(focus.visible).toBe(true);
+  expect(focus.shadow).not.toBe('none');
+  expect(focus.duration).toBeLessThanOrEqual(0.001);
+  await assertNoHorizontalOverflow(page);
+});

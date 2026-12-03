@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import { screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Messages from './Messages';
 import { renderWithProviders } from '@/shared/test/renderWithProviders';
@@ -109,6 +109,14 @@ describe('Messages page', () => {
     expect(screen.queryByPlaceholderText('Write a message...')).not.toBeInTheDocument();
   });
 
+  it('moves keyboard focus to the selected conversation and back to the inbox', async () => {
+    renderWithProviders(<Messages />, {route:'/messages'});
+    await userEvent.click(screen.getByRole('button',{name:/Alice/}));
+    expect(screen.getByRole('heading',{name:/Alice/})).toHaveFocus();
+    await userEvent.click(screen.getByRole('button',{name:'Inbox'}));
+    expect(screen.getByRole('heading',{name:'Inbox'})).toHaveFocus();
+  });
+
   it('shows the empty inbox state', () => {
     useInboxConversationsMock.mockReturnValue({
       data: [],
@@ -136,7 +144,8 @@ describe('Messages page', () => {
     renderWithProviders(<Messages />, { route: '/messages' });
 
     expect(screen.getByText('Could not load conversations.')).toBeInTheDocument();
-    expect(screen.getByText('RPC missing')).toBeInTheDocument();
+    expect(screen.queryByText('RPC missing')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load conversations.');
     await userEvent.click(screen.getByRole('button', { name: /try again/i }));
     expect(refetchInboxMock).toHaveBeenCalled();
   });
@@ -153,6 +162,30 @@ describe('Messages page', () => {
         content: 'Olá Alice',
       });
     });
+  });
+
+  it('does not send while the conversation query is unavailable', async () => {
+    useConversationMock.mockReturnValue({data:[],isLoading:false,isError:true,refetch:refetchConversationMock});
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    expect(screen.getByPlaceholderText('Write a message...')).toBeDisabled();
+    expect(screen.getByRole('button',{name:'Send message'})).toBeDisabled();
+    await userEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(refetchConversationMock).toHaveBeenCalledOnce();
+    expect(sendMutateAsyncMock).not.toHaveBeenCalled();
+  });
+
+  it('guards simultaneous sends and keeps failed drafts', async () => {
+    let reject!: (error: Error) => void;
+    sendMutateAsyncMock.mockReturnValue(new Promise((_resolve, fail)=>{reject=fail;}));
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    await userEvent.type(screen.getByPlaceholderText('Write a message...'),'Keep this draft');
+    const form=screen.getByPlaceholderText('Write a message...').closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    expect(sendMutateAsyncMock).toHaveBeenCalledOnce();
+    reject(new Error('Unavailable'));
+    await waitFor(()=>expect(screen.getByPlaceholderText('Write a message...')).toBeEnabled());
+    expect(screen.getByPlaceholderText('Write a message...')).toHaveValue('Keep this draft');
   });
 
   it('marks unread partner messages as read', async () => {
@@ -181,8 +214,21 @@ describe('Messages page', () => {
     renderWithProviders(<Messages />, { route: '/messages?with=alice' });
 
     await waitFor(() => {
-      expect(markAsReadMutateMock).toHaveBeenCalledWith({ otherUsername: 'alice' });
+      expect(markAsReadMutateMock).toHaveBeenCalledWith({ otherUsername: 'alice' }, expect.objectContaining({onError:expect.any(Function)}));
     });
+  });
+
+  it('lets the user retry a failed read acknowledgement without repeating it automatically', async () => {
+    useConversationMock.mockReturnValue({data:[{id:'unread-1',content:'Hi',isMine:false,isRead:false,senderUsername:'alice'}],isLoading:false,isError:false,refetch:refetchConversationMock});
+    renderWithProviders(<Messages />, {route:'/messages?with=alice'});
+    await waitFor(()=>expect(markAsReadMutateMock).toHaveBeenCalledTimes(1));
+    act(()=>markAsReadMutateMock.mock.calls[0][1].onError());
+    expect(screen.getByText('Could not mark the conversation as read.')).toBeInTheDocument();
+    expect(markAsReadMutateMock).toHaveBeenCalledTimes(1);
+    await userEvent.click(screen.getByRole('button',{name:'Try again'}));
+    expect(markAsReadMutateMock).toHaveBeenCalledTimes(2);
+    act(()=>markAsReadMutateMock.mock.calls[1][1].onSettled());
+    expect(screen.queryByText('Could not mark the conversation as read.')).not.toBeInTheDocument();
   });
 
   it('blocks self conversations in the UI', async () => {

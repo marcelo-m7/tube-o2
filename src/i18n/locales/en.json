@@ -4,6 +4,15 @@
     "contactDraft": "Your details were kept. Check your connection and try again.",
     "differentAccount": "The current session belongs to another email address. It does not confirm the requested address."
   },
+  "messageExperience": {
+    "loadHint": "Refresh the conversation before continuing.",
+    "history": "Conversation history",
+    "you": "You",
+    "sending": "Sending…",
+    "sendError": "Could not send message.",
+    "sendHint": "Your draft was kept. Check the conversation before trying again.",
+    "readError": "Could not mark the conversation as read."
+  },
   "statesExperience": {
     "submissionLoadError": "Could not load submission",
     "submissionLoadHint": "Refresh its status before submitting the video again.",
