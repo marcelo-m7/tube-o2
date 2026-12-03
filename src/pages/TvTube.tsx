@@ -155,7 +155,9 @@ export default function TvTube() {
           <TvFilmCatalog collections={filmCollections} loading={query.isLoading} failed={query.isError}
             retryCollections={() => void query.refetch()} search={search} onSearch={setSearch} theme={filmTheme} onTheme={setFilmTheme} onClear={clearFilmFilters} />
         ) : <>
+        <div data-lab-region="tv-feature">
         <MediaBillboard
+          stableHomeLayout
           kicker={featured ? `TV Tube · ${t(program ? 'tvTube.firstCollection' : 'tvTube.featured')}` : 'TV Tube'}
           title={programGroup?.series || featured?.name || t('tvTube.title')}
           description={featured?.description || t(programGroup ? 'tvTube.programDescription' : 'tvTube.description')}
@@ -170,17 +172,18 @@ export default function TvTube() {
         >
           {featured && <p className="text-xs font-medium text-zinc-200">{t('tvTube.videoCount', { count: featured.video_count ?? 0 })}</p>}
         </MediaBillboard>
+        </div>
 
         <div className="container space-y-9 pb-14 pt-4 sm:pt-6">
           {program && <Link to={tvRoute} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-zinc-200 hover:text-primary"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{t('tvTube.backToTv')}</Link>}
-          <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-            {programs.length > 0 && (
+          <div data-lab-region="tv-filters" className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
               <div className="min-w-0">
                 <label htmlFor="tv-program-picker" className="mb-1.5 block text-sm font-bold text-zinc-200">{t('tvTube.browsePrograms')}</label>
                 <div className="relative">
                   <select
                     id="tv-program-picker"
                     className="h-11 w-full scroll-mt-24 appearance-none rounded-md border border-white/20 bg-zinc-900 px-3 pr-9 text-base text-white [color-scheme:dark] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    disabled={query.isLoading || !programs.length}
                     value={programGroup?.series ?? ''}
                     onChange={event => navigate(event.target.value ? tvProgramRoute(event.target.value) : tvRoute)}
                   >
@@ -190,7 +193,6 @@ export default function TvTube() {
                   <ChevronDown className="pointer-events-none absolute right-3 top-3.5 h-4 w-4 text-zinc-300" aria-hidden="true" />
                 </div>
               </div>
-            )}
             <div className="relative min-w-0">
               <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-zinc-300" aria-hidden="true" />
               <Input ref={searchInput} type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label={t('tvTube.search')} placeholder={t('tvTube.search')} className="h-11 rounded-md border-white/20 bg-zinc-900 pl-10 text-base text-white placeholder:text-zinc-300 focus-visible:ring-primary focus-visible:ring-offset-zinc-950" />
@@ -199,7 +201,7 @@ export default function TvTube() {
           </div>
 
           {(genreFacets.length > 0 || genre) && (
-            <section aria-label={t('tvTube.genres')} className="space-y-2">
+            <section data-lab-region="tv-genres" aria-label={t('tvTube.genres')} className="space-y-2">
               <h2 className="text-sm font-bold text-zinc-200">{t('tvTube.genres')}</h2>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" variant={!genre ? 'default' : 'outline'} aria-pressed={!genre} onClick={() => setGenre()} className={genre ? 'min-h-11 border-white/20 bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white' : 'min-h-11'}>{t('tvTube.allGenres')}</Button>

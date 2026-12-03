@@ -35,7 +35,7 @@ async function observe(page) {
           if (type === 'largest-contentful-paint') state.lcp = entry.startTime;
           if (type === 'paint' && entry.name === 'first-contentful-paint') state.fcp = entry.startTime;
           if (type === 'layout-shift' && !entry.hadRecentInput) {
-            const allowed = ['home-feature','home-categories','catalog-categories','catalog-results','catalog-filters'];
+            const allowed = ['home-feature','home-categories','catalog-categories','catalog-results','catalog-filters','tv-feature','tv-filters','tv-genres','tv-film-feature','tv-film-themes'];
             const regions = [...new Set((entry.sources ?? []).map(source => {
               const node = source.node;
               const element = node instanceof Element ? node : node?.parentElement;

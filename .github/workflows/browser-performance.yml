@@ -58,7 +58,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:5177/ -o /dev/null
           bun scripts/browser-performance.mjs
-          bunx playwright test e2e/tv-tube.spec.ts --grep 'film shelves advance automatically|resumes only current cinema titles' --workers=1
+          bunx playwright test e2e/tv-tube.spec.ts --grep 'film shelves advance automatically|resumes only current cinema titles|keeps TV billboard and search geometry stable' --workers=1
           bunx playwright test e2e/share-cards.spec.ts --workers=1
           bunx playwright test e2e/navbar-responsive.spec.ts --grep 'mobile menu hands off|keyboard focus and reduced motion|network loss and recovery' --workers=1
       - name: Measure public production
