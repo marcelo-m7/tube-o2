@@ -69,7 +69,7 @@ export function GlobalSearch({ open, onOpenChange: setOpen }: { open: boolean; o
             {failed ? t('globalSearch.loadError') : t('common.loading')}
           </p>
           {failed && <>
-            <Button type="button" variant="outline" onClick={() => { setFailed(false); setAttempt(value => value + 1); }}>{t('common.retry')}</Button>
+            <Button type="button" variant="outline" onClick={() => { contentRef.current?.querySelector<HTMLElement>('[data-search-loading]')?.focus(); setFailed(false); setAttempt(value => value + 1); }}>{t('common.retry')}</Button>
             <div className="flex flex-wrap gap-2">
               {primaryNavigationItems.map(({ to, labelKey }) => <Button key={to} variant="ghost" onClick={() => go(to)}>{t(labelKey)}</Button>)}
             </div>
