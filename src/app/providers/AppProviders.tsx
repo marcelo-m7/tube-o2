@@ -8,6 +8,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import i18n from '@/i18n/config';
 import { ThemeProvider } from 'next-themes';
 import { PwaUpdateNotice } from '@/components/PwaUpdateNotice';
+import { PwaInstallProvider } from '@/components/PwaInstall';
 import { ConnectivityNotice } from '@/components/ConnectivityNotice';
 
 const queryClient = new QueryClient({
@@ -32,7 +33,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
                 <Sonner position="top-center" />
                 <ConnectivityNotice />
                 <PwaUpdateNotice />
-                {children}
+                <PwaInstallProvider>{children}</PwaInstallProvider>
               </TooltipProvider>
             </AuthProvider>
           </ThemeProvider>
