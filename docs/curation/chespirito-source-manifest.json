@@ -13,7 +13,8 @@
     "Use official thumbnails only when permitted; do not generate cover art.",
     "Deduplicate series against aliases and episode sources by provider video ID. Do not replace existing Portuguese-dubbed entries.",
     "Import in small batches only after schema and connectivity checks; no new cron jobs or background sync.",
-    "ViX series URLs redirected to a geographic restriction page on 2026-12-04. Prime Video indexed catalog counts are provider-specific; no playback or territorial access verified."
+    "ViX series URLs redirected to a geographic restriction page on 2026-12-04. Prime Video indexed catalog counts are provider-specific; no playback or territorial access verified.",
+    "Ronda 3: indexed YouTube watch results confirm 3 official compilation references, not individual episodes; direct watch/oEmbed probes unavailable. Las Estrellas lists 4 free chapters, but playback, full episode status and territorial availability remain unverified. Keep outside playable sequences."
   ],
   "series": [
     {
@@ -117,7 +118,61 @@
         "is_public": false,
         "external_refs": 4,
         "linked_playable_videos": 0
-      }
+      },
+      "official_compilation_candidates": [
+        {
+          "youtube_id": "cV-w2tgptmg",
+          "title": "TRAVESURAS de El Chavo del 8: El TRAJE, La LAVADORA, La MUDANZA y más",
+          "url": "https://www.youtube.com/watch?v=cV-w2tgptmg",
+          "channel": "El Chavo del 8",
+          "channel_id": "UCh5MQwi8K56I453DeQ3erDw",
+          "publisher_status": "verified_channel_search_result",
+          "published_on": "2025-05-05",
+          "kind": "compilation",
+          "language": "es",
+          "audio_status": "unverified",
+          "playback_status": "pending_verification",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "youtube_id": "Dm0i0KXwP3g",
+          "title": "TRAVESURAS de El Chavo del 8: Los CUERNOS del Profesor, El Chavo durmiente y más",
+          "url": "https://www.youtube.com/watch?v=Dm0i0KXwP3g",
+          "channel": "El Chavo del 8",
+          "channel_id": "UCh5MQwi8K56I453DeQ3erDw",
+          "publisher_status": "verified_channel_search_result",
+          "published_on": "2025-04-14",
+          "kind": "compilation",
+          "language": "es",
+          "audio_status": "unverified",
+          "playback_status": "pending_verification",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "youtube_id": "UdXoHMAsksw",
+          "title": "El Chavo del 8 EN VIVO: Maratón de futbol en la vecindad",
+          "url": "https://www.youtube.com/watch?v=UdXoHMAsksw",
+          "channel": "El Chavo del 8",
+          "channel_id": "UCh5MQwi8K56I453DeQ3erDw",
+          "publisher_status": "verified_channel_search_result",
+          "published_on": "2026-06-01",
+          "kind": "compilation",
+          "language": "es",
+          "audio_status": "unverified",
+          "playback_status": "pending_verification",
+          "checked_on": "2026-12-04"
+        }
+      ],
+      "official_compilation_candidate_count": 3,
+      "official_pt_channel": {
+        "url": "https://www.youtube.com/@chaves",
+        "channel_id": "UCSqGhM5iMGD5VFLMz6DoIYw",
+        "publisher": "TelevisaUnivision",
+        "status": "verified_channel_search_result",
+        "audio_status": "individual_uploads_unverified"
+      },
+      "official_broadcaster_catalog": "https://www.lasestrellas.tv/programas/el-chavo",
+      "source_review_date": "2026-12-04"
     },
     {
       "slug": "chapolin-colorado",
@@ -294,7 +349,68 @@
         "is_public": false,
         "external_refs": 12,
         "linked_playable_videos": 0
-      }
+      },
+      "official_broadcaster_candidates": [
+        {
+          "url": "https://www.lasestrellas.tv/programas/el-chapulin-colorado/el-chapulin-colorado-el-chapulin-medio-ayuda-en-una-explosion-de-gas-video",
+          "title": "El Chapulín MEDIO AYUDA en una explosión de gas",
+          "provider": "Las Estrellas",
+          "kind": "broadcaster_chapter",
+          "duration_seconds": 896,
+          "access_observed": "free_listing",
+          "language": "es",
+          "audio_status": "unverified",
+          "full_episode_status": "unverified",
+          "playback": "external_only",
+          "availability": "unverified",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "url": "https://www.lasestrellas.tv/programas/el-chapulin-colorado/el-chapulin-colorado-en-problemas-gordos-video",
+          "title": "¡En problemas GORDOS!",
+          "provider": "Las Estrellas",
+          "kind": "broadcaster_chapter",
+          "duration_seconds": 986,
+          "access_observed": "free_listing",
+          "language": "es",
+          "audio_status": "unverified",
+          "full_episode_status": "unverified",
+          "playback": "external_only",
+          "availability": "unverified",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "url": "https://www.lasestrellas.tv/programas/el-chapulin-colorado/el-chapulin-colorado-en-problemas-de-panales-y-mamilas-video/",
+          "title": "En problemas de pañales y mamilas",
+          "provider": "Las Estrellas",
+          "kind": "broadcaster_chapter",
+          "duration_seconds": 970,
+          "access_observed": "free_listing",
+          "language": "es",
+          "audio_status": "unverified",
+          "full_episode_status": "unverified",
+          "playback": "external_only",
+          "availability": "unverified",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "url": "https://www.lasestrellas.tv/programas/el-chapulin-colorado/el-chapulin-colorado-un-besito-lo-cura-todo-video",
+          "title": "Un besito lo cura todo",
+          "provider": "Las Estrellas",
+          "kind": "broadcaster_chapter",
+          "duration_seconds": 861,
+          "access_observed": "free_listing",
+          "language": "es",
+          "audio_status": "unverified",
+          "full_episode_status": "unverified",
+          "playback": "external_only",
+          "availability": "unverified",
+          "checked_on": "2026-12-04"
+        }
+      ],
+      "official_broadcaster_candidate_count": 4,
+      "official_broadcaster_catalog": "https://www.lasestrellas.tv/programas/el-chapulin-colorado/",
+      "source_review_date": "2026-12-04"
     }
   ],
   "brazilian_distribution_reference": {
