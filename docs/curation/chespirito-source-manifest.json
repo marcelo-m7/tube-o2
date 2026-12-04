@@ -1,6 +1,6 @@
 {
-  "status": "staged_not_imported",
-  "checked_on": "2026-12-03",
+  "status": "persisted_as_private_editorial_references_not_playable",
+  "checked_on": "2026-12-04",
   "collection": {
     "title": "Universo Chespirito",
     "slug": "universo-chespirito",
@@ -12,7 +12,8 @@
     "External links do not imply playback or availability in Portugal or Brazil. Do not mark as embedded or playable without verification.",
     "Use official thumbnails only when permitted; do not generate cover art.",
     "Deduplicate series against aliases and episode sources by provider video ID. Do not replace existing Portuguese-dubbed entries.",
-    "Import in small batches only after schema and connectivity checks; no new cron jobs or background sync."
+    "Import in small batches only after schema and connectivity checks; no new cron jobs or background sync.",
+    "ViX series URLs redirected to a geographic restriction page on 2026-12-04. Prime Video indexed catalog counts are provider-specific; no playback or territorial access verified."
   ],
   "series": [
     {
@@ -43,6 +44,29 @@
           "type": "verified_official_channel",
           "channel_id": "UCh5MQwi8K56I453DeQ3erDw",
           "import_policy": "Review individual uploads and embeddability; distinguish episodes from compilations and shorts."
+        },
+        {
+          "provider": "Prime Video / ViX",
+          "url": "https://www.primevideo.com/-/pt/detail/0IVF2JKPAYFADYJWDSGAO6O6OK",
+          "type": "official_external_catalog",
+          "provider_episode_count": 273,
+          "count_basis": "Indexed provider catalog page; provider grouping, not verified historical total.",
+          "availability": "territorially_unverified",
+          "playback": "external_only",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "provider": "Globoplay",
+          "source_url": "https://gshow.globo.com/globoplay/noticia/chaves-e-chapolin-chegam-ao-globoplay-em-julho-saiba-mais.ghtml",
+          "type": "official_distribution_announcement",
+          "announced_episode_count": 88,
+          "announced_audio": [
+            "pt-BR",
+            "es"
+          ],
+          "announcement_year": 2025,
+          "availability": "unverified",
+          "playback": "external_only"
         }
       ],
       "episodes": [
@@ -54,7 +78,7 @@
           "access_observed": "free",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -64,7 +88,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -74,7 +98,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -84,9 +108,16 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         }
-      ]
+      ],
+      "database_reconciliation": {
+        "playlist_id": "b7d5a24f-b8d8-4680-86a7-40933d90ca57",
+        "slug": "chaves-referencia-editorial",
+        "is_public": false,
+        "external_refs": 4,
+        "linked_playable_videos": 0
+      }
     },
     {
       "slug": "chapolin-colorado",
@@ -110,6 +141,29 @@
           "provider": "ViX",
           "url": "https://vix.com/es-es/detail/series-551",
           "type": "official_external_catalog"
+        },
+        {
+          "provider": "Prime Video / ViX",
+          "url": "https://www.primevideo.com/-/pt/detail/0QLNB12FULEYFDWZFG6YC19JVW",
+          "type": "official_external_catalog",
+          "provider_episode_count": 250,
+          "count_basis": "Indexed provider catalog page; provider grouping, not verified historical total.",
+          "availability": "territorially_unverified",
+          "playback": "external_only",
+          "checked_on": "2026-12-04"
+        },
+        {
+          "provider": "Globoplay",
+          "source_url": "https://gshow.globo.com/globoplay/noticia/chaves-e-chapolin-chegam-ao-globoplay-em-julho-saiba-mais.ghtml",
+          "type": "official_distribution_announcement",
+          "announced_episode_count": 88,
+          "announced_audio": [
+            "pt-BR",
+            "es"
+          ],
+          "announcement_year": 2025,
+          "availability": "unverified",
+          "playback": "external_only"
         }
       ],
       "episodes": [
@@ -121,7 +175,7 @@
           "access_observed": "free",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -131,7 +185,7 @@
           "access_observed": "free",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -141,7 +195,7 @@
           "access_observed": "unknown",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -151,7 +205,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -161,7 +215,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -171,7 +225,7 @@
           "access_observed": "unknown",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -181,7 +235,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -191,7 +245,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -201,7 +255,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -211,7 +265,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -221,7 +275,7 @@
           "access_observed": "premium",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         },
         {
           "provider_season": 1,
@@ -231,9 +285,16 @@
           "access_observed": "unknown",
           "playback": "external_only",
           "language": "es",
-          "availability": "unverified"
+          "availability": "territorially_unverified"
         }
-      ]
+      ],
+      "database_reconciliation": {
+        "playlist_id": "32b734ca-476a-4335-948e-400a6eac9b81",
+        "slug": "chapolin-referencia-editorial",
+        "is_public": false,
+        "external_refs": 12,
+        "linked_playable_videos": 0
+      }
     }
   ],
   "brazilian_distribution_reference": {
