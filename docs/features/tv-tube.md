@@ -34,7 +34,7 @@ The `year` and `format` URL parameters combine with existing genre, program, uni
 
 ## Programme credits
 
-The `credit` URL parameter filters shows by explicit programme-level presenter or regular panelist names from `metadata.editorial_people`. Counts use distinct names per collection in the current programme/universe scope. Guest appearances, tags, uploader and inferred authorship are not used; uncredited collections remain visible without the filter. Credits may refer to a parent programme for extras, not individual episode appearances. The lightweight catalog projection includes the credit array, not the supporting audit evidence. The Films tab is independent.
+The `credit` URL parameter filters shows by explicit programme-level presenter, regular panelist or regular judge names from `metadata.editorial_people`. Counts use distinct names per collection in the current programme/universe scope. Guest appearances (including guest judges), tags, uploader and inferred authorship are not used; uncredited collections remain visible without the filter. Credits may refer to a parent programme for extras, not individual episode appearances. The lightweight catalog projection includes the credit array, not the supporting audit evidence. The Films tab is independent.
 
 ## Film shelves
 
