@@ -17,9 +17,9 @@ const offlineRoutes = [
   {route:'/tv-tube',language:'pt'},
 ];
 const report = {
-  schemaVersion: 2, commit: process.env.GITHUB_SHA ?? null, origin,
+  schemaVersion: 3, commit: process.env.GITHUB_SHA ?? null, origin,
   scenario: production ? 'anonymous production' : 'local production build; API availability depends on CI configuration',
-  observationWindowAfterMainMs: 2000, samples: [], pwa: null,
+  observationWindowAfterMainMs: 2000, samples: [], navigationSamples: [], pwa: null,
 };
 const browser = await chromium.launch({headless:true});
 let failed = false;
@@ -86,6 +86,53 @@ async function readSample(page, phase, profile, route) {
   });
   return {profile,route,phase,mainReadyMs,...metrics};
 }
+
+// Equal dwell periods, independent contexts; shell readiness, not data completion.
+async function readNavigationSample(route, mode) {
+  const context = await browser.newContext({...profiles[1].options, serviceWorkers:'block', reducedMotion:'reduce'});
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem('i18nextLng','en');
+      sessionStorage.setItem('o2-splash-seen','true');
+      Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:false,effectiveType:'4g'}});
+    });
+    const response = await page.goto(origin+'/contact',{waitUntil:'domcontentloaded',timeout:30000});
+    if(!response?.ok()) throw new Error('source route unavailable');
+    await page.locator('main#main-content').waitFor({state:'visible',timeout:20000});
+    const link=page.locator('header').getByRole('navigation',{name:'Navigation'}).locator('a[href="'+route+'"]');
+    await link.waitFor({state:'visible',timeout:10000});
+    await page.evaluate(() => {
+      window.__o2NavLab={started:performance.now(),sourceMain:document.querySelector('main#main-content'),timeOrigin:performance.timeOrigin};
+    });
+    if(mode==='hover-intent') await link.hover();
+    await page.waitForTimeout(350);
+    await link.evaluate(element => {
+      window.__o2NavLab.clicked=performance.now();
+      element.click();
+    });
+    await page.waitForFunction(path => {
+      const state=window.__o2NavLab;
+      const main=document.querySelector('main#main-content:not([data-route-error])');
+      return state && performance.timeOrigin===state.timeOrigin && location.pathname===path &&
+        main && main!==state.sourceMain && main.getBoundingClientRect().height>0;
+    },route,{timeout:15000});
+    const metrics=await page.evaluate(() => {
+      const state=window.__o2NavLab;
+      const ready=performance.now();
+      const resources=performance.getEntriesByType('resource').filter(entry=>{
+        const url=new URL(entry.name,location.href);
+        return url.origin===location.origin && url.pathname.endsWith('.js') && entry.startTime>=state.started && entry.startTime<=ready;
+      });
+      const totals=items=>({count:items.length,transferBytes:items.reduce((sum,entry)=>sum+entry.transferSize,0)});
+      return {clickToShellMs:ready-state.clicked,dwellToClickMs:state.clicked-state.started,
+        beforeClickJs:totals(resources.filter(entry=>entry.startTime<state.clicked)),
+        afterClickJs:totals(resources.filter(entry=>entry.startTime>=state.clicked))};
+    });
+    return {route,mode,...metrics};
+  } finally {await context.close();}
+}
+
 try {
   for (const profile of profiles) {
     for (const route of routes) {
@@ -98,6 +145,12 @@ try {
           catch {failed=true;report.samples.push({profile:profile.name,route,phase,error:'navigation or main landmark unavailable'});break;}
         }
       } finally {await context.close();}
+    }
+  }
+  for(const route of ['/videos','/playlists','/tv-tube']) {
+    for(const mode of ['no-intent','hover-intent']) {
+      try {report.navigationSamples.push(await readNavigationSample(route,mode));}
+      catch {report.navigationSamples.push({route,mode,error:'SPA shell readiness unavailable'});if(!production) failed=true;}
     }
   }
   const context = await browser.newContext({...devices['Pixel 7'],serviceWorkers:'allow'});
@@ -193,6 +246,7 @@ try {
   writeFileSync('test-results/browser-performance.json',JSON.stringify(report,null,2)+'\n');
   console.table(report.samples);
   console.log('Layout shifts:',JSON.stringify(report.samples.map(({profile,route,phase,largestLayoutShifts})=>({profile,route,phase,largestLayoutShifts}))));
+  console.log('SPA navigation:',JSON.stringify(report.navigationSamples));
   console.log('PWA manifest:',JSON.stringify(report.manifest));
   console.log('PWA:',JSON.stringify(report.pwa));
   if(failed) process.exitCode=1;
