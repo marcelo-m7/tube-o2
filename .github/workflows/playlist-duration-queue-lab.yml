@@ -1,0 +1,211 @@
+name: Duration reconciliation queue lab
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/playlist_duration_queue*.sql'
+      - 'docs/sql/playlist_duration_refresh.candidate.sql'
+      - '.github/workflows/playlist-duration-queue-lab.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: duration_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d duration_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load fixture and queue experiment
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for script in docs/sql/playlist_duration_refresh.fixture.sql docs/sql/playlist_duration_refresh.candidate.sql docs/sql/playlist_duration_queue.lab.sql; do
+            docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test < "$script"
+          done
+      - name: Mixed writer interleaving and eventual reconciliation
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          logs="$(mktemp -d)"
+          trap 'rm -rf "$logs"' EXIT
+          sql -c "
+            BEGIN;
+            SET LOCAL statement_timeout='25s';
+            UPDATE public.videos SET duration_seconds=90 WHERE id=1;
+            INSERT INTO public.playlist_videos VALUES (1,4,3);
+            SET LOCAL application_name='queue_lab_a_ready';
+            DO \$wait\$ DECLARE i integer; BEGIN
+              FOR i IN 1..100 LOOP
+                PERFORM pg_stat_clear_snapshot();
+                IF EXISTS (SELECT 1 FROM pg_stat_activity WHERE application_name='queue_lab_b_ready') THEN RETURN; END IF;
+                PERFORM pg_sleep(0.1);
+              END LOOP;
+              RAISE EXCEPTION 'B never acquired video 2';
+            END \$wait\$;
+            UPDATE public.videos SET duration_seconds=160 WHERE id=2;
+            COMMIT;" >"$logs/a" 2>&1 &
+          first=$!
+          ready=0
+          for i in $(seq 1 100); do
+            if [ "$(sql -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name='queue_lab_a_ready'")" = 1 ]; then
+              ready=1
+              break
+            fi
+            sleep 0.1
+          done
+          if [ "$ready" != 1 ]; then
+            wait "$first" || true
+            cat "$logs/a"
+            exit 1
+          fi
+          sql -c "
+            BEGIN;
+            SET LOCAL statement_timeout='25s';
+            UPDATE public.videos SET duration_seconds=150 WHERE id=2;
+            SET LOCAL application_name='queue_lab_b_ready';
+            DO \$wait\$ DECLARE i integer; BEGIN
+              FOR i IN 1..100 LOOP
+                PERFORM pg_stat_clear_snapshot();
+                IF EXISTS (SELECT 1 FROM pg_stat_activity a
+                  WHERE a.application_name='queue_lab_a_ready'
+                    AND pg_backend_pid()=ANY(pg_blocking_pids(a.pid))) THEN RETURN; END IF;
+                PERFORM pg_sleep(0.1);
+              END LOOP;
+              RAISE EXCEPTION 'A never waited for video 2';
+            END \$wait\$;
+            COMMIT;" >"$logs/b" 2>&1 &
+          second=$!
+          a_status=0
+          b_status=0
+          wait "$first" || a_status=$?
+          wait "$second" || b_status=$?
+          cat "$logs/a" "$logs/b"
+          test "$a_status" = 0
+          test "$b_status" = 0
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "4"
+          test "$(sql -Atc 'SELECT lab_private.reconcile_durations(100)')" = "4"
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count FROM public.playlists WHERE id=1')" = "250|3"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "150"
+          test "$(sql -Atc 'SELECT thumbnail_url FROM public.playlists WHERE id=2')" = "private-cover"
+          test "$(sql -Atc 'SELECT lab_private.reconcile_durations(100)')" = "0"
+      - name: Rollback, bounded batches and late memberships
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "BEGIN; UPDATE public.videos SET duration_seconds=1 WHERE id=1; ROLLBACK;"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "0"
+          sql -c "UPDATE public.videos SET duration_seconds=80 WHERE id=4; INSERT INTO public.playlist_videos VALUES (2,4,3);"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "2"
+          sql -c "BEGIN; SELECT lab_private.reconcile_durations(1); ROLLBACK;"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "2"
+          test "$(sql -Atc 'SELECT lab_private.reconcile_durations(1)')" = "1"
+          test "$(sql -Atc 'SELECT lab_private.reconcile_durations(1)')" = "1"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "230"
+          test "$(sql -Atc "SELECT has_schema_privilege('authenticated','lab_private','USAGE')")" = "f"
+          test "$(sql -Atc "SELECT has_function_privilege('anon','lab_private.reconcile_durations(integer)','EXECUTE')")" = "f"
+          test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = "0"
+      - name: Overlapping workers and ingest while a batch is uncommitted
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "UPDATE public.videos SET duration_seconds=100 WHERE id=1; UPDATE public.videos SET duration_seconds=170 WHERE id=2;"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "2"
+          logs="$(mktemp -d)"
+          trap 'rm -rf "$logs"' EXIT
+          # A claims one event and retains the playlist locks after reconciling.
+          sql -Atc "
+            BEGIN;
+            SET LOCAL statement_timeout='25s';
+            SELECT lab_private.reconcile_durations(1);
+            SET LOCAL application_name='queue_worker_a_ready';
+            DO \$wait\$ DECLARE i integer; BEGIN
+              FOR i IN 1..100 LOOP
+                PERFORM pg_stat_clear_snapshot();
+                IF EXISTS (SELECT 1 FROM pg_stat_activity b
+                  WHERE b.application_name='queue_worker_b'
+                    AND pg_backend_pid()=ANY(pg_blocking_pids(b.pid))) THEN RETURN; END IF;
+                PERFORM pg_sleep(0.1);
+              END LOOP;
+              RAISE EXCEPTION 'worker B never reached the shared playlist lock';
+            END \$wait\$;
+            COMMIT;" >"$logs/a" 2>&1 &
+          first=$!
+          ready=0
+          for i in $(seq 1 100); do
+            if [ "$(sql -Atc "SELECT count(*) FROM pg_stat_activity WHERE application_name='queue_worker_a_ready'")" = 1 ]; then
+              ready=1
+              break
+            fi
+            sleep 0.1
+          done
+          if [ "$ready" != 1 ]; then
+            wait "$first" || true
+            cat "$logs/a"
+            exit 1
+          fi
+          # Ingest can commit while worker A holds playlist locks. A's claimed
+          # event IDs must not cause the new event to be silently deleted.
+          sql -c "SET statement_timeout='5s'; UPDATE public.videos SET duration_seconds=101 WHERE id=1;"
+          sql -Atc "BEGIN; SET LOCAL statement_timeout='25s'; SET LOCAL application_name='queue_worker_b'; SELECT lab_private.reconcile_durations(1); COMMIT;" >"$logs/b" 2>&1 &
+          second=$!
+          a_status=0
+          b_status=0
+          wait "$first" || a_status=$?
+          wait "$second" || b_status=$?
+          cat "$logs/a" "$logs/b"
+          test "$a_status" = 0
+          test "$b_status" = 0
+          test "$(grep -c '^1$' "$logs/a")" = 1
+          test "$(grep -c '^1$' "$logs/b")" = 1
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "1"
+          test "$(sql -Atc 'SELECT lab_private.reconcile_durations(100)')" = "1"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=1')" = "351"
+          test "$(sql -Atc 'SELECT total_duration_seconds FROM public.playlists WHERE id=2')" = "241"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "0"
+      - name: Bulk ingest and bounded drain (synthetic fixture)
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql() { docker exec "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_test "$@"; }
+          sql -c "INSERT INTO public.videos(id,duration_seconds,thumbnail_url,title) SELECT n,30,'bulk','bulk' FROM generate_series(100,1099) n; INSERT INTO public.playlist_videos SELECT 3,n,n FROM generate_series(100,1099) n;"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "1000"
+          sql -c "UPDATE public.videos SET duration_seconds=60 WHERE id BETWEEN 100 AND 1099;"
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "2000"
+          start=$(date +%s%N)
+          for i in $(seq 1 20); do
+            test "$(sql -Atc 'SELECT lab_private.reconcile_durations(100)')" = "100"
+          done
+          elapsed_ms=$(( ($(date +%s%N) - start) / 1000000 ))
+          echo "Synthetic drain: 2000 events, 20 batches, elapsed ms=$elapsed_ms (includes psql startup; not a production benchmark)."
+          test "$(sql -Atc 'SELECT count(*) FROM lab_private.duration_events')" = "0"
+          test "$(sql -Atc 'SELECT total_duration_seconds,video_count FROM public.playlists WHERE id=3')" = "60060|1001"
+          test "$(sql -Atc 'SELECT count(*) FROM public.playlists p WHERE p.total_duration_seconds IS DISTINCT FROM (SELECT COALESCE(sum(v.duration_seconds),0) FROM public.playlist_videos pv JOIN public.videos v ON v.id=pv.video_id WHERE pv.playlist_id=p.id) OR p.video_count IS DISTINCT FROM (SELECT count(*) FROM public.playlist_videos pv WHERE pv.playlist_id=p.id)')" = "0"
+      - name: Production-shaped UUID contract
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$PG_CONTAINER" createdb -U postgres duration_uuid_test
+          sql() { docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d duration_uuid_test; }
+          sql < docs/sql/playlist_duration_queue.uuid.fixture.sql
+          sql < docs/sql/playlist_duration_refresh.candidate.sql
+          # The integer lab's algorithm is identical; only ID types differ.
+          sed -e 's/playlist_id integer,/playlist_id uuid,/' -e 's/video_id integer,/video_id uuid,/' -e 's/affected integer\[\]/affected uuid[]/' docs/sql/playlist_duration_queue.lab.sql | sql
+          sql < docs/sql/playlist_duration_queue.uuid.test.sql
