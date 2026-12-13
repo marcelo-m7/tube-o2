@@ -2,8 +2,19 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { server } from './mswServer';
+import i18n, { i18nReady } from '@/i18n/config';
+import pt from '@/i18n/locales/pt.json';
+import es from '@/i18n/locales/es.json';
+import fr from '@/i18n/locales/fr.json';
 
 localStorage.setItem('i18nextLng', 'en');
+
+// Tests keep all locales synchronous; the browser loads secondary languages on demand.
+await i18nReady;
+i18n.addResourceBundle('pt', 'translation', pt);
+i18n.addResourceBundle('es', 'translation', es);
+i18n.addResourceBundle('fr', 'translation', fr);
+await i18n.changeLanguage('en');
 
 class ResizeObserverMock {
   observe() {}
@@ -17,11 +28,15 @@ class IntersectionObserverMock {
     // Trigger intersection for testing
     this.callback(
       [
-        (() => {
-          const target = document.createElement('div');
-          const rect = target.getBoundingClientRect();
-          return { target, isIntersecting: true, intersectionRatio: 1, boundingClientRect: rect, intersectionRect: rect, rootBounds: null, time: performance.now() };
-        })(),
+        {
+          target: document.createElement('div'),
+          isIntersecting: true,
+          intersectionRatio: 1,
+          time: 0,
+          boundingClientRect: new DOMRect(),
+          intersectionRect: new DOMRect(),
+          rootBounds: null,
+        },
       ],
       this as unknown as IntersectionObserver
     );

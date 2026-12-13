@@ -1,641 +1,433 @@
-# Tube O2 – Cultural Video Curation Platform 🎬
-<img width="1914" height="1027" alt="image" src="https://github.com/user-attachments/assets/9d6f01f1-4110-4cf5-8f83-87701d8f3a11" />
-
-![Tube O2 Hero](./docs/readme-homepage.png)
-
-> *A passion project by **Marcelo Santos**, crafted with care to bring together the best of cultural video content that gets lost in the algorithmic noise. Now with mention autocomplete because Marcelo got tired of copying usernames like it's 2005.*
-
-**🌐 Live Platform**: https://open2.tech
-
----
-
-## 💭 What's This All About?
-
-Look, I built Tube O2 because I was fed up, sabe? Scrolling through YouTube, seeing the same algorithm-driven trash, while *amazing* cultural content just... disappears. So here's the deal:
-
-We're creating a space where **human taste matters**. A place where curators (like you, like me) can say "ey, this video is worth your time" – and mean it. AI helps us out, sure, but **humans are in charge**. No predatory engagement metrics. No dark patterns. Just good content, properly organized.
-
-### The Vision
-- 🤝 **People > Algorithms**: Real human expertise, enhanced by AI (not replaced by it)
-- 🌍 **Cultural Preservation**: Keeping the gems that YouTube's algorithm would bury
-- 📚 **Community-Driven**: Every curator brings their taste, their knowledge, their soul
-- 🎓 **Learning Through Playlists**: Organize videos into beautiful learning paths
-- 🔓 **Open & Accessible**: Quality content for everyone, no gatekeeping
-
----
-
-## 📌 Documentation & Instructions (Updated July 5, 2026)
-
-To keep onboarding and AI-assisted edits consistent, treat these as the primary references:
-
-- Project guide: [`README.md`](README.md)
-- Architecture and boundaries: [`docs/CODEBASE.md`](docs/CODEBASE.md)
-- Team/agent rules: [`AGENTS.md`](AGENTS.md) and [`AI_RULES.md`](AI_RULES.md)
-- Frontend instruction profile: [`.github/instructions/frontend.instructions.md`](.github/instructions/frontend.instructions.md)
-- Supabase/backend instruction profile: [`.github/instructions/backend.instructions.md`](.github/instructions/backend.instructions.md)
-- Supabase hosted config and Auth email templates: [`supabase/config.toml`](supabase/config.toml) and [`supabase/email-templates/`](supabase/email-templates/)
-- i18n consistency rules: [`.github/instructions/i18n.instructions.md`](.github/instructions/i18n.instructions.md)
-- Testing rules: [`.github/instructions/testing.instructions.md`](.github/instructions/testing.instructions.md)
-
-> Note: when guidance conflicts, follow `AGENTS.md` + `.github/instructions/*` first, then use older historical notes as context.
-
-### Dependency Baseline (July 2026 refresh)
-
-- Core stack upgraded: Vite 8, React 19, React Router 7, TypeScript 6, Supabase JS 2.110.
-- `packageManager` is now `bun@1.3.14`; keep using Bun-only workflows.
-- Compatibility pins kept intentionally to avoid broad migrations in this pass:
-	- `tailwindcss` remains on `3.4.19` (Tailwind 4 migration not yet applied).
-	- `lucide-react` is pinned to `0.462.0` (current codebase icon imports depend on this export set).
-- `tsconfig.json` includes `"ignoreDeprecations": "6.0"` to preserve existing `baseUrl` alias behavior during TS6 adoption.
-
----
-
-## 📸 See It In Action
-
-### Homepage – Where Magic Happens ✨
-![Homepage Screenshot](./docs/readme-homepage.png)
-<img width="1914" height="1027" alt="image" src="https://github.com/user-attachments/assets/968fec58-1f1f-4e33-8020-86ac3fada8fc" />
-
-Your first impression matters, né? Clean hero section, easy access to what's hot right now, and categories that actually make sense. No fluff.
-
-### Discover Videos 🔍
-![Video Discovery](./docs/readme-videos.png)
-
-Browse through categories that real people organized. Search, filter, read about *why* someone added a video. Simple as that.
-
-### Create Playlists Like You Own The Place 📋
-![Playlists](./docs/readme-playlists.png)
-
-Build learning paths. Curate collections. Share with friends or the whole community. Your taste, your rules. You can even invite collaborators to help build something together.
-
-**✨ NEW**: Course-focused filtering with active removable chips, semester/language/type/video-range filters, URL-persisted state, and summary cards per course for quick drill-in.
-
-### Comments & Community Interaction 💬
-![Comments Preview](./docs/readme-comments.png)
-
-Every video deserves thoughtful discussion. Leave comments, reply to curators, share why a video matters to you. Build real conversations around content that resonates.
-
-**✨ NEW**: Type `@` and watch the magic happen – autocomplete dropdown with user avatars, keyboard navigation (↑↓ to browse, Enter to select), and 300ms debouncing because we're not savages who spam the database. Works on mobile too. 📱
-
-**🌍 Public Comments**: Everyone can read comments now – even anonymous lurkers. Good discussions deserve an audience. (Don't worry, only logged-in folks can post. We're not *that* crazy.)
-
-No algorithms deciding what's visible – comments stay honest and community-driven. Tag people with `@username` and actually see their face pop up. Because UX matters, viu?
-
-### Your Profile 👤
-![User Profile](./docs/readme-profile.png)
-
-Show the world what you're passionate about. Add a bio, customize your presence. People will see the videos *you* curated. Be proud of that.
-
----
-
-## 🛠 The Tech Behind It All
-
-I chose a stack that's modern, scalable, and – honestly – a joy to work with. No bloat, no unnecessary complexity.
-
-### Frontend Magic ✨
-- **React.js** + **TypeScript** – Because bugs are embarrassing
-- **Vite** – Lightning-fast builds and dev server. Makes coding pleasant
-- **Tailwind CSS** – Utility-first styling without CSS headaches
-- **shadcn/ui** – Beautiful components that just work
-- **React Router DOM** – Smooth navigation experience
-
-### State & Data Management 🧠
-- **TanStack Query** – Smart caching and server state (no data soup)
-- **React Hook Form** – Forms that don't suck
-- **Zod** – Type-safe validation from day one
-
-### Backend Backbone 🔧
-- **Supabase** – PostgreSQL, Auth, and Edge Functions in one place
-- **Supabase RLS** – Row-level security, properly implemented
-- **Edge Functions** – AI enrichment and smart automations
-- **Bun runtime server** – Serves production `dist/` and injects dynamic OG/Twitter tags for video pages
-
-### UX Polish 🎨
-- **Lucide React** – Clean icons
-- **Sonner** – Toast notifications that don't annoy
-- **date-fns** – Dates done right
-- **i18next** – Portuguese, English, and more
-
-### Code Quality & CI/CD 🔧
-- **Bun** – The only package manager/runtime used for installs and scripts
-- **ESLint** + **TypeScript** – Catch errors before they happen
-- **Vitest** – Fast, modern testing framework
-- **GitHub Actions** – Automated CI with `bun install --frozen-lockfile`
-- **Cloudflare Wrangler** – Static SPA deploys through `wrangler.jsonc`
-- **Feature-Sliced Design** – Organized by domain (entities, features, shared)
-
----
-
-## 🎯 What Can You Do Here?
-
-### 🔍 Discover Videos
-Browse intelligently organized content. Search, filter by category, see what real curators think about each video. No dark patterns, just honest recommendations.
-
-### 📋 Build Playlists
-Create learning paths, collections, whatever makes sense to you. Share with the community or keep it personal. Invite friends to collaborate – yeah, we support that.
-
-### ▶️ Import YouTube Playlists
-Paste a public YouTube playlist URL and Tube O2 queues the videos through Supabase Edge Functions. Existing enriched videos are skipped, recently queued videos are reused, and new submissions flow through the same async enrichment/status pipeline as manual submissions.
-
-### 👥 User System
-Sign up securely. Create a profile that represents *you*. Show everyone your curated taste. Your contribution matters here.
-
-### ⭐ Save Favorites
-Keep track of videos that hit different. Your personal collection grows with you.
-
-### 🌍 Community
-See who else is curating. Check out their playlists. Learn from other people's taste. Share knowledge.
-
-### 📹 Submit Content
-Found an amazing video the world should see? Add it to Tube O2. Our AI will help enrich it with metadata.
-
-### 🌐 Multi-Language
-Portuguese, English, Spanish, French – we're building for everyone. More languages coming.
-
-### 💬 Smart Mentions
-Tag users in comments with autocomplete that actually works. Type `@` and boom – dropdown with avatars, display names, and keyboard navigation. No more copying usernames like a caveman. Fully internationalized in 4 languages because we're fancy like that. ✨
-
----
-
-## 🚀 Getting Started (It's Easy, I Promise)
-
-### Set It Up Locally
-
-```bash
-# Clone the repo
-git clone https://github.com/marcelo-m7/tube-o2
-
-# Go into the folder
-cd tube-o2
-
-# Install dependencies
-bun install
-
-# Fire it up!
-bun run dev
-```
-
-Open **http://localhost:8080** and boom – you're in.
-
-### Package Manager
-
-This repository is **Bun-only**. Use `bun install`, `bun run <script>`, and `bunx <tool>` from the repository root. Keep [`bun.lock`](bun.lock) committed and do not add secondary package-manager files such as `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package-lock.json`, or `yarn.lock`.
-
-### Environment Setup
-
-Create a `.env` or `.env.local` file (ask Marcelo for the keys, or set up your own Supabase project):
-
-```env
-VITE_SUPABASE_URL=your_supabase_url_here
-VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key_here
-```
-
-Server-only values such as `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `RESEND_API_KEY` belong in Supabase secrets or runtime server env, not in client-exposed `VITE_*` variables. See [`.env.example`](.env.example) for the full local template.
-
----
-
-## 📁 How The Code Is Organized
-
-The structure is clean and logical – I hate messy codebases:
-
-```
-src/
-├── app/providers/           # Global providers (QueryClient, Auth, i18n, theme, Helmet, toasts)
-├── components/              # Reusable UI by domain
-│   ├── ui/                  # shadcn/ui primitives
-│   ├── layout/              # Header, Footer, hero/category layout
-│   ├── playlist/            # Playlist UI, including YouTube import dialog
-│   ├── comment/             # Comment forms, mentions, display
-│   ├── video/               # Video cards and video-specific UI
-│   └── ...
-├── pages/                   # Lazy route-level pages registered in App.tsx
-├── features/                # Feature orchestration hooks and mutations
-│   ├── videos/
-│   ├── playlists/
-│   ├── video-submissions/
-│   ├── editor-applications/
-│   └── ...
-├── entities/                # Domain API, types, and query-key factories
-│   ├── video/
-│   ├── playlist/
-│   ├── video_submission/
-│   └── ...
-├── shared/                  # Cross-domain hooks, API clients, validation, tests
-│   ├── api/supabase/        # Shared Supabase client + Edge Function wrapper
-│   ├── hooks/               # Reusable React hooks
-│   ├── lib/                 # validation, format, youtube, slug, image
-│   └── test/                # Vitest/MSW utilities
-├── integrations/supabase/   # Generated Supabase client/types
-├── lib/utils.ts             # shadcn cn() helper only
-├── i18n/locales/            # PT, EN, ES, FR locale resources
-├── App.tsx                  # Lazy routes
-└── main.tsx                 # Entry point
-
-supabase/
-├── config.toml              # Hosted Supabase config, including Auth email template deployment
-├── email-templates/         # Supabase Auth email templates: invite, confirmation, recovery, email change
-├── functions/               # Edge Functions: enrich-video, import-youtube-playlist, email flows
-├── functions/_shared/       # Shared Deno helpers and enrichment clients
-└── migrations/              # Postgres schema, RLS, functions, and data fixes
-
-server/
-└── server.ts                # Bun runtime server for static assets + dynamic social metadata
-
-wrangler.jsonc               # Cloudflare Workers/Assets static SPA deployment config
-```
-
-### Custom Hooks
-
-The codebase includes several custom hooks to promote code reuse and maintainability:
-
-#### `useVideoViewIncrement`
-Manages video view count increments with optimistic UI updates:
-```typescript
-const { viewCount, showPlus, handleViewIncrement } = useVideoViewIncrement(initialCount, animationDuration);
-```
-
-#### `useRequireAuth`
-Authentication guard for protected routes:
-```typescript
-const { user, loading } = useRequireAuth('/auth');
-```
-
-#### `use-mobile`
-Detects if the user is on a mobile device:
-```typescript
-const isMobile = useMobile();
-```
-
-Every folder has a purpose. No random files lying around.
-
----
-
-## 📜 Available Commands
-
-```bash
-# Development server with hot reload (what you'll use most)
-bun run dev
-
-# Build for production (minified, optimized)
-bun run build
-
-# Build with dev settings (if debugging production)
-bun run build:dev
-
-# Preview the production build locally
-bun run preview
-
-# Run the linter (keep code clean)
+# FACODI
+
+Um campus digital aberto: cursos, unidades curriculares e objetos educativos.
+Frontend React + Vite, TypeScript, Tailwind/shadcn, TanStack Query e Supabase.
+Usa Bun como único gestor de pacotes.
+
+## Frontend em desenvolvimento — Cloudflare Workers (15/11/2026)
+
+O endereço de **desenvolvimento e validação ativo** é
+**https://facodi.marcelo-0d6.workers.dev/**, ligado à branch `facodi` do
+repositório `Open2Tech/facodi`. As alterações no frontend devem ser
+validadas primeiramente neste endereço; **não realizar deploys na Vercel
+para cada alteração**, evitando os limites do plano atual.
+
+O domínio canónico `https://facodi.com` (apex; `www.facodi.com` não tem DNS) continua separado do ambiente
+de desenvolvimento. O Worker serve os assets estáticos de `dist/` através
+de [`wrangler.jsonc`](wrangler.jsonc). Um Worker pequeno ([`src/worker`](src/worker)) só corre
+para `/` (snapshot da home) e para caminhos sem ficheiro estático: rotas da app recebem a SPA com
+200 e o resto um 404 real. Mantém o
+cabeçalho `X-Robots-Tag: noindex` no preview. Requer apenas as variáveis
+públicas de build `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`;
+nunca incluir uma chave `service_role` no frontend.
+
+Verificações recomendadas depois de um commit:
+```sh
+bun install --frozen-lockfile
 bun run lint
-
-# Type-check the project
 bun run typecheck
-
-# Run tests (one-off)
 bun run test
-
-# Run tests in watch mode
-bun run test:watch
-
-# Run tests with coverage
-bun run test:coverage
-
-# Run Playwright E2E tests
-bun run test:e2e
-
-# Generate bundle analysis report
-bun run build:analyze
-```
-
----
-
-## 🚢 Deploying This Thing
-
-There are two supported deployment shapes. Pick the one that matches what the host needs to do at request time.
-
-### Cloudflare Workers/Assets
-
-[`wrangler.jsonc`](wrangler.jsonc) is committed so Wrangler does not try to auto-configure Vite during CI. It publishes the built [`dist/`](dist/) assets and uses SPA fallback for client-side routes.
-
-```bash
-# Build static assets
 bun run build
-
-# Publish through Wrangler
-bunx wrangler deploy
+bun run test:workers:smoke
 ```
 
-Recommended Cloudflare settings:
-
-| Setting | Value |
-|---|---|
-| Install command | `bun install --frozen-lockfile` |
-| Build command | `bun run build` |
-| Deploy command | `bunx wrangler deploy` |
-| Output directory | `dist` |
-
-This path serves the React SPA as static assets. It does not run [`server/server.ts`](server/server.ts), so dynamic OG/Twitter HTML injection for `/videos/:id` requires the Docker/Bun server path below.
-
-### Docker + Bun Runtime Server
-
-We use Docker to keep everything consistent. Production now uses a **Bun runtime server** that serves `dist/` and injects dynamic OG/Twitter tags for `/videos/:id` in the initial HTML.
-
-```bash
-# Build the image
-docker build -t tube-o2 .
-
-# Run it locally (runtime Supabase vars required for dynamic OG tags)
-docker run -p 80:80 \
-	-e SUPABASE_URL=https://your-project.supabase.co \
-	-e SUPABASE_ANON_KEY=your_anon_key \
-	tube-o2
-```
-
-Then hit `http://localhost` and you're golden.
-
-### Platforms That Work
-- **Cloudflare Workers/Assets** for static SPA deploys through Wrangler
-- **Coolify** for Docker + Bun runtime deploys
-- Any Docker-compatible host (AWS, DigitalOcean, Heroku, whatever)
-- Vercel/Netlify for static SPA workflows
-
-Just make sure your Supabase env vars are set. That's it.
-
----
-
-## 🔐 Making It Work – Environment Variables
-
-There are two env-var groups now:
-
-### Build-time (Vite)
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key_here
-```
-
-These are embedded during `vite build`.
-
-### Runtime (Bun server)
-
-```env
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=your_anon_key_here
-```
-
-These are used by `server/server.ts` at request time to fetch video metadata and inject OG/Twitter tags for `/videos/:id` before JS runs.
-
-`VITE_*` vars are build-time. `SUPABASE_*` vars are runtime.
-
----
-
-## ⚙️ Supabase Backend & Edge Functions
-
-There is no active `backend/` FastAPI service in this repository. The backend surface is:
-
-- **Postgres + RLS** in Supabase, versioned through `supabase/migrations/`
-- **Edge Functions** in `supabase/functions/`
-- **Bun runtime server** in `server/server.ts` for production static serving and dynamic social metadata
-
-### Edge Functions
-
-Supabase project ref: `wvkjainfwsyiyfcmbtid`.
-
-| Function | Purpose |
-|---|---|
-| `enrich-video` | Enriches video metadata, updates `video_submissions`, and assigns eligible playlists |
-| `import-youtube-playlist` | Reads a public YouTube playlist, upserts missing video shells, and queues pending submissions |
-| `mark-top-featured` | Marks top videos as featured based on database logic |
-| `send-contact-message` | Stores contact messages and sends transactional email |
-| `send-editor-application-confirmation` | Sends editor-application confirmation email |
-
-Frontend code invokes Edge Functions through [`src/shared/api/supabase/edgeFunctions.ts`](src/shared/api/supabase/edgeFunctions.ts). Do not call `supabase.functions.invoke` directly in components or feature hooks.
-
-User-triggered functions should keep JWT verification enabled, use shared CORS/JSON helpers from [`supabase/functions/_shared/http.ts`](supabase/functions/_shared/http.ts), and apply shared rate limiting before expensive work. Avoid wildcard CORS on deployed functions unless an endpoint is intentionally public and unauthenticated.
-
-### Hosted Supabase Config & Auth Email Templates
-
-Hosted Supabase project settings that must be reproducible live in [`supabase/config.toml`](supabase/config.toml). Auth email HTML lives in [`supabase/email-templates/`](supabase/email-templates/):
-
-- `invite.html`
-- `confirm-signup.html`
-- `recovery.html`
-- `email-change.html`
-
-Deploy config changes from this repository root:
-
-```bash
-bunx supabase config push --project-ref wvkjainfwsyiyfcmbtid
-```
-
-Do not use `--yes` for config pushes. The CLI may propose changes to production API/Auth/Storage settings when local config drifts; inspect prompts and accept only the intended diff. A successful verification should report API, DB, Auth, and Storage config as up to date.
-
-### Async Submission Pipeline
-
-Manual submissions and YouTube playlist imports both flow through `public.video_submissions`:
-
-1. The frontend creates or receives a `video_submissions.id`.
-2. `/submit/status/:submissionId` reads status by submission id.
-3. `enrich-video` moves submissions through `pending`, `processing`, `success`, `failed`, `duplicate`, or `recoverable_error`.
-4. Playlist assignment metadata is stored in the submission/enrichment flow for education/course playlists.
-
-The local contract is documented in [`docs/features/supabase-db-02-03-04.md`](docs/features/supabase-db-02-03-04.md).
-
-### YouTube Playlist Import
-
-[`PlaylistImportDialog`](src/components/playlist/PlaylistImportDialog.tsx) accepts a public YouTube playlist URL and sends this payload to `import-youtube-playlist`:
-
-```json
-{
-  "playlist_url": "https://www.youtube.com/playlist?list=...",
-  "language": "und",
-  "max_videos": 200
-}
-```
-
-The Edge Function returns counts plus new queued submissions. The dialog sends users to `/playlists/import/progress`, where the batch is tracked, pending submissions are sent to `enrich-video` with a small concurrency limit, and already enriched or recently queued videos are skipped/reused.
-
-### Local Edge Function Work
-
-Use the Supabase CLI and discover flags with help before assuming them:
-
-```bash
-supabase --help
-supabase functions --help
-supabase functions serve import-youtube-playlist --env-file .env
-```
-
-Server-only values such as `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `RESEND_API_KEY` should be configured as Supabase secrets for deployed Edge Functions.
-
----
-
-## 🗄️ The Database (Where The Magic Happens)
-
-I designed the database with security and simplicity in mind:
-
-### Core Tables
-- **profiles** – User info (name, bio, avatar)
-- **videos** – The actual content (title, description, YouTube ID)
-- **categories** – Organized tags (Tech, Arts, Education, etc)
-- **favorites** – Videos you bookmarked
-- **playlists** – Your collections
-- **playlist_videos** – Links videos to playlists (with ordering!)
-- **ai_enrichments** – AI-generated metadata for each video
-- **video_submissions** – Async submission/import status tracking
-- **playlist_collaborators** – Share playlists with friends
-- **playlist_progress** – Track watched videos in learning playlists
-- **playlist_follows** – Follow public playlists
-- **editor_applications** – Editorial access requests
-- **contact_messages** – Contact form messages and delivery tracking
-- **direct_messages** – Private messages through secure RPCs and RLS-compatible reads
-- **edge_rate_limits** – Server-side rate limiting for user-triggered Edge Functions
-
-### Security First 🔒
-Every table has Row-Level Security (RLS) enabled. Users can only see/edit their own data. Period.
-
-No data leaks. No shortcuts. We take that seriously.
-
----
-
-## 🎨 The Design System
-
-### Tailwind CSS
-No CSS files. No modules. Just clean utility classes. Responsive by default.
-
-### shadcn/ui Components
-High-quality, accessible components. We extend them when needed but don't modify the source (keeps upgrades smooth).
-
-### Icons from Lucide React
-Simple, beautiful, consistent. Covers almost everything.
-
----
-
-## 🌍 Languages & Internationalization
-
-Built with i18next so we can add languages super easily. Right now:
-- 🇧🇷 **Portuguese (PT-BR)**
-- 🇺🇸 **English (EN-US)**
-- 🇪🇸 **Spanish (ES)**
-- 🇫🇷 **French (FR)**
-
-Locale files must stay aligned across `src/i18n/locales`.
-
----
-
-## 🤝 Want to Contribute?
-
-Great! You can work locally or directly on GitHub. Here's how:
-
-### Option 1: Local Development (The Pro Way)
-```bash
-git clone https://github.com/marcelo-m7/tube-o2
-cd tube-o2
-bun install
+O teste de Workers verifica disponibilidade, fallback SPA e cabeçalhos,
+**mas não substitui um teste em navegador** que confirme os dados da API
+e a navegação efetiva. No GitHub, o smoke aguarda o deploy do commit e confirma
+a revisão servida antes de testar as rotas; o comando local verifica apenas o
+build atualmente disponível. Ver [detalhes da verificação](docs/CODEBASE.md#verificação).
+A documentação de configuração e o estado de builds
+na Cloudflare devem ser consultados diretamente no painel de Workers & Pages;
+este repositório não contém uma chave de gestão Cloudflare.
+
+### Descoberta por motores de busca e IA
+
+`bun run build` gera automaticamente o sitemap completo, os snapshots HTML
+indexáveis e os mapas `/llms.txt` e `/llms-full.txt` em `dist/`. São ficheiros
+estáticos públicos, servidos sem consultas Supabase em runtime. A geração lê
+apenas o catálogo publicado, sem carregar o grafo de relações educativas.
+Uma falha nessa leitura bloqueia o novo deploy, em vez de substituir o sitemap
+por um erro 503. Os dados são atualizados no próximo build.
+
+Robots, canonicals, JSON-LD e previews sociais mantêm uma única fonte de
+verdade. Ver [operação SEO e verificações](docs/CODEBASE.md#seo-e-partilha),
+incluindo submissão do sitemap no Google Search Console e Bing Webmaster Tools.
+Indexação e presença em respostas de IA dependem dos motores, não são garantidas.
+
+## Executar
+
+```sh
+export PATH="$HOME/.bun/bin:$PATH"
+cp .env.example .env
+# Preencher as duas variáveis em .env
+bun install --frozen-lockfile
 bun run dev
 ```
-Make changes, test locally, push to your branch.
 
-### Option 2: GitHub Web Editor (Quick Fixes)
-1. Go to a file
-2. Click the pencil icon
-3. Edit and commit
+Variáveis públicas obrigatórias, sem valores alternativos:
 
-### Option 3: GitHub Codespaces (If You're Feeling Fancy)
-1. Click "Code" → "Codespaces" → "New codespace"
-2. Edit directly in the browser
-3. Commit and push
-
----
-
-## 🔗 Custom Domain
-
-Want your own domain? Your deployment platform probably has docs for that. Set DNS records, done.
-
----
-
-## 📞 More Resources
-
-- **About Page** – Learn what we're really doing here
-- **FAQ Page** – Answers to stuff people ask
-- **Rules Page** – How to behave (spoiler: just be cool)
-- **Contact Page** – Hit me up if you have questions
-
----
-
-## 📊 What Gets Tracked
-
-- How many videos are curated
-- Who's contributing
-- View counts (so we can feature the good stuff)
-- Category popularity
-
-Nothing creepy. No ads. No surveillance.
-
----
-
-## 🆘 Running Into Problems?
-
-### FACODI curriculum pilot
-
-The isolated `/facodi/knowledge` route reads approved, published Odoo 19 curriculum data through the authenticated Supabase Edge Function `facodi-curriculum`. Operational setup, security boundaries and acceptance checks are documented in [docs/features/facodi-curriculum.md](docs/features/facodi-curriculum.md). This pilot does not change the existing `/facodi` experience.
-
-### Port Already In Use?
-```bash
-bun run dev -- --port 3000
+```dotenv
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
 ```
 
-### Dependencies Missing?
-```bash
-# Clear and reinstall
-rm -rf node_modules
-bun install
+Não utilizar service-role, chaves secretas ou tokens de gestão no frontend.
+Não são necessários ID de projeto em ambiente, flags de funcionalidades, Odoo,
+Edge Functions antigas ou um servidor de metadados. O Vite incorpora estas duas
+variáveis no build; alterações exigem novo build.
+
+| Operação | Comando |
+|---|---|
+| Desenvolvimento (porta 8080) | `bun run dev` |
+| Testes | `bun run test` |
+| Lint | `bun run lint` |
+| TypeScript (app e Vite) | `bun run typecheck` |
+| Build | `bun run build` |
+| Preview Vite (porta 4173) | `bun run preview` |
+| Navegador responsivo | `bun run test:e2e` |
+| Tipos do schema remoto, só leitura | `bun run db:types` |
+
+Para preparar os testes de navegador numa máquina sem Chromium:
+`bunx playwright install chromium`.
+
+O último comando escreve os tipos em stdout. Para os atualizar:
+
+```sh
+supabase --help
+supabase gen types --help
+bun run db:types > src/integrations/supabase/types.ts
 ```
 
-### Build Failing?
-```bash
-# Clear the cache
-rm -rf dist
+Os tipos foram gerados do schema real, não de uma reprodução local.
+
+## Identidade, comunidade e créditos editoriais
+
+O [guia FACODI v4](docs/facodi-identidade-v4.md) reúne a paleta HSL, as regras
+de composição e exemplos de voz. O [sistema de design](DESIGN.md) e o
+[índice da documentação](docs/wiki/Home.md) dão acesso à implementação e aos
+guias de contribuição.
+
+A FACODI assume a sua própria identidade: um campus digital aberto, nascido de uma experiência estudantil e apresentado no programa SEA-EU Student-Led Projects 2026. A comunicação usa uma voz mais humana, curiosa e criativa — inspirada na Monynha, sem confundir as duas iniciativas.
+
+A página **/about** apresenta a história, o autor, os marcos e o ecossistema com fontes públicas. Em **/community**, estudantes e colaboradores encontram formas claras de participar. Em **/editor/project-credits**, apenas editores podem validar créditos pessoais com consentimento explícito e rasto de auditoria. As traduções PT/EN/ES/FR e os dados públicos vêm do schema FACODI no Supabase.
+
+Foram criados oito perfis públicos e três marcos verificados; os três perfis de potenciais colaboradores permanecem privados até confirmação do papel e autorização. Não são usados dados de mensagens privadas para publicação automática.
+
+[Auditoria de identidade, fontes, curadoria e política de consentimento](docs/facodi-project-identity-community-2026-11-14.md).
+
+**Publicação confirmada:** o commit a71dc0d8b32cdce6f7e5390d54d628022ddb8142 ficou READY na Vercel, e a leitura pública confirmou `/about` e `/community` com os novos conteúdos. A fila `/editor/project-credits` permanece protegida e depende de teste real com conta editorial. Novos commits após essa versão exigem confirmar o respetivo deploy.
+
+### Participação voluntária e proteção de créditos
+
+A FACODI possui um novo fluxo **privado e sem envio de emails** para interessados em contribuir: `/community/join` (submissão autenticada, consentimento explícito, histórico próprio e eliminação da proposta) e `/editor/community` (revisão editorial, sem concessão automática de funções ou publicação de nomes). A base limita pedidos a três por utilizador em sete dias, protege os dados por RLS e não grava contactos pessoais adicionais.
+
+Os créditos individuais só podem ser publicados ou retirados pelas funções auditadas `facodi.review_project_credit` e `facodi.revoke_project_credit`. As alterações diretas à tabela pública de perfis e aos registos privados de aprovação foram revogadas para os papéis da API.
+
+O fluxo de participação inclui PT/EN/ES/FR, testes transacionais de segurança e verificações estáticas no build. **Não foram criadas inscrições falsas nem disparados emails**. A versão funcional no site depende da confirmação de um deploy Vercel `READY` contendo os commits mais recentes.
+
+[Auditoria de colaboração, consentimento, RLS e zero-email](docs/facodi-community-participation-security-2026-11-15.md)
+
+## Catálogo académico publicado (14/11/2026)
+
+A FACODI reúne percursos de diferentes instituições (UAlg, UFES e Ifes). **Snapshot do catálogo público em 14/11/2026:** 6 cursos publicados, 256 unidades curriculares e 1.076 objetos educativos, incluindo 636 referências de vídeo e 145 leituras externas. Estes totais podem mudar com importações simultâneas; a distribuição por curso está disponível nas consultas Supabase.
+- **[CTeSP em Sistemas e Tecnologias de Informação](https://facodi.com/courses/ctesp-sti):** 17 UCs, 120 ECTS, 4 semestres. Curso distinto do CTeSP Tecnologias Informáticas (1932), da variante Portimão (1970) e da Licenciatura LESTI. Foram associados 30 vídeos já existentes e 43 referências de leitura; criados 51 objetivos/competências de estudo editoriais; 17 percursos e 1 mapa curricular em rascunho interno. [Auditoria do CTeSP e plano oficial](docs/facodi-ctesp-sti-1812-ualg-2026-27.md).
+- **LESTI + Design de Comunicação:** 84 UCs públicas, 568 ligações UC–vídeo e 113 associações de leitura, além de 252 objetivos editoriais e 86 percursos/mapas internos. Na licenciatura LESTI, sete grupos genéricos de opção têm apenas orientação curricular, não um programa disciplinar fictício.
+
+- **[Licenciatura em Língua Inglesa e Literaturas de Língua Inglesa — UFES](https://facodi.com/courses/ufes-letras-ingles):** PPC oficial 2019, 75 componentes catalogados (28 obrigatórios, 2 estágios, 45 optativas alternativas), 3.210 horas de integralização, 225 objetivos editoriais, 36 leituras complementares e 152 associações a UCs, com 76 roteiros/mapas em rascunho interno. O currículo usa créditos brasileiros e não ECTS. **Enriquecimento de 15/11:** 87 vídeos educacionais externos verificados por origem (48 Crash Course, 23 British Council, 16 UNIVESP), 291 relações a 60 UCs e 8 coleções FACODI; arquivo do PPC 2006 com 67 componentes e 232 pares históricos de equivalência, sem reconhecimento automático de créditos. [Auditoria UFES 2019](docs/facodi-ufes-letras-ingles-ppc2019-integration.md) · [Vídeos e histórico 2006](docs/facodi-ufes-english-videos-history-2026-11-15.md) · [Qualidade curricular e 15 guias de estudo](docs/facodi-ufes-quality-and-study-guides-2026-11-15.md).
+- **[Curadoria YouTube de oito canais](docs/facodi-eight-channel-youtube-curation-2026-11-15.md):** 63 vídeos distintos identificados (59 novos e 4 reutilizados), 152 associações curriculares propostas (149 novas), oito coleções editoriais e quatro playlists externas com fonte e título verificados. Sem cópia de vídeos, vínculo institucional presumido ou importação automática de membros das playlists.
+
+**Incremento auditado em 15/11/2026:** 893 vídeos públicos e 102 sequências editoriais distintas publicamente navegáveis; quatro sequências novas organizam **56 aulas SQL Server já disponíveis**, uma nova coleção agrupa seis percursos de Bases de Dados e uma aula de Vetores do Professor Douglas Maioli foi verificada na fonte original e publicada. As coleções com filhos do tipo `playlist` passaram a listar esses percursos com ligação para `/sequences/:slug`. Nove vídeos, três transcrições e cinco UCs legadas continuam privados à espera de validação. [Relatório de auditoria e publicação](docs/facodi-catalog-audit-publication-2026-11-15.md).
+
+**Notas de interpretação:** as optativas são alternativas de escolha, os 120 ECTS do CTeSP e os 180 ECTS das licenciaturas UAlg pertencem a planos diferentes, e os projetos editoriais FACODI não são fichas homologadas pelas instituições.
+
+Os vídeos estão alojados no YouTube e os livros/documentações são **links para sítios externos**. A pertinência foi selecionada por títulos e temas; nem todos os vídeos foram revistos integralmente ou têm licenças verificadas. A pesquisa textual pública `facodi.search_public_resources_v3` está integrada em `/resources?search=...`: ignora acentos, cobre todos os tipos publicados, aceita variantes regionais de idioma e devolve contagens exatas por tipo, sempre sob RLS.
+
+- [Ativação da pesquisa, moderação editorial e submissão de playlists](docs/facodi-activation-review-search-playlists-2026-11-14.md)
+- [Auditoria do CTeSP UAlg 1812, fontes e resultados de segurança](docs/facodi-ctesp-sti-1812-ualg-2026-27.md)
+- [Auditoria da cobertura das licenciaturas e pesquisa Supabase](docs/facodi-supabase-curriculum-coverage-and-search-2026-11-14.md)
+- [Histórico da curadoria e origem dos materiais](docs/facodi-enrichment-and-email-review-2026-11-14.md)
+- [Templates FACODI e integração segura do Supabase Auth](docs/facodi-auth-email-templates.md)
+- [Auditoria funcional de entrega de emails e notificações de playlists](docs/facodi-email-delivery-verification-2026-11-14.md)
+
+Os seis emails de autenticação FACODI (confirmação, convite, recuperação, magic link, alteração de email e reautenticação) estão **ativos globalmente** no Supabase Auth desde 15/11/2026; o Auth continua partilhado com o Tube O2. As sete notificações de segurança permanecem apenas versionadas. As notificações de submissão/aprovação/rejeição de playlists usam agora a fila privada `facodi.email_outbox` e a Edge Function `facodi-email-notifications`; o envio externo depende de `FACODI_RESEND_API_KEY` e `FACODI_EMAIL_FROM` com domínio verificado. Não foi comprovada entrega numa caixa de email. `facodi.playlists` continua sem submissões reais.
+
+## Módulos e grafo de aprendizagem (15/11/2026)
+
+**25 módulos novos de estudo** reutilizam 46 sequências de vídeo e 30 leituras/documentos já publicados, com 33 associações às UCs de cinco cursos, 13 relações de progressão conceptual e 9 ligações entre áreas relacionadas. Há **67 módulos públicos** no total. Nas páginas dos módulos, as sequências, leituras, fundamentos prévios e áreas relacionadas aparecem com acesso público controlado por RLS. A publicação foi validada no **Cloudflare (facodi.com)**, sem deploy na Vercel.
+
+Exemplos: [Física — vetores e movimento](https://facodi.com/resources/facodi-modulo-20261115-physics-motion) · [Álgebra Linear — espaços e transformações](https://facodi.com/resources/facodi-modulo-20261115-algebra-vectors).
+
+Os links são **recomendações editoriais**, não equivalências, acreditação ou pré-requisitos académicos oficiais. Nenhum vídeo foi copiado nem foram gerados exercícios. Detalhes, testes e proveniência na [auditoria do grafo de módulos](docs/facodi-study-modules-graph-2026-11-15.md).
+
+## Fontes verificadas e sincronização YouTube Data API (15/11/2026)
+
+A auditoria de metadados reconciliou **191 verificações históricas de títulos/thumbnails** com os objetos de vídeo, recuperou **4 IDs de canal** por correspondência inequívoca e preencheu as palavras-chave de **187 recursos não-vídeo** (145 referências externas, 22 playlists, 16 coleções, 3 documentos e 1 curso). Todos os objetos do catálogo passam a ter pelo menos uma palavra-chave; os três documentos em rascunho permaneceram privados.
+
+Foi preparado um sincronizador **seguro e opt-in** para a [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/videos/list), com execução servidor-only, grupos de 50 IDs, pré-visualização obrigatória antes da opção `--apply`, comparação de `updated_at` e preservação de publicação, curadoria e progresso. **O sincronizador não foi executado** nesta sessão: não havia credenciais de API para a execução e a integração externa alternativa estava sem créditos. A execução exige `YOUTUBE_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` configuradas em ambiente servidor e revisão das [políticas YouTube sobre dados em cache](https://developers.google.com/youtube/terms/developer-policies).
+
+Os dados ainda indisponíveis **não foram inventados** (558 durações, 762 descrições oficiais, 940 datas de publicação). O pipeline V2 de extração antiga usa OpenGraph/oEmbed, atribui idioma por defeito e altera `status`; **não deve ser executado em lote** sobre o catálogo público sem correção/testes. Consultar o [relatório técnico e instruções](docs/facodi-youtube-metadata-official-source-pipeline-2026-11-15.md) e o [teste SQL de integridade](scripts/audits/facodi_youtube_metadata_integrity.sql).
+
+## Metadados e proveniência dos vídeos (15/11/2026)
+
+O catálogo FACODI mantém **940 vídeos YouTube canónicos**, mais dois objetos históricos apresentados somente como referências externas. Uma auditoria de completude normalizou referências à política de licenciamento padrão da plataforma (**sem atribuir licença individual verificada**), criou 155 URLs de thumbnail de fallback, inferiu provisoriamente 87 idiomas e preencheu descrições editoriais e palavras-chave anteriormente ausentes dos objetos de vídeo.
+
+Foram documentadas relações curriculares diretas para **851 vídeos**, caminhos curriculares indiretos por sequências aprovadas para **516**, correspondências exatas à origem `public.videos` para **657** e sugestões de tags de IA não verificadas para **579**. Continuam sem duração original **558** registos e sem descrição original do publicador **762**; os campos mantêm-se nulos até existir fonte fiável. Não houve rehosting ou cópia de conteúdo, nem alterações à publicação de rascunhos.
+
+Consultar [a auditoria técnica de metadados e política de YouTube](docs/facodi-youtube-metadata-enrichment-2026-11-15.md).
+
+## Percursos Odoo, redes e filtros por tema (15/11/2026)
+
+A FACODI publicou **40 vídeos selecionados** a partir de `public.videos` (31 do canal oficial Odoo e 9 de fontes técnicas), organizando **20 novas sequências**, **10 módulos de estudo** e uma coleção Odoo. Estão agora públicos **933 vídeos**, **122 sequências editoriais** e **77 módulos**. Os conteúdos Odoo são **percursos FACODI independentes**, inspirados na organização por aplicações do [Odoo Learn](https://www.odoo.com/pt_BR/slides), sem acreditação ou certificação Odoo e sem duplicação dos ficheiros originais.
+
+As tags de 81 vídeos e cinco sequências antigas de RH foram enriquecidas, e `/resources` passou a consultar contagens dinâmicas de temas via RPC `SECURITY INVOKER`, traduzidas PT/EN/ES/FR. [Coleção de percursos Odoo](https://facodi.com/resources/facodi-odoo19-percursos-gestao) · [Recrutamento](https://facodi.com/sequences/facodi-odoo19-rh-recrutamento) · [Redes e protocolos](https://facodi.com/sequences/facodi-tecnologia-redes-protocolos). Os novos módulos estão associados às UCs relevantes, incluindo Gestão, Gestão de Pessoas, Redes, Desenvolvimento Colaborativo e Low-Code.
+
+A consulta anónima e o Cloudflare confirmaram a publicação das sequências e dos filtros. A apresentação dos **sete módulos dentro da coleção** foi também confirmada no Cloudflare numa segunda passagem, com links funcionais para os módulos e sequências. O módulo de RH exibiu três percursos e a referência Odoo Learn correspondente. Detalhes e limitações na [auditoria de publicação](docs/facodi-odoo19-learning-publication-2026-11-15.md). Vercel não foi utilizada.
+
+## Editor seguro de ordem das videoaulas (15/11/2026)
+
+O painel editorial inclui a [reordenação de sequências](https://facodi.com/editor/sequence-order): drag-and-drop, botões acessíveis para teclado e mobile, pré-visualização e confirmação. Uma RPC `SECURITY INVOKER` do Supabase limita alterações a editores, valida uma permutação integral de 2–200 vídeos e usa versão otimista com bloqueio transacional; as relações curriculares, vídeos e o progresso dos alunos não são alterados.
+
+A UI foi validada em **facodi.com (Cloudflare)** com uma conta de editor de teste: entrada, movimentação e descarte funcionaram sem modificar aulas publicadas. O teste de backend, incluindo conflito de revisão e permutação inválida, foi executado com `ROLLBACK`. Os testes Vitest foram adicionados ao código, mas não executados nesta sessão. Consultar a [auditoria da funcionalidade](docs/facodi-editorial-sequence-order-2026-11-15.md).
+
+## Ordenação de vídeos e consolidação segura (15/11/2026)
+
+A auditoria dos objetos educativos normalizou as posições das aulas nas sequências, preservando a progressão dos estudantes. Uma sequência idêntica de Ondas e Luz foi consolidada entre Física e Astronomia, com **URL antigo a redirecionar para o recurso canónico**, sem perda de associações curriculares ou materiais. São agora **102 sequências editoriais distintas** (107 objetos `playlist` físicos, incluindo referências externas e um alias histórico). Foram ainda corrigidos **9 módulos do Ifes**, harmonizadas **11 ligações de vídeo** antes invisíveis na leitura pública e reorganizadas pedagogicamente **35 associações de vídeo** em Git, Python, SQL e Física.
+
+A validação real em [facodi.com](https://facodi.com) confirmou as sequências de Álgebra Linear, Git, Python, SQL e o redirecionamento da Astronomia. Foram preservados **15 registos de progresso**; não houve duplicações nem perda de vídeos. Não foi utilizado Vercel. Consultar a [auditoria editorial e técnica](docs/facodi-learning-object-order-merge-audit-2026-11-15.md) e o [teste SQL de regressão, em modo read-only](scripts/audits/facodi_catalog_integrity.sql).
+
+## Dados e permissões
+
+O cliente único usa `db.schema = 'facodi'`. A aplicação consulta cursos,
+UCs, recursos, relações curriculares e objetivos editoriais do schema FACODI.
+As contas permanecem no schema gerido `auth`; não há tabelas de autenticação duplicadas.
+
+- Cursos públicos: `published = true AND status = 'active'`.
+- Unidades públicas: **`published = true AND status = 'active'`** tanto na UC
+  como no curso. A policy RLS foi explicitamente restringida nesta revisão.
+- Objetos educativos: `published = true AND status IN ('active', 'published')`.
+- As relações `learning_object_relations` expõem apenas ligações publicadas
+  aprovadas para leitura, e os objetivos editoriais apenas de UCs públicas.
+- Migrações versionadas enriquecem o catálogo a partir de fontes reais. Percursos
+  automáticos de apoio são rascunhos editoriais determinísticos, não resultados
+  de modelos de IA; não existem alunos ou submissões fictícias.
+- O editor associa unidades a cursos através de `course_id` e associa objetos
+  existentes através de `learning_object_id`. As associações respeitam as
+  constraints remotas e não criam objetos automaticamente.
+- Publicar ativa o conteúdo e marca `published=true`; arquivar usa
+  `status='archived', published=false`; voltar a rascunho retira o estado ativo.
+- Não existe eliminação definitiva.
+
+A navegação usa exclusivamente `user.app_metadata.role`: `editor` e `admin`.
+Qualquer outro valor corresponde a utilizador comum. `user_metadata` só guarda
+dados de apresentação, nunca autorização. A aplicação não promove contas.
+Os papéis só ficam atualizados na sessão após renovação do JWT.
+**RLS é o controlo efetivo dos dados; guardas React não substituem RLS.**
+
+## Rotas
+
+| Rota | Acesso |
+|---|---|
+| `/`, `/courses`, `/courses/:slug`, `/courses/:slug/units/:unit`, `/units`, `/resources`, `/resources/:slug`, `/sequences`, `/sequences/:slug`, `/about` | Público |
+| `/login`, `/auth/callback`, `/auth/reset-password` | Público |
+| `/notes` | Público (caderno do navegador para visitantes, da conta após login; `noindex`) |
+| `/dashboard`, `/profile`, `/suggest` | Autenticado |
+| `/editor`, `/editor/suggestions` | Editor ou admin |
+| `/admin` | Admin |
+
+`/auth` redireciona para `/login`; `/facodi` para `/courses`. Rotas sociais
+antigas apresentam conteúdo não encontrado, sem resolução de nomes públicos.
+O destino após login é validado contra uma lista de rotas internas
+(incluindo páginas de detalhe `/resources/:slug` e `/sequences/:slug`).
+As rotas privadas aguardam a hidratação. Logout, troca de identidade e
+alteração de papel cancelam consultas e limpam caches de queries/mutações.
+As respostas Supabase não são guardadas pelo service worker.
+
+### App no telemóvel (PWA)
+
+A FACODI instala-se a partir do navegador (Android: convite nativo no menu ou no
+cartão de `/my`; iOS: Partilhar → «Adicionar ao ecrã principal»). Abaixo de
+800 px, uma barra inferior dá acesso a Início, Explorar, Caminhos, Cultura e
+Caderno; o manifest expõe os mesmos atalhos. Sem rede, as páginas já carregadas
+continuam disponíveis e um aviso indica a falta de ligação. As atualizações só
+são aplicadas na mudança de página seguinte. Limitações conhecidas: iOS não
+permite convite nativo nem ecrãs de arranque sem imagens dedicadas; o vídeo do
+YouTube controla o seu próprio ecrã inteiro e picture-in-picture; notificações
+push não estão ativas.
+
+### Catálogos públicos e contribuições
+
+`/units` lista unidades ativas cujo curso está publicado e ativo (join
+`courses!inner`), e `/resources` lista objetos educativos publicados com
+filtros por título, idioma e tema (`tags`). As contagens da página inicial usam
+pedidos `HEAD` com `count=exact` sobre as mesmas regras; a RPC adicional
+`search_public_catalog_v1` está disponível no backend, ainda sem ligação
+à pesquisa do frontend.
+
+`/units` aceita estado na URL: `search` (título ou código), `course` (slug do
+curso), `year`, `semester` (semestre curricular, 1–6) e `sort`
+(`curriculum`, `title`, `ects`), além de `page`. As facetas são contadas sobre
+as unidades visíveis. Os slugs de unidades só são únicos dentro do curso, por
+isso a página da UC vive em `/courses/:slug/units/:unit`. `/courses/:slug`
+apresenta o plano de estudos por ano e semestre; as somas de ECTS não são
+mostradas porque o plano inclui alternativas opcionais.
+
+As migrações em `supabase/migrations/` publicam o catálogo UAlg e as
+associações curriculares de vídeos efetivamente selecionados por título e canal.
+As ligações já aceites são públicas; as ligações antigas com estado de revisão
+pendente ou associações incorretas permanecem ocultas. Ver o relatório de
+cobertura e respetivas condições de proveniência.
+
+Contribuições de playlists YouTube estão disponíveis para **utilizadores
+autenticados** em `/playlists/submit`, por meio da Edge Function
+`facodi-submit-playlist` (JWT obrigatório, RLS, limites e revisão editorial).
+Os vídeos só são publicados após aprovação de um editor em
+`/editor/playlists`, criando relações com a UC numa transação. Outras
+pipelines automáticas continuam sem acesso público direto. A fila de revisão
+dos 104 percursos/mapas editoriais do catálogo atualizado fica em
+`/editor/study-paths`, sem publicação automática ao aceitar um rascunho.
+
+Utilizadores autenticados podem **sugerir um recurso** em `/suggest`. O
+navegador lê metadados públicos (oEmbed do YouTube, APIs do GitHub e do Zenodo,
+sem credenciais) e propõe a unidade curricular; o resto é manual. Na base, o
+trigger de `facodi.resource_suggestions` normaliza o URL, deteta duplicados,
+classifica a licença e grava uma recomendação (`fast_track`, `review`,
+`reject`) que apenas ordena a fila. Em `/editor/suggestions`, a RPC
+`review_resource_suggestion` aprova (cria um objeto em rascunho ou reutiliza o
+existente e liga-o à unidade) ou recusa. Vídeos do YouTube com UC indicada e
+correspondência forte no mesmo curso são publicados e associados
+automaticamente pela análise (Gemini, com fallback OpenAI) e aparecem em
+"Publicados automaticamente" para eventual despublicação; o resto fica na fila
+com o motivo. As flags estão em `facodi.suggestion_pipeline_settings`.
+
+### Sequências de estudo
+
+`/sequences` lista as playlists editoriais da FACODI (RPC
+`list_public_editorial_sequences_v1`, uma linha por sequência, com as UCs
+associadas e a capa da primeira aula) e a página da UC mostra as que lhe estão
+ligadas. `/sequences/:slug` usa `get_public_editorial_playlist_v2`; `?v=`
+escolhe a aula. Com sessão iniciada, o progresso é autodeclarado e privado
+(`facodi.editorial_playlist_progress`, RLS só do dono): marcar aulas
+concluídas, retomar a posição guardada no vídeo e recomeçar a sequência. O
+dashboard resume as sequências em curso.
+
+## Auth: pré-requisitos antes de disponibilizar cadastro
+
+Não publicar o cadastro sem verificar estes pontos no projeto de destino:
+
+1. `facodi` exposto na Data API e grants/RLS apropriados para `anon` e
+   `authenticated`, incluindo SELECT para UPDATE. Não conceder permissões
+   globais nem desativar RLS para resolver erros.
+2. Autorizar **os caminhos de callback da origem real da aplicação** em Auth
+   Redirect URLs: `<origem>/auth/callback` e `<origem>/auth/reset-password`.
+   Incluir os parâmetros `next` utilizados pelo callback de confirmação/email
+   segundo as regras de correspondência do Supabase. Exemplos de desenvolvimento:
+   `http://localhost:8080/auth/callback**` e
+   `http://localhost:8080/auth/reset-password`.
+   A origem de preview é normalmente `http://localhost:4173`, não HTTPS.
+   O callback usa sempre a origem visitada; não fixar um domínio no código de Auth.
+3. Confirmar que os templates de confirmação, recuperação e alteração de email
+   seguem o `ConfirmationURL`/`RedirectTo` e não fixam rotas do frontend antigo.
+4. Verificar triggers partilhados de `auth.users` com uma conta de teste:
+   o cadastro nativo não deve exigir dados ou operações do frontend social.
+   **Não alterar triggers partilhados para contornar incompatibilidades.**
+5. Testar confirmação e recuperação com caixa de email de teste autorizada.
+   O fluxo PKCE exige abrir o link no mesmo navegador que iniciou o pedido.
+   Links inválidos, reutilizados, expirados ou sem código mostram erro e
+   permitem pedir recuperação novamente.
+
+O frontend usa sessões persistentes, renovação automática e PKCE; troca o código
+no callback explicitamente uma única vez. Alterações de email podem exigir
+confirmação nos dois endereços. Erros Auth/RLS são apresentados ao utilizador.
+
+### Verificação remota desta refatoração
+
+- CLI gerou os tipos do schema `facodi`.
+- GETs reais com a chave pública nas três tabelas devolveram HTTP 200 e listas
+  vazias. Isto comprova a acessibilidade pública dos endpoints, **não** as
+  políticas de escrita nem a existência de conteúdo editorial.
+- Auth público reportou email/cadastro habilitados e confirmação obrigatória.
+- Os templates locais de confirmação, recuperação e alteração de email usam
+  `ConfirmationURL`, mas mantêm identidade histórica partilhada. Não foram
+  publicados nem alterados; a validação do email recebido continua necessária.
+- `supabase config diff --project-ref wvkjainfwsyiyfcmbtid` foi executado só em
+  leitura. Existem diferenças locais/remotas; **não executar config push**.
+  As URLs existentes não comprovam que os novos caminhos de callback sejam
+  aceites. A configuração remota foi preservada.
+- A ligação SQL pela CLI falhou no pooler sem credencial Postgres utilizável.
+  Não foi possível confirmar constraints CHECK, grants detalhados ou triggers.
+  Os formulários validam os campos conhecidos e apresentam rejeições do schema;
+  os valores aceites para `object_type` devem ser confirmados antes da entrega.
+- Não foram disponibilizadas sessões reais de utilizador, editor e admin.
+  Os testes automatizados verificam comportamento frontend/contratos HTTP,
+  **não comprovam RLS**. Cadastro completo, emails, renovação, escrita/publicação
+  e arquivamento reais permanecem bloqueadores de disponibilização.
+
+Não criar um admin nem modificar contas existentes para testar. Utilizar contas
+de teste aprovadas e sessões correspondentes. Não colocar credenciais em testes,
+logs ou commits.
+
+### Verificação local concluída
+
+- 45 testes unitários/de contrato e 11 testes Chromium passaram.
+- Lint, verificação TypeScript real da app/config e build de produção passaram.
+- Home e catálogo verificados em 375, 768, 1280 e 1440 px, sem overflow horizontal.
+- Axe não encontrou violações WCAG A/AA nos controlos verificados da página inicial.
+- Fluxos de Auth, editor e admin no Chromium utilizam respostas de teste
+  intercetadas; não enviam emails nem criam conteúdo no projeto remoto.
+
+### Percurso histórico independente de Astronomia e Astrofísica (GACS/Ifes, 2018)
+
+Foi publicado um **novo percurso editorial FACODI de 10 etapas** sobre astronomia e astrofísica, inspirado na memória de participação num curso introdutório associado às atividades do GACS (Ifes Cariacica, 2018). Integra 6 referências institucionais externas, 22 associações às fontes, 9 vídeos distintos reutilizados, 14 vínculos vídeo–etapa e 20 objetivos originais.
+
+**Não se trata de uma reedição oficial do curso de extensão de 2018, nem da disciplina de 60 horas/4 créditos da Licenciatura em Física do Ifes, nem da edição de 2018 do INPE**. Os dez temas são reconstrução FACODI publicada em 2026, sem equivalência, certificado ou carga horária formal confirmada.
+
+- [Abrir curso no Cloudflare Workers](https://facodi.marcelo-0d6.workers.dev/courses/astronomia-astrofisica-gacs-2018)
+- [Auditoria técnica, fontes e limitações](docs/facodi-gacs-astronomia-astrofisica-2018.md)
+
+## Deployment
+
+```sh
 bun run build
+bun run preview
 ```
 
-### Something Else?
-Check the [Supabase docs](https://supabase.com/docs) or [Vite docs](https://vitejs.dev). Or just message me (@marcellosantos).
+O resultado está em `dist/`. Configurar fallback SPA para `index.html`, mantendo
+os caminhos `/auth/*`. Cloudflare usa [wrangler.jsonc](wrangler.jsonc).
+Docker serve o build estático com nginx e aceita apenas as duas variáveis públicas
+como build arguments. Não necessita de segredos no runtime.
 
----
+Os metadados de página (título, descrição, canonical em `https://facodi.com`,
+Open Graph, Twitter Card e JSON-LD) vêm de [`src/shared/seo/seo.ts`](src/shared/seo/seo.ts)
+e são aplicados com `PageSeo`. O build gera snapshots HTML por página pública a
+partir das linhas visíveis pela chave publicável e pelas políticas RLS do schema
+`facodi`, além do sitemap completo. Não é SSR: a SPA continua a arrancar nos
+snapshots; os metadados são atualizados a cada build/deploy. Com o placeholder
+`.invalid` do CI, são geradas apenas as páginas estáticas e o sitemap básico;
+variáveis ausentes ou URLs inválidos fazem o build falhar. Se a RPC pública de
+sequências atingir o limite de 500 ou devolver uma resposta incompleta, o build
+falha até existir uma forma de enumeração realmente paginável. Conteúdos privados
+e inexistentes não entram no sitemap; o fallback SPA mantém o comportamento de
+soft 404 (HTTP 200).
+O manifesto, os ícones PNG e o favicon são FACODI.
+O antigo servidor Bun de metadados foi removido; os documentos antigos de Odoo
+são históricos e não fazem parte dos comandos nem da imagem de runtime FACODI.
+Não executar scripts legados de enriquecimento contra este frontend.
 
-## 📝 About This Project
+Esta aplicação está publicada em **https://facodi.com**. O catálogo
+académico e os recursos externos foram inseridos no Supabase através de
+migrações versionadas (ver auditoria acima). A aplicação não cria automaticamente
+inscrições, progresso académico, uploads, novas análises por IA ou perfis de
+utilizador. Os conteúdos originais do Tube e as respetivas tabelas `public`
+permanecem preservados.
 
-**Built by**: Marcelo Santos  
-**Organization**: Open 2 Technology  
-**License**: Check the LICENSE file  
-**Version**: 0.1.5 (and growing!)
+## Domínio FACODI, templates de email e créditos
+O domínio `facodi.com` (apex, Cloudflare) serve o mesmo build do Worker e é o URL canónico usado em metadados, `robots.txt` e `sitemap.xml`. `www.facodi.com` não tem registo DNS. **Atualizado em 15/11/2026:** os 13 templates FACODI versionados apontam para `https://facodi.com`; o catálogo de pré-visualização no Supabase foi atualizado diretamente. Os templates globais do Supabase Auth continuam partilhados com o Tube O2 e **foram atualizados para a identidade FACODI por decisão explícita do responsável**, pelo que também afetam emails de utilizadores Tube. Os fluxos de entrega continuam a carecer de verificação real. O código de autenticação usa `window.location.origin` para o callback, pelo que o domínio visitado é mantido.
 
----
+**Atenção:** `supabase/config.toml` espelha o Auth alojado (`auth.site_url=https://facodi.com`, partilhado com o Tube O2) e aponta os seis templates de autenticação para `supabase/email-templates/facodi/`. Os 13 templates com identidade FACODI estão guardados em `facodi.email_template_catalog` como catálogo privado e também em `supabase/email-templates/facodi/`. **O catálogo em si não altera o Auth nem envia mensagens;** os templates globais são aplicados por `supabase config push` com revisão do diff. O editor pode rever os templates sem envio em `/editor/email-templates`.
 
-## 🌟 What's Next?
+Créditos individuais indicados pelo responsável do projeto: **Gustavo Cezar Scheidt, Bilal Uddin, Andreia Cirne, Sofia e Tércio**. As cinco candidaturas estão em `facodi.project_profiles` como `draft/pending`; a aplicação só apresenta nomes publicamente depois da aprovação editorial, com fonte pública e consentimento confirmado. `/editor/project-credits` é a fila para essa validação. Nome completo e função de Sofia e Tércio ainda não estão documentados. Não foram enviados emails.
 
-We're constantly improving. On the roadmap:
-- Batch AI enrichment for existing videos
-- Video search with full-text indexing
-- Smart recommendations
-- Better mobile experience
-- Maybe a mobile app someday
+## Arquitetura
 
----
-
-## 🎉 Get Involved
-
-- 📹 **Submit videos** – Share the good stuff
-- 📋 **Create playlists** – Build learning paths
-- 🐛 **Report bugs** – Help us improve
-- 💡 **Suggest features** – What's missing?
-- 🤝 **Spread the word** – Tell your friends
-
----
-
-**Visit us at**: https://open2.tech  
-**Made with** ☕ **and** 💡 **by Marcelo Santos**
-
-### TV Tube
-
-The cinematic public collection catalog is available at /tv-tube after deployment. See [TV Tube setup and artwork generation](docs/features/tv-tube.md) for server-only secrets, storage and validation.
+Consultar [docs/CODEBASE.md](docs/CODEBASE.md). As traduções de português, inglês,
+espanhol e francês estão alinhadas em [src/i18n/locales](src/i18n/locales).

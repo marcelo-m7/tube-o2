@@ -1,25 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tube-o2",
+  "name": "facodi",
   "compatibility_date": "2026-06-29",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/worker/index.ts",
   "observability": {
     "enabled": true
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/videos",
-      "/videos/*",
-      "/playlists",
-      "/playlists/*",
-      "/tv-tube",
-      "/tv-tube/"
-    ]
+    "not_found_handling": "none",
+    "run_worker_first": ["/"]
   },
-  "main": "./worker/social-preview.mjs"
+  "previews": {}
 }

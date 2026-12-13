@@ -1,9 +1,8 @@
 import type { Config } from "tailwindcss";
-import animate from "tailwindcss-animate";
 
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  content: ["./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
     container: {
@@ -16,7 +15,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        mono: ['"Space Grotesk"', 'monospace'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -63,6 +62,20 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          foreground: "hsl(var(--ink-foreground))",
+        },
+        brand: {
+          cyan: "hsl(var(--brand-cyan))",
+          mint: "hsl(var(--brand-mint))",
+          orange: "hsl(var(--brand-orange))",
+          pink: "hsl(var(--brand-pink))",
+          coral: "hsl(var(--brand-coral))",
+          blue: "hsl(var(--brand-blue))",
+          ink: "hsl(var(--brand-ink))",
+          paper: "hsl(var(--brand-paper))",
+        },
         category: {
           tutorials: "hsl(var(--category-tutorials))",
           recipes: "hsl(var(--category-recipes))",
@@ -107,13 +120,17 @@ export default {
           "50%": { transform: "translateY(-8px) scale(1.18)", opacity: "1" },
           "100%": { transform: "translateY(-14px) scale(0.98)", opacity: "0" },
         },
+        rise: {
+          from: { transform: "translateY(8px)", opacity: "0" },
+          to: { transform: "translateY(0)", opacity: "1" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         pop: "pop 700ms ease-out both",
+        rise: "rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both",
       },
     },
   },
-  plugins: [animate],
 } satisfies Config;

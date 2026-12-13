@@ -1,12 +1,24 @@
 {
-  "name": "Tube O2",
-  "short_name": "Tube O2",
+  "id": "/",
+  "name": "FACODI",
+  "short_name": "FACODI",
+  "description": "Um campus digital aberto: cursos, unidades curriculares e recursos educativos com contexto.",
+  "lang": "pt",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1a1a1a",
+  "background_color": "#fdfcf7",
+  "theme_color": "#142846",
+  "categories": [
+    "education"
+  ],
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/pwa-192x192.png",
       "sizes": "192x192",
@@ -17,17 +29,15 @@
       "src": "/pwa-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ],
-  "description": "Cultural video curation platform with human curators",
-  "lang": "pt",
   "shortcuts": [
     {
-      "name": "Vídeos",
-      "short_name": "Vídeos",
-      "description": "Explorar o catálogo de vídeos",
-      "url": "/videos",
+      "name": "A minha FACODI",
+      "short_name": "A minha FACODI",
+      "description": "Retomar o estudo onde ficaste.",
+      "url": "/my",
       "icons": [
         {
           "src": "/pwa-192x192.png",
@@ -37,10 +47,9 @@
       ]
     },
     {
-      "name": "TV Tube",
-      "short_name": "TV Tube",
-      "description": "Explorar programas e séries",
-      "url": "/tv-tube",
+      "name": "Explorar cursos",
+      "short_name": "Explorar",
+      "url": "/courses",
       "icons": [
         {
           "src": "/pwa-192x192.png",
@@ -50,10 +59,9 @@
       ]
     },
     {
-      "name": "Filmes",
-      "short_name": "Filmes",
-      "description": "Explorar o catálogo de cinema",
-      "url": "/tv-tube?view=films",
+      "name": "Caminhos de estudo",
+      "short_name": "Caminhos",
+      "url": "/sequences",
       "icons": [
         {
           "src": "/pwa-192x192.png",
@@ -63,10 +71,9 @@
       ]
     },
     {
-      "name": "Favoritos",
-      "short_name": "Favoritos",
-      "description": "Abrir os teus favoritos",
-      "url": "/favorites",
+      "name": "Caderno",
+      "short_name": "Caderno",
+      "url": "/notes",
       "icons": [
         {
           "src": "/pwa-192x192.png",

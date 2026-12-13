@@ -1,32 +1,35 @@
-import { SkipToContent } from '@/components/layout/SkipToContent';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Film, Layers3 } from 'lucide-react';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { Button } from '@/components/ui/button';
-import { ChaosDiscovery } from '@/features/videos/components/ChaosDiscovery';
+import { ArrowRight } from 'lucide-react';
+import { contentTone } from '@/components/catalog/contentTone';
+import { PageState } from '@/components/layout/PageState';
+import { NoIndex } from '@/components/layout/PageSeo';
+import { cn } from '@/lib/utils';
+
+const PATHS = [
+  { to: '/courses', label: 'nav.courses', type: 'course', tone: 'border-t-primary hover:bg-primary/15' },
+  { to: '/units', label: 'nav.units', type: 'curricular_unit', tone: 'border-t-brand-orange hover:bg-brand-orange/15' },
+  { to: '/resources', label: 'nav.resources', type: 'video', tone: 'border-t-brand-mint hover:bg-brand-mint/15' },
+] as const;
 
 export default function NotFound() {
-  const {t} = useTranslation();
-  return <div className="min-h-screen flex flex-col">
-    <SkipToContent />
-    <Header />
-    <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 scroll-mt-20 container py-10 md:py-16">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="border-2 border-border bg-card p-5 sm:p-8 space-y-4">
-          <p className="inline-flex bg-primary px-3 py-1 text-2xl font-black text-primary-foreground tabular-nums">{t('notFound.title')}</p>
-          <h1 className="text-3xl md:text-5xl normal-case leading-tight tracking-tight">{t('notFound.description')}</h1>
-          <p className="text-muted-foreground">{t('notFound.recovery')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild><Link to="/videos"><Film aria-hidden="true" />{t('notFound.exploreVideos')}</Link></Button>
-            <Button asChild variant="outline"><Link to="/playlists?type=collection"><Layers3 aria-hidden="true" />{t('notFound.exploreCollections')}</Link></Button>
-            <Button asChild variant="ghost"><Link to="/"><ArrowLeft aria-hidden="true" />{t('notFound.returnHome')}</Link></Button>
-          </div>
-        </div>
-        <ChaosDiscovery />
-      </div>
-    </main>
-    <Footer />
-  </div>;
+  const { t } = useTranslation();
+  return <>
+    <NoIndex />
+    <PageState title={t('common.notFound')} description={t('common.notFoundDescription')} />
+    <nav aria-label={t('common.notFoundPaths')}>
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {PATHS.map(path => {
+          const { icon: Icon, fill } = contentTone(path.type);
+          return <li key={path.to}>
+            <Link to={path.to} className={cn('group flex h-full items-center gap-4 border border-foreground border-t-4 bg-card p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', path.tone)}>
+              <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center border border-foreground text-brand-ink', fill)}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+              <span className="font-semibold">{t(path.label)}</span>
+              <ArrowRight className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden="true" />
+            </Link>
+          </li>;
+        })}
+      </ul>
+    </nav>
+  </>;
 }
