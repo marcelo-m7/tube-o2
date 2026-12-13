@@ -369,3 +369,24 @@ html:has(header.sticky) {
     max-height: calc(100dvh - var(--o2-safe-top) - var(--o2-safe-bottom) - min(12dvh, 4rem) - 1rem);
   }
 }
+
+/* Shared discovery feedback: never animate artwork on touch-only devices. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .o2-artwork-motion {
+    transition: transform 200ms ease-out;
+  }
+  .group:hover .o2-artwork-motion {
+    transform: scale(1.025);
+  }
+}
+
+/* A stalled request keeps a static placeholder instead of pulsing indefinitely. */
+@keyframes o2SkeletonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .o2-skeleton {
+    animation: o2SkeletonPulse 2s ease-in-out 2;
+  }
+}

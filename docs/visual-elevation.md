@@ -113,3 +113,7 @@ Use `SectionHeader compact` em secções de descoberta, coleções, categorias e
 ## Media cards — shared visual contract
 
 `src/components/showcase/mediaCardStyles.ts` defines the common card surface, focus, title, thumbnail and body classes. VideoCard, PlaylistCard, TvPoster, film shelves and resume cards share this contract; cinema keeps its immersive dark palette and 2:3 programme posters, while videos and collections use 16:9 thumbnails. Keep metadata concise, meaningful and readable in both themes. Do not duplicate the title in decorative thumbnail alt text. Private collections expose their status to assistive technology. Preserve source-specific image fallback and navigation; never nest interactive controls inside links. Loading geometry reuses the same surface and body spacing. Motion is opt-in via motion-safe utilities.
+
+## Shared interaction feedback
+
+All shared Button variants use the same non-geometric pressed-state brightness, keeping existing colors, focus rings and disabled semantics. Artwork zoom runs only with hover, fine pointer and motion enabled. Shared skeletons pulse twice (four seconds total), then remain static; reduced-motion users see a static placeholder from the beginning. No new animation dependencies, changes to API requests, or persistent animation loops in these shared primitives. Feature-specific animations are outside this change.
