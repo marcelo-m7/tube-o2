@@ -1,230 +1,373 @@
 ---
-name: Tube O2
-description: Human-curated cultural video platform with geometric, high-contrast UI.
+name: FACODI
+description: Open digital campus that maps free videos and resources onto real university curricula.
 colors:
-  neon-lime-core: "#eeff00"
-  neon-lime-hover: "#dbeb00"
-  absolute-ink: "#000000"
-  signal-white: "#ffffff"
-  steel-mist: "#62748d"
-  soft-panel: "#f5f5f5"
-  low-contrast-fill: "#f2f2f2"
-  field-border: "#e0e0e0"
-  alert-red: "#c12715"
+  warm-paper: "hsl(50 60% 98%)"
+  navy-ink: "hsl(216 56% 18%)"
+  sun-marker: "hsl(64 100% 50%)"
+  sun-marker-pressed: "hsl(64 100% 46%)"
+  white-sheet: "hsl(0 0% 100%)"
+  ruled-grey: "hsl(214 26% 95%)"
+  pencil-grey: "hsl(219 21% 37%)"
+  hairline: "hsl(216 22% 86%)"
+  field-edge: "hsl(219 15% 49%)"
+  ink-foreground: "hsl(210 7% 95%)"
+  correction-red: "hsl(0 75% 42%)"
+  tab-cyan: "hsl(188 63% 52%)"
+  tab-mint: "hsl(141 59% 78%)"
+  tab-orange: "hsl(36 100% 60%)"
+  tab-pink: "hsl(337 100% 72%)"
+  tab-coral: "hsl(7 100% 74%)"
+  margin-blue: "hsl(213 57% 50%)"
+  night-desk: "hsl(222 54% 9%)"
+  night-sheet: "hsl(219 52% 14%)"
+  night-ink: "hsl(222 60% 6%)"
 typography:
   display:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(3rem, 8vw, 6rem)"
-    fontWeight: 900
-    lineHeight: 0.92
+    fontSize: "4.5rem"
+    fontWeight: 600
+    lineHeight: 1.12
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 3.5vw, 2.25rem)"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "0.04em"
+    fontSize: "2.25rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
   title:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
     fontSize: "1.125rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.04em"
+    fontWeight: 600
+    lineHeight: 1.35
   body:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
     fontSize: "1rem"
-    fontWeight: 500
-    lineHeight: 1.75
-    letterSpacing: "0"
-  label:
+    fontWeight: 400
+    lineHeight: 1.6
+  body-ui:
     fontFamily: "Space Grotesk, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  label:
+    fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: "0.75rem"
-    fontWeight: 900
-    lineHeight: 1.2
+    fontWeight: 500
+    lineHeight: 1.3
     letterSpacing: "0.1em"
 rounded:
   none: "0px"
 spacing:
-  xs: "8px"
-  sm: "12px"
+  xs: "4px"
+  sm: "8px"
   md: "16px"
   lg: "24px"
-  xl: "40px"
+  xl: "32px"
+  2xl: "48px"
 components:
   button-primary:
-    backgroundColor: "{colors.neon-lime-core}"
-    textColor: "{colors.absolute-ink}"
-    typography: "{typography.label}"
+    backgroundColor: "{colors.sun-marker}"
+    textColor: "{colors.navy-ink}"
+    typography: "{typography.body-ui}"
     rounded: "{rounded.none}"
-    padding: "0 20px"
+    padding: "8px 20px"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.neon-lime-hover}"
-    textColor: "{colors.absolute-ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.none}"
-    padding: "0 20px"
+    backgroundColor: "{colors.sun-marker-pressed}"
+    textColor: "{colors.navy-ink}"
   button-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.absolute-ink}"
+    backgroundColor: "{colors.warm-paper}"
+    textColor: "{colors.navy-ink}"
+    rounded: "{rounded.none}"
+    padding: "8px 20px"
+    height: "44px"
+  input-text:
+    backgroundColor: "{colors.white-sheet}"
+    textColor: "{colors.navy-ink}"
+    typography: "{typography.body-ui}"
+    rounded: "{rounded.none}"
+    padding: "8px 12px"
+    height: "44px"
+  type-badge:
+    backgroundColor: "{colors.tab-pink}"
+    textColor: "{colors.navy-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
-    padding: "0 20px"
-  card-default:
-    backgroundColor: "{colors.signal-white}"
-    textColor: "{colors.absolute-ink}"
+    padding: "4px 8px"
+  nav-link-active:
+    backgroundColor: "{colors.sun-marker}"
+    textColor: "{colors.navy-ink}"
+    typography: "{typography.body-ui}"
+    padding: "8px 12px"
+  ink-panel:
+    backgroundColor: "{colors.navy-ink}"
+    textColor: "{colors.ink-foreground}"
     rounded: "{rounded.none}"
-    padding: "24px"
-  input-default:
-    backgroundColor: "{colors.signal-white}"
-    textColor: "{colors.absolute-ink}"
+    padding: "32px 40px"
+  video-card:
+    backgroundColor: "{colors.warm-paper}"
+    textColor: "{colors.navy-ink}"
     rounded: "{rounded.none}"
-    padding: "0 12px"
+    padding: "16px"
 ---
 
-# Design System: Tube O2
+# Design System: FACODI
 
-## 1. Overview
+The [FACODI v4 design and voice guide](docs/facodi-identidade-v4.md) applies
+the v03 media kit's visual direction and editorial tone to this HSL system.
+Use it for colour pairings, channel formats and practical copy examples.
 
-**Product direction: internet culture first, study optional.** Tube O2 is a playful community video discovery platform: memes, reactions, entertainment, music, culture, curiosities and learning coexist. The homepage must foreground real categories and diverse content rather than academic pathways, curation metrics, or operational dashboards. Keep original creator titles and personality. FACODI and structured study remain accessible, opt-in destinations; never turn the general feed into a classroom. Preserve existing videos, category assignments and learning progress.
+## Overview
 
-**Creative North Star: "Curation Grid Reactor"**
+**Creative North Star: "O caderno marcado"** — warm paper, navy ink and a
+yellow highlighter laid over a real curriculum.
 
-Tube O2 presents curation as an active system, not a passive catalog. The interface is strict, geometric, and high-contrast: hard edges, uppercase labels, dense visual hierarchy, and immediate interaction feedback. The product voice should read as engineered and alive, with clear directional momentum in every route.
+FACODI reads like a student's annotated notebook, not a streaming feed. The
+page is warm paper, the text is navy ink, and the sun-yellow marker is the
+one loud gesture: it highlights the word that matters, the active filter and
+the next action. Coloured tabs, like index stickers on a binder, tell content
+types apart without competing with the marker.
 
-This system rejects enterprise blandness and static minimalism by design. Saturated accent is used as a high-value signal, not decoration; most surfaces stay monochrome so important actions and live metrics hit with precision. Motion should preserve velocity and state legibility, never become ornamental choreography.
+Learners mostly arrive on a phone, wanting to find a unit and start studying,
+so the interface is calm, high-contrast and flat. Editorial and account pages
+use the same world with denser lists and typed forms. Real thumbnails of
+curated videos are the only imagery; the curriculum itself is the hero.
 
 **Key Characteristics:**
-- Hard-edge geometry with zero-radius surfaces and controls.
-- High contrast baseline (ink on white, lime as command accent).
-- Uppercase, heavy-weight labels for action framing and scan speed.
-- Fast, purposeful transitions with reduced-motion parity.
-- Editorial data density without enterprise dashboard blandness.
+- Warm paper canvas with navy ink, light by default and with a deep-navy dark mode.
+- One sun-yellow marker for emphasis, active state and primary actions.
+- Square geometry everywhere; borders separate, shadows barely exist.
+- Coloured tabs encode content type, always with an icon and a written label.
+- Navy ink bands opened by a 4px sun rule mark the footer and key panels.
+- Space Grotesk for reading, IBM Plex Mono for labels, counts and metadata.
 
-## 2. Colors
+## Colors
 
-The palette is restrained and tactical: monochrome structure with one high-energy lime signal.
+The palette comes from the original facodi.com: paper, navy and highlighter,
+plus five marker tabs. Every fill that carries text carries navy text.
 
 ### Primary
-- **Neon Lime Core** (#eeff00): Primary CTA backgrounds, active signal bars, status beacons, and emphasis moments that require immediate visual priority.
-- **Neon Lime Hover** (#dbeb00): Hover and pressed transitions for primary controls to keep energy while preserving contrast against black text.
+- **Sun Marker** (`sun-marker`): primary buttons, the active navigation item,
+  active facets, the draft status, headline `<mark>` emphasis and the 4px top
+  rule on ink surfaces. **Sun Marker Pressed** is its hover and pressed state.
+
+### Secondary
+- **Marker Tabs** (`tab-cyan`, `tab-mint`, `tab-orange`, `tab-pink`,
+  `tab-coral`): content-type fills, defined once in
+  `src/components/catalog/contentTone.ts`. Courses use sun, units orange,
+  modules and documents mint, videos and sequences pink, external references
+  cyan, and unknown types coral.
+- **Margin Blue** (`margin-blue`): non-text marks only, such as dots, bars and
+  icons on paper. It does not meet text contrast with navy.
 
 ### Neutral
-- **Absolute Ink** (#000000): Primary text, strong borders, and command surfaces that need maximum authority.
-- **Signal White** (#ffffff): Main canvas and default card surfaces; keeps typographic contrast uncompromised.
-- **Soft Panel** (#f5f5f5): Secondary regions and grouped sections where hierarchy needs a subtle surface step.
-- **Low Contrast Fill** (#f2f2f2): Muted backgrounds and passive containers.
-- **Field Border** (#e0e0e0): Input and low-emphasis outline strokes.
-- **Steel Mist** (#62748d): Secondary body copy, metadata, and supportive textual context.
+- **Warm Paper** (`warm-paper`): page background.
+- **White Sheet** (`white-sheet`): cards, popovers and form fields.
+- **Navy Ink** (`navy-ink`): body text, rings and ink surfaces. **Ink
+  Foreground** is text on ink.
+- **Ruled Grey** (`ruled-grey`) for muted and secondary fills; **Pencil Grey**
+  (`pencil-grey`) for secondary text and placeholders.
+- **Hairline** (`hairline`) for dividers; **Field Edge** (`field-edge`) for input
+  and card borders that must stay visible.
+- **Correction Red** (`correction-red`): destructive actions and errors only.
+- Dark mode: **Night Desk** background, **Night Sheet** cards, **Night Ink**
+  bands. The marker and tab fills stay the same; the focus ring turns sun.
+- The runtime source of truth is `src/index.css`, consumed through Tailwind semantic tokens. The values above describe the identity, not a second runtime theme.
+StyleX `defineVars` currently reference these existing CSS variables. This is a
+typed facade for migrated components, not a duplicate palette.
 
 ### Named Rules
-**The Signal Scarcity Rule.** Neon lime is reserved for actions, active state, and live emphasis. If lime starts feeling ambient, the screen is over-accented.
+**The One Marker Rule.** Sun yellow means "look here" or "act here". Never use
+it as a section background or a decorative wash.
 
-**The Contrast Floor Rule.** Body copy on neutral surfaces must stay at or above a 4.5:1 contrast ratio; muted text cannot collapse into decorative gray.
+**The Navy-on-Fill Rule.** Sun and every marker tab carry navy text, at least
+5.66:1 with the current palette. White text never sits on a light fill; sun text is allowed only on ink.
 
-## 3. Typography
+**The Label Names It Rule.** Content-type and status colours are decoration.
+The badge text always names the type or state.
 
-**Display Font:** Space Grotesk (with system-ui, sans-serif)
-**Body Font:** Space Grotesk (with system-ui, sans-serif)
-**Label/Mono Font:** Space Grotesk mono fallback (with monospace)
+**The Neutral Status Rule.** Editorial states use a neutral ramp
+(`src/components/editorial/statusTone.ts`, `StatusBadge`) so they never compete
+with content-type tabs: active is solid ink, published translucent ink, draft
+sun, archived muted, unknown coral.
 
-**Character:** The type system is compact, forceful, and engineered. Display layers are heavy and compressed; body copy stays readable with generous line height.
+## Typography
+
+**Body Font:** Space Grotesk (locally hosted via Fontsource, weights 400–700)
+**Label Font:** IBM Plex Mono (400 and 500)
+
+Space Grotesk's geometric, slightly quirky shapes carry both headlines and
+reading text. Mono is the notebook's margin hand: counts, durations, codes,
+eyebrows and badges.
 
 ### Hierarchy
-- **Display** (900, clamp(3rem, 8vw, 6rem), 0.92): Hero statements and major sectional pivots only.
-- **Headline** (800, clamp(1.5rem, 3.5vw, 2.25rem), 1.05): Section leaders and high-level content frames.
-- **Title** (700, 1.125rem, 1.2): Card/module titles and navigation-level headings.
-- **Body** (500, 1rem, 1.75): Narrative and explanatory copy; keep prose lines in the 65-75ch range.
-- **Label** (900, 0.75rem, 1.2, 0.1em tracking, uppercase): Buttons, chips, signal captions, and utility metadata.
+- **Display** (600): the home hero only. It steps down from 2.6rem on phones to
+  the full size on large screens, with balanced wrapping.
+- **Headline** (600): page titles and major section headings.
+- **Title** (600): card titles, list rows and panel headings.
+- **Body** (400): reading prose, at most 65–75 characters per line (legal
+  sections cap at 68ch).
+- **Body UI** (400): controls, tables and dense editorial lists.
+- **Label** (Plex Mono 500, uppercase, wide tracking): badges, eyebrows and
+  metadata. Numbers use tabular figures.
 
 ### Named Rules
-**The One Family Rule.** Space Grotesk carries display, body, and labels; consistency is preferred over decorative font pairing in product flows.
+**The Mixed-Case Rule.** Headings stay mixed case; uppercase belongs to mono
+labels only.
 
-**The Uppercase Intent Rule.** Uppercase is reserved for controls, labels, and structural headings; long-form body text must remain mixed case.
+**The Tabular Count Rule.** Every count, duration and statistic uses mono with
+tabular figures so columns line up.
 
-## 4. Elevation
+## Layout
 
-Tube O2 is flat by default and lifts only in response to interaction or focus. Depth is conveyed through border authority, outline contrast, and short shadow ramps rather than ambient floating layers.
+- The content column is capped at 80rem, with 20px side padding on phones
+  and 32px from `lg` up.
+- Public pages lead with a clear learning question and direct catalogue
+  access. Courses appear as separated rows, not decorative card grids; video
+  grids are used only where thumbnails carry information.
+- Editorial pages use paginated lists, searchable association pickers and
+  stacked typed forms.
+- The header is sticky. Below 800px, navigation opens
+  in a modal sheet with its own scroll area. At 800px and above, public links
+  use text labels and account actions share a labelled dropdown, independent
+  of role. Language codes keep desktop preferences compact.
+- Mobile: stacked forms; tables scroll inside their container.
+- Legal pages use `LegalDocument`: a sticky numbered index (a `<details>` on
+  mobile), a bordered review note, an optional summary box, numbered sections
+  and an ink related-policies block.
+
+## Elevation & Depth
+
+The system is flat. Depth comes from borders, ink bands and the sun rule, not
+from shadows. Surfaces sit at one level, separated by hairlines or field-edge
+borders.
 
 ### Shadow Vocabulary
-- **Resting Surface** (`box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08)`): Default interactive cards and controls at rest.
-- **Interactive Lift** (`box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12)`): Hover/focus on actionable surfaces.
-- **Emphasis Lift** (`box-shadow: 0 8px 16px rgba(0, 0, 0, 0.16)`): Hero-level or priority surfaced blocks.
-- **Dark Surface Lift** (`box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4)`): Equivalent depth in dark mode.
+- A soft, diffuse shadow (`0 4px 8px rgba(0,0,0,0.12)`) appears only under
+  filled buttons and deepens slightly on hover.
+- Popovers use the same soft shadow; dialogs use a slightly deeper one
+  (`0 8px 16px rgba(0,0,0,0.16)`) so they read as floating above the page.
 
 ### Named Rules
-**The Flat-Until-Action Rule.** Surfaces do not float by default; elevation appears only to confirm affordance or state change.
+**The No Offset Rule.** No hard offset or "brutalist" shadows, no glass, no
+glows on surfaces. When a surface needs separation, give it a border.
 
-## 5. Components
+**The Sun Rule.** Ink surfaces (footer, method band, thumbnail banners,
+`AuthShell` panel, legal related-policies block) open with a 4px sun top rule.
+
+## Shapes
+
+Everything is square: every radius token resolves to 0px, including pills and
+`rounded-full`. Chips, facets, badges, inputs, cards, thumbnails and buttons
+all have sharp corners. The only curves come from icons and the F favicon.
+
+## Components
 
 ### Buttons
-- **Shape:** hard-edge rectangle (0px radius).
-- **Primary:** neon-lime fill with black text, 1.5px border, heavy uppercase labels, compact spacing.
-- **Hover / Focus:** hover shifts to lime-hover and shadow-md; focus uses 2px ring in primary signal.
-- **Secondary / Ghost / Outline:** same geometry, reduced fill commitment, still preserving high border clarity.
+- **Primary:** sun fill, navy text, a strong label and a soft shadow. Hover darkens to Sun Marker Pressed; active feedback uses brightness without moving the control.
+- **Outline:** a 2px field-edge border on paper; hover fills with sun.
+- **Ghost / Link:** used for low-emphasis actions; link buttons use the theme foreground and underline on hover, never marker yellow on paper.
+- **Destructive:** Correction Red with white text. It is reserved for
+  irreversible editorial confirmations; there are no hard deletes.
 
 ### Chips
-- **Style:** compact uppercase labels, high-weight text, neutral backgrounds unless selected.
-- **State:** selected chips should flip to primary-accent or high-contrast neutral inversion, never low-contrast gray-on-gray.
+- Facets and filter chips are square. The active facet takes the sun fill;
+  removable chips show a visible ✕ with an accessible name.
 
 ### Cards / Containers
-- **Corner Style:** zero-radius blocks (0px).
-- **Background:** signal-white or soft-panel depending on hierarchy.
-- **Shadow Strategy:** shadow-sm at rest, shadow-md on interaction.
-- **Border:** 1.5px structural border as baseline.
-- **Internal Padding:** 16px-24px for standard cards, increasing with content density.
+- Use `LearningCard` and `LearningCardTitle` for linked learning materials. Preserve compact sequence/module rows with shared `learningRowFocus`; keep separate tag/filter controls outside full-card links. Content accents follow `contentTone`, and external sources use validated HTTP(S) URLs.
+- Use `PageState` for loading, empty and recoverable error states; do not describe failed queries as empty results. Keep retry and navigation actions outside the live announcement.
+- `VideoCard`: a white or paper container with a field-edge border, a
+  real 16:9 YouTube thumbnail, a mono duration on an ink tag, and a title
+  clamped to two lines. Hover darkens the border to navy and underlines the
+  title.
+- Panels and summaries use a bordered box, never a coloured side stripe. Static sheets do not gain hover elevation; interactive cards communicate focus and hover through borders, title underlines and marker accents.
+- Shared composition utilities in `src/components/layout/surfaceClass.ts` keep sheet surfaces and page, section and content titles bounded on narrow screens. Geometry and type scale remain owned by the relevant component. Use `learningCardPrimaryLink` for stretched catalogue links, with separate secondary controls above the hit area.
 
 ### Inputs / Fields
-- **Style:** 1.5px border, card background, no rounded corners, medium body text.
-- **Focus:** border flips to primary with subtle shadow cue.
-- **Error / Disabled:** destructive red states for error; disabled opacity and cursor lock.
+- 44px default height (explicit compact variants remain available), white sheet, a 1.5px field-edge border. Focus moves the border to
+  sun, with a visible outline from the global focus style. Placeholders use
+  pencil grey at full opacity (at least 4.5:1).
+- Search fields bound to the URL use `SearchInput` (local draft, 300ms
+  debounce).
 
 ### Navigation
-- **Desktop:** sticky top bar, dense horizontal nav, active states with primary-tinted background.
-- **Mobile:** right-side sheet with clear hierarchy and preserved control vocabulary.
-- **State model:** muted foreground for inactive links, high-contrast foreground for active/current context.
+- In-page learning navigation uses `StudySectionIndex` and `SectionLink`: preserve search parameters and router state, identify the current fragment with `aria-current="location"`, and move focus to the target without adding a tab stop. Paginated controls wrap on narrow screens and use explicit non-submit buttons.
+- Shared skeletons, buttons, fields and card effects respect the visitor’s reduced-motion preference. Keep visible keyboard focus in both themes.
+- The header shows the FACODI wordmark with a cyan full stop and the F favicon.
+  Desktop links use text labels; mobile links pair icons with labels. The active
+  link is a sun block. Mobile uses an outline icon button to open a labelled
+  sheet with focus trapping, Escape dismissal and scrollable navigation.
+- The footer is an ink band with the sun rule, holding institutional and
+  legal links.
 
-## 6. Do's and Don'ts
+### Progress and transient surfaces
+- Use `SequenceProgress` for localized lesson counts, `CountProgressTrack` for existing localized summaries, and `Progress` for general numeric ranges. Unknown values stay indeterminate; an empty set is not a valid progress range. Confirmed completion uses mint; active progress uses sun. Do not equate personal progress with grades or certification.
+- Dialogs, alert dialogs and sheets reuse `overlayClass.ts`; keep Radix focus management and dismissal semantics. Bound panels to the dynamic viewport, scroll within the surface, and keep close actions translated and 44px by default. Menus and popovers respect available space; Sonner follows the active theme.
+- Decorative transforms use motion-safe variants. Reduced motion removes zoom, translation and rotation effects; carousel navigation jumps immediately. Never animate a page merely to signal routing.
+
+### Catalogue continuity
+- URL parameters are the source of truth for catalogue filters and pagination. Detail pages validate their origin with `catalogReturnPath`; explicit return links use `catalogReturnLinkState`.
+- `useCatalogContinuity` retains at most 40 public catalogue departures in memory, restoring the selected link and viewport offset after confirmed results on history or explicit return. Do not persist these snapshots or extend them to private data.
+- Normal new visits, filters and existing study anchors keep their behavior. A deliberate interaction during pending restoration takes priority. This is not global scroll restoration.
+
+### Shared implementation map
+| Concern | Existing source |
+| --- | --- |
+| Typed StyleX tokens and shared constants | `shared/design/tokens.stylex.ts`, `shared/design/constants.stylex.ts` |
+| Migrated progress primitive and composition | `components/ui/CountProgressTrack.tsx`, `components/sequence/SequenceProgress.tsx` |
+| Typography and sheets | `components/layout/surfaceClass.ts` |
+| Actions and form controls | `components/ui/button.tsx`, `components/layout/BackLink.tsx`, `components/ui/input.tsx`, `components/auth/formSelectClass.ts` |
+| Navigation and brand rule | `components/layout/SiteHeader.tsx`, `components/layout/SiteFooter.tsx`, `components/layout/BrandRule.tsx`, `components/layout/MobileTabBar.tsx` |
+| Content and status labels | `components/catalog/contentTone.ts`, `components/editorial/statusTone.ts`, `components/ui/badgeLayoutClass.ts` |
+| Progress | `components/ui/progressStyle.ts`, `components/ui/CountProgressTrack.tsx` |
+| Overlay composition | `components/ui/overlayClass.ts` |
+| Management headings and table regions | `components/layout/managementLayout.ts` |
+
+Paths in this table are relative to `src/`. Prefer the smallest existing component that fits; do not introduce a parallel component library.
+
+### Verification
+- Run the existing Bun application tests and browser CI. Public reflow covers four languages, both themes and representative widths; management scenarios use synthetic roles and intercepted requests. Catalogue continuity checks real browser focus, URL and viewport offsets.
+- Fixture tests are evidence of client rendering and navigation, not proof of production data access or complete WCAG conformance. Confirm the deployed revision separately; never bypass a failed preview or backend authorization check.
+
+### Contrast regression
+- `scripts/design-contrast.node-tests.mjs` reads the real light/dark HSL tokens from `src/index.css` and checks 4.5:1 for normal text and 3:1 for field borders and focus rings on the intended surfaces. This covers opaque token pairs, not all rendered content or opacity combinations; browser audits remain necessary.
+
+### Type Badge
+- `TypeBadge`: square marker-tab fill, navy mono uppercase label and a 14px
+  lucide icon, coloured by `contentTone`. Marker labels use fixed brand ink in both themes. Shared badge layout keeps long translated labels within the parent width; icons/swatches remain decorative.
+
+### Auth Shell
+- `AuthShell`: the form leads, and an ink panel with live catalogue counts
+  reminds visitors that reading never needs an account. The profile pairs its
+  forms with an account summary (initials tile, role, email state, join date).
+
+### Video Mosaic
+- `VideoMosaic`: a banner of real thumbnails from published, approved trail
+  videos, used on ink bands. It never uses placeholder or stock imagery.
+
+## Do's and Don'ts
 
 ### Do:
-- **Do** keep core surfaces geometric and hard-edged (0px radius) to preserve the engineered brand signature.
-- **Do** reserve neon lime for command, active, and live-signal states; keep passive areas neutral.
-- **Do** use uppercase heavy labels for controls and operational metadata.
-- **Do** keep motion responsive and state-driven, with full reduced-motion parity.
-- **Do** maintain WCAG 2.2 AA contrast and keyboard-visible focus in all primary flows.
+- **Do** use the sun marker for the one thing that matters on a view: the
+  primary action, the active state or the emphasised word.
+- **Do** pair every content-type colour with its icon and written label.
+- **Do** separate surfaces with borders and ink bands.
+- **Do** show honest empty states, loading placeholders, explicit errors and
+  retry controls.
+- **Do** keep focus visible on every interactive element, and let
+  reduced-motion override all animation and transition durations.
+- **Do** use short, state-driven colour transitions (about 150ms) and the
+  `rise` entrance (320ms) sparingly.
 
 ### Don't:
-- **Don't** make this feel like a traditional corporate enterprise UX (SAP/Oracle/Microsoft 365 style visual language).
-- **Don't** reduce the experience to a minimal static website aesthetic with low motion and low visual personality.
-- **Don't** drift into generic blog-like or business-dashboard visual identity.
-- **Don't** use decorative motion that does not communicate state.
-- **Don't** use side-stripe border accents or gradient text treatments.
-
-
-### Category identity and accessible discovery
-
-Category icon tiles and metadata chips use curated, paired light/dark semantic color classes from `src/entities/category/categoryVisuals.ts`. Stored category colors remain metadata, not foreground text colors. Unknown categories use a neutral fallback. Preserve the category name and icon so color is never the only signal. Lime remains reserved for actions; use neutral, underlined links and a dark focus ring on light surfaces. Cards preserve natural creator-title casing. Motion is brief and respects reduced motion; selected reactions include an explicit checkmark.
-
-
-### Recovery and footer
-
-Unexpected routes should offer direct catalog, casual collection and voluntary Chaos discovery actions. Keep the footer culture-first, compact and truthful: no decorative fabricated progress bars, placeholder social destinations or additional catalog request for operational counters. Preserve the learning and institutional navigation.
-
-
-### Keyboard and narrow-screen navigation
-
-Public discovery routes expose a focus-visible skip link before the header and a programmatically focusable main landmark. Keep mobile navigation scrollable inside the sheet, wrap translated CTA labels on narrow screens and avoid low-contrast text in active controls. Responsive browser coverage follows the current Collections-first menu and includes a 320px viewport.
-
-
-### Homepage loading budget
-
-Use a lightweight projection of the public exhibition (categories and hero videos). Reuse its featured cards instead of calling the featured RPC and enrichment lookup again; keep a bounded recent sample and per-category discovery. Defer community and opt-in personalization sections until approaching the viewport, with a no-observer fallback. Preserve full exhibition access for editorial/learning consumers and do not claim measured latency improvements without browser evidence.
-
-
-### Catalog payloads
-
-Card-oriented queries explicitly request the base video fields, category labels and short enrichment fields required by cards. Long summaries and transcript metadata remain available through the full detail path, and search still filters all indexed/searchable text regardless of the returned projection. Distinguish card and full list caches. Fetch only the latest enrichment relation on video detail, preserving the existing ownership/RLS and playlist relations.
-
-
-### Responsive media delivery
-
-Standard HTTPS YouTube thumbnails use 320w and 480w responsive candidates for cards and collection grids, with explicit sizes and original-source retry before the placeholder. Custom artwork and the high-priority hero retain their original source. Mount and import watch-page comments near the viewport; preserve comment behavior and avoid remounting when scrolling away. Browser transfer sizes and bundle deltas require measurement.
+- **Don't** round corners or add offset shadows, glassmorphism or glows.
+- **Don't** use gradient text, side-stripe alerts or decorative card grids.
+- **Don't** use `bg-black`, `neutral-*` or `text-white` directly; use the ink
+  and foreground tokens.
+- **Don't** put white text on sun or marker tabs, or text in Margin Blue.
+- **Don't** use placeholder, stock or AI-generated imagery; use only real
+  thumbnails of curated videos.
+- **Don't** change generated shadcn primitives casually; compose domain UI
+  under `src/components`.

@@ -1,0 +1,132 @@
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowUpRight, HeartHandshake, ShieldCheck } from 'lucide-react';
+import { useAuth } from '@/features/auth/useAuth';
+import {
+  useMyParticipationRequests, useSubmitParticipation, useWithdrawParticipation,
+} from '@/features/community/useParticipation';
+import { Button } from '@/components/ui/button';
+import { BackLink } from '@/components/layout/BackLink';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { PageState } from '@/components/layout/PageState';
+import { LegalRichText } from '@/components/legal/LegalRichText';
+import { NativeSelect } from '@/components/ui/native-select';
+
+const interests = ['learner','educator','curator','developer','designer','translator','organization'] as const;
+type Interest = typeof interests[number];
+
+export default function CommunityJoin() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [interest, setInterest] = useState<Interest>('developer');
+  const [motivation, setMotivation] = useState('');
+  const [portfolioUrl, setPortfolioUrl] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const history = useMyParticipationRequests(user?.id);
+  const [withdrawId, setWithdrawId] = useState<string | null>(null);
+  const withdrawal = useWithdrawParticipation(user?.id);
+  const submit = useSubmitParticipation(user?.id);
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submit.isPending || !user || !consent || motivation.trim().length < 30) return;
+    setSuccess(false);
+    submit.mutate({ interest, motivation, portfolioUrl, consent }, {
+      onSuccess: () => {
+        setSuccess(true);
+        setMotivation('');
+        setPortfolioUrl('');
+        setConsent(false);
+      },
+    });
+  };
+
+  return <article className="mx-auto max-w-3xl">
+    <BackLink to="/community">{t('communityJoin.back')}</BackLink>
+    <header className="border-b border-foreground border-t-4 border-t-brand-mint pb-9 pt-6">
+      <div className="flex items-center gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-foreground bg-brand-mint text-brand-ink">
+          <HeartHandshake className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="min-w-0 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-5xl">{t('communityJoin.title')}</h1>
+      </div>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t('communityJoin.description')}</p>
+    </header>
+    <form onSubmit={send} aria-busy={submit.isPending} className="my-9 min-w-0 space-y-6 border border-foreground border-t-4 border-t-brand-mint bg-card p-4 sm:p-8">
+      <label className="block space-y-2 text-sm font-semibold">
+        <span>{t('communityJoin.interest')}</span>
+        <NativeSelect required
+          value={interest} disabled={submit.isPending}
+          onChange={event => setInterest(event.target.value as Interest)}>
+          {interests.map(item => <option key={item} value={item}>{t(`communityJoin.interests.${item}`)}</option>)}
+        </NativeSelect>
+      </label>
+      <label className="block space-y-2 text-sm font-semibold">
+        <span>{t('communityJoin.motivation')}</span>
+        <Textarea aria-describedby="community-motivation-hint" required minLength={30} maxLength={1200} rows={6} value={motivation}
+          disabled={submit.isPending} onChange={event => setMotivation(event.target.value)}
+          placeholder={t('communityJoin.motivationPlaceholder')} />
+        <span id="community-motivation-hint" className="block font-normal text-muted-foreground">{t('communityJoin.motivationHint')}</span>
+      </label>
+      <label className="block space-y-2 text-sm font-semibold">
+        <span>{t('communityJoin.portfolio')}</span>
+        <Input type="url" maxLength={500} placeholder="https://..."
+          value={portfolioUrl} disabled={submit.isPending}
+          onChange={event => setPortfolioUrl(event.target.value)} />
+      </label>
+      <label className="flex items-start gap-4 border border-input bg-muted/40 p-4 text-sm">
+        <input className="mt-1 h-4 w-4 shrink-0" type="checkbox" required
+          checked={consent} disabled={submit.isPending}
+          onChange={event => setConsent(event.target.checked)} />
+        <span>{t('communityJoin.consent')}</span>
+      </label>
+      <p className="flex gap-2 text-sm text-muted-foreground">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+        <span>{t('communityJoin.privacy')} <LegalRichText text={t('communityJoin.legalNote')} /></span>
+      </p>
+      {submit.error && <p role="alert" className="text-sm text-destructive">{submit.error.message}</p>}
+      {success && <p role="status" className="border border-foreground bg-brand-mint p-4 font-semibold text-brand-ink">
+        {t('communityJoin.success')}
+      </p>}
+      <Button type="submit" layout="contextual" disabled={submit.isPending || !consent || motivation.trim().length < 30}>
+        {submit.isPending ? t('common.working') : t('communityJoin.send')}
+        <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </form>
+    <section className="border-t border-foreground pt-9" aria-labelledby="community-my-requests">
+      <h2 id="community-my-requests" className="text-2xl font-semibold">{t('communityJoin.history')}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{t('communityJoin.historyDescription')}</p>
+      {history.isPending && <PageState compact loading />}
+      {history.error && <PageState compact description={t('common.error')} retry={() => void history.refetch()} />}
+      {!history.isPending && !history.error && !history.data?.length &&
+        <PageState compact description={t('communityJoin.empty')} />}
+      {!history.error && !!history.data?.length && <ul className="mt-5 divide-y divide-input border-y border-input">
+        {history.data.map(item => <li key={item.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+          <div>
+            <p className="font-semibold">{t(`communityJoin.interests.${item.interest}`)}</p>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString()}</p>
+            {item.review_note && <p className="mt-2 text-sm text-muted-foreground">{item.review_note}</p>}
+            <div className="mt-3">
+              {withdrawId === item.id ? <div className="space-y-3 border border-input p-3">
+                <p className="text-sm">{t('communityJoin.withdrawConfirm')}</p>
+                {withdrawal.error && <p role="alert" className="text-sm text-destructive">{withdrawal.error.message}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button layout="contextual" type="button" disabled={withdrawal.isPending}
+                    onClick={() => withdrawal.mutate(item.id, { onSuccess: () => setWithdrawId(null) })}>{t('communityJoin.withdrawConfirmButton')}</Button>
+                  <Button layout="contextual" variant="outline" type="button" disabled={withdrawal.isPending}
+                    onClick={() => setWithdrawId(null)}>{t('common.cancel')}</Button>
+                </div>
+              </div> : <Button type="button" layout="contextual" variant="outline" disabled={withdrawal.isPending}
+                onClick={() => {withdrawal.reset();setWithdrawId(item.id);}}>
+                  {t('communityJoin.withdraw')}
+              </Button>}
+            </div>
+          </div>
+          <span className="font-mono text-xs uppercase">{t(`communityJoin.status.${item.review_status}`)}</span>
+        </li>)}
+      </ul>}
+    </section>
+  </article>;
+}

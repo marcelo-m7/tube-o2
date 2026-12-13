@@ -1,99 +1,87 @@
-import { InstitutionalLayout } from '@/components/layout/InstitutionalLayout';
+import { useEffect } from 'react';
+import { ArrowUpRight, BadgeCheck, Link2, LockOpen, type LucideIcon } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, User, Heart, Lightbulb, ShieldCheck, Handshake, Scale } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/features/auth/useAuth';
+import { canAccessFacodiRoute } from '@/entities/facodi/access';
+import { cn } from '@/lib/utils';
+import ProjectStorySections from '@/components/project/ProjectStorySections';
+import { StaticPageSeo } from '@/components/layout/StaticPageSeo';
+import { aboutFaqCopy } from '@/shared/seo/staticPages';
 
-const About = () => {
+const PRINCIPLES: { key: 'open' | 'context' | 'curated'; icon: LucideIcon; fill: string }[] = [
+  { key: 'open', icon: LockOpen, fill: 'bg-brand-cyan' },
+  { key: 'context', icon: Link2, fill: 'bg-brand-orange' },
+  { key: 'curated', icon: BadgeCheck, fill: 'bg-brand-mint' },
+];
+const FLOW = ['account', 'review', 'publish'] as const;
+
+export default function About() {
   const { t } = useTranslation();
+  const { role } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
+  const editor = canAccessFacodiRoute(role, 'editor');
+  // Shown on the page word for word, so the FAQPage structured data always matches visible content.
+  const faq = aboutFaqCopy(t);
+  return <article>
+    <StaticPageSeo path="/about" />
+    <header className="grid gap-8 border-b border-foreground border-t-4 border-t-brand-cyan pb-12 pt-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
+      <h1 className="min-w-0 max-w-3xl text-3xl font-semibold leading-[1.05] tracking-[-0.035em] [overflow-wrap:anywhere] sm:text-6xl">{t('about.title')}</h1>
+      <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">{t('about.lead')}</p>
+    </header>
 
-  return (
-    <InstitutionalLayout title={t('about.title')} description={t('about.description')}>
+    <section aria-labelledby="seaeu" className="grid gap-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-14">
+      <h2 id="seaeu" className="text-3xl font-semibold tracking-[-0.02em]">{t('about.seaeuTitle')}</h2>
+      <div className="space-y-4 text-lg leading-relaxed text-muted-foreground"><p>{t('about.seaeuText')}</p><p>{t('about.seaeuScope')}</p></div>
+    </section>
 
-      <div className="container min-w-0 max-w-4xl py-6 sm:py-10">
-        <section className="space-y-5">
-          {/* Our Mission */}
-          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-primary" />
-              {t('aboutPage.missionTitle')}
-            </h2>
-            <p className="text-muted-foreground leading-relaxed">
-              {t('aboutPage.missionDescription')}
-            </p>
-          </div>
+    <ProjectStorySections />
 
-          {/* About the Founder */}
-          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <User className="w-6 h-6 text-accent" />
-              {t('aboutPage.founderTitle')}
-            </h2>
-            <div className="flex items-center gap-4 mb-4">
-              <img 
-                src="https://github.com/marcelo-m7.png" 
-                alt=""
-                width={80}
-                height={80}
-                loading="lazy"
-                decoding="async" 
-                className="h-20 w-20 shrink-0 rounded-full border-2 border-primary" 
-              />
-              <div>
-                <h3 className="text-xl font-semibold">{t('aboutPage.founderName')}</h3>
-                <p className="text-muted-foreground text-sm">{t('aboutPage.founderRole')}</p>
-              </div>
-            </div>
-            <p className="text-muted-foreground leading-relaxed">
-              {t('aboutPage.founderDescription')}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-4">
-              <a 
-                href="https://github.com/marcelo-m7" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                 className="text-foreground underline hover:opacity-75 transition-opacity text-sm"
-              >
-                {t('aboutPage.githubLink')}
-              </a>
-              <a 
-                href="https://marcelo.open2.tech" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                 className="text-foreground underline hover:opacity-75 transition-opacity text-sm"
-              >
-                {t('aboutPage.websiteLink')}
-              </a>
-            </div>
-          </div>
+    <section aria-labelledby="principles" className="border-t border-input py-12">
+      <h2 id="principles" className="text-3xl font-semibold tracking-[-0.02em]">{t('about.principlesTitle')}</h2>
+      <dl className="mt-8 grid gap-px bg-input md:grid-cols-3">
+        {PRINCIPLES.map(({ key: item, icon: Icon, fill }) => <div key={item} className="bg-background py-6 md:px-6 md:first:pl-0">
+          <dt className="flex items-center gap-3 text-xl font-semibold">
+            <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center border border-foreground text-ink', fill)}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+            {t(`about.principles.${item}.title`)}
+          </dt>
+          <dd className="mt-4 leading-relaxed text-muted-foreground">{t(`about.principles.${item}.text`)}</dd>
+        </div>)}
+      </dl>
+    </section>
 
-          {/* Values */}
-          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Heart className="w-6 h-6 text-destructive" />
-              {t('aboutPage.valuesTitle')}
-            </h2>
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 text-muted-foreground">
-              <li className="flex items-center gap-2"><Scale className="w-4 h-4 text-primary" /> {t('aboutPage.value1')}</li>
-              <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> {t('aboutPage.value2')}</li>
-              <li className="flex items-center gap-2"><Lightbulb className="w-4 h-4 text-primary" /> {t('aboutPage.value3')}</li>
-              <li className="flex items-center gap-2"><Handshake className="w-4 h-4 text-primary" /> {t('aboutPage.value4')}</li>
-              <li className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /> {t('aboutPage.value5')}</li>
-            </ul>
-          </div>
+    <section aria-labelledby="faq" className="border-t border-input py-12">
+      <h2 id="faq" className="text-3xl font-semibold tracking-[-0.02em]">{t('about.faqTitle')}</h2>
+      <dl className="mt-8 divide-y divide-input border-y border-input">
+        {faq.map(item => <div key={item.question} className="grid gap-3 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-14">
+          <dt className="min-w-0 text-lg font-semibold [overflow-wrap:anywhere]">{item.question}</dt>
+          <dd className="max-w-prose leading-relaxed text-muted-foreground">{item.answer}</dd>
+        </div>)}
+      </dl>
+    </section>
 
-          {/* Philosophy */}
-          <div className="min-w-0 rounded-lg border border-border/60 bg-card p-4 sm:p-6">
-            <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Lightbulb className="w-6 h-6 text-primary" />
-              {t('aboutPage.philosophyTitle')}
-            </h2>
-            <p className="text-muted-foreground leading-relaxed">
-              {t('aboutPage.philosophyDescription')}
-            </p>
-          </div>
-        </section>
+    <section id="contribute" tabIndex={-1} aria-labelledby="contribute-title" className="scroll-mt-28 border border-foreground bg-primary px-4 py-8 text-brand-ink sm:px-10">
+      <h2 id="contribute-title" className="max-w-2xl text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{t('about.contributeTitle')}</h2>
+      <p className="mt-4 max-w-prose leading-relaxed text-brand-ink/90">{t('about.contributeText')}</p>
+      <ol className="mt-8 grid gap-6 border-t border-brand-ink/25 pt-6 md:grid-cols-3">
+        {FLOW.map((step, index) => <li key={step} className="flex gap-4">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center border border-brand-ink bg-card font-mono text-xs font-semibold text-foreground">{String(index + 1).padStart(2, '0')}</span>
+          <p className="leading-relaxed">{t(`about.flow.${step}`)}</p>
+        </li>)}
+      </ol>
+      <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Button size="lg" className="h-auto min-h-11 max-w-full whitespace-normal bg-brand-ink py-3 text-left text-ink-foreground hover:bg-brand-ink/90" asChild>
+          <Link to="/suggest">{t('suggest.nav')}<ArrowUpRight aria-hidden="true" /></Link>
+        </Button>
+        <Link to="/playlists/submit" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t('playlistSubmit.send')}</Link>
+        {editor && <Link to="/editor" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{t('about.openEditor')}</Link>}
       </div>
-    </InstitutionalLayout>
-  );
-};
-
-export default About;
+    </section>
+  </article>;
+}

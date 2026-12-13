@@ -1,0 +1,122 @@
+import { useMemo } from 'react';
+import { CountProgressTrack } from '@/components/ui/CountProgressTrack';
+import * as stylex from '@stylexjs/stylex';
+import { spacing } from '@/shared/design/constants.stylex';
+import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { BookOpen, Check, LogIn, RotateCcw } from 'lucide-react';
+import { useAuth } from '@/features/auth/useAuth';
+import { useCourseGuideProgress, useSaveCourseGuideProgress } from '@/features/courses/queries/useCourseGuideProgress';
+import { unitPath } from '@/entities/course/course.paths';
+
+const trackStyles = stylex.create({ track: { marginTop: spacing.md } });
+
+export type IfesProgressUnit = {
+  unit_slug: string;
+  unit_title: string;
+  study_module_slug?: string | null;
+  study_topic_count: number;
+  video_count: number;
+  reading_count: number;
+};
+
+type Props = {
+  courseSlug: string;
+  courseCode: string;
+  units: IfesProgressUnit[];
+};
+
+/** User-scoped reading, with PostgreSQL RLS as the actual authorization boundary. */
+export function IfesStudyProgressPanel({ courseSlug, courseCode, units }: Props) {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const { user } = useAuth();
+  const progress = useCourseGuideProgress(user?.id, courseCode);
+  const save = useSaveCourseGuideProgress(user?.id, courseCode);
+
+  const byModule = useMemo(
+    () => new Map(progress.data?.map(row => [row.module_slug, row]) ?? []),
+    [progress.data],
+  );
+  const total = progress.data?.length ?? 0;
+  const completed = progress.data?.filter(row => row.status === 'completed').length ?? 0;
+  // Count only guides explicitly admitted by the private progress API for this course.
+  const confirmedUnits = units.filter(unit => unit.study_module_slug &&
+    byModule.get(unit.study_module_slug)?.unit_slug === unit.unit_slug);
+  const selectedTotal = confirmedUnits.length;
+  const selectedCompleted = confirmedUnits.filter(unit => unit.study_module_slug &&
+    byModule.get(unit.study_module_slug)?.status === 'completed').length;
+  const trackingAvailable = progress.isSuccess && total > 0;
+
+  return <div className="mt-5">
+    {user ? (!progress.isSuccess || trackingAvailable) && <section aria-label={t('ifesProgress.title')} className="mb-5 border border-input bg-muted/20 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 className="font-semibold">{t('ifesProgress.title')}</h4>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {progress.isSuccess
+              ? t('ifesProgress.summary', { completed, total, yearCompleted: selectedCompleted, yearTotal: selectedTotal })
+              : t('ifesProgress.loading')}
+          </p>
+        </div>
+        {progress.isSuccess && <span className="font-mono text-xl font-semibold tabular-nums">
+          {total ? Math.round(completed * 100 / total) : 0}%
+        </span>}
+      </div>
+      {progress.isSuccess && <CountProgressTrack
+        xstyle={trackStyles.track} completed={completed} total={total}
+        label={t('ifesProgress.overallProgress')}
+        valueText={t('ifesProgress.summary', { completed, total, yearCompleted: selectedCompleted, yearTotal: selectedTotal })}
+      />}
+      {progress.error && <p role="alert" className="mt-3 text-sm">
+        {t('ifesProgress.loadError')}{' '}
+        <button type="button" onClick={() => void progress.refetch()}
+          className="font-semibold underline underline-offset-4">
+          {t('common.retry')}
+        </button>
+      </p>}
+      <p className="mt-2 text-xs text-muted-foreground">{t('ifesProgress.disclaimer')}</p>
+    </section> : <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-input p-4">
+      <p className="max-w-prose text-sm text-muted-foreground">{t('ifesProgress.guest')}</p>
+      <Link to={`/login?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`} state={location.state}
+        className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4">
+        <LogIn className="h-4 w-4" aria-hidden="true" />
+        {t('ifesProgress.signIn')}
+      </Link>
+    </div>}
+
+    <ul className="grid gap-3 md:grid-cols-2">
+      {units.map(unit => {
+        const moduleSlug = unit.study_module_slug;
+        const eligible = !!moduleSlug && byModule.get(moduleSlug)?.unit_slug === unit.unit_slug;
+        const done = eligible && byModule.get(moduleSlug)?.status === 'completed';
+        const savingThis = save.isPending && save.variables?.slug === moduleSlug;
+        return <li key={unit.unit_slug} className="flex flex-col border border-input p-4 transition-colors hover:border-foreground">
+          <Link to={unitPath(courseSlug, unit.unit_slug)} state={location.state}
+            className="font-semibold underline-offset-4 hover:underline">{unit.unit_title}</Link>
+          <p className="mt-2 font-mono text-xs tabular-nums text-muted-foreground">
+            {t('ifesProgress.resources', {
+              topics: unit.study_topic_count, videos: unit.video_count, readings: unit.reading_count,
+            })}
+          </p>
+          {moduleSlug && <div className="mt-auto pt-4">
+            <Link to={`/resources/${encodeURIComponent(moduleSlug)}`}
+              className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4 hover:underline">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              {t('ifesProgress.openGuide')}
+            </Link>
+            {user && trackingAvailable && eligible && <button
+              type="button" aria-pressed={done} disabled={save.isPending}
+              onClick={() => save.mutate({ slug: moduleSlug, completed: !done })}
+              className="mt-4 flex w-full items-center justify-center gap-2 border border-foreground px-3 py-2 text-sm font-semibold hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60">
+              {done ? <RotateCcw className="h-4 w-4" aria-hidden="true" /> :
+                <Check className="h-4 w-4" aria-hidden="true" />}
+              {savingThis ? t('common.working') :
+                t(done ? 'ifesProgress.reopen' : 'ifesProgress.complete')}
+            </button>}
+          </div>}
+        </li>;
+      })}
+    </ul>
+  </div>;
+}

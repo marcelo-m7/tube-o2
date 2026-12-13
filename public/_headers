@@ -1,0 +1,67 @@
+# FACODI — Cloudflare Workers Static Assets
+# Applied to files served by Workers assets; does not modify Supabase responses.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# All Workers previews stay accessible for QA without competing with the canonical site.
+# Cloudflare static-assets named placeholders also cover branch-specific preview URLs.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+# Private and authentication routes must remain unindexed even for crawlers that do not run the SPA.
+/login*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/auth*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/my*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/barbarizador*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/dashboard*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/profile*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/editor*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/admin*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/notes*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/suggest*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/playlists*
+  X-Robots-Tag: noindex, nofollow, noarchive
+/community/join*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+# Always revalidate the service worker and its registration script.
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/registerSW.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# The public build revision must reflect the currently deployed assets.
+/build-revision.txt
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+
+# Discovery files are static build assets, revalidated after every deployment.
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Vite fingerprints JS/CSS assets. They can be cached until their names change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

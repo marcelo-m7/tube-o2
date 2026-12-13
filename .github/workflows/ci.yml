@@ -2,9 +2,12 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [facodi]
   pull_request:
     branches: ['**']
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://example.supabase.co' }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_dummy' }}
+      VITE_SUPABASE_URL: https://ci-build-only.invalid
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -35,38 +38,22 @@ jobs:
       - name: Type check
         run: bun run typecheck
 
-      - name: Test
-        run: bun run test
-
-      - name: Test Coverage
+      - name: Unit coverage and Node tests
         run: bun run test:coverage
+
+      - name: Transactional email tests
+        run: bun run test:email
 
       - name: Build
         run: bun run build
 
-      - name: Analyze Bundle Size
+      - name: Check build performance budgets
         run: |
-          if [ -f dist/stats.html ]; then
-            echo "Bundle size analysis generated at dist/stats.html"
-            # Check if main bundle is reasonable size (adjust threshold as needed)
-            if [ -f dist/index.html ]; then
-              echo "Build completed successfully"
-            fi
-          fi
-
-      - name: Check Bundle Size
-        run: bun run build:report --check
-
-      - name: Upload bundle report
-        uses: actions/upload-artifact@v4
-        if: ${{ always() && hashFiles('test-results/bundle-report.json') != '' }}
-        with:
-          name: bundle-report
-          path: test-results/bundle-report.json
-          retention-days: 30
+          node --test scripts/check-build-performance.node-tests.mjs
+          node scripts/check-build-performance.mjs
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: success()
         with:
           name: dist
@@ -74,7 +61,7 @@ jobs:
           retention-days: 7
 
       - name: Upload coverage reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: coverage

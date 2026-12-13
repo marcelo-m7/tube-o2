@@ -2,391 +2,170 @@
 @import '@fontsource/space-grotesk/500.css';
 @import '@fontsource/space-grotesk/600.css';
 @import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
-@tailwind base;
+@layer reset {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    /* FACODI-aligned light theme */
-    --background:         0 0% 100%;     /* #ffffff */
-    --foreground:         0 0% 0%;       /* #000000 */
-
-    --card:               0 0% 100%;     /* #ffffff */
-    --card-foreground:    0 0% 0%;
-
-    --popover:            0 0% 100%;     /* #ffffff */
-    --popover-foreground: 0 0% 0%;
-
-    --primary:            64 100% 50%;   /* #efff00 */
-    --primary-foreground: 0 0% 0%;       /* black text on lime */
-    --primary-hover:      64 100% 46%;
-
-    --secondary:          0 0% 96%;      /* subtle surfaces */
-    --secondary-foreground: 0 0% 0%;
-
-    --muted:              0 0% 95%;
-    --muted-foreground:   216 18% 38%;   /* paragraph gray */
-
-    --accent:             64 100% 50%;
-    --accent-foreground:  0 0% 0%;
-
-    --destructive:        6 80% 42%;     /* #c43830 */
-    --destructive-foreground: 0 0% 100%;
-
-    --border:             0 0% 0%;       /* black, as facodi */
-    --input:              0 0% 88%;
-    --ring:               216 18% 32%;
-
-    --radius: 0rem;
-
-    --category-tutorials: 210 80% 48%;
-    --category-recipes:   30 90% 48%;
-    --category-education: 150 70% 38%;
-    --category-memes:     280 80% 52%;
-    --category-music:     320 80% 48%;
-    --category-culture:   50 90% 43%;
-
-    /* Sidebar */
-    --sidebar-background:         0 0% 100%;
-    --sidebar-foreground:         0 0% 0%;
-    --sidebar-primary:            64 100% 50%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent:             0 0% 95%;
-    --sidebar-accent-foreground:  0 0% 0%;
-    --sidebar-border:             0 0% 0%;
-    --sidebar-ring:               216 18% 32%;
-  }
-
-  .dark {
-    /* FACODI-aligned dark theme */
-    --background:         0 0% 6%;
-    --foreground:         0 0% 95%;
-
-    --card:               0 0% 8%;
-    --card-foreground:    0 0% 95%;
-
-    --popover:            0 0% 8%;
-    --popover-foreground: 0 0% 95%;
-
-    --primary:            64 100% 50%;
-    --primary-foreground: 0 0% 0%;
-    --primary-hover:      64 100% 56%;
-
-    --secondary:          0 0% 14%;
-    --secondary-foreground: 0 0% 95%;
-
-    --muted:              0 0% 14%;
-    --muted-foreground:   216 10% 72%;
-
-    --accent:             64 100% 50%;
-    --accent-foreground:  0 0% 0%;
-
-    --destructive:        6 100% 84%;    /* #ffb4ab */
-    --destructive-foreground: 354 100% 21%; /* #690005 */
-
-    --border:             0 0% 95%;
-    --input:              0 0% 24%;
-    --ring:               64 100% 50%;
-
-    --radius: 0rem;
-
-    --category-tutorials: 210 80% 60%;
-    --category-recipes:   30 90% 60%;
-    --category-education: 150 70% 50%;
-    --category-memes:     280 80% 65%;
-    --category-music:     320 80% 60%;
-    --category-culture:   50 90% 55%;
-
-    --sidebar-background:         0 0% 6%;
-    --sidebar-foreground:         0 0% 95%;
-    --sidebar-primary:            64 100% 50%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent:             0 0% 14%;
-    --sidebar-accent-foreground:  0 0% 95%;
-    --sidebar-border:             0 0% 95%;
-    --sidebar-ring:               64 100% 50%;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  /* Preserve visible keyboard focus in high-contrast system themes. */
-  @media (forced-colors: active) {
-    :where(a, button, input, textarea, select, [role='button'], [role='tab'], [role='combobox']):focus-visible {
-      outline: 2px solid Highlight !important;
-      outline-offset: 3px !important;
-    }
-  }
-
-  body {
-    @apply bg-background text-foreground font-sans antialiased min-h-screen;
-    @apply selection:bg-primary selection:text-primary-foreground;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    @apply uppercase;
-    letter-spacing: 0.04em;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-  }
-
-  h2, h3, h4, h5, h6 {
-    @apply font-bold;
-  }
-
-  .dark h1, .dark h2, .dark h3, .dark h4, .dark h5, .dark h6 {
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  }
-
-  h1 {
-    @apply font-black;
-    letter-spacing: -0.05em;
-    line-height: 0.95;
-    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.12);
-  }
-
-  .dark h1 {
-    text-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
-  }
-
-  ::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-  ::-webkit-scrollbar-track {
-    background: hsl(var(--background));
-  }
-  ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border));
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary));
-  }
-}
-
+/* Button also accepts icons from a slotted child, which need no extra markup. */
 @layer utilities {
-  .animate-fade-up {
-    animation: fadeUp 0.4s ease-out forwards;
-  }
-
-  .animate-fade-in {
-    animation: fadeIn 0.3s ease-out forwards;
-  }
-
-  .animate-scale-in {
-    animation: scaleIn 0.3s ease-out forwards;
-  }
-
-  .animate-signal-pulse {
-    animation: signalPulse 1.8s ease-in-out infinite;
-  }
-
-  .animate-home-hero-item {
-    animation: homeHeroFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animate-home-hero-aside {
-    animation: homeHeroFadeUp 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .animation-delay-0 {
-    animation-delay: 0ms;
-  }
-
-  .animation-delay-70 {
-    animation-delay: 70ms;
-  }
-
-  .animation-delay-140 {
-    animation-delay: 140ms;
-  }
-
-  .animation-delay-210 {
-    animation-delay: 210ms;
-  }
-
-  .video-thumbnail {
-    @apply relative overflow-hidden border border-border;
-  }
-
-  .card-hover {
-    @apply transition-colors border border-border hover:border-primary;
-  }
-
-  /* --- New Utilities for Animations --- */
-  .animate-page-enter {
-    animation: pageEnter 180ms ease-out;
-  }
-
-  /* Splash Screen */
-  .splash-path {
-    stroke: hsl(var(--primary));
-    stroke-width: 8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
-    stroke-dasharray: 1000;
-    stroke-dashoffset: 1000;
-    animation: splashDraw 0.25s cubic-bezier(0.8, 0, 0.2, 1) forwards,
-               splashGlow 0.1s ease-in-out 0.25s forwards;
-  }
-
-  .splash-container.zoom-out {
-    animation: splashZoomOut 0.2s cubic-bezier(0.8, 0, 0.2, 1) forwards;
+  .facodi-button svg {
+    pointer-events: none;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
   }
 }
 
-@keyframes pageEnter {
-  from { opacity: 0.94; }
-  to   { opacity: 1; }
+@layer base {
+  /* facodi.com palette: warm paper, navy ink, sun yellow and a set of marker accents. */
+  :root {
+    --background: 50 60% 98%;
+    --foreground: 216 56% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 56% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 56% 18%;
+    --primary: 64 100% 50%;
+    --primary-foreground: 216 56% 18%;
+    --primary-hover: 64 100% 46%;
+    --secondary: 214 26% 95%;
+    --secondary-foreground: 216 56% 18%;
+    --muted: 214 26% 95%;
+    --muted-foreground: 219 21% 37%;
+    --accent: 64 100% 50%;
+    --accent-foreground: 216 56% 18%;
+    --destructive: 0 75% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 22% 86%;
+    --input: 219 15% 49%;
+    --ring: 216 56% 18%;
+    --control-outline: rgb(0 0 0 / 20%);
+    --radius: 0.375rem;
+    /* Deep ink surface (footer, player chrome) and its text. */
+    --ink: 216 56% 18%;
+    --ink-foreground: 210 7% 95%;
+    /* Marker accents: fills carry ink text (all ≥ 5.7:1); blue is for non-text marks only. */
+    --brand-cyan: 188 63% 52%;
+    --brand-mint: 141 59% 78%;
+    --brand-orange: 36 100% 60%;
+    --brand-pink: 337 100% 72%;
+    --brand-coral: 7 100% 74%;
+    --brand-blue: 213 57% 50%;
+    --brand-ink: 216 56% 18%;
+    --brand-paper: 50 60% 98%;
+  }
+  .dark {
+    --background: 222 54% 9%;
+    --foreground: 210 7% 95%;
+    --card: 219 52% 14%;
+    --card-foreground: 210 7% 95%;
+    --popover: 219 52% 14%;
+    --popover-foreground: 210 7% 95%;
+    --primary-foreground: 216 56% 18%;
+    --secondary: 220 43% 18%;
+    --secondary-foreground: 210 7% 95%;
+    --muted: 220 43% 18%;
+    --muted-foreground: 217 20% 72%;
+    --accent-foreground: 216 56% 18%;
+    --border: 216 30% 28%;
+    --input: 217 21% 47%;
+    --destructive: 0 100% 80%;
+    --destructive-foreground: 216 56% 18%;
+    --ring: 64 100% 50%;
+    --control-outline: rgb(255 255 255 / 10%);
+    --ink: 222 60% 6%;
+  }
+  * { border-color: hsl(var(--border)); }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.32) transparent;
+  }
+  body {
+    min-height: 100vh;
+    background-color: hsl(var(--background));
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    color: hsl(var(--foreground));
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: hsl(var(--foreground));
+  }
+  .dark body {
+    caret-color: hsl(var(--primary));
+  }
+  h1, h2, h3 { text-wrap: balance; overflow-wrap: anywhere; }
+  p { text-wrap: pretty; }
+  a { text-underline-offset: 4px; }
+  :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--foreground));
+    outline-offset: 4px;
+  }
+  input::placeholder, textarea::placeholder { color: hsl(var(--muted-foreground)); opacity: 1; }
+  ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 }
 
-@keyframes splashDraw {
-  to {
-    stroke-dashoffset: 0;
+/* Distinct exit names let Radix Presence keep overlays mounted until animationend. */
+@keyframes facodi-surface-enter {
+  from { opacity: var(--facodi-enter-opacity, 0); translate: var(--facodi-enter-offset, 0 0); scale: var(--facodi-enter-scale, 1); }
+}
+@keyframes facodi-surface-exit {
+  to { opacity: 0; scale: var(--facodi-exit-scale, 1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .facodi-overlay-fade { --facodi-surface-duration: 150ms; }
+  .facodi-overlay-panel { --facodi-surface-duration: 200ms; }
+  .facodi-popover-motion {
+    --facodi-surface-duration: 150ms;
+    --facodi-enter-scale: 0.95;
+    --facodi-exit-scale: 0.95;
+  }
+  .facodi-popover-motion[data-side="bottom"] { --facodi-enter-offset: 0 -0.5rem; }
+  .facodi-popover-motion[data-side="top"] { --facodi-enter-offset: 0 0.5rem; }
+  .facodi-popover-motion[data-side="left"] { --facodi-enter-offset: 0.5rem 0; }
+  .facodi-popover-motion[data-side="right"] { --facodi-enter-offset: -0.5rem 0; }
+  [data-facodi-sheet-side] { --facodi-enter-opacity: 1; }
+  [data-facodi-sheet-side="top"] { --facodi-enter-offset: 0 -100%; }
+  [data-facodi-sheet-side="bottom"] { --facodi-enter-offset: 0 100%; }
+  [data-facodi-sheet-side="left"] { --facodi-enter-offset: -100% 0; }
+  [data-facodi-sheet-side="right"] { --facodi-enter-offset: 100% 0; }
+
+  .facodi-overlay-fade[data-state="open"],
+  .facodi-popover-motion:is([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {
+    animation: facodi-surface-enter var(--facodi-surface-duration) ease;
+  }
+  .facodi-overlay-fade[data-state="closed"],
+  .facodi-popover-motion[data-state="closed"] {
+    animation: facodi-surface-exit var(--facodi-surface-duration) ease;
+  }
+  [data-facodi-sheet-side][data-state="open"] {
+    animation: facodi-surface-enter 500ms ease-in-out;
   }
 }
 
-@keyframes splashGlow {
-  0% { filter: drop-shadow(0 0 0px hsl(var(--primary))); fill: transparent; }
-  100% { filter: drop-shadow(0 0 40px hsl(var(--primary))); fill: hsl(var(--primary)); }
-}
-
-@keyframes splashZoomOut {
-  0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(30); opacity: 0; }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes homeHeroFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.97); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-@keyframes signalPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 255, 0, 0.45); }
-  50% { box-shadow: 0 0 0 8px rgba(239, 255, 0, 0); }
+/* Minimum readable size for IBM Plex Mono labels while preserving 12px sans-serif
+   captions. A single composed selector replaces mechanical edits across 53 files. */
+.font-mono.text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-fade-in,
-  .animate-scale-in,
-  .animate-signal-pulse,
-  .animate-home-hero-item,
-  .animate-home-hero-aside,
-  .animate-page-enter,
-  .splash-path,
-  .splash-container.zoom-out {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
-
   *, *::before, *::after {
-    animation-delay: -1ms !important;
-    animation-duration: 1ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    background-attachment: initial !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-    transition-duration: 1ms !important;
-    transition-delay: -1ms !important;
-  }
-
-  /* Reset scale animations/transforms for hover and active states on CTAs and blocks */
-  [class*="hover:scale-"]:hover,
-  [class*="active:scale-"]:active,
-  [class*="hover:scale-["]:hover,
-  [class*="active:scale-["]:active {
-    transform: none !important;
-    transition: none !important;
   }
 }
 
-:root {
-  --o2-mobile-tab-height: 3.75rem;
-  --o2-safe-top: env(safe-area-inset-top, 0px);
-  --o2-safe-right: env(safe-area-inset-right, 0px);
-  --o2-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --o2-safe-left: env(safe-area-inset-left, 0px);
-  /* Centered surfaces use the larger opposing inset to stay within both edges. */
-  --o2-dialog-safe-width: calc(100% - 1.5rem - 2 * max(var(--o2-safe-left), var(--o2-safe-right)));
-  --o2-dialog-safe-height: calc(100dvh - 1.5rem - 2 * max(var(--o2-safe-top), var(--o2-safe-bottom)));
-}
-
-/* Keep keyboard-focused controls clear of the sticky header. */
-html:has(header.sticky) {
-  scroll-padding-top: calc(4.5rem + var(--o2-safe-top));
-}
-
-@media (width < 1280px) {
-  html:has(.mobile-tab-bar) {
-    scroll-padding-bottom: calc(var(--o2-mobile-tab-height) + 1px + var(--o2-safe-bottom));
-  }
-}
-
-/* Native safe-area variables are zero on regular rectangular viewports.
-   Keep the navigation portals inside the usable screen independently of the shell. */
-.o2-app-shell {
-  padding-left: var(--o2-safe-left);
-  padding-right: var(--o2-safe-right);
-}
-.o2-app-header {
-  padding-top: var(--o2-safe-top);
-}
-.o2-mobile-drawer {
-  top: var(--o2-safe-top);
-  bottom: var(--o2-safe-bottom);
-  right: var(--o2-safe-right);
-  height: auto;
-  max-width: min(420px, calc(100% - var(--o2-safe-left) - var(--o2-safe-right)));
-}
-.o2-search-dialog {
-  max-width: min(32rem, calc(100% - 1.5rem - 2 * max(var(--o2-safe-left), var(--o2-safe-right))));
-  max-height: calc(100dvh - 1.5rem - 2 * max(var(--o2-safe-top), var(--o2-safe-bottom)));
-}
-@media (width < 640px) {
-  .o2-search-dialog {
-    top: calc(var(--o2-safe-top) + min(12dvh, 4rem));
-    max-height: calc(100dvh - var(--o2-safe-top) - var(--o2-safe-bottom) - min(12dvh, 4rem) - 1rem);
-  }
-}
-
-/* Shared discovery feedback: never animate artwork on touch-only devices. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .o2-artwork-motion {
-    transition: transform 200ms ease-out;
-  }
-  .group:hover .o2-artwork-motion {
-    transform: scale(1.025);
-  }
-}
-
-/* A stalled request keeps a static placeholder instead of pulsing indefinitely. */
-@keyframes o2SkeletonPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .o2-skeleton {
-    animation: o2SkeletonPulse 2s ease-in-out 2;
-  }
+/* Phone tab bar: the pressed chip is the touch feedback, and the bar yields its
+   space while the on-screen keyboard is open for a text field. */
+[data-tab-bar] a { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 799px) {
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]):focus) [data-tab-bar] { display: none; }
 }

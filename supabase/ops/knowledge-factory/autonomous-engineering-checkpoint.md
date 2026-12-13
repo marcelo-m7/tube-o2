@@ -1,0 +1,1191 @@
+# FACODI — Autonomous Engineering checkpoint
+
+Updated: 2026-11-28 17:11 UTC. Operational scope: FACODI Knowledge Factory. Target: level 5 (bounded self-adaptation); not an achieved certification.
+
+## Architecture and sources of truth
+- Odoo: mission/task, native MRP order/work order, quality check, operational evidence and maintenance lifecycle.
+- Supabase facodi: catalog, curricular relations, processing jobs, editorial receipts and authorization, public release, mirror ledger. Odoo eLearning is a derived representation; no circular progress synchronization.
+- Cloudflare: React frontend runtime/availability. GitHub branch facodi: engineering, tests, versioned SQL operations history and delivery.
+- Human supervision: editorial exceptions, independent pedagogical review, rights, administrator authorization, significant budget/security/permission changes. No self-promotion or fabricated approval.
+
+## Evidence-based maturity
+Level 3 is demonstrated for existing scheduled pipelines; level 4 is partial (diagnosis missions and native closure, source observation, curatorial intake/quality gating). Level 5 not demonstrated. Do not average subjective percentages. Promote a capability only with repeatable production outcomes and evidence of recovery/control.
+| Capability | Evidence / remaining gate |
+| --- | --- |
+| Self-discovering | Catalog gap signals and candidate manifests; current syllabi and systematic new-source discovery remain incomplete. |
+| Self-building | Digital recipes and jobs; diagnosis and Quality19 orders closed; generalized second AV batch not yet demonstrated. |
+| Self-validating | Native checks, strict preflight, source identity, cross-provider partial evidence; independent pedagogy and full content verification pending. |
+| Self-publishing | Receipt/hash/role gates and scheduled release; first real curation association release and native close pending. |
+| Self-healing | Reconciliation, limits, idempotency, incident identity/recovery rollback tests; genuine maintenance incident/positive task lifecycle pending. |
+| Self-improving | Demand aggregation and measurable indicators; no demonstrated bounded feedback-driven priority adaptation yet. |
+| Self-documenting | Applied migration history, Odoo task 117, this checkpoint; future execution must update with evidence. |
+| Self-governing | Least privilege, global daily AV budget, distinct reviewer/admin, native QC gate; no admin currently designated. |
+
+## Current iteration
+- PR 186 integrated after CI 3/3, commit cc034b62343704baca0b6c9de22536ee68af8916.
+- Migration 20261128171003: private deterministic lexical intake, at most five admitted pending candidates before existing AV dispatch; legacy synchronous entry delegates to existing asynchronous dispatcher. Test real intake empty and legacy entry HTTP 200 / daily_limit. No additional provider analysis. Positive new-batch intake still needs real second batch. No new cron.
+- Migration 20261128171029: private operational_indicators.v1 integrated in existing snapshot; Odoo 1185 SHA b3b5552939d7452483243b5d04160def046e318289aeeb8a5e7e769165eb915f. Actual webhook HTTP 200 and panel task 109 updated 17:10:55 UTC.
+- Measured rolling 24h: 966 completed KF cron executions, 965 succeeded, 1 failed (snapshot 05:15), average completed SQL duration 1203 ms. Later successful snapshots show delivery recovered; root cause of isolated failure not established. Cron succeeded is not semantic success. 1 curation pending review, 0 applied; 5 admitted AV jobs, 2 partial, 2 not attempted, 1 other. No synthetic approvals.
+- Latest known native progress: OF2 MRP19 3/5, OF3 Quality19 done, OF4 resource batch 2/5, OF5 diagnosis done, OF6 curation 2/5; OF1 AMII draft, no demonstrated need for duplicate sequence.
+
+## Prioritized next executable work
+- P1: Generalize resource MRP admission by explicit, versioned source evidence manifest and independently matching Odoo task/order/recipe/quantity. Existing Odoo authorization list must not be removed without equivalent gate. Acceptance: real second lot, unique source/curation receipt and evidence hash, native OF and five checks; replay no duplicates; no automatic approval of content.
+- P1: Establish actual editorial reviewer and separately designated admin through authorized identity management. No arbitrary privilege assignment. Acceptance: actual independent review/current FUC, 4 native QCs passed, version-bound authorization, live preflight, applied relation, fifth check and native closure; positive verification, no fixture publication.
+- P1: Complete MRP19 and AV pilot review using actual evidence. No claim of full playback from partial provider evidence.
+- P2: Semantic outcome/failure instrumentation per existing pipeline, recovery observations and task aging. Cron success is insufficient. Define bounded priority policy using validated signals before attempting adaptive reprioritization.
+- P2: Validate authenticated frontend workbench and real user study flow, including mobile and accessibility.
+- P3: Modularize oversized Odoo actions only when justified; preserve rollback hashes, test real snapshot.
+
+## Recovery and continuity
+Use the existing scheduled jobs, not an always-running assistant. At the start of a session inspect PR/CI, production functions, current native task/OF/QC, cron and actual receipts before changing anything. Update task 117 and this checkpoint when advancing. Do not bypass quotas, grant roles arbitrarily, simulate approvals outside rollback, or declare completion before the Definition of Done. Preserve all actual evidence.
+
+## Capacity decision — 2026-11-28 17:14 UTC
+User authorized increasing internal capacity and delegated operational decisions. Migration 20261128171320 raises global AV cap to three attempts per UTC day, counting current, superseded and legacy attempts; one concurrent lease and existing circuit breaker retained. Existing cron 14 now runs at 11:10, 15:10, 19:10 UTC; source audit cron 22 now at :18 and :48, five per run (10/h). Odoo dispatcher 1181 SHA 35b33f00ddbdb240b28c8d6290c29a92fdb6d6b01e4286ed2a5b0916b646e0d5 permits two new digital orders/day, max six open, one per invocation; all native quality/identity checks retained. No new external subscriptions, quota bypass or privilege changes. AV rollback claim and cap test passed; real jobs 3914b241 and 10c4c765 accepted HTTP 202, first finished partial without new cross-provider consensus. Snapshot HTTP 200. Native dispatcher capacity change not yet exercised on a new order. PR187 merged ac5b41dc after CI 3/3. Rollback: restore preceding claim function, cron schedules and action 1181 reviewed revision; do not erase actual attempts. Independent editorial approval and admin identity remain distinct from delegated technical decisions.
+
+## Feedback-driven improvement — 2026-11-28 17:19 UTC
+PR188 merged 6158db33 after CI 3/3. AV pilot: 5 attempted, 4 partial evidence, 1 failed, 1 cross-provider consensus; no extra QC approval. Migration 20261128171845 introduces private aggregate feedback mission projection: live demand, published resource, at least 5 distinct voters, majority unhelpful, 90-day window, max 50 records. New episodes reset first_seen_at after resolution. Odoo PULSE action1184 SHA 0ffd00e8993aa207435ab7fcf5226200a6f6054cc32f597954e59db3af877fe2 validates aggregates and creates a KF-MAINT mission only for a distinct episode, one/day, max three open; no personal identifiers or automatic delisting. Existing scheduled refresh and snapshot reused. Rollback SQL threshold/lifecycle tests passed; actual one feedback vote, zero eligible signals. Live snapshot HTTP200, task109 updated 17:19:27. Positive native mission creation awaits real qualifying feedback. Self-improving signal-to-mission automation implemented, not yet demonstrated with a live positive case. No fabricated votes persisted.
+
+## Bounded AV recovery — 2026-11-28 17:30 UTC
+PR190 integrated 9296ecad after CI 3/3; continuous engineering rules now in AGENTS.md. PR192 open, proposal and exact rollback under proposals/; not deployed. Live claim rejected partial results even if confirmation absent. Proposed one retry after 24h only for partial evidence missing confirmation provider, no legacy or previous attempt, no projected consensus; existing admission, global three/day cap, circuit breaker, one lease and QC remain. Transaction rollback assertions passed: daily_limit, simulated next-day claim, previous evidence preserved, running guard; live function definition unchanged. No external requests, no additional scheduler, no changes to QC or release permissions. Live 5 admitted/4 partial/1 failed, 1 consensus; 2 partial jobs potentially eligible after 24h, one with legacy attempt stays review-only, failed job not classified retryable stays review-only. 13 active KF crons; 971 completed/970 success/1 failure over 24h at observation, snapshot failure at 05:15 and success at 17:15, root cause unresolved. Native OF2 3/5, OF4 2/5, OF6 2/5, OF3/5 done; no approvals changed. Supabase working account confirmed; alternative denied access. Next: inspect PR192 CI/reviews and current function equivalence to rollback before merge and deployment; run migration only once with verified source and monitor existing scheduled dispatcher, then move to second-lot admission and recovery task routing. Independent editorial authorization remains pending.
+
+## Production AV recovery — 2026-11-28 17:32 UTC
+PR192 merged at 32bd497 after five successful checks. Migration 20261128173239 applied the reviewed claim function after checking the exact production baseline. A rollback rehearsal verified the daily cap, a simulated 25-hour-old eligible job, preservation of prior evidence and the one-lease guard. The production readback confirmed the new definition, the postgres/service_role ACL and the existing 11:10/15:10/19:10 UTC schedule. No provider was invoked during rollout. Two existing jobs can become eligible after the 24-hour window; a scheduled positive recovery and its resulting evidence remain to be observed. For rollback, use proposals/bounded-av-recovery-rollback.sql and retain attempts already recorded.
+
+## Data-driven course pages and canonical automatic release — 2026-11-28
+Course presentation is configured by `facodi.courses.metadata.presentation`. The standard view uses term grouping and curricular labels. Optional fields are `curriculum: "placements"`, `unit_labels: "editorial_steps" | "electives"`, and `sections` with supported values `curriculum_archive`, `media_lab`, `newsroom_challenge`, `year_journey` and `official_fuc`. Sections use the existing positions in the layout. The media lab and newsroom still contain programme-specific content. The course and unit pages share the same metadata. Migration 20261128174406 seeds seven courses and adds the exact-unit sequence query while retaining existing callers. Anonymous SQL verification and Chromium at 390 and 1280 pixels exercised course → unit → sequence against live catalog data.
+
+Migration 20261128174543 removes the legacy Tube lookup and dual write from automatic suggestion release. Existing FACODI objects are reused under the same canonical matching rules. New eligible references use the FACODI object, YouTube, source and curricular relation tables. The existing worker, budget, screening and editorial exception paths remain in use. A rollback-only rehearsal verified a new canonical release and an idempotent replay. Existing records are preserved; the previous definition is in migration 20261117074406. No real new suggestion was received during the rehearsal. High-risk editorial release still requires independent review and administrative authorization.
+
+## Editorial access dependency alert — 2026-11-28
+Migration 20261128174908 adds a one-time private outbox event for the current curatorial access dependency. Enqueue only while a curation association awaits action, no active admin is configured and private operations email is enabled. The existing email worker resolves the configured recipient and reuses its lease, attempt limits and provider idempotency. A rolled-back rehearsal confirmed that a second enqueue cannot create a duplicate. The alert requests designation of an administrator and independent review. It cannot grant roles or release content.
+
+## Canonical curricular release — 2026-11-28
+Migration 20261128175944 removes the Tube lookup and the duplicate `unit_videos` write from new curatorial releases. The existing public YouTube identity and the canonical curricular relation are used for reconciliation. The historical field remains excluded from receipt hashing so previously authorized payloads remain comparable. Existing rows and learner progress are preserved. Review, explicit authorization, publication filters, source health and native preflight remain active.
+
+Odoo action 1185 was updated first to reconcile using the canonical relation ID, accepting payloads from both deployment versions. The [action patch](odoo/curation-canonical-reconciliation.patch) can be reversed against SHA `016c849fb7880d0a71bffe70a9c98d7493fbf0cd28a68048a99c4365c29072be` to restore SHA `b3b5552939d7452483243b5d04160def046e318289aeeb8a5e7e769165eb915f`. To revert both services, restore the preceding SQL definitions from 20261128162832 before reversing the Odoo patch, and keep any canonical releases already recorded. Verify that no canonical-only receipts still await Odoo closure before reversing the action.
+
+The live snapshot returned HTTP 200 after the Odoo update. A transaction reverted after checking canonical projection, historical hash compatibility, revoked authorization and the real pending receipt's rejection without review. Production still has one pending association and zero applied receipts. Native closure awaits a real reviewed and authorized release. Next legacy work: inventory legacy-only associations counted by curricular triage and migrate their valid canonical equivalents before removing legacy reads.
+
+## Legacy reconciliation inventory — 2026-11-28 22:20 UTC
+Read-only inventory through actual FK public.videos.id and youtube_id: 1526 legacy associations, 1491 matched identities, 1489 existing canonical contains relations, 1484 public active matches. 35 unmatched rows and two matched rows without relation; the latter share one YouTube identity and unit code 15301094, but legacy metadata is empty. Do not infer approval. Reusable SQL in legacy-reconciliation-inventory.sql. Next: inspect source health and explicit editorial evidence for exceptions; recover only eligible rows through existing canonical workflow. Preserve legacy/progress; no data changes or rollback required. Operational metrics 1033/1034 successful cron, 4 partial AV, 1 other, 1 pending curation, 0 applied. PRs 217/228/231/233 active; no concurrent changes to their scope.
+
+## Approved legacy identity recovery — 2026-11-28 23:11 UTC
+PR237 merged 5357c687 CI3/3 (9 applied-study modules and 2 reused references, anonymous 11/11). PR234 merged d248d83e CI3/3 (reproducible inventory). Production migration 20261128231101 repairs seven missing youtube_videos identities for already public approved Psychology objects; 17 existing approved curricular contains relations were preserved, no new relations/learning objects. Exact existing source ID, URL, title, channel and approval scope matched; no known persistent source incident. First two transactional attempts rolled back (PL/pgSQL alias conflict; expected new relation count incorrectly assumed 17 when all 17 already existed). Corrected set-based identity-only migration applied. Anonymous readback seven identities and 17 public direct relations. Inventory 1526 total, 1508 identities, 1506 canonical contains, 18 missing identity rows across 9 IDs and 2 matched rows without canonical relation. Remaining 20 legacy associations have empty approval metadata; do not infer approval. Existing source checks are not fresh full playback or clinical accuracy review; legacy progress and IDs unchanged. No new AI calls. Rollback, if needed, review dependencies before removing exact seven newly created identity rows; never remove pre-existing objects or relations. PR235 Odoo redesign documentation CI3/3 but mergeable false after branch changes; do not bypass conflict. Control Tower at 23:05:41 reports OF2 3/5, OF4 2/5, OF6 2/5, OF3/5 closed; pending independent curation review/authorization unchanged. Task117 description length 49558; previous append rejected by connector likely 50000 limit, no truncation or lost evidence. Canonical checkpoint retained here. Next executable: inspect exact nine missing source identities and two missing relations, recover through authorized existing candidate workflow with actual source evidence and curricular assessment; then second MRP lot admission. Remaining CI and real browser flow pending.
+
+Follow-up in same iteration: both matched-but-no-direct-relation legacy rows are vm_K_eM2nTU, same UAlg UC code 15301094, Bioquímica and Biologia. Bioquímica already had approved playlist member and approved parent sequence (two public active videos). Migration 20261128231347 reuses exact same-code/title/institution sequence in Biologia via existing curricular_content_reuse_v1 policy; no duplicated video or redundant direct relation. Anon list_public_editorial_sequences_v2 confirmed two members for Biologia. The two rows remain exceptions in the strict direct-contains inventory but both are now accessible via approved sequence; 18 identity-missing rows across 9 distinct videos remain for source/eligibility assessment. Target Bio log summary is generic; association justified by exact same institution/code/title and donor detailed summary, complementary scope only. Rollback remove only the exact new reuse relation with batch kf_legacy_sequence_reuse_20261128; preserve both source videos and original sequence. No fresh playback claim.
+
+## Real second resource lot — 2026-11-28 23:20 UTC
+PR235 merged d098d02b, PR238 merged 5de6889d, CI3/3. Existing nine unresolved legacy identities inspected: web index/oEmbed retrieval unavailable via search, existing PostgreSQL http extension returned real HTTP200 for five sources (two plant tissue culture, three toxicokinetics). Two toxicology metadata differences; no approval or content accuracy inferred. Created mission130 in Odoo project/company1, stage15 then stage16 only after validated admission, KF-RESOURCE qty2, batch facodi-kf-legacy-plant-20261128. Migration 20261128231931 applied after one rolled-back ambiguous payload variable error. It rechecked actual oEmbed (exact title, author, author URL) of pKRMl-DtvWw and VJAavB3jbK4; new private draft learning objects and pending canonical YouTube rows, source receipt cf7d0d45-63e9-4981-88dd-cf98a0df0537, candidate receipt c30e6205-3b38-4b43-b1cd-330821424540, manifest hash 707a598aa4c5d3a25eb0d42c99f52f33ae0726302496a1ae10031ecfae58271a, count2, existing source and candidate contracts. Both pass kf_private_av_candidate_admitted_v1, public anon sees zero drafts. Actual lexical review jobs 72a43460 and bb35c466 outcome lexical_support for target Bioquímica 15301094, no provider call, no approval. Existing MRP evidence projection includes both lots, snapshot HTTP200, no native MO for mission130 at observation. No QC changes, no new scheduler, no quota override. Other 7 missing legacy identities remain; two newly identified draft objects are not curricular publication. Existing native dispatcher must create actual order within caps; generalize Odoo evidence binding with exact task/order/recipe/count/receipt hash and preserve gates, then verify real native first two QC/WO outcomes. Three toxicity sources require metadata correction/assessment; four AI sources still unverified. Rollback: hold mission130 at triage, disable exact manifest; preserve source/candidate receipts, audit and drafts, no hard deletes. Task117 near size limit; checkpoint is canonical. Independent curatorial review and administrator authorization remain pending.
+
+## MRP binding and third resource lot — 2026-11-28 23:27 UTC
+PR240 merged 97046298 after CI3/3. Existing Odoo ir.config_parameter 90 facodi.kf.mrp.evidence.manifest.v1 updated with exact task130 and then task131 manifest keys, preserving original task125 key. Readback exact. No action code or authorization policy change, no QC override. Native cron63 active, nextcall 2026-11-29 02:30 UTC, every8h; two mission orders already created today (5,6), daily capacity exhausted, no native order for task130 at initial check. Task131 created stage15 then stage16 after admission; KF-RESOURCE qty3 for Bioquímica Toxicologia Molecular 14881211, distinct from curation task128. Migration 20261128232602 applied with live oEmbed exact current title/author/URL for _9QOK24U5ic, AsEmcHeHTjE, Pf-Hm-7yBbo; historic title formatting mismatch and historic author display-name mismatch retained in evidence, not overwritten. Source receipt f1d03894-8700-4cfe-b6ff-174321c66509, candidate receipt a4472478-a7fc-44f0-a4f7-01619e5a14e6, manifest hash 883327bdbc986ee74d045232b69372ae03ad579549dcf52ea7915f8d81303f98. Three drafts/pending canonical identities, 3/3 admission, three real lexical jobs f1f9503f,48508e5d,f7f4a1a4 lexical_support, anon sees zero drafts. Snapshot HTTP200 and task109 23:27:18 confirmed three received/three authorized manifests, two existing operations reconciled (original pilot only). No full content/clinical accuracy/license claim; no new model calls, publications, scheduler or capacity increase. All four still-unadmitted AI legacy source IDs eXuttqLKwjo, jHk8iAtbKaI, k7HaeJs-N-o, LZoLvV7p25A returned HTTP200 via oEmbed; Microsoft Developer title uses hyphen not en dash, preserve historical title if admitted. Next: admit one bounded AI resource lot targeting Marketing 14181200 with actual current title/author and stored unit summary; separate language per source. Observe native cron63 orders and actual QC results, AV budget next day, don't circumvent quota. Remaining independent curatorial authorization/QC closure. Rollback hold tasks 130/131 at triage if required, remove only their exact config manifest keys, disable exact corresponding manifest, preserve private drafts and receipts. Checkpoint task117 near limit; use versioned checkpoint.
+
+## Fourth lot and canonical identity completion — 2026-11-28 23:37 UTC
+PR241 merged 160e64ad CI3/3. Created mission132 stage15 then stage16 after verified admission, KF-RESOURCE qty4, Marketing 14181200. Migration 20261128233525 rechecked live oEmbed HTTP200 exact current title, channel and author URL for eXuttqLKwjo, jHk8iAtbKaI, k7HaeJs-N-o, LZoLvV7p25A; preserved historical en-dash discrepancy and 2 EN/2 PT. Source receipt e4ec2760-f06a-4cb2-9966-ee1d12797b23, candidate receipt 53e859e6-d876-4e3d-8d3e-9b4f0e25cd48, manifest hash 98be3784ca00802cc408e78203b72af90082791cab8012dabdf0f93603af1a06. Four drafts/pending identities, admission 4/4; real lexical jobs f6ac826e,becab96a,40ffbe4f,e9001fdd all ambiguous_or_no_match; retain results, no forced matching or publication. Added exact fourth manifest to Odoo config90, verified old three preserved. Snapshot HTTP200, task109 23:36:29 shows 4 received/4 authorized/2 operations reconciled (original pilot). Three new missions130/131/132 stage16, no native MO yet. Inventory 1526/1526 legacy associations have canonical YouTube identity, zero missing; 1506 direct relations unchanged, two previously verified via approved sequence, 18 remaining missing direct relations with pending candidate identities; 25 legacy rows across 16 pending video identities overall (overlaps direct relations, not a new gap count). Anon sees zero drafts from all three new batches. No model calls, QC change, new scheduler or capacity increase. Next executable: inspect pending 16 identities and direct relations, separate existing pending seven from new nine and assess publication/triage semantics; verify cron63 at next due, AV dispatch next day, native order and QC readback. Investigate lexical ambiguity using verified source metadata and existing ranking/semantic pipeline without changing evidence or calling exhausted quota. Independent editorial review and authorized native closure remain unresolved. Rollback hold mission132, remove only exact fourth manifest config key and disable its SQL manifest; preserve private drafts and audit receipts. Do not remove legacy reads until publication/progress equivalence is demonstrated.
+
+## Bilingual verified-title ranking — 2026-11-28 23:41 UTC
+PR242 merged 481fefcd after CI3/3. Diagnosis: legacy candidate ranker combined actual titles with generic administrative draft descriptions and did not normalize English Generative AI/Portuguese IA/RAG. Applied migration 20261128234002: private invoker helper kf_verified_title_lexical_support_v1 maps those three terms only, uses original title without inferred candidate topics or forced include, ranks within same course through existing ranker, records separate advisory evidence. Existing four GenAI jobs retain ambiguous_or_no_match; supplemental support 4/4 target top with positive margin, no probability/full content/authorization claim. Existing review records supplementary title support for future jobs; AV claim accepts this support only with verified current title, exact target/course and existing admission/lease/cap/identity controls. Anon/auth execute denied; unrelated input negative; rollback service_role isolated-pool positive claim and concurrency test passed, actual claim daily_limit retained, no test fixtures persisted. Snapshot HTTP200. No provider calls, new schedule or publication. Four real GenAI jobs now eligible for AV subject to existing capacity and circuit breaker; no actual AV call after change. Limited vocabulary, not general multilingual semantics; further validation on diverse/negative examples recommended. Initial read-only ranker lookup had wrong signature, corrected without mutation. Next: verify cron63 next run and AV budget reset, audit old seven draft relations and public legacy read equivalence, then native quality and editorial release. No hard deletes or fake approvals.
+
+## Operator-requested native production exercise — 2026-11-28 23:46 UTC
+PR244 merged 03c25f0a CI3/3. Operator explicitly requested dispatching production orders and repeated workflow runs. Existing cron63 dispatcher has two automatic new orders/day limit already reached; Odoo1 method connector at daily quota 50/50, not retried. Used supported native Odoo API create/action_confirm for three exact prepared missions, manual one-off above automatic daily limit, no change to cron/action/cap, no arbitrary approvals. Preflight checked company/project1, exact product KF-RESOURCE id1, BoM KF-BOM-RESOURCE id1, nonstorable non-sale/non-purchase zero cost, no components/byproducts, five exact active quality points, four existing authorized evidence manifests and origin uniqueness; open KF-MISSION orders 2 before/5 after (cap6). Mission130 MO7 WH/MO/00007 qty2 WO31-35 QC26-30; mission131 MO8 WH/MO/00008 qty3 WO36-40 QC31-35; mission132 MO9 WH/MO/00009 qty4 WO41-45 QC36-40. All three confirmed, subsequent real Supabase operational snapshots HTTP200 triggered native evidence reconciliation; all three missions stage17 and MOs progress, first two WOs per order done and exact source receipt/hash in first two QC notes, six pass total, nine none, no manual do_pass. Third WOs ready; fourth/fifth blocked by dependencies. Five real snapshot invocations across this exercise including replays, final task109 at 23:46:49 shows four manifests authorized, eight operations reconciled including two original pilot operations. Readback 3 distinct orders/15 WOs/15 QC, 6 done/6 pass, 3 ready/6 blocked, no duplicated source marker. Actual AV dispatcher HTTP200 daily_limit, lexical intake empty; no model calls or quota override. Native scheduler action itself not directly executed due to connector quota; real manual creation/confirmation and automated evidence callback exercised. No resource published, no quality gate bypass, no MO closure or material stock moves. Next: run AV after daily reset using existing dispatcher, inspect actual evidence and native QC outcomes, keep independent editorial authorization. Manual exception for exact three missions is not a permanent capacity change.
+
+## Fair audiovisual queue — 2026-11-28
+PR245 merged eaeebbe5 CI3/3. Existing native orders7/8/9 stable, each 2/5 WOs and QCs; source manifests four authorized, eight operations reconciled including original lot. AV 14 admitted jobs, nine unattempted, four partial, one failed; only one cross-provider consensus (mission125 1/5), new missions130/131/132 0/2,0/3,0/4. Migration 20261128235119 retains all existing admission, daily cap3, concurrency, circuit breaker and retry eligibility, changes alphabetical order to FIFO by lexical job creation time; first two daily slots prefer fresh candidates, third prefers eligible recovery with fallback to fresh. Rollback simulated fresh accounting window and recovery cooldown: first two actual plant candidates 72a43460/bb35c466, third prior linear-algebra partial 99c17bcc, concurrent reservation blocked and fourth daily attempt denied. Real gate daily_limit; no provider calls or persisted simulation. Recovery test does not guarantee actual third selection (cooldown and results at runtime). Initial read-only audit alias syntax error corrected. No scheduler or QC change. Next: actual dispatch after UTC daily reset, verify result and projection, then native QC and editorial authorization; maintain existing limits. Dashboard baseline: 878/881 units, 565 editorial sequences, 562 with >=5 materials, 12 substantive single; 66/66 mirror channels, 4910/4910 ledger matched, remote observation 4872/4872 at prior snapshot (not same denominator or full HTML audit).
+
+## Public canonical parity preflight — 2026-11-28 23:59 UTC
+PR246 merged 7f5a5f8c after CI3/3. Initially mergeability pending; recheck succeeded. Anon audit 1338/1338 visible approved legacy associations have published canonical identity and active published direct relation; URL differences zero; title differences 28 links (four distinct title pairs, punctuation/editorial shortening/expanded publisher title), language differences 108 links (101 und→pt, 4 und→en, 3 pt-BR→pt), not silently overwritten. Nine new pending candidates have zero anonymous legacy relation exposure; all nine classification records link their exact lexical jobs and retain needs_review. Added reproducible read-only public-canonical-parity-preflight.sql with anonymous relation/identity/title/language/URL comparison and owner-only boolean progress mapping audit, actual result true for all existing legacy progress rows; no individual IDs or counts exported. Legacy video_progress is keyed by unit_video_id, so do not remove old IDs/table until application read/write progress compatibility tested; referential parity not end-to-end UI equivalence. GitHub default-branch code search returned no hits, not evidence of absence of legacy readers. Next actual AV after UTC renewal; existing cron14 active 10 11,15,19 * * *, three daily cap unchanged. No new provider call or QC approval yet in this round. No RLS or catalog mutation. Next implement and verify compatible read/progress contract in app, preserve metadata differences and existing data, then deprecate only proven redundant reads.
+
+UTC rollover: 2026-11-29 00:00:07 actual kf_dispatch_private_av_v2 returned HTTP202 claimed job 72a43460-171d-4998-a61f-04895d033cf4 (first oldest plant candidate), confirming FIFO positive selection in live execution after daily budget reset. Immediate readback running, publication_authorized=false. Do not dispatch concurrently or mark QC based on acceptance; inspect terminal outcome and project actual evidence before next job. No new quota override.
+
+Live AV continuation after rollover: both oldest plant jobs 72a43460 and bb35c466 completed partial_av_evidence with content_video from Gemini, OpenAI confirmation error ai_quota on both, agreed_unit_ids empty. First primary strong grounded for target Biotecnologia Vegetal; no independent confirmation. Projection 0, mission130 0/2 cross-provider assurance, all remaining QC gates preserved. Snapshot HTTP200. Two of three new-day AV reservations consumed; third intentionally preserved rather than spend on a likely quota-blocked confirmation. No new publications. Next dependency: restore OpenAI quota and implement bounded confirmation-only recovery for already collected audiovisual evidence (avoid repeating Gemini), keeping provider distinction, exact evidence and audit; actual release remains separately gated. No claim of scientific accuracy, full review or QC completion.
+
+## Confirmation-only recovery and sequence scope repair — 2026-11-29 00:21 UTC
+PR247 merged 8adaec31 CI3/3. Two plant jobs 72a43460/bb35c466 have content_video and grounded strong target Gemini matching, OpenAI ai_quota. Concurrent authorized metadata-based publication placed all nine legacy resources in three approved FACODI editorial sequences; existing direct-link-only scope therefore excluded three manifests and nine candidates. No direct links fabricated. Applied migration 20261129002111: private invoker kf_resource_public_review_scope_v1 recognizes existing direct approval OR exact approved metadata-only UC→active editorial playlist→active video chain with verified source, same target and user_authorized_metadata_based_public_reference. Used in five existing functions (source manifest, claim, finish, projection, assurance). Rollback preflight 9/9 scope, 4/4 manifests; live all four exact hashes restored; snapshot HTTP200. No new publication, QC change or model calls in this round. PR251 stages worker confirmation_only branch + proposal SQL; SQL NOT activated, worker NOT deployed. Recovery uses stored Gemini evidence/matching, OpenAI only, one recovery, 24h cooldown, same daily cap3, lease, target-specific strong grounding. First rollback test returned empty because of concurrent publication; fixed exact approved sequence scope and repeated successfully (actual first job chosen after simulated cooldown, concurrency blocked, stale lease rejected, quota error preserved exact original evidence/matching, cap reached). No simulated data persisted. Positive successful confirmation branch still needs isolated test, CI/deploy worker first then apply proposed SQL against current definitions, verify exact deployment, and observe live OpenAI quota restoration. Do not override quota or classify editorial publication as independent AV assurance.
+
+## Confirmation recovery activation — 2026-11-29 00:28 UTC
+PR251 merged b6746cbe CI3/3 after rollback-only positive test with explicit synthetic OpenAI fixture: exact prior Gemini evidence/matching retained even with replacement fields supplied, agreement restricted to target, publication_authorized false, third reservation counted, fourth rejected, classification projection 1 and mission130 assurance 1/2 only inside rolled-back transaction. Prior failure/lease/concurrency tests preserved. Deployed exact four files from merged commit: only index.ts changed; worker v40 ACTIVE, verify_jwt unchanged (existing shared-secret auth), byte-for-byte readback verified. Prior SQL definitions matched actual applied scope-repair history before migration 20261129002811 activated. Live claim/finish mode present; anon claim and authenticated finish denied; four manifests remain. Real projection 0, mission130 0/2, snapshot HTTP200, no new provider calls, no publication/QC mutation. Two actual quota-blocked Gemini assessments retained; eligible after 2026-11-30 00:00:26 and 00:01:12 UTC subject to existing 24h cooldown, cap and recovery priority. OpenAI credit not re-probed (last observed ai_quota). Two of three reservations used today; did not deliberately consume third on quota-blocked work. Recovery only re-rates stored Gemini summary (not independent video playback), one bounded recovery, no automatic editorial authorization. Next actual confirmation when eligible and quota restored, verify outcome, then native QC reconciliation. Actual successful provider response still untested. No scheduler changes.
+
+## Completion round 1 — 2026-11-29 00:34 UTC
+Original charter recovered; completion-plan.md defines max three rounds. PR251 integrated; confirmation-only migration 20261129002811 already live through concurrent implementation; PR254 CI pending at observation. PR253 merged 507a0402 CI3/3. PR252 conflict with concurrent checkpoint; this branch preserves unique historical SQL and observability doc plus subsequent 20261129002740 and 20261129003343. Source scope verified 14/14 across four exact manifests (5 direct, 9 approved metadata editorial sequence); snapshot HTTP200 and MO4/7/8/9 explicitly report delivered reference scope, original independent QC unchanged. Action783 SHA 574493a695d46bf28afeb52ea04806923cd5dbd21c842251e1e2a12e935eb0ae. Current native MO5 diagnosis done, MO4/6/7/8/9 progress. No new AI calls or quality approval. Prior cron66 corrected actual quality.check lookup and direct trigger passed, positive email not verified. Next executable: explicit reference-only MRP lane using existing scheduler/bridge and actual public source receipt, verify native finish and email, no fake independent approvals. Finish round 3 with acceptance and handover; do not add unrelated scope.
+
+## Completion rounds 2–3 — 2026-11-29 00:47 UTC
+PR257 merged CI3/3. New KF-REFERENCE product10/BoM9, operations/QCP43–45, scoped receipt and native closure through existing cron63 and snapshot, reverse reconciliation via existing cron11. MO10 diagnosis and MO11 reference done, 5/5 and 3/3 QCs/WOs respectively, two receipts applied. Fixed exact diagnosis escaped HTML wrapper, exclude applied reference receipts from bounded manifest, outbox replay empty. Report emails32/33 outgoing, repeated cron66 exactly two, no duplicate. Five deployed migrations versioned; see reference-delivery-operations.md and completion-plan.md. No new AI calls or scheduler, no existing quality override. Operator-intake, provider quota, first actual SMTP delivery, strict curatorial release, browser progress and full restoration remain limitations. No more finalization rounds required for this bounded implementation; continuing work is ordinary operations or next release. Do not claim universal autonomous operation or level5.
+
+## Operational follow-through — 2026-11-29 00:55 UTC
+PR258 merged ca907820 CI3/3. Actual completion mails32/33 sent via targeted native mail.send; both state sent, no failure; inbox unverified. Applied migrations 20261129005315, 20261129005421 and action1185 SHA 837a3c5a14912bd352a78248834ffe08765a0eb7023f426f701b30ea662e8937, new-reference automatic admission using existing snapshot/outbox and verified scoped receipt. One new mission/day, existing caps unchanged, excludes historical catalog and existing source receipts. Live no eligible new relations, historical readonly one eligible, anon/auth RPC denied; HTTP200 snapshot and empty/success outbox; no new missions or paid calls. Positive unattended admission awaits new matching editorial relation and capacity. On source failure explicit rejected intake receipt and operator review; unresolved intake can pause only reference admission. See automatic-reference-intake.md. Next: observe actual new qualifying source and native cycle, handle any source failure without blind retries, preserve old strong-review lane. No extra scheduler.
+
+## Final delivery reconciliation — 2026-11-29 01:05 UTC
+Live Odoo confirms 11 native MOs: 4 done (3,5,10,11), 6 in progress (2,4,6,7,8,9), one draft (1). Supabase: 21 bridge receipts, 13 active KF crons. AV health confirms two observed OpenAI quota failures, cooldown active until 02:01:12 UTC today, earliest retained-evidence retry 2026-11-30 00:00:26 UTC, live provider status unverified. No quota re-probe or QC mutation. PR258 already merged. The exact new consolidation branch based on 2ac038fd contains the dashboard component/test and history from PR231, and the frontend acceptance, observability and curricular reuse files of PR250/252/255; the symbolic facodi ref gave inconsistent blob readings and an attempted update was rejected (409), so no overwrite was forced. Missing applied AV backoff history 20261129003205 copied unchanged from PR256. This is version-control reconciliation only; do not rerun historical migrations. Review CI and the actual compare against current facodi before merge or closing superseded PRs. Remaining positive unattended intake, real confirmation, inbox and authenticated browser tests require actual qualifying evidence. Existing schedules remain responsible for ordinary operations.
+
+
+## Production round — 2026-11-29 02:03 UTC
+Applied migration 20261129020236; three new original YouTube references across UC16851143 and UC16851123, anonymous readback 3/3, exact oEmbed title/author HTTP200. One event-planning candidate excluded HTTP404. No copied content, exercises, full playback review or new AI calls. Before/after no_av 58→56; editorial 589 unchanged; 13→16 eligible references. Mirror observed 5021/5026 matched (2 drift, 3 missing; local ledger, not remote full audit), 64/66 fully matched channels; all 13 latest KF cron runs succeeded. Native Odoo 4 done, 6 progress, 1 draft; mission135 ready, 2/2 daily and 5/6 dispatcher open slots in last trace. Confirmation earliest 2026-11-30 00:00:26 UTC, no provider re-probe. PR278 concurrent CI pending at observation. Rollback if needed: withdraw only batch-tagged relationships after checking downstream receipts and progress; preserve canonical objects and learner history. Next: allow existing mirror scheduler to reconcile; verify new CI and continue curricular discovery, no new architecture.
+
+## Repository and schema consolidation — 2026-12-01 15:40 UTC
+Merged #541 (learning-page states via `PageState`; E2E expects "Try again"), #542 (History A/B drafts, 3 objectives each, still draft), #543 (migration history alignment + regenerated `types.ts`), #544 (academic source attribution no longer repeats publisher). #545 (LCEF 14481114 reuses approved OpenStax Psychology 2e ch.9 + Piaget lecture; applied as 20261201152626, coverage → video_and_reading) awaiting CI. Closed #523: production `build-revision.txt` served a4a70a9c then 742b3ddc. Deleted stale fully-integrated branches `feat/labs-next-practice`, `feat/labs-progress-ui`, `feat/labs-search-algorithms`.
+
+Migration history: 6 local files renamed to their remote versions (20261116215109, 20261116222925, 20261116225326, 20261122204856, 20261122205110, 20261201140556); 3 already-effective migrations without history rows were recorded without replay (20261116232500, 20261118230000, 20261118233000). Local files now map 1:1 to remote versions (remote also holds older history without local files — do not replay). Procedure for new DML/DDL: `supabase migration new <name>`, apply the SQL via the Management API/MCP `execute_sql`, then insert the same version into `supabase_migrations.schema_migrations`; `supabase migration list` hangs unlinked here. Regenerate types with `bun run db:types > src/integrations/supabase/types.ts`.
+
+Known non-blocking signals: "Workers Builds: facodi" fails in ~0s on PR previews but succeeds on `facodi`; Node 26 locally needs `--no-experimental-webstorage` for jsdom (set in `vitest.config.ts`). `get_my_curricular_module_progress_v2` intentionally absent (inactive candidate, see docs/course-study-progress-generalization.md). Security advisors: `public.*` SECURITY DEFINER functions are Tube O2 legacy (out of scope); leaked-password protection is a remote Auth setting requiring owner decision.
+
+Real blockers: #485 Escola math publication needs independent editorial review (not self-approvable); #387 Odoo MRP cap provenance. Remaining `no_approved_resources` public UCs are 3 open-elective placeholders. Next: merge #545 when green; review the entities data-access refactor PR (Supabase calls moved from components into `src/entities/*/*.api.ts`, manual loading states → `PageState`).
+
+## CI/CD repair — 2026-12-01 16:30 UTC
+Production build for a4148324 (#547) failed in the SEO snapshot step: anonymous `learning_object_relations` reads hit the 3 s `anon` statement_timeout (57014), so production stayed on d98c3917. Root cause was the CASE form of restrictive policy `facodi_guard_school_math_pilot_current_content` (anon relation count 1.9–3.1 s). #548 rewrote it in an equivalent OR form (0 differences over 7678 rows; count now 0.5–0.8 s), applied as 20261201155858. Production now serves 2e0348ed. Keep RLS guards on `learning_objects` free of CASE and cheap: relation policies probe that table ~24 times per scan.
+
+Preview builds ("Workers Builds: facodi" failing on every PR) were a credential problem, not code: `previews_base_config` used another project's build token (auth error 10000 on `wrangler preview`). Set to the same token as production (`185524d4…`, created for #523) with `patch_existing_previews`; the #548 preview then built and uploaded successfully, so a failing preview check is now a real signal. Diagnose with the Cloudflare CLI: `cf builds get <uuid>` / `cf builds logs <uuid>` (UUID from the check-run summary), `cf builds workers get 29a521f62b624aca8a049ba5926e9a8f` (production script tag), `cf builds retry <uuid> --worker <production tag>`.
+
+## Code quality follow-up — 2026-12-01
+#551 corrects the Workers SPA fallback: a missing or failed shell now returns
+uncached HTTP 503 rather than a false 200 or 404. The focused Worker tests and
+PR checks passed. The full local suite passed with Vitest limited to two
+workers (899 tests plus 23 Node tests); the first unrestricted run was stopped
+after widespread timeouts under resource contention. The suite crossed a branch
+switch, so use the PR CI and focused tests as the evidence for #551 itself.
+
+The live `public_read_units_for_published_courses` policy also requires
+`curricular_units.published IS TRUE`. On inspection all 882 active units in
+public active courses had that flag; do not assume removing a frontend filter
+changes RLS visibility. #550 was withdrawn after that policy was verified.
+Playlist review invalidates `courseKeys.all`, whose `['facodi']` prefix also
+refreshes the private pending queue; narrowing it requires a complete inventory
+of affected catalogue keys, not just an extra queue invalidation.
+
+## Backend consolidation baseline — 2026-12-01, 17:30 UTC
+
+Read-only production inventory: `facodi` has 58 tables, 11 views, no
+materialized views, 189 routines and 36 non-internal triggers. All 147 local
+migration versions are registered remotely (607 total, 460 remote-only,
+including shared Tube history). The latest remote-only migration
+`20261201162709` restricts shared `public` trigger-function execution; it is
+not a missing FACODI migration and must not be replayed or copied blindly.
+Supabase CLI type generation for `facodi` matches the committed types exactly.
+
+Canonical/reusable mechanisms and consumers:
+
+| Mechanism | Classification and action |
+| --- | --- |
+| Shared schema-configured client, entity APIs and generated types | Canonical; retained. Move coverage, study outcomes and topic facets from three hooks into the existing course API/key/type modules, preserving query shapes, bounds, stale times and cancellation. |
+| `review_playlist` and `publish_approved_playlist_content` | Canonical transactional publication. Approval changes items, unit videos, learning objects, YouTube records, relations, sources and tags. Rejection changes playlist state and queues email only. Keep broad approval invalidation until all catalog consumers are mapped. |
+| `review_resource_suggestion` | Canonical review; approval creates/reuses an object and may link it to a UC. Rejection changes suggestion state and queues email, not the catalog. Candidate for scoped rejection invalidation with regression tests. |
+| `facodi-email-notifications` / `facodi-suggestion-analysis` | Canonical, separate outbox delivery and analysis workers. Deployed source files (including shared mail layout) match local files exactly. Preserve the two independent minute schedulers. |
+| 53 deployed Edge Functions / 16 locally maintained entrypoints | Shared-project inventory, not evidence that 37 functions can be deleted. All 16 local entrypoints exist remotely. Frontend still calls only the two approved FACODI endpoints. `v2_*` wrappers already reuse shared handlers; do not build a parallel pipeline. |
+| Reader review-question selection / unit resume selection | Reusable pure derivations moved to existing lesson-reader/sequence domain modules. No new abstraction or files. Private card-class and school-notice helpers no longer escape React modules. |
+| Impeccable artifacts | Doctor found a stale design sidecar and long DESIGN.md, no automatic repair. Record only; no redesign or tooling update. |
+
+Lint warnings fell from four to zero without rule suppression. Three hooks no
+longer access Supabase directly; no request, component, schema object or
+pedagogical content was deleted. Focused UI/API/key tests pass; these do not
+replace a complete unchanged-commit validation or authenticated RLS testing.
+
+Production health needs follow-up before declaring launch stability:
+at 17:27 UTC the advisor reported 46.67% Data API 5xx in its ten-minute window.
+Logs from 17:10–17:29 show statement timeouts (`57014`) on educational
+relations, coverage and IFES/year/sequence RPCs. An anonymous read reproduced
+`get_public_course_year_journey_v1('IFES-CAR-ADM-INT-2026')` timing out;
+creator playlists returned 12 rows and sequences 421. JIT is already off,
+so changing JIT is not a justified fix. Investigate repeated relation/RLS
+scans in the year journey; preserve RLS and compare output and timing in an
+isolated database before a production migration. Docker socket access is
+denied for the current user; PostgreSQL 17 binaries are available and no
+Supabase preview branch exists. Do not silently add paid infrastructure.
+
+Advisors are findings, not authorization to weaken policies: 13 private
+operational/outbox tables intentionally have RLS without client policies;
+public community completion counts use a fixed month/sequence allowlist and
+a ten-learner threshold. Performance warnings include six initplan policies
+and overlapping role policies; unused-index counters alone do not justify
+dropping indexes. See the [database advisor reference](https://supabase.com/docs/guides/database/database-linter)
+and [health troubleshooting](https://supabase.com/docs/guides/platform/troubleshooting).
+
+### Isolated year-journey optimization
+
+The Docker limitation was resolved without privileged access or a system
+service: a PostgreSQL 17 runtime was extracted into the session workspace and
+bound only to a private Unix socket. The isolated fixture includes the four
+catalog tables, their current SELECT/ALL policies, editor predicate and
+ordinary indexes, plus public catalog data only (26 courses, 1020 units,
+7662 objects, 18697 visible relations) and synthetic draft/archived examples.
+No learner accounts, notes or progress were copied. Auth helpers use synthetic
+claims; this is not evidence of a real authenticated browser session.
+
+The candidate year-journey migration reuses visible units/modules and groups
+the four resource counts once, rather than evaluating four correlated relation
+queries per module/year. It remains SECURITY INVOKER, retains its signature,
+publication predicates, output shape and ordering, and changes no grants/RLS.
+`supabase/tests/year_journey_resource_counts.sql` compares 24 complete results
+(two course codes, four year filters, three roles) before/after inside a rolled
+back transaction on a disposable pre-migration snapshot. It passed. Local
+anonymous full-IFES execution was approximately 148 ms before / 91 ms after;
+this is an isolated measurement, not a production latency claim.
+
+#553 validated the unchanged frontend commit `928de143`: zero lint warnings,
+typecheck, 901 Vitest tests, 23 Node tests and production build passed locally;
+all four GitHub code checks passed. Its Cloudflare preview and one bounded
+retry failed on `list_public_editorial_sequences_v1` statement timeouts. Do
+not merge through that failed check. The year-journey optimization is a
+separate candidate, not a claim that the sequence RPC failure is resolved.
+
+The isolated-validated migration was applied as `20261201174921` (PR #554).
+Anonymous production reads now return all three years / 39 units in 904 ms,
+year one in 307 ms and an unknown course as `[]` in 256 ms. Before the change
+the RPC timed out; a read-only 15-second diagnostic measured 6146 ms for year
+one alone. No RLS, grants or educational records changed. Sequence timeouts
+remain a separate issue; do not treat this successful RPC check as a launch
+sign-off or a successful Cloudflare preview.
+
+### Sequence RPC planning follow-up
+
+A grouped-CTE rewrite of the sequence RPC was tested and discarded: its
+isolated warm execution was slower (about 88 ms vs 74 ms), so it is not being
+shipped. The smaller candidate preserves the original SELECT and all curation,
+donor and publication checks. A static PL/pgSQL `EXECUTE ... USING` binds the
+two typed parameters without interpolation, allowing a custom plan to omit
+unused unit-filter branches instead of planning their nested RLS subqueries.
+No new helper, view, endpoint, privilege or policy is introduced.
+
+The disposable fixture now also has 2016 public YouTube references and their
+current RLS. `supabase/tests/sequence_catalog_equivalence.sql` compares 30 full
+responses (global, ID, code, matching/mismatching combined filters, absent
+units and curricular reuse, under three roles) before/after; all matched.
+Isolated cold/warm baseline reads were 126/85/64 ms versus 54/55/55 ms for the
+candidate. Production latency and Cloudflare recovery still require verification.
+
+Applied as `20261201175431` (PR #555), after that isolated comparison. Real
+anonymous reads returned HTTP 200: v1 421 sequences in 1642 ms, v2 the same
+421 in 1223 ms, a known IFES UC one sequence in 925 ms, an unknown code `[]`
+in 3225 ms including network overhead. The local/remote SQL checksums match.
+Cloudflare retries are justified now by an intervening database correction;
+still require their success before merging #553/#554/#555.
+
+### Review rejection cache scope
+
+Live review-function and trigger inspection confirmed: playlist rejection
+updates the playlist plus its mail outbox; suggestion rejection updates only
+the suggestion plus its outbox. Neither rejection modifies catalog objects.
+Approvals can publish canonical resources or add editorial drafts, so their
+existing global `['facodi']` invalidation is deliberately retained.
+
+Both rejection hooks now reuse their existing user-scoped family prefix.
+Suggestion approval no longer separately invalidates a subset already covered
+by the global prefix. No helper, query-key shape or new cache layer was added.
+Six MSW/real-QueryClient cases verify queue/mine/items refresh, preservation
+of catalog/progress/notes/editorial cache on rejection, full approval refresh,
+and explicit mutation failure without invalidation. Before the fix, three
+cases failed: both rejections caused unrelated reads, and suggestion approval
+refetched its active family twice. All six pass with the change; typecheck
+passes. In this controlled seven-query fixture, rejection refetches drop from
+7 to 3 (playlist) and 10 to 3 (suggestion), not a claim about production traffic.
+
+### Remaining timeout and plan reuse
+
+PRs #553, #554 and #555 were subsequently integrated with every reported check
+green. The #553 preview retry succeeded after the sequence migration. Remote
+type generation still matches source. The read-only Worker smoke passed all
+routes/assets; these shell checks alone do not prove live data rendering.
+
+Cache work is preserved separately in draft #556: unchanged `3466c6ab` passed
+lint, types, 907 Vitest cases / 182 files and all Node cases, but its real-data
+build still failed on sequence timeouts. Initial course → UC navigation also
+reported 500s; a fresh UC reload completed without a 500 in a bounded 25-second
+observation. Therefore the incident is intermittent, not closed by one good
+response or an empty health-advisor result.
+
+Additional shared-relation materialization/aggregation candidates were tested
+only in isolation and discarded (about 98–550 ms versus 52 ms baseline).
+They are not shipped. The smaller follow-up preserves the canonical SELECT
+but uses a static PL/pgSQL statement with a function-local generic plan so the
+expanded RLS plan can be reused rather than rebuilt on every invocation.
+Claims remain runtime values; SECURITY INVOKER, predicates, result shape,
+ordering, limits and grants are unchanged. Thirty complete role/filter
+responses matched again, including learner → editor claims changes in the
+same session. Cold/warm global reads were 79/42/42 ms, selected UC 45 ms,
+unknown UC 4 ms. This is modest local evidence, not proof of production
+recovery; require anonymous rollout verification and a complete real-data
+build before marking #556 ready.
+
+Applied as `20261201183915`; production anonymous v1 cold/warm reads returned
+421 identical rows in 1876/736 ms; v2 returned the same complete payload in
+750 ms, the selected UC one sequence in 433 ms, and an unknown UC `[]` in
+135 ms. All five reads passed an explicit 3000 ms wall-clock threshold.
+Before this rollout, the 18:00–18:15 UTC Data API window had 27 5xx among
+405 catalog requests; sequence v1 had 7 failures among 11 reads. Keep that
+baseline distinct from post-rollout observations; a full build remains a gate.
+
+### Consolidation integration — 2026-12-01
+
+PRs #553–#555, #557 and #558 are integrated after green checks. The new CI
+also passed its complete preserved browser matrix via workflow dispatch
+46718151069. It removes one redundant workflow and duplicate feature-push/
+PR/unit-suite runs without removing coverage, Node, email, bundle budget,
+Playwright, scoped RLS/auth or deployed-revision gates.
+
+On unchanged `ef4d630f`, lint/types, Vitest coverage, shared Node and email
+tests, real-data build and bundle budgets passed. Real SEO output: 26 courses,
+1020 units, 7689 learning objects, 421 sequences, 7704 sitemap URLs.
+After the final SQL rollout, 196 observed API requests across 11 paths had
+zero 5xx (18:39:15–18:44:31 UTC); this is a bounded recovery observation, not
+a load certification. Browser course → UC → three-lesson sequence navigation
+rendered real catalog data without authentication or private-data mutation.
+Merged preview branch removal was verified: its URL returned 404 and the
+preview config disappeared, with native auto_delete retained.
+
+PostgreSQL helper stopped; its disposable database, extracted runtime and
+downloaded package were removed. Regression SQL and migration hashes remain
+in source/history. #556 is being revalidated against this integrated base.
+A separate mobile check found an unwrapped related-UC code overflowing the
+sequence page (603 px content in a 585 px viewport); fix that bounded layout
+case next, without redesign or clipped/hidden identifiers.
+
+### Cache acceptance and mobile regression
+
+On unchanged `618265cc`, the integrated #556 passed lint/types, 907 unit tests
+with coverage, 23 Node tests, 61 email tests, the real-catalog SEO build and
+the bundle budget. The earlier failed build is not hidden; this successful
+rerun follows a separately validated production plan-cache correction.
+#556 was marked ready only after that complete run.
+
+The sequence related-UC row forced a non-shrinking code beside its title.
+Four actual Chromium reflow cases using the real IFES code lengths reproduced
+622 px document width at 320/375 px; 768/1280 px already passed. Allowing the
+existing flex row and its text to wrap fixes the cause, without truncating
+codes, hiding overflow, changing content, adding a component or redesigning.
+All four reflow cases now pass alongside the eight existing contrast/keyboard
+cases; the checks require both a page without horizontal scrolling and fully
+unclipped identifiers. Screenshots are attached to the existing Playwright
+evidence. This is Chromium viewport emulation, not physical-device/touch testing.
+
+The direct `curricularProgress.api.ts` v2 RPC cast is not proven obsolete:
+neither v2 name is in the actual generated schema, and zero public courses/
+UCs currently opt into `presentation.curricular_progress`. Preserve this
+candidate gate; do not remove the cast or enable it as a speculative cleanup.
+The next bounded API-boundary task is the existing community review
+read/upsert hook: preserve its private-user filtering, conflict target,
+error propagation and cache shape while reusing entity API/types/keys.
+
+### Community review boundary consolidation
+
+The final #559 commit `7b441db0` passed unchanged local lint/types, 907 unit
+coverage cases, 23 Node cases, 61 email cases, all 12 accessibility/reflow
+Chromium cases, real-catalog build and bundle budgets. Persisted 320 px
+screenshots were inspected: the complete related-UC identifier wraps without
+horizontal overflow. CI and Cloudflare preview are green; the GitHub browser
+matrix is still pending, so #559 is not yet integrated.
+
+The next bounded change moves both private review requests into the existing
+course API, derives both result/summary types from the generated table, reuses
+the course key factory with the exact existing key shape, and places the pure
+summary beside the existing reader domain functions. The orchestration hook
+shrinks from 39 to 22 lines; two direct feature-layer data calls and two manual
+row definitions are removed, not duplicated. No runtime file or dependency
+is added. Two existing pure tests move to the existing reader suite, removing
+their old feature test file. Two MSW cases protect the actual read/upsert
+profile, user filter, ordering, conflict target, payload and explicit failures.
+All 43 targeted cases and typecheck pass. The initial lint found only three
+warnings in generated coverage JavaScript; remove that disposable output
+before the final unchanged-commit run, rather than altering lint configuration.
+
+No schema, grants, RLS, learner data, content publication, query-key shape,
+cache policy, UI copy or layout is changed by this extraction. Full validation
+and remote gates remain required; real authenticated learner/editor E2E is
+still unavailable and is not substituted with these MSW contracts.
+
+### Reopened production catalog incident — 2026-12-01 19:16 UTC
+
+#559 merged as `1b4b9947` after all three PR gates passed, but its production
+build `57b28884-8763-4314-a341-cb88cb3f95bf` failed while reading public
+relations, including the existing disjoint-range recovery. The deployed
+revision remains `5d1ce453`; do not claim the mobile fix is deployed.
+
+On unchanged community-review commit `bbda738a`, lint/types, 909 coverage
+cases / 181 files, 23 Node cases and 61 email cases passed, but the live build
+failed after all existing bounded sequence retries. Keep this refactor draft
+and unmerged. Do not retry provider builds blindly or raise timeouts.
+
+The sequence v2 body still exactly matches the deployed migration
+(whitespace-normalized body MD5 `80be1f1e03ee3ee082d10cc4eb5c075e`), retains
+its generic-plan setting, and no newer migration exists. Anonymous timeout
+remains 3 s. Four finite anonymous client probes (exact-count v1, ordinary v1,
+global v2 and nonexistent-unit v2) all exceeded an explicit 3000 ms wall-clock
+budget. The public Auth health endpoint still answered in 139 ms, a minimal
+catalog read in 1000 ms, and an isolated anonymous database execution of the
+missing-unit RPC took 672 ms. This distinguishes client-wall-clock failures
+from SQL-only timings; it does not establish a single root cause.
+
+The 19:07–19:16 UTC log window includes 39 relation 500s, eight coverage 500s
+and four sequence-v1 500s. The earlier zero-5xx observation was bounded and
+must not be treated as lasting recovery. No new SQL or permissions change
+was deployed for this recurrence. Next: isolate the remaining relation/RLS
+planning cost using the retained fixture before proposing any policy change,
+then require complete role/output equivalence, fresh anonymous thresholds,
+the unchanged full build and the actual production revision.
+
+### Isolated recurrence investigation and rejected candidates
+
+A fresh public-only fixture contains 26 courses, 1020 units, 7713 learning
+objects, 18951 relations and 2016 YouTube rows. It excludes learner records
+and uses the retained real SELECT policies. Three additional approaches were
+tested only in disposable PostgreSQL transactions:
+
+- Encapsulating the school-pilot relation predicate preserved complete visible
+  relation payloads for anon/learner/editor, but improved planning by only
+  about 1 ms; global sequences remained about 294 ms versus 290 ms warm.
+- A sequence-scoped materialized relation CTE preserved the full global
+  payload but regressed about 302 ms to 604 ms, increasing buffer hits from
+  108197 to 183862.
+- Native automatic/custom plans remained slower than the existing forced
+  generic plan (about 365–755 ms versus 320 ms warm in that comparison).
+
+None is a justified production fix; all were rolled back and no helper,
+policy, function, grant or migration was deployed. These local fixture
+timings do not certify production. Both anonymous header forms returned
+identical missing-unit payloads, while both global reads still returned
+57014 after about four seconds: removing Authorization is not a fix either.
+
+The private PostgreSQL helper was stopped. Its runtime/data/package are
+disposable; retained public snapshot inputs and experiment logs allow the
+next investigation to avoid gathering the same evidence again. Next isolate
+the actual parameterized PostgREST relation/count and nested-resource plans
+against literal/local plans before changing more SQL.
+
+All three remote #560 gates passed on `3bf4f3b8`, including its real-data
+Cloudflare preview. This does not erase the earlier failed local build or the
+failed production #559 rollout, and does not establish lasting API recovery.
+A final unchanged-commit local run remains the integration gate. The unrelated
+local `.gitignore` addition for coverage is preserved and excluded from this
+work. Do not mark the overall production incident resolved on one green build.
+
+### Release gate remains closed — issue #561
+
+The final unchanged local run on `45fe0760` again passed lint/types, 909 unit
+coverage cases, 23 Node cases and 61 email cases, then failed after all
+existing sequence retries. Its real preview sequence route also rendered the
+explicit 57014 error at about 19:26 UTC rather than lessons. Therefore #560
+remains draft and unmerged, even though its preceding revision had three
+green remote checks. Issue #561 records the P0 learner-facing incident,
+rejected approaches, exact next investigation and acceptance requirements.
+
+The production revision remains `5d1ce453`. #559 is integrated, not deployed.
+Native Cloudflare preview cleanup was reverified after its GitHub branch
+disappeared: its config is absent and its preview URL returns 404. All 25
+remaining preview configurations retain `auto_delete=true`; the active #560
+preview is not a stale merged deployment.
+
+The disposable PostgreSQL process/socket, extracted runtime, database and
+downloaded package have been removed. Public fixture inputs, loader, rollback
+experiments and logs remain in the session workspace for continuity. There is
+no background engineering runner. The unrelated local `.gitignore` change
+remains untouched. Do not restart broad refactoring or retry production
+builds merely to obtain a green result before resolving #561.
+
+### Supabase instability and independent CI correction
+
+The user reports that Supabase is unstable and directs agents not to treat the
+timeouts as proof of a code or implementation defect. Keep #561 as an
+availability observation and release-verification dependency, not an
+established application root cause. Do not change SQL or RLS to compensate
+for assumed service instability.
+
+The latest #560 CI failure was separate: its fully mocked notebook test clicked
+reopen immediately after close, before the inline panel had disappeared. The
+failure snapshot showed the panel closed, not a lost draft. The test now
+waits for the existing visible close transition before reopening; it still
+checks the draft after reopening, lesson changes, reload and save. The full
+14-case study-player selector and 10 repeated Chromium runs passed locally.
+This is a test synchronization correction, not evidence of a notebook bug.
+Real-data validation and actual production deployment remain separate from
+offline checks; report their results independently.
+
+On unchanged `2fea1094`, lint/types, 909 coverage tests, 23 Node tests, 61
+email tests, CI-placeholder build and bundle budgets passed locally; the
+complete GitHub CI and browser gates also passed. Its Cloudflare preview build
+failed on the public relation read during the reported Supabase instability.
+The branch remains draft: provider verification is not silently overridden.
+
+The next independent consolidation reuses existing course API functions and
+key factory for the shared community-progress RPCs in both the lesson and
+overview hooks. It preserves the exact keys/invalidation prefix, per-user
+guards, module lists, optional completion argument, error messages and
+abort signal. Two MSW cases protect RPC wire and error contracts; no new
+file, policy, dependency or cache abstraction is introduced. The 44 targeted
+tests and typecheck pass; the only initial lint warnings were in generated
+coverage output. This change is stacked on #560 and requires its own final
+validation and gates.
+
+On unchanged `3a818cab`, lint/types, 911 unit coverage cases, 23 Node cases,
+61 email cases, the offline build and bundle budgets passed. Its Cloudflare
+preview also succeeded; this is one bounded success, not proof the reported
+service instability is resolved. The four mocked community-pathway browser
+cases passed, but exposed duplicate React keys: two sibling lesson-gallery
+components both used the module ID. Their keys now include their distinct
+component roles; the lesson parent remains keyed by module, so lesson changes
+still reset state. The browser test checks for duplicate-key console errors,
+and its relations mock now respects the requested relation type. All four
+cases pass without those warnings, including start, completion, language
+switch, reload, resume and notebook navigation. Final validation must run on
+the new commit; the branch stays stacked on the still-blocked #560.
+
+## Consolidation and deployment continuity — 2026-12-01 20:03 UTC
+
+The #560 Cloudflare retry `f372bd54-826f-4407-8a33-f5771a31422c` passed
+without code or timeout changes. All three PR checks passed; #560 merged as
+`332a52c35e7dc3d652209b1561bd8f440bdde5f8` and that revision was observed
+in production. The read-only Workers smoke passed; it verifies HTML shells
+and assets, not actual Supabase rendering.
+
+On #562 head `e952ce6a8ac7d138c48415007e188c7f4690d046`, lint, typecheck,
+911 unit coverage tests, 23 Node tests, 61 email tests, offline build and
+bundle budgets passed. The real-data preview and CI passed. Since retargeting
+to `facodi` did not trigger the browser workflow, manual run 46732321726
+executed its complete browser matrix on the exact head and passed, including
+the production read-only smoke. #562 merged as
+`af5482970a396839c061851f974f531e64aa3eea`.
+
+The #562 production build `62556ab3-798b-4ce4-83f1-3819e13957ba` failed
+on the `learning_object_relations` snapshot read with PostgreSQL `57014`
+statement timeout; deployment verification run 46732919220 correctly
+failed on that provider result. The observed production revision remained
+`332a52c`. The user reports Supabase instability; these observations do not
+establish a code defect or a root cause. Issue #561 remains open. Do not
+claim #562 is deployed or actual data rendering has recovered without
+independent evidence.
+
+Next: inspect current production build and revision, await the #562 push
+browser workflow, and only after service recovery use a bounded deployment
+retry and verify the matching revision plus real-data browser rendering.
+Continue independent consolidation without changing RLS, permissions,
+timeouts or educational data speculatively. Independent editorial review,
+authorization and the previously recorded content gates remain pending.
+
+## Community pathway release and anchor verification — 2026-12-01 22:19 UTC
+
+PR #566 merged as `50fb944e9424154a108d3ec2c9dda9d127d5f1ad`. It fixes
+direct community-pathway hash navigation when the section renders after
+asynchronous data loading, focusing the heading and preserving the sticky
+header offset. The updated head passed the focused component tests (7),
+lint, typecheck, browser regression, CI and Cloudflare preview build.
+
+PR #567 subsequently merged as `2362cf7035beea35616bd6e775f3fcf22811aca7`.
+The latest production `build-revision.txt` matches that commit; its CI,
+frontend/browser checks, Workers build and post-merge smoke passed. Fresh
+browser checks confirmed `/courses#community-pathways-heading` and the
+homepage hash both scroll to and focus the delayed heading. At mobile width
+(390 px requested, 380 px CSS), there was no horizontal overflow. The public
+catalog rendered 11 pathways and the homepage 5. The curricular quality of
+all newly added courses and authenticated journeys was not independently
+audited in this validation.
+
+The earlier #566 production build logged retried `57014` timeouts on
+`learning_object_relations` before completing; the subsequent #567 production
+build and smoke succeeded. No migration, SQL, RLS or permission changes were
+made for this fix. Issue #561 was updated with this evidence and remains open:
+one successful deployment and public smoke do not prove sustained Supabase
+availability. Issue #520 also remains open because its source-first
+curriculum scope is broader than the community-pathway UI change.
+
+Next: monitor #561 for a sustained availability window, then repeat public
+catalog and authenticated learner-flow verification without compensating for
+provider instability through speculative SQL/RLS changes. Preserve the
+unrelated local `.gitignore` change (`coverage/`); do not recreate or re-review
+the merged PR work.
+
+## KF scheduled integration recovery — 2026-12-02 07:59 UTC
+
+All 13 existing KF cron jobs were found disabled; the Odoo snapshot webhook and both APIs remained available. Cause of the original deactivation is unknown. The last earlier successful scheduled snapshot was 2026-12-01 20:45 UTC. No identity/progress sync, permissions, RLS or credentials were changed. Reuse existing jobs and preserve all evidence.
+
+- Restored all 13 existing jobs by name (no new jobs). Operational snapshot and outbox keep their original schedules. Manual snapshot returned HTTP 200 and Odoo task 109 write timestamp advanced at 07:50 UTC. Native production read returned 27 orders. Outbox returned empty, not an error.
+- Mirror job 12: first resumed 50-record slide batch failed with transport_exception at 07:52 UTC. A bounded 10-record batch succeeded. The job now runs at minutes 2,7,12,17,22,27,32,37,42,47,52,57 with the same existing lock/ledger and explicit error propagation. First automatic run at 07:57 UTC succeeded in 8.4 seconds. No root cause for transport error established.
+- Job 14: prior HTTP request timed out after ~5 seconds; an isolated 25-second session timeout test returned HTTP 202. Job reactivated on its existing 11:10/15:10/19:10 UTC schedule with session-local timeout. The accepted work returned to candidate_review_required, not full audiovisual validation. Preserve provider cooldown, daily cap, one lease, QC and retry policy; no additional provider entitlement assumed.
+- Other schedule changes: approved YouTube references at minute 54; slide audit at minutes 4,34; V2 reference queue at minutes 6,36. Other existing jobs retain their schedules. These reduce coincident execution during reported service instability.
+- At observation: 6,200 of 9,735 desired articles matched locally and in remote article-field audit; 1,925 drifted, 1,610 missing, no duplicate remote IDs. 27 of 77 channels fully matched. A 20-article audit passed 20/20. Demand refresh reconciled 34 of 65 previously open signals; 24 discovery and seven modality review demands remain. A new reference receipt was prepared but awaits native closure. Do not mark historical received receipts as applied without evidence.
+
+### Reproducible operational settings (already applied, not an automatic migration)
+
+Inspect names, IDs, commands, schedules, and current platform health first. Only use these targeted changes for the same verified existing jobs, after operator review. No blanket reactivation of intentionally paused jobs. SQL is operational documentation, not a bootstrap or unattended watchdog.
+
+```sql
+select jobid, jobname, schedule, active
+from cron.job where jobname like 'facodi-kf-%' order by jobid;
+
+select cron.alter_job(12,
+  schedule := '2,7,12,17,22,27,32,37,42,47,52,57 * * * *',
+  command := $job$do $sync$ declare r jsonb; begin
+    r:=facodi.kf_odoo_elearning_sync_v1(10);
+    if r->>'ok' is distinct from 'true' then
+      raise exception 'Mirror sync failed in phase %: %',r->>'phase',r->>'reason';
+    end if;
+  end $sync$;$job$);
+select cron.alter_job(14,
+  command := 'set local http.curlopt_timeout_ms = ''25000''; select facodi.kf_dispatch_private_av_v2();');
+select cron.alter_job(15,schedule := '54 * * * *');
+select cron.alter_job(20,schedule := '4,34 * * * *');
+select cron.alter_job(21,schedule := '6,36 * * * *');
+```
+
+Previous commands/schedules for selective rollback (do not erase real processed records or restore aggressive schedules during instability): mirror `select facodi.kf_run_odoo_elearning_sync_v1();` (50 records) every two minutes; AV `select facodi.kf_dispatch_private_av_v2();` on same hours; jobs 15,20,21 at 52, 3/13/23/33/43/53, and 6/21/36/51 respectively. Disable only a demonstrably failing job when necessary; verify before restoring.
+
+Next: check first recurring outcomes for each job (including semantic results), reconcile pending mirror articles, distinguish legacy evidence receipts from genuine publishable deliveries, and advance native review of eligible missions. Keep alert-only drift detection separate from any approved pause or automatic restart. No claim of sustained recovery, full AV verification, or all publications complete.
+
+## KF mirror bounded stability follow-up — 2026-12-02 08:19 UTC
+
+The operational snapshot job completed automatically at 08:15 UTC; Odoo task 109 was read back with a matching write timestamp. Outbox, assembly, slide audit, V2 reference queue and YouTube source audit also have successful recurring runs after recovery. Keep the 13 existing jobs active unless an operator explicitly pauses one. The reference mission 175 was observed in Pronto, but the diagnosis/delivery runner still reports awaiting_native_closure; do not treat stage alone as a verified release.
+
+Mirror job 12 had three successful 10-record automatic batches (07:57, 08:02, 08:07 UTC), followed by transport_exception at 08:12 and 08:17 UTC. The existing kf_odoo_mirror_load_v1 catches all exceptions and returns transport_exception, so the recorded label does not distinguish network errors, timeout, malformed responses or other exceptions. This is not evidence of a particular provider root cause. Do not retry aggressively, increase concurrency or change credentials, RLS or permissions.
+
+A manual three-record batch returned ok=true, phase=slides, processed=3. The existing job 12 was updated to use a three-record limit with the same five-minute cadence, existing advisory lock and explicit failure propagation. Readback confirmed the change. This supersedes the earlier 10-record limit only; the remaining documented schedules and rollback constraints are unchanged.
+
+```sql
+-- Read-only operational check. A disabled job is an alert, not an instruction to reactivate.
+select j.jobname, j.active, j.schedule, d.status, d.start_time, d.end_time
+from cron.job j
+left join lateral (
+  select status, start_time, end_time
+  from cron.job_run_details d where d.jobid=j.jobid
+  order by runid desc limit 1
+) d on true
+where j.jobname like 'facodi-kf-%' order by j.jobname;
+
+-- Already applied; reproduce only after confirming job identity and current command.
+select cron.alter_job(12, command := $job$do $sync$ declare r jsonb; begin
+  r:=facodi.kf_odoo_elearning_sync_v1(3);
+  if r->>'ok' is distinct from 'true' then
+    raise exception 'Mirror sync failed in phase %: %',r->>'phase',r->>'reason';
+  end if;
+end $sync$;$job$);
+```
+
+At 08:19 UTC the local ledger showed 6,223 matched out of 9,772 desired slides, 1,902 drifted, 1,647 missing, and zero duplicate remote IDs. Subsequent targeted remote article-field audit returned 13/13 matched, zero missing/mismatch. This checks article fields only, not learner journeys, AV playback or semantic content. The first automatic three-record run and sustained transport recovery remain unverified at this checkpoint.
+
+Next: observe recurring runs; keep batch size three until a sustained success window is established, then cautiously consider increasing to five or ten. If failure persists even with small batches, capture only sanitized diagnostic categories or SQLSTATE in a separately reviewed change; never log auth headers, secrets, request body or raw responses. Existing failure propagation must remain strict. Leave release gates intact and avoid manual retries while an automatic mirror cycle holds the lock. No migration or new scheduled job is introduced by this documentation.
+
+
+## KF post-deployment recovery — 2026-12-02 09:36 UTC
+
+- PR #585 merged as `8037188fb92875127946c5834be381ef26165fa6` after CI, frontend quality, and PostgreSQL 17 rehearsal passed (23 scenarios, ACL check and exact rollback). Its guarded SQL proposal was applied after the original function hash and lock were checked. Existing loader, invoker permissions and learner boundary unchanged. The fallback handles only ambiguous slide writes for 1–3 existing released articles with verified article and parent identities and full field comparison. Unknown or partially matching batches fail closed. No evidence yet distinguishes a production fallback success from a normal import success; do not close #584 on cron status alone.
+- Mirror job 12: seven consecutive successes 09:02–09:32 UTC after the patch; first manual post-deploy cycle also processed three and audit matched 3/3. At 09:36, 6,251/9,835 desired articles matched both ledger and remote field audit, 1,874 drifted and 1,710 missing locally; zero audit discrepancies, unchecked matched articles or duplicate remote IDs. 32/77 channels fully matched; 68 published. Keep batch 3 because one cycle took ~86 seconds and the catalog is changing concurrently.
+- Issue #589: the original combined demand/release/dispatch job failed at 08:23 but durable advisory jobs appeared at 08:23 and 08:26. Do not retry paid calls solely because the HTTP acknowledgment was lost. At 09:08, job 19 was restricted to the two local operations; one independent job 24 was configured at :25 for the existing dispatcher. This is a separate transaction, not extra hourly dispatch capacity. All 14 KF jobs active at readback. The first independent job19 at 09:23 succeeded (2.06 s), job24 at 09:25 succeeded (3.31 s), and a durable needs_review assessment was created at 09:25:01 and completed at 09:25:05. Primary result strong grounded, confirmation deferred, no publication. Existing quota/cooldown and release requirements remain. Stable per-request correlation and recovery of ambiguous acknowledgments remain open.
+- Editorial backlog: 14 open signals (7 discovery, 7 modality) at 09:36, and 11 received bridge receipts awaiting reconciliation. Do not interpret modality placeholders as missing compulsory video courses, or change historical receipt statuses without native evidence.
+
+### Current cron settings and selective rollback
+
+Job 19 `facodi-kf-production-demands`, schedule `23 * * * *`:
+```sql
+select facodi.kf_refresh_production_demands_v1();
+select facodi.kf_run_confirmed_curricular_reuse_v1();
+```
+
+Job 24 `facodi-kf-curricular-reuse-dispatch`, schedule `25 * * * *`:
+```sql
+select facodi.kf_dispatch_curricular_reuse_review_v1();
+```
+
+These settings are already applied, not an automatic migration. Only if rollback is warranted, confirm exact existing job identities, commands, schedules, one active dispatch schedule and no running jobs; acquire the existing dispatch advisory lock and use supported cron APIs in a single transaction to unschedule job24 and restore job19's original combined command. Do not change scheduler privileges or restore the combined command just to recover an acknowledgment. The mirror rollback is the exact guarded script in PR #585; do not undo processed ledger entries. No blanket restart or reactivation.
+
+Next: observe multiple independent scheduled pairs, add sanitized per-request correlation and tested acknowledgment recovery for #589, and expose actual fallback outcomes for #584 without raw HTTP payloads. Keep independent remote audit and bounded throughput. Continue source-first curricular work without inflating coverage or claiming full audiovisual review.
+## Technical audit and provider-dependent gates — 2026-12-01 22:49 UTC
+
+PR #568 updated compatible transitive dependencies and merged as
+`84536923ce992cbac5cd5433d919b29d5aa0ec52` after CI, Auth/SQL contracts,
+browser regressions and its real-data preview passed. The audit decreased
+from 72 advisories to four moderate build-tool advisories; the production-only
+audit reported none. Issue #572 tracks the remaining upstream-constrained
+versions. No test or security gate was removed.
+
+The #568 production build `0c57510e-96ce-4111-800d-42e8bb775e21` failed
+after `learning_object_relations` returned `57014`; the deployment smoke
+correctly failed. Production remained at `4df0044a6c1a6470837dad36932667a89a042966`.
+Issue #561 records the evidence. Treat this as the reported service
+instability, not a proven code regression; do not claim #568 deployed.
+
+Three independent follow-ups are open, not integrated:
+
+- #569 head `331d96630c4e18a3cf3730704f7be74460b83294` removes deprecated
+  TypeScript `baseUrl` and the Vite/Vitest `__dirname` warning, and removes
+  an unused export causing a Fast Refresh lint warning. CI and browser checks
+  pass; synchronized-head Workers preview `f19e01cb-2c52-4aab-a2a2-1a0c898ba8e7`
+  failed on the public sequence RPC with `57014`. The prior head's preview
+  passed before synchronization.
+- #570 head `b8c517c2e098e30289e59deb7dd7b515538cede1` aligns and pins
+  Vitest and its coverage provider. CI, Auth/SQL and browser tests pass, but
+  preview `26282a7b-bb72-4ba0-8c09-11d995070fb8` failed on the public
+  sequence RPC with `57014`.
+- #571 head `5610bb3e839c0bf7b75a93c4cf6c90cb9e5209e5` upgrades GitHub
+  Actions runtimes. CI, browser and SQL/Auth checks pass and CI no longer
+  reports the Node 20, `DEP0040` or `DEP0169` action warnings. Preview
+  `b9d28ecb-51ff-4c28-b8d6-f9c943752206` failed on the same RPC with
+  `57014`. The public-performance baseline passed against the unchanged
+  production revision `4df0044a`, taking 4m34s for route measurement. This
+  means the measurement completed, not that every journey succeeded: the
+  desktop sequence sample rendered the request-error heading after 16.2s
+  with two API errors; the mobile sample rendered its title after 14.6s
+  with one API error. Issue #561 records the learner-facing observation.
+
+Baseline CI coverage was 912 tests in 127.54s; #568 ran the same 912 tests
+in 124.72s. These are individual hosted-runner observations, not evidence of
+an attributable speedup. The #568 offline build preserved the main JS
+bundle at 483.51 kB (148.19 kB gzip). A local full coverage attempt was
+interrupted after a timeout under high shared-host load; its affected header
+file subsequently passed all eight tests with one worker, and #568's full
+remote coverage passed.
+
+Next: preserve all release gates, and retry failed provider-backed builds
+only after evidence of
+recovery. Merge validated PRs against the current base and verify the
+corresponding production revision and smoke; #571's production-only smoke
+must specifically verify the updated setup-node action. Preserve unrelated
+local `.gitignore` edits.
+
+## Consolidation and retirement status — 2026-12-04
+
+This section supersedes the earlier operational instructions to run or
+observe KF/Odoo jobs. Those integrations are retired: do not reactivate
+webhooks, schedules, dispatches or synchronization. Preserve their historical
+records and continue direct curricular and audiovisual work.
+
+- #709 merged as `8c807b90`, including progressive sequence discovery, unit
+  navigation preloading, a lazy video player and the parallel-loading coverage
+  from #725. #719, #727, #729, #730, #731, #732 and #733 also merged. The
+  owner explicitly allowed verified fixes to ship during degraded SEO, without
+  bypassing checks or publishing a partial catalogue.
+- Production Workers build `7bacdf8d-b11e-4341-a3d2-f7da20e385da` succeeded
+  with `FACODI SEO DEGRADED` after three database timeouts. The #727 production
+  build `cd9c5da4-78c2-4864-adc8-f1d986a45fe4` failed on an upstream
+  Cloudflare HTTP 520; its single retry
+  `6786e6f9-87ba-4504-b763-4c45f1966377` deployed `94af9ee8` with degraded
+  SEO after three database timeouts. `/sitemap.xml` and `/llms.txt` returned
+  503. The rerun of production smoke `47425437024` passed its route and 404
+  checks but failed on the sitemap 503, before reaching the brand-asset checks.
+  #561 and #676 remain open; a green Workers check is not evidence that
+  real-data SEO is complete.
+- #734 merged as `3ad72164`, treating Cloudflare HTTP 520 like existing bounded
+  gateway failures without changing strict mode or publishing partial
+  discovery assets. Production build `aee5e53d-e5ed-4fa5-b045-c8f1e98879cd`
+  deployed that revision with three SQL timeouts and degraded SEO. Smoke
+  `47429055225` verified the deployment and route/404 checks, then failed on
+  the sitemap 503; `/llms.txt` also returned 503. The strict gate was retained.
+- The #720 strict preview gate is not integrated while provider timeouts
+  prevent its own complete preview. Its complete local history, including
+  checkpoint updates and commits `5649fda2` and `4176a3df`, was verified in a
+  Git bundle in this session's persistent files before its worktree was
+  removed. Reassess it after provider recovery, without weakening checks.
+- #729 is deployed as `facodi-email-notifications` version 30; all three
+  deployed files match the merged source and `verify_jwt=false` and internal
+  authentication are preserved. The implementation passed 61 email tests and
+  Deno type-checking; unauthenticated, wrong-method and untrusted-origin
+  requests returned 401, 405 and 403 without sending email. The only historical
+  KF outbox event was already sent and no events were pending.
+- The independent `facodi-contributor-email` and
+  `facodi-suggestion-analysis` minute jobs were found inactive. With explicit
+  owner approval, both existing jobs were reactivated without changing their
+  commands, schedules or budgets; their first runs succeeded. All 14
+  `facodi-kf-*` jobs remain inactive. No queued suggestion jobs or emails
+  existed at the pre-activation readback.
+- Supabase has no preview branches and the GitHub repository retained only
+  `facodi` after cleanup. The #734 preview was automatically removed; the 24
+  remaining historical preview configurations have `auto_delete=true`. The
+  unrelated `tube-o2` worktree remains because it contains uncommitted
+  changes; do not remove or overwrite them.
+- #727 merged with explicit native guide redirects, preserving navigation
+  context and existing RLS. The proposed widening of direct public relation
+  reads was removed. Its validation included lint, typecheck, 1,165 Vitest,
+  101 Node and 28 Chromium tests plus an offline build; all exact-head checks
+  passed and revision `94af9ee8` reached production. Real-data Chromium
+  samples reached the guide heading in 11.1 s on mobile and 5.7 s on desktop,
+  with query and fragment retained. A subsequent mobile sample remained loading
+  for 35 s without a Supabase response; the first two samples do not establish
+  reliable latency or complete material loading.
+- #625, #621, #589, #584 and #387 were closed as not planned because their
+  acceptance criteria require retired KF/Odoo automation. Historical causes
+  and source health were not asserted to be resolved. #723 remains open until
+  the DOMPurify update also has a complete real-data preview.
+- The private Escola review API merged in #697 is not mounted in the current
+  session-local self-review UI. #735 tracks its safe completion, including
+  account/version isolation and real authenticated RLS validation.
+- The newly published Windows-only high advisory GHSA-w3gc-668g-rf8f affects
+  the development dependency `cross-spawn@7.1.0`. Bun's compatible lockfile
+  update selects `7.1.1`; production audit remains clear and four moderate
+  tooling advisories still require upstream-compatible fixes under #572.
+
+Next: verify the security patch's exact CI, preview and deployment; investigate
+#561 only with bounded reads while Supabase is unstable. Do not retry builds
+aggressively, change RLS or treat a degraded sitemap as complete.
+
+## 2026-12-04 — Frontend data contracts and progressive loading
+
+- Read-only remote audit: all 22 referenced tables/views and 38 literal RPC
+  names existed. Generated `facodi` types matched the checked-in types exactly.
+  All 182 local migration versions were registered remotely; historical
+  remote-only migrations were not recovered or reapplied.
+- Public eligibility is explicit in course/UC queries and selectors:
+  published, active units in published, active courses. The suggestion
+  selector now reads all 1,584 eligible units rather than silently stopping
+  at the server's 1,000-row limit.
+- Complete collection reads use stable 500-row pages and fail explicitly on
+  any continuation error. Linked assets preserve curated order, reading
+  priority and deduplication through eligible-child joins. Community progress
+  and session-bound Labs access now live in entity API modules; no RLS, Auth,
+  publication, cron or KF/Odoo integration was changed.
+- Course details and units load independently. Module materials and curricular
+  context no longer share a blocking aggregate. The reader shows lesson text
+  before related materials arrive and does not fetch unused curricular context.
+  Completion still requires successful material loading.
+- The path sequence RPC repeatedly returned `57014` in real Chromium samples.
+  Its installed SQL body selects the unit and delegates to the existing v2
+  RPC. Anonymous raw and SDK calls to v2 for the same public unit returned 12
+  sequences in 1.6 s and 2.1 s. The frontend now reuses the page/prefetch unit
+  query and calls v2 by ID directly, without an additional identity lookup.
+  Isolated real Chromium readback then displayed the first sequence at 4.0 s
+  on mobile (five requests) and 15.8 s on desktop (six requests, one v2 timeout
+  followed by successful retry). Both had no page errors or overflow. This
+  confirms successful rendering, not consistently fast database responses.
+- A module-resource sample reduced requests in the same observation window
+  from 15/11 (mobile/desktop) to 6/6, and initial relation requests from eight
+  to three. These are bounded samples, not total-page counts or a stable
+  latency SLA. Course heading latency did not consistently improve.
+- Nine failing browser tests reproduced against the unchanged baseline.
+  Their old query/HEAD fixtures were reconciled with the already-installed
+  RPCs; unknown RPCs remain rejected. New tests protect independent course
+  sections, direct unit-ID sequence reads and complete private progress.
+- The private curricular-progress v2 RPCs remain absent, but no public course
+  or UC opts into that contract. Do not activate it or fabricate persistence.
+  #735 remains a separate, unfinished private Escola review integration.
+- Real-data build failed in SEO `list_public_editorial_sequence_page_v1` with
+  `57014`, even after reducing page size to five: 38 requests, six exact counts,
+  four statement timeouts, zero gateway retries. #561 remains unresolved.
+  An offline build is separate SPA validation, never a complete SEO preview.
+
+Final local validation passed: lint, typecheck, 1,170 Vitest tests (221 files),
+101 Node tests and all 144 Chromium tests. The community reader was rechecked
+separately: five tests passed, including lesson text visible while its
+materials request remains held. The offline build passed all source/media,
+project and PWA checks; it generated only the explicit CI placeholder SEO
+catalogue and is not a release preview. Browserslist's stale-data warning
+remains; no dependency changes were mixed into this data-access correction.
+
+Source is preserved on `fix/facodi-live-data-fetching`. Integration and
+production deployment remain pending on the complete real-data build/preview
+under #561. Do not merge based only on the offline build or claim stable
+sequence latency. Temporary audit servers were stopped; no unrelated
+worktree or production data was removed.
+
+### SEO sequence timeout resolution — 2026-12-04 23:00 UTC
+
+- Root cause of the `57014` in `list_public_editorial_sequence_page_v1`: the
+  UC-codes lateral compared `uuid::text` with `metadata->>'donor_object_id'`,
+  forcing RLS-filtered scans of `learning_object_relations`, and two UAlg
+  policies called SQL functions for every approved `contains` row.
+- Migration `20261204225017` lifts the exact batch predicates of the UAlg and
+  UAlg tourism policy functions into their CASE guards. Verified as anon:
+  identical visible row count (31,542) and id hash; full anon scan
+  14.7 s → 2.0 s.
+- Migration `20261204230219` compares donor IDs as uuid behind a canonical
+  UUID regex guard in the four public sequence RPCs (page, directory,
+  summaries, v2). Verified as anon: identical output hashes for full page and
+  directory walks, all summaries and 40 units; 12–34% faster.
+- SEO sequence paging starts at 10 rows, steps down 5 → 2 → 1 only after a
+  proven `57014`, steps back up after a success and retries once at the floor.
+- Result: all 466 sequences in 47 PostgREST pages with no page above 1.5 s;
+  strict real-data SEO build passed (293 requests, 0 statement timeouts,
+  12,355 snapshots, 12,356 sitemap URLs). Lint, typecheck, 1,170 Vitest,
+  102 Node and 144 Chromium tests passed.
+
+### Production SEO degradation — 2026-12-04 23:50 UTC
+
+- Production build of `9d625966` deployed the SPA but SEO stayed DEGRADED
+  (86 requests, 12 timeouts); `/sitemap.xml` and `/llms.txt` returned 503.
+- PostgREST calls slowed after the migrations, while fresh SQL sessions were
+  faster. After idle `authenticator` connections were terminated, five full
+  10-row walks returned all 466 sequences with p50 ≈ 210 ms and max ≤ 660 ms.
+  This association does not establish stale connections as the cause: load
+  and timing were not controlled. Do not routinely terminate shared database
+  connections; investigate latency and use supported operations instead.
+- Migration `20261204233439` tightens the bioeng/biotech/mech relation policy
+  guards with their required `review_batch` sets (identical anon count/hash;
+  full anon scan 2.0 s → 1.0 s).
+- SEO sequence paging now pauses 1 s after a `57014` before retrying smaller.
+
+### Database-first baseline — 2026-12-05
+
+- The live schema has 22 permissive anonymous SELECT policies on
+  `learning_object_relations`; the endpoint returned a GraphQL error because
+  `pg_graphql` is not enabled. HTTP 200 alone is not evidence of GraphQL support.
+- With anon RLS, single `EXPLAIN ANALYZE` samples were 677 ms for unit
+  `19411002` sequences, 1,014 ms for a 50-row sequence directory and 627 ms
+  for sequence detail. These are not cold-database benchmarks or percentiles.
+- Chromium cold browser contexts on production showed the first unit heading
+  and sequence at 4.2/4.4 s for `lesti/19411008` and 1.4/2.7 s for
+  `gestao/14181197`. Neither sequence target is established as achieved.
+- The path RPC returned the same number of rows for the sampled unit, but
+  one direct SQL measurement took 3.5 s. Keep the existing unit lookup path
+  until the underlying query is made reliable; swapping RPCs alone would not
+  resolve the database latency. Test public/editor access before any RLS change.
+- Generated `facodi` types match the live schema. The sequence detail RPC
+  has returned lesson slug and activity inline since November; the frontend
+  no longer performs two legacy fallback reads if that contract is absent.
+- Next: profile the SQL inside the unit and directory RPCs under anon and
+  authenticated roles, including the reuse policy and its existing text
+  index. Compare bounded repeated runs and full results before considering
+  a reversible change; retain publication and editorial access semantics.
+
+### Public sequence RPCs as definer — 2026-12-13
+
+- Root cause of the remaining sequence latency: each row read by the invoker
+  RPCs paid for ~25 permissive anon policies on `learning_object_relations`
+  (first call per backend 0.4–1.4 s; summaries up to 4 s; anon timeout 3 s).
+- Migration `20261213120000_facodi_public_sequence_rpcs_definer` makes the
+  directory, summaries, unit list (v2, wrapped by v1), sequences-for-video and
+  playlist RPCs `SECURITY DEFINER`, adding the one predicate their bodies left
+  to RLS (the parent unit's learning object must be public). Grants unchanged.
+- Rolled-back production comparison as anon over every input (1,079 playlists
+  and slugs, 1,731 units, 1,528 unit codes, 2,431 videos): identical output
+  hashes. Batch time invoker → definer: directory 1.34 → 0.16 s, summaries
+  4.08 → 0.29 s, playlists 43.1 → 2.7 s, video lookups 105 → 3.7 s, unit
+  lists 346 → 27 s (3,259 calls). Global list now ~80 ms server time.
+- `get_public_catalog_counts_v1` stays invoker: it is ~20 ms warm and a
+  definer version would have to duplicate the restrictive Escola module guard.
+
+### Course coverage view and public search indexes — 2026-12-13
+
+- Production sweep (Playwright, mobile/desktop, guest/authenticated) found
+  intermittent 500s on `/courses/lesti` (coverage view) and `/modules`
+  (cold `search_public_resources_v4`). No overflow or blank pages.
+- `course_unit_content_coverage` compared uuids as `::text`, which defeated
+  the indexes (9–29 s per course as anon). Migration
+  `20261213130000_facodi_sargable_course_coverage` rewrites the view with uuid
+  equality, keeping `security_invoker` and the ACL. Identical rows on four
+  courses; lesti 25.5 → 0.29 s; HTTP 200 in 0.3–0.5 s.
+- Public search recomputed `to_tsvector`/`unaccent` over ~13.4k objects per
+  query (~0.85 s warm, up to ~5 s cold). Migration
+  `20261213140000_facodi_indexed_public_search` adds immutable wrappers with
+  partial GIN (tsvector and `pg_trgm` title) indexes and a non-exposed definer
+  prefilter returning candidate ids for terms of 3+ characters; `matches()`
+  still reads as the caller under RLS and applies every original predicate.
+  Identical v4 output hashes over 45 query/filter combinations. v4 as anon:
+  python+technology 822 → 102 ms, python+pt 678 → 95 ms; empty, area-only and
+  1–2 character terms unchanged. An invoker-only prefilter was rejected: RLS
+  blocked the index path and some combinations became slower.
+
+### Course page single relations read and remaining latency — 2026-12-13
+
+- PR #760: the course page read the units' approved video relations twice
+  (course materials and the video mosaic); the mosaic read hit `57014`
+  under concurrent cold requests. The mosaic is now picked from the course
+  assets rows with the same rule; identical selection on four production
+  courses. Course page 10 → 9 requests.
+- Post-deploy sweeps (Playwright, Pixel 7 and desktop Chrome, guest and
+  authenticated, 38 page loads each): guest pages error-free in the repeat
+  sweep; one episodic wave of timeouts across cheap RPCs in the first.
+- Remaining risk: authenticated pages fire 16–20 concurrent requests and
+  occasionally reach the 8 s timeout (`/my` 4.9–18 s). In SQL the same reads
+  cost 50–160 ms warm and up to 1.6 s on a new backend (planning the ~22
+  public relation policies plus relcache build). The database (225 MB) fits
+  in memory (99.99 % hit), so the limit is CPU on the small shared instance
+  and cold pooled connections, not I/O or missing indexes.
+- Next: decide on a compute upgrade (cost decision for the owner), or
+  consolidate the public relation policies into one reviewed predicate with a
+  full anon/authenticated visibility equivalence test and editorial sign-off.
+
+### Relation policy consolidation rejected; transient read retry — 2026-12-13
+
+- Owner decision: no compute upgrade.
+- Consolidating the 22 public `learning_object_relations` SELECT policies into
+  one SECURITY INVOKER plpgsql predicate (generated mechanically from the live
+  quals and the existing `facodi_relation_policy` bodies) was tested in rolled
+  back production transactions. Visible rows were identical (anon and an
+  authenticated learner, md5 over all ids) and planning fell 18 → 0.2 ms, but
+  per-row EXISTS replaced the hashed subplans: home featured videos
+  0.69 → 1.47 s, full anon scan 0.79 → 2.4 s (anon limit 3 s). Branch order
+  and dropping `SET search_path` did not help. Not applied; policies unchanged.
+- Cold database: on fresh and reused backends alike, the first queries after
+  the instance idles cost 0.7–3.5 s (`curricular_units` count 3.5 s vs 4 ms
+  warm; facets RPC 2.4 s vs 9 ms). Data fits in shared buffers and cron jobs
+  average 0.03–0.07 s, so this is instance-level warm-up, not query shape.
+- Cross-browser production sweep (Playwright WebKit iPhone 13, Chromium
+  Pixel 7, WebKit desktop; guest and authenticated learner; 69 loads): no
+  horizontal overflow, no blank roots, manifest (standalone, 3 icons,
+  4 shortcuts) and `/sw.js` active in both engines, legacy `/barbarizador`
+  and UTM entry points resolve. Only failures were `57014` on cold bursts,
+  occasionally leaving error states on `/courses/lesti` and `/sequences`.
+- PR #762: reads retry statement timeouts, pool waits and dropped
+  connections up to three times with backoff (other errors keep one retry,
+  aborts none); the sequence directory no longer opts out of retries.
+- Not covered: real iOS/Android devices and installed-PWA sessions were not
+  available; WebKit and Chromium runs are emulated.
+- Post-deploy (merge `8359b19`, bundle `index-BvzDz00S.js` carries the
+  retry): same sweep, 68 loads, zero visible error states, zero overflow or
+  blank roots. Cold `57014` responses still appear in the console during the
+  parallel three-browser burst, but every page recovered on retry. Serial
+  anon RPC timing confirms warm-up: catalog counts 2.2 s cold, then
+  0.25–0.31 s; course catalog 1.0 s, then 0.53–0.63 s. A compute upgrade was
+  declined; revisit it if cold timeouts start exhausting the three retries.
+
+### StyleX shared Input and dependency cleanup — 2026-12-13
+
+- `Input` and all its callers migrated to semantic StyleX variants and a
+  narrow typed extension. Tailwind Preflight is now in a lower `reset` layer;
+  without this, the browser reset won against StyleX padding and typography.
+- Removed 24 unused UI primitives, orphaned helpers, CVA and other unused
+  packages (53 to 35 direct production dependencies, 30 to 29 development).
+- Local gates passed: typecheck, lint, frozen install, production build,
+  1,196 Vitest tests, 102 Node tests, and seven Chromium checks against the
+  compiled build, including focus in both themes and mobile/desktop spacing.
+- Input and dependency cleanup merged via #773 (`dc8b6412`); mobile
+  navigation merged via #774 (`8b7ddf8a`). Obsolete branches were removed
+  only after verifying ancestry or the exact head of an integrated squash.
+
+- Follow-up: `MobileTabBar` no longer uses Tailwind classes. Five Chromium
+  checks cover navigation, the 799/800 px boundary, short viewports and
+  print. The document-level keyboard visibility rule remains in global CSS.
+- Next batch: `Checkbox`, `Skeleton`, and native form labels now use StyleX;
+  the unused Radix Label dependency is gone. Local lint, typecheck,
+  production-mode Vite build, eleven focused unit tests, and Chromium
+  keyboard and preference-persistence checks against compiled CSS passed.
+- Follow-up: replaced `tailwindcss-animate` with shared native motion rules
+  for Radix portals and removed global `@apply` rules. Frozen install,
+  typecheck, lint, production-mode Vite build, four focused unit tests,
+  and ten compiled Chromium scenarios passed, including reduced motion.
+- Next batch: `Button` variants and sizes now use StyleX tokens; Slot,
+  alert-dialog actions, and the 42 learning-action call-site files preserve
+  their current class overrides during coexistence. Typecheck, lint, focused
+  tests, production build, and the compiled Chromium contrast/focus/size
+  scenario passed locally.
+- Next executable action: replace legacy Button class overrides with
+  semantic variants or typed StyleX recipes, then migrate the remaining
+  application surfaces. Tailwind and `tailwind-merge` remain required.
+
+### Contextual actions in StyleX — 2026-12-13
+
+- Migrated the 128 contextual action call sites and removed the shared utility
+  recipe and `buttonVariants` export. `Button` composes styles in one call,
+  preserves native links and Radix focus behavior, and rejects legacy
+  `className` for the contextual layout. `BackLink` replaces repeated markup.
+- Removed unused `@vercel/analytics`, obsolete Tailwind content globs, and
+  the unrelated Tube O2 visual note. No Supabase configuration, migration,
+  or data changed.
+- Frozen install, lint, typecheck, production build, and gzip budgets passed.
+  Chromium verified short/narrow layouts, both themes, native links,
+  keyboard focus, study notebooks, labs, and editorial routes against
+  compiled CSS. The local simulator timeout did not reproduce in isolation.
+- Next: migrate remaining non-contextual `Button` overrides and the shell,
+  then `/my` and the remaining domains. Keep Tailwind until the live utility
+  and reset dependencies are removed and production regressions checked.
+
+### Shell, footer and header in StyleX — 2026-12-13
+
+- Shell geometry (#779, `591d12ed`) and footer (#780, `51e64bf5`) are live
+  after PR gates and the Workers production smoke. Both merged branches
+  were removed; the unrelated Tube O2 worktree was preserved.
+- Header layout, navigation tones, search and their Button call sites now
+  use StyleX (#782, `cd465467`). The live build revision was verified. Radix
+  still owns dialog/menu semantics, focus and dismissal; the portal wrappers
+  and install prompt are outside this migration.
+- Local build and gzip budgets, lint, typecheck, the search form unit test,
+  and 24 Chromium regressions passed. Chromium and WebKit matched the
+  expected layout at 390, 640, 800, 1280 and 1536 px. CI now tests the exact
+  breakpoint edges against production CSS to catch minifier rounding.
+- #783 (`450c4771`) replaced four decorative rules with native `hr` in
+  StyleX and removed `@radix-ui/react-separator` (32 to 31 direct runtime
+  dependencies). All ten PR checks passed. The exact production revision
+  is tracked by [Workers smoke 49082135445](https://github.com/Open2Tech/facodi/actions/runs/49082135445).
+- The first `/my` batch extracts `PersonalLayout` from `App.tsx` and styles
+  its navigation in StyleX without moving the access guard or changing the
+  routes. The navigation matches at 320 and 1280 px; focus and `aria-current`
+  work after keyboard navigation. The remaining page content is not migrated.
+  The combined build passed the gzip budgets (332,727 B initial JS and
+  19,905 B initial CSS) and five compiled browser checks for the header and
+  account flows. The audit reports 4,447 `className` occurrences, which are
+  not a count of Tailwind utilities.
+- Next: migrate dashboard and profile surfaces, remaining Button overrides
+  and shared Radix wrapper styles. Keep Tailwind, `tailwind-merge` and the
+  reset until their remaining consumers are migrated and validated.
+
+### Catalogue grammar and discovery audit
+
+- Dashboard frame and section headings shipped in #790 (`e6eeda77`).
+  CI and the Workers production smoke passed; `/`, `/my`, `/login` and
+  `/courses` returned 200. Its merged branch was removed.
+- Rebased the UX audit on that main-branch revision, with no open PRs.
+  Sampled 45 public route/viewport/theme combinations and ran 19 existing
+  role/locale scenarios with fixtures, without changing production accounts.
+- The catalogue increment migrates `CatalogHeader`, `CatalogToolbar`,
+  `ActiveFilters` and `FacetGroup` to StyleX. Courses and sequences expose a
+  direct search action without removing discovery content; labelled fields
+  keep both caption and keyboard focus below the sticky header.
+- Fixed filter reset submitting a containing form, constrained long chips
+  and made filter targets 44 px. A real-data follow-up found a 6 px overflow
+  from the monthly challenge CTA at 320 px; the existing wrapping Button
+  contract fixes it without rewriting the challenge.
+- Local lint, typecheck, build, gzip budgets, nine focused unit tests and
+  26 compiled Chromium scenarios passed. New cases cover five widths in
+  both themes, long filters and a populated challenge. Focused axe scans
+  passed; this is not full WCAG, physical-PWA or Core Web Vitals evidence.
+- Audit: 4,412 to 4,386 `className` occurrences; 40 to 43 StyleX imports.
+  Dependencies remain 31 production / 29 development. Strict debt remains
+  158 diagnostics in 33 files. Detailed measurements and limits are in
+  [the frontend contract](../../../docs/facodi-frontend-component-architecture.md#catalogue-interaction-grammar).
+- Integration gate at this checkpoint: submit the catalogue increment, wait
+  for required checks/review, merge, then verify the exact live revision and
+  public search/focus behavior. Do not treat local validation as deployment.
+- After that gate, prioritize the remaining query orchestration in
+  `IfesLearningJourney`, `IfesStudyProgressPanel`, `SchoolEditorialReview`
+  and `CreatorLearningPanel`, then composed `/my` content and overlay
+  primitives. Tailwind/reset removal remains blocked by real consumers.
+  No Supabase schema, Auth, roles, editorial publication or data changed.
+
+### Learning boundaries, resumption and PWA composition — 2026-12-13
+
+- The catalogue gate above is closed: #791 integrated in `de61676f`.
+  Rebased this work on that revision, not on the earlier catalogue branch.
+- #792 integrated in `4c629598`: the four named educational components
+  consume feature hooks; educational schemas and cache keys are centralized.
+  ESLint now rejects TanStack query/mutation hooks in components outside
+  tests, while preserving `useQueryClient` for prefetch and continuity.
+  Existing cache tuples, notifications and editorial submission safeguards
+  remain unchanged. The strict probe fell from 158 to 154 diagnostics.
+- #793 integrated in `605a631b`: `ContinueLearning` and its Dashboard/Home
+  margin callers use StyleX. Failed overview, sequence or progress reads
+  expose retry rather than silently hiding learning history; cached learning
+  remains actionable and retries refresh only failed reads.
+- #794 integrated in `00d82ede`: both installation compositions and the
+  Dashboard margin use StyleX. At 320px the original action exceeded its
+  content column; the wrapping contextual Button and phone layout fix that
+  measured defect. The decorative app icon remains on wider screens.
+  Native prompt, expandable iOS guidance, dismissal and session-only
+  preference storage were preserved.
+- All three increments passed their required checks before merge.
+  Matching Workers deployments and production smoke passed for each exact
+  revision; the latest code deployment serves `00d82ede`. Canonical
+  `https://facodi.com` route, noindex, security-header, asset, manifest and
+  social-preview smoke also passed after that deployment.
+- Public browser evidence: search `UFES` kept focus, produced two real
+  course results, opened the English-language course and returned with the
+  search preserved. No document overflow was observed in that phone sample.
+  This supplements the earlier 45 public route/viewport/theme visits.
+- Local validation: lint, repository typecheck and production bundle budgets
+  passed; 31 boundary-focused, 14 resumption-focused and ten PWA/preference/
+  Dashboard unit cases passed in their respective runs. The final personal
+  browser suite passed 19 cases, including five widths in both themes,
+  keyboard focus, next lesson, deep link, dismissal across reload and iOS
+  guidance still available from the menu. Before/after phone and desktop
+  captures were inspected. The iOS case is a Chromium fixture, not a device
+  or installed-PWA certification; two focused axe scans are not full WCAG.
+- Current audit: 4,360 `className` occurrences, 339 arbitrary utility matches,
+  48 StyleX imports, no detected component queries/mutations or direct
+  Supabase access. Dependencies remain 31 production / 29 development.
+  Gzip budgets pass at 150,377B entry, 332,954B initial JS, 21,133B initial
+  CSS and 942,258B total JS. No field LCP, INP, CLS or productivity gain is
+  claimed. The final strict probe remains 154 diagnostics.
+- Integrated implementation branches were removed. Preserve the older
+  `learning-boundaries` worktree: it has uncommitted work. Also preserve the
+  unrelated Tube O2 worktree. Never force-delete either to make cleanup look
+  complete. Remove only the clean checkpoint worktree after its PR lands.
+- Next executable work: inspect and migrate `MyCourse` with its existing
+  curricular-progress tests, then remaining `/my` composition and shared
+  Radix overlays. Resolve the remaining strict diagnostics at real domain
+  boundaries and align hardcoded CreatorLearningPanel copy in all locales.
+  Keep Tailwind, `tailwind-merge` and the reset until their live consumers
+  are replaced and validated. Physical PWA, private-role visual coverage
+  and full accessibility/performance audits remain open.
+- No schema, Auth, roles, educational publication, user data or operational
+  jobs were changed. Knowledge Factory/Odoo history remains reference only;
+  none of its retired integrations or periodic jobs were reactivated.

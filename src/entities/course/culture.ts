@@ -1,0 +1,132 @@
+/// <reference lib="es2021.intl" />
+import type { Json } from '@/integrations/supabase/types';
+
+export const CULTURE_SOURCE_TYPES = ['tube', 'youtube'] as const;
+export const CULTURE_THEMES = ['cinema', 'history', 'lusophony', 'arts', 'society'] as const;
+export type CultureTheme = typeof CULTURE_THEMES[number];
+export type CultureView = 'videos' | 'paths';
+
+export function readCultureView(params: URLSearchParams): CultureView {
+  return params.get('view') === 'paths' ? 'paths' : 'videos';
+}
+
+/** Only use native public sequence summaries; a cultural namespace is not a publication grant. */
+export function cultureSequences<T extends { slug: string; itemCount: number }>(items: readonly T[]): T[] {
+  return items.filter(item => /^cultura-percurso-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)
+    && Number.isSafeInteger(item.itemCount) && item.itemCount > 0);
+}
+export type CultureParams = { page: number; search: string; theme: CultureTheme | ''; country?: string; collection?: string };
+
+export function cultureCountryCodes(value: unknown): string[] {
+  return Array.isArray(value) ? [...new Set(value.filter((code): code is string =>
+    typeof code === 'string' && /^[A-Z]{2}$/.test(code)))].sort() : [];
+}
+
+export function cultureCountryLabel(code: string, language: string) {
+  try { return new Intl.DisplayNames([language], { type: 'region' }).of(code) ?? code; }
+  catch { return code; }
+}
+
+export function cultureFacetOptions(rows: readonly { country_codes: unknown; collection: unknown }[]) {
+  const countries = new Set<string>();
+  const collections = new Set<string>();
+  for (const row of rows) {
+    for (const code of cultureCountryCodes(row.country_codes)) countries.add(code);
+    if (typeof row.collection === 'string' && row.collection.trim() && row.collection.length <= 240)
+      collections.add(row.collection);
+  }
+  return { countries: [...countries].sort(), collections: [...collections].sort((a,b) => a.localeCompare(b)) };
+}
+
+function record(value: Json | undefined | null): Record<string, Json | undefined> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+
+export function readCultureTheme(value: string | null | undefined): CultureTheme | '' {
+  return CULTURE_THEMES.find(theme => theme === value) ?? '';
+}
+
+export function readCultureParams(params: URLSearchParams): CultureParams {
+  const page = Number(params.get('page') ?? '1');
+  const country = params.get('country') ?? '';
+  const collection = params.get('collection') ?? '';
+  return {
+    page: Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1,
+    search: (params.get('q') ?? '').slice(0, 120),
+    theme: readCultureTheme(params.get('theme')),
+    ...(/^[A-Z]{2}$/.test(country) ? { country } : {}),
+    ...(collection.trim() && collection.length <= 240 ? { collection } : {}),
+  };
+}
+
+export function cultureInfo(metadata: Json | null | undefined) {
+  const culture = record(record(metadata).culture);
+  const theme = typeof culture.theme === 'string' ? readCultureTheme(culture.theme) : '';
+  if (culture.version !== 1 || !theme) return null;
+  const collection = typeof culture.collection_title === 'string' ? culture.collection_title.slice(0, 240) : null;
+  const director = typeof culture.director === 'string' ? culture.director.slice(0, 240) : null;
+  const year = typeof culture.production_year === 'number' && Number.isInteger(culture.production_year) && culture.production_year >= 1888 && culture.production_year <= 2100 ? culture.production_year : null;
+  const playlist = typeof culture.playlist_id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(culture.playlist_id)
+    ? 'https://open2.tech/playlists/' + culture.playlist_id : null;
+  return { theme, collection, director, year, playlist };
+}
+
+/** Observations are factual source checks, never a proxy for an independent approval. */
+export function cultureSourceEvidence(metadata: Json | null | undefined) {
+  const root = record(metadata);
+  const observation = record(root.provider_observation);
+  const documentation = record(root.source_documentation);
+  const rights = record(root.rights_observation);
+  const stringValue = (value: Json | undefined) => typeof value === 'string' && value.trim() ? value.slice(0, 2048) : null;
+  const external = (value: Json | undefined) => {
+    const text = stringValue(value);
+    if (!text) return null;
+    try { const url = new URL(text); return url.protocol === 'https:' && !url.username && !url.password ? url.href : null; }
+    catch { return null; }
+  };
+  const rightsUrl = external(rights.source_url);
+  const publisherRights = rights.scope === 'publisher_project_license' && rightsUrl
+    && stringValue(rights.license) && stringValue(rights.attribution)
+    ? { url: rightsUrl, license: stringValue(rights.license)!, attribution: stringValue(rights.attribution)!, conditions: stringValue(rights.conditions) }
+    : null;
+  return {
+    rights: publisherRights,
+    observed: observation.method === 'youtube_oembed' && observation.outcome === 'metadata_found' && observation.http_status === 200 && !!stringValue(observation.observed_title) && !!stringValue(observation.observed_author),
+    title: stringValue(observation.observed_title), author: stringValue(observation.observed_author), checkedAt: stringValue(observation.checked_at),
+    publisher: external(documentation.publisher_url), additional: external(documentation.additional_url),
+    license: stringValue(documentation.publisher_license_statement), sourceNotes: stringValue(root.source_notes),
+  };
+}
+
+/** A publication flag alone is insufficient for a native sequence. Keep partial states explicit. */
+export function culturePublicationState(object: { published: boolean; status: string; source_id: string | null; source_url: string | null },
+  rows: readonly { youtube_video_id: string; canonical_url: string; status: string }[]) {
+  const identity = typeof object.source_id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(object.source_id)
+    && object.source_url === 'https://www.youtube.com/watch?v=' + object.source_id;
+  if (!identity || rows.length !== 1 || rows[0].youtube_video_id !== object.source_id || rows[0].canonical_url !== object.source_url) return 'identityMismatch';
+  const video = rows[0];
+  const objectPublic = object.published && (object.status === 'active' || object.status === 'published');
+  if (object.published !== objectPublic) return 'partial';
+  if (objectPublic && video.status === 'published') return 'published';
+  if (objectPublic || video.status === 'published' || video.status === 'processed') return 'partial';
+  return object.status === 'draft' && video.status === 'pending' ? 'draft' : 'other';
+}
+
+/** Public credit is scoped to the released original reference, not a licence certification. */
+export function culturePublicCredit(metadata: Json | null | undefined) {
+  const root = record(metadata);
+  const reviewed = root.culture_release_contract === 'reviewed_video_v1';
+  const ownerAuthorized = root.culture_release_contract === 'owner_authorized_reference_v1';
+  if (!cultureInfo(metadata) || (!reviewed && !ownerAuthorized)
+      || root.publication_scope !== 'original_youtube_reference') return null;
+  const credit = record(root.culture_credit);
+  const licence = reviewed && typeof credit.license === 'string' ? credit.license.trim() : null;
+  const attribution = typeof credit.attribution === 'string' ? credit.attribution.trim() : '';
+  if ((reviewed && (!licence || licence.length > 240)) || !attribution || attribution.length > 2048
+      || typeof credit.source_url !== 'string' || credit.source_url.length > 2048) return null;
+  try {
+    const url = new URL(credit.source_url);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return { licence, attribution, url: url.href };
+  } catch { return null; }
+}

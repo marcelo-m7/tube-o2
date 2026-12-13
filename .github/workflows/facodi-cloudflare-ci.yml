@@ -1,0 +1,96 @@
+# Validate the Cloudflare Workers frontend without deploying to Vercel.
+# Cloudflare's Git integration deploys the facodi branch independently.
+name: FACODI / Cloudflare frontend quality
+
+on:
+  push:
+    branches: [facodi]
+  pull_request:
+    branches: [facodi]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: facodi-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Browser regressions and build
+    # Keep the browser dependency installation on a stable LTS runner.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Build and project checks (offline placeholder public env)
+        # CI only: dummy values satisfy Vite validation; no artifact is deployed.
+        # Workers uses its own actual public Supabase environment variables.
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bun run build
+      - name: Install Chromium for responsive catalogue checks
+        run: bunx playwright install --with-deps chromium
+      - name: Community pathways and Labs browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/community-pathways.spec.ts e2e/labs.spec.ts --project=chromium
+      - name: Paused learner profile browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/learner-profile.spec.ts --project=chromium --output=test-results/learner-profile-playwright --reporter=list
+      - name: Learning accessibility browser matrix
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/learning-accessibility.spec.ts e2e/public-interface-reflow.spec.ts --project=chromium --output=test-results/learning-accessibility --reporter=list
+      - name: Management access and responsive browser tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/management-interface.spec.ts --project=chromium --output=test-results/management-interface --reporter=list
+      - name: Catalogue navigation continuity browser regression tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/resources-explorer.spec.ts --project=chromium --grep "catalogue continuity|a resource returns to the filtered library" --output=test-results/catalogue-continuity --reporter=list
+      - name: Responsive navigation, progressive content and study player browser tests
+        env:
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "static SEO snapshots|FACODI layout and navigation|phone tabs keep|mobile menu scrolls|account menu preserves|StyleX button variants|text fields retain|persist across visits|home search, entry paths|unit catalogue facets drive|a curricular unit exposes|native study guide|sequence loading errors|module details remain|module curricular context|module notes keep|sequence directory remains|video page loads YouTube|study notebook keeps private|integrated lesson notebook|new note drafts|lesson search keeps playback|sequence navigation carries playback consent|complete and continue waits|a progress lookup failure|embedded .* notebook saves|study sequence catalogue" --output=test-results/study-player --reporter=list
+      - name: Header keyboard and breakpoint regression tests against compiled CSS
+        env:
+          PLAYWRIGHT_PREVIEW: '1'
+          VITE_SUPABASE_URL: https://ci-build-only.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-only-not-a-real-key
+        run: bunx playwright test e2e/facodi.spec.ts --project=chromium --grep "header search" --output=test-results/header --reporter=list
+      - name: Upload community pathways browser evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: community-pathways-browser-evidence
+          path: |
+            test-results/community-pathways-*.png
+            test-results/playwright/
+            test-results/learner-profile-playwright/
+            test-results/learning-accessibility/
+            test-results/management-interface/
+            test-results/catalogue-continuity/
+            test-results/study-player/
+            test-results/header/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Cloudflare Workers read-only smoke tests
+        if: github.event_name == 'workflow_dispatch'
+        run: bun run test:workers:smoke
